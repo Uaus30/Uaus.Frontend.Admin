@@ -1,6 +1,16 @@
-# Painel Financeiro (`features/financial-dashboard`)
+# Carteira (`features/financial-dashboard`)
 
-O financeiro do mês numa tela só (rota `/financeiro/painel`, primeiro item do grupo Financeiro, desde 23/11/2026): se o mês aguenta as compras, de onde veio o dinheiro e o que ficou em cada fechamento. Contrato em `PLANO-FINANCEIRO.md` (seções 2, 6.1 e 7.1). A tela é **somente leitura**.
+O financeiro do mês numa tela só (rota `/financeiro/painel`, primeiro item do grupo Financeiro). Era o **Painel Financeiro** (23/11/2026); em 29/11/2026 virou a **Carteira**: o dinheiro da loja dividido pelas partes que o compõem. Contratos em `PLANO-FINANCEIRO.md` (a faixa) e `PLANO-UAUS-MAIS-E-CARTEIRA.md` (seção 3, a carteira).
+
+## A carteira (29/11/2026)
+
+- **Três cartões** (`WalletCards`), coloridos e animados a pedido do dono — os números contam até o valor (`@/hooks/use-count-up`, do anterior ao novo) e os cartões entram em cascata; "reduzir movimento" no aparelho desliga tudo:
+  - **Capital de Giro** (azul): abertura + custo das vendas + aportes + reinvestido − compras pagas. Negativo, avisa "as compras passaram R$ X da cota: esse valor saiu do lucro".
+  - **Custos do mês** (âmbar): fixos inteiros desde o dia 1º, lançados no mês e taxas de cartão, com a barra do quanto o lucro já cobriu.
+  - **Lucro disponível** (verde): zero enquanto não cobre recompras e custos.
+- **Rosca "para onde foi o que se vendeu"** (`SalesSplitDonut`, conta em `lib/wallet-view.ts`): o custo das vendas volta ao Capital de Giro; o lucro bruto paga, nesta ordem (a do backend), as compras acima da cota, o reinvestimento e os custos; o resto é lucro. Custo das vendas em azul: vermelho é alerta.
+- **Lançamentos do mês** (`WalletEntriesCard` + `WalletEntryModals`, hook `useWalletEntries`): lançar, editar e excluir custo (insumo ou eventual), reinvestir lucro (até o lucro disponível) e o atalho para lançar aporte. Toda mutação relê a faixa, de onde saem os cartões. Mês fechado esconde os botões.
+- **Nada é somado na tela**: os saldos vêm prontos do `GET /PurchaseBudget` (`WalletRules` no backend).
 
 ## Estrutura de Arquivos
 

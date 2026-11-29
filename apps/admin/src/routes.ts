@@ -212,7 +212,7 @@ export const ROUTES: AppRoute[] = [
   // o grupo, o Resumo vem logo depois, Baixas após Vendas, e Aportes antes dos
   // Fechamentos — o aporte entra no saldo que o fechamento confirma. Uma linha
   // por tela, para o grupo caber de uma olhada.
-  { path: FINANCIAL_DASHBOARD_PATH, label: "Painel Financeiro", group: "Financeiro", component: FinPanel },
+  { path: FINANCIAL_DASHBOARD_PATH, label: "Carteira", group: "Financeiro", component: FinPanel },
   {
     path: "/financeiro/relatorios",
     label: "Resumo Financeiro",

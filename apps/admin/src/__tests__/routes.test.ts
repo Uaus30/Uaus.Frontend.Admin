@@ -198,7 +198,7 @@ describe("buildMenu", () => {
     const financeiro = buildMenu().find((item) => item.name === "Financeiro");
 
     expect(financeiro?.items?.map((s) => s.name)).toEqual([
-      "Painel Financeiro",
+      "Carteira",
       "Resumo Financeiro",
       "Vendas",
       "Baixas",

@@ -3,7 +3,7 @@ import { BadgePercent, Gift, Repeat, Stamp, Users, Wallet } from "lucide-react";
 import type { LoyaltySummaryDto } from "@workspace/api-client-react";
 import { Card, CardContent, Skeleton } from "@workspace/ui";
 import { formatCurrency } from "@workspace/core";
-import { useCountUp } from "../hooks/useCountUp";
+import { useCountUp } from "@/hooks/use-count-up";
 import { LoadError } from "./LoadError";
 
 type KpiCardProps = {
