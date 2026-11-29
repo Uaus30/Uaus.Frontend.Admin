@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PRODUCT_STATUS } from "@workspace/api-client-react";
 import type { PromotionRule, ShelfPrice } from "@workspace/core";
@@ -61,6 +61,22 @@ describe("ProductPriceCell", () => {
 
     expect((screen.getByLabelText("Preço de venda") as HTMLInputElement).value).toBe("10,00");
     expect(texto(container)).not.toContain("De");
+  });
+
+  it("o Enter que grava é consumido: não pode apertar o botão da pergunta que abre (29/11/2026)", () => {
+    // Acima de R$ 30 o salvar abre "É Uaus+?" com o foco em "Revisar o preço".
+    // Sem o preventDefault, o resto do mesmo Enter apertava esse botão e a
+    // pergunta fechava sozinha (smoke na dev, 29/11/2026).
+    const onUpdatePrice = vi.fn().mockResolvedValue(undefined);
+    render(<ProductPriceCell product={simples()} onUpdatePrice={onUpdatePrice} />);
+
+    // Foco de verdade: o Enter grava pelo `blur()`, que só dispara em campo focado.
+    const campo = screen.getByLabelText("Preço de venda") as HTMLInputElement;
+    act(() => campo.focus());
+    fireEvent.change(campo, { target: { value: "299,00" } });
+
+    expect(fireEvent.keyDown(campo, { key: "Enter" })).toBe(false);
+    expect(onUpdatePrice).toHaveBeenCalledWith(expect.objectContaining({ id: 987 }), 299);
   });
 
   it("na relâmpago, o campo vai para o 'De' riscado e o promocional vira o preço principal", () => {

@@ -67,6 +67,11 @@ export function CurrencyInputInline({
       onBlur={handleBlurOrEnter}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
+          // O Enter é consumido aqui: o salvar pode abrir a pergunta "É Uaus+?"
+          // (29/11/2026), que põe o foco no "Revisar o preço" ainda dentro deste
+          // mesmo toque de tecla — e o resto do Enter (o keypress) apertava o
+          // botão e fechava a pergunta na hora (smoke na dev, 29/11/2026).
+          e.preventDefault();
           e.currentTarget.blur();
         }
       }}
