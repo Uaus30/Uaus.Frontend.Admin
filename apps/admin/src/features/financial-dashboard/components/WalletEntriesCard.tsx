@@ -6,11 +6,15 @@ import { formatCurrency } from "@workspace/core";
 import type { ExpenseDto, ReinvestmentDto } from "@workspace/api-client-react";
 import { newCapitalContributionPath } from "@/features/capital-contributions/capital-contributions-route";
 import type { WalletEntriesState } from "../hooks/useWalletEntries";
+import type { CashCountState } from "../hooks/useCashCount";
 import type { PurchaseBudgetDto } from "../types";
+import { CashCountsSection } from "./CashCountsSection";
 
 interface WalletEntriesCardProps {
   budget?: PurchaseBudgetDto;
   entries: WalletEntriesState;
+  /** As conferências de caixa do mês (29/11/2026). */
+  cashCount?: CashCountState;
 }
 
 /** "05/11" — o dia do lançamento, sem passar por `Date`. */
@@ -27,7 +31,7 @@ function dayMonth(value: string): string {
  * onde fica a conta de destino. Mês fechado esconde os botões: o servidor
  * recusaria.
  */
-export function WalletEntriesCard({ budget, entries }: WalletEntriesCardProps) {
+export function WalletEntriesCard({ budget, entries, cashCount }: WalletEntriesCardProps) {
   const [expenseToDelete, setExpenseToDelete] = useState<ExpenseDto | null>(null);
   const [reinvestmentToDelete, setReinvestmentToDelete] = useState<ReinvestmentDto | null>(null);
 
@@ -166,6 +170,8 @@ export function WalletEntriesCard({ budget, entries }: WalletEntriesCardProps) {
             </ul>
           </section>
         )}
+
+        {cashCount && <CashCountsSection state={cashCount} />}
       </CardContent>
 
       <ConfirmDialog

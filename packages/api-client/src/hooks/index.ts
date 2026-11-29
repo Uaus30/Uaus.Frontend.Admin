@@ -28,6 +28,7 @@ export * from "./financial-closings";
 export * from "./capital-contributions";
 export * from "./purchase-budget";
 export * from "./wallet";
+export * from "./cash-counts";
 export * from "./product-labels";
 export * from "./coupons";
 export * from "./promotions";

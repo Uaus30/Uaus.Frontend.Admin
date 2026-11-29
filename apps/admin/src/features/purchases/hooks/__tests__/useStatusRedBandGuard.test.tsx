@@ -52,6 +52,7 @@ function budget(overrides: Partial<PurchaseBudgetDto> = {}): PurchaseBudgetDto {
     reinvestments: 0,
     expenses: 0,
     cardFees: 0,
+    cashAdjustments: 0,
     variableCosts: 0,
     grossProfit: 0,
     workingCapital: 0,

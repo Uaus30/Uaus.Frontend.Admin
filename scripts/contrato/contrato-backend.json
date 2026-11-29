@@ -3,10 +3,10 @@
   "geradoEm": "2026-11-29",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "73e30fe03120f1ee58fc04516f03d44392025e8f",
-    "commitData": "2026-11-29T15:44:59-03:00",
+    "commit": "00d990c819fd621dd573c23050fa952b50934612",
+    "commitData": "2026-11-29T16:11:22-03:00",
     "pastas": ["Uaus.Application/DTOs"],
-    "arquivos": 119
+    "arquivos": 120
   },
   "serializacao": {
     "ignoreCondition": "WhenWritingNull",
@@ -2405,6 +2405,462 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 57
+        }
+      ]
+    },
+    {
+      "nome": "CashCountDto",
+      "arquivo": "Uaus.Application/DTOs/Wallet/CashCountDtos.cs",
+      "linha": 4,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "id",
+          "nomeCSharp": "Id",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 6
+        },
+        {
+          "nome": "countedAt",
+          "nomeCSharp": "CountedAt",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 9
+        },
+        {
+          "nome": "drawerAmount",
+          "nomeCSharp": "DrawerAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 11
+        },
+        {
+          "nome": "bankAmount",
+          "nomeCSharp": "BankAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 12
+        },
+        {
+          "nome": "cardReceivableAmount",
+          "nomeCSharp": "CardReceivableAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 13
+        },
+        {
+          "nome": "countedTotal",
+          "nomeCSharp": "CountedTotal",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 16
+        },
+        {
+          "nome": "expectedAmount",
+          "nomeCSharp": "ExpectedAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 19
+        },
+        {
+          "nome": "fixedCostsPaidAmount",
+          "nomeCSharp": "FixedCostsPaidAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 21
+        },
+        {
+          "nome": "paidFixedCostIds",
+          "nomeCSharp": "PaidFixedCostIds",
+          "tipo": "List<long>",
+          "tipoBase": "List<long>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "long",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 22
+        },
+        {
+          "nome": "adjustmentAmount",
+          "nomeCSharp": "AdjustmentAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 25
+        },
+        {
+          "nome": "notes",
+          "nomeCSharp": "Notes",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 28
+        },
+        {
+          "nome": "createdBy",
+          "nomeCSharp": "CreatedBy",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 29
+        },
+        {
+          "nome": "canDelete",
+          "nomeCSharp": "CanDelete",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 35
+        }
+      ]
+    },
+    {
+      "nome": "CashCountExpectedDto",
+      "arquivo": "Uaus.Application/DTOs/Wallet/CashCountDtos.cs",
+      "linha": 59,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "canCount",
+          "nomeCSharp": "CanCount",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 62
+        },
+        {
+          "nome": "blockedReason",
+          "nomeCSharp": "BlockedReason",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 64
+        },
+        {
+          "nome": "month",
+          "nomeCSharp": "Month",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 67
+        },
+        {
+          "nome": "openingBalance",
+          "nomeCSharp": "OpeningBalance",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 70
+        },
+        {
+          "nome": "revenue",
+          "nomeCSharp": "Revenue",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 73
+        },
+        {
+          "nome": "contributions",
+          "nomeCSharp": "Contributions",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 76
+        },
+        {
+          "nome": "purchasesPaid",
+          "nomeCSharp": "PurchasesPaid",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 79
+        },
+        {
+          "nome": "variableCosts",
+          "nomeCSharp": "VariableCosts",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 82
+        },
+        {
+          "nome": "previousAdjustments",
+          "nomeCSharp": "PreviousAdjustments",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 85
+        },
+        {
+          "nome": "expectedBeforeFixedCosts",
+          "nomeCSharp": "ExpectedBeforeFixedCosts",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 88
+        },
+        {
+          "nome": "fixedCosts",
+          "nomeCSharp": "FixedCosts",
+          "tipo": "List<CashCountFixedCostDto>",
+          "tipoBase": "List<CashCountFixedCostDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "CashCountFixedCostDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 91
+        }
+      ]
+    },
+    {
+      "nome": "CashCountFixedCostDto",
+      "arquivo": "Uaus.Application/DTOs/Wallet/CashCountDtos.cs",
+      "linha": 95,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "fixedCostId",
+          "nomeCSharp": "FixedCostId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 97
+        },
+        {
+          "nome": "name",
+          "nomeCSharp": "Name",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 98
+        },
+        {
+          "nome": "amount",
+          "nomeCSharp": "Amount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 101
+        },
+        {
+          "nome": "paidInLastCount",
+          "nomeCSharp": "PaidInLastCount",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 104
+        }
+      ]
+    },
+    {
+      "nome": "CashCountsMonthDto",
+      "arquivo": "Uaus.Application/DTOs/Wallet/CashCountDtos.cs",
+      "linha": 39,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "month",
+          "nomeCSharp": "Month",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 42
+        },
+        {
+          "nome": "isClosed",
+          "nomeCSharp": "IsClosed",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 44
+        },
+        {
+          "nome": "adjustmentsTotal",
+          "nomeCSharp": "AdjustmentsTotal",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 47
+        },
+        {
+          "nome": "items",
+          "nomeCSharp": "Items",
+          "tipo": "List<CashCountDto>",
+          "tipoBase": "List<CashCountDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "CashCountDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 50
         }
       ]
     },
@@ -23575,6 +24031,19 @@
           "linha": 153
         },
         {
+          "nome": "cashAdjustments",
+          "nomeCSharp": "CashAdjustments",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 159
+        },
+        {
           "nome": "availableProfit",
           "nomeCSharp": "AvailableProfit",
           "tipo": "decimal",
@@ -23585,7 +24054,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 156
+          "linha": 162
         },
         {
           "nome": "calculatedBalance",
@@ -23598,7 +24067,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 162
+          "linha": 168
         }
       ]
     },

@@ -97,6 +97,7 @@ export function WalletCards({ budget, isLoading }: WalletCardsProps) {
           { label: "Custos do mês", value: -budget.costs },
           { label: "Compras acima da cota", value: -budget.overPurchase },
           { label: "Reinvestido", value: -budget.reinvestments },
+          { label: "Ajuste de caixa (conferência)", value: budget.cashAdjustments },
         ]}
       />
     </div>

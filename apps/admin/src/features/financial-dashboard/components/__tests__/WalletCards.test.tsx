@@ -17,6 +17,7 @@ function carteira(overrides: Partial<PurchaseBudgetDto> = {}): PurchaseBudgetDto
     fixedCosts: 864.9,
     expenses: 0,
     cardFees: 27.99,
+    cashAdjustments: 0,
     costs: 892.89,
     costsCovered: 892.89,
     costsUncovered: 0,

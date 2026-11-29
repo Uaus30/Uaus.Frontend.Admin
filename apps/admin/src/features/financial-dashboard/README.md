@@ -54,3 +54,11 @@ O financeiro do mês numa tela só (rota `/financeiro/painel`, primeiro item do 
 
 - O mês é `"yyyy-MM"` dos componentes **locais** (`toMonthKey`, do core), nunca `toISOString()`: às 22h do dia 30 em Brasília o UTC já está no mês seguinte. O teste do hook roda também com o processo em UTC.
 - Mês futuro não existe: o seletor para no corrente.
+
+### 6. Conferência de caixa (29/11/2026)
+
+- "Conferir caixa" (só no mês corrente, mês aberto): o dono digita **gaveta (com o troco)**, **banco** e **a receber da maquininha**, e marca os custos fixos do mês já pagos. A modal mostra contado, previsto e o resultado colorido — **sobrou** (verde), **bateu** (azul, igual ao centavo) ou **faltam** (vermelho).
+- **Previsto** = saldo que abriu o mês + vendas + aportes − compras pagas − custos lançados e taxas − fixos marcados como pagos + ajustes das conferências anteriores. Vem de `GET /CashCounts/expected`; o servidor refaz a conta ao gravar.
+- **Qualquer falta exige o motivo**, mesmo de centavos (pedido do dono: "se for lançado com valor negativo ao previsto pelo sistema, deveria ter que informar um motivo"); sobra e igual, não. Se o servidor recusar (uma venda no meio da contagem muda o previsto), a modal relê o previsto e mostra a conta dele. A diferença é o **ajuste de caixa**: entra no lucro disponível e no saldo calculado (`cashAdjustments` da faixa). Depois da contagem, o saldo calculado é o contado menos os fixos ainda não pagos. O fechamento (versão 2) ainda calcula sem os ajustes: a falta ou sobra aparece lá como diferença do saldo confirmado, e a frase do saldo calculado diz isso.
+- Sem o fechamento do mês anterior não há saldo de abertura, e a conferência só explica por quê. Não há edição: errou, exclui a última e conta de novo — só a última do mês tem lixeira, porque a seguinte partiu do ajuste dela.
+- Lance antes as compras, custos e aportes que já aconteceram: o que faltar lançar vira diferença, e lançar depois desconta de novo.

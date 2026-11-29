@@ -1627,6 +1627,78 @@ export interface SaveReinvestmentPayload {
   notes?: string | null;
 }
 
+/** Uma conferência de caixa (29/11/2026): o contado contra o previsto. */
+export interface CashCountDto {
+  id: number;
+  /** Instante da contagem, no horário da loja (sem fuso). */
+  countedAt: string;
+  drawerAmount: number;
+  bankAmount: number;
+  cardReceivableAmount: number;
+  /** Gaveta + banco + maquininha. */
+  countedTotal: number;
+  /** O previsto, congelado na contagem. */
+  expectedAmount: number;
+  fixedCostsPaidAmount: number;
+  paidFixedCostIds: number[];
+  /** Contado − previsto: positivo é sobra, negativo é falta. */
+  adjustmentAmount: number;
+  notes?: string | null;
+  createdBy?: string | null;
+  /** Só a última de um mês aberto. */
+  canDelete: boolean;
+}
+
+/** `GET /CashCounts?month=yyyy-MM`. */
+export interface CashCountsMonthDto {
+  month: string;
+  isClosed: boolean;
+  /** Soma dos ajustes do mês — o que entrou na carteira. */
+  adjustmentsTotal: number;
+  /** Da mais recente para a mais antiga. */
+  items: CashCountDto[];
+}
+
+/** Um custo fixo do mês na conferência. */
+export interface CashCountFixedCostDto {
+  fixedCostId: number;
+  name: string;
+  /** O valor do mês. */
+  amount: number;
+  /** Marcado como pago na última conferência do mês. */
+  paidInLastCount: boolean;
+}
+
+/**
+ * `GET /CashCounts/expected`: o previsto de agora. O previsto da contagem é
+ * `expectedBeforeFixedCosts` menos os fixos marcados como pagos.
+ */
+export interface CashCountExpectedDto {
+  canCount: boolean;
+  /** Por que não dá para conferir agora (mês anterior sem fechamento, mês fechado). */
+  blockedReason?: string | null;
+  month: string;
+  openingBalance: number;
+  revenue: number;
+  contributions: number;
+  purchasesPaid: number;
+  /** Custos lançados mais as taxas de cartão. */
+  variableCosts: number;
+  previousAdjustments: number;
+  expectedBeforeFixedCosts: number;
+  fixedCosts: CashCountFixedCostDto[];
+}
+
+/** Corpo do `POST /CashCounts`. O instante e o previsto são do servidor. */
+export interface SaveCashCountPayload {
+  drawerAmount: number;
+  bankAmount: number;
+  cardReceivableAmount: number;
+  paidFixedCostIds: number[];
+  /** Obrigatório quando falta mais de R$ 1,00. */
+  notes?: string | null;
+}
+
 /** `GET /CapitalContributions?month=yyyy-MM`: os aportes do mês e o total. */
 export interface CapitalContributionsMonthDto {
   /** "yyyy-MM". */
@@ -1744,6 +1816,8 @@ export interface PurchaseBudgetDto {
   costs: number;
   costsCovered: number;
   costsUncovered: number;
+  /** Ajustes das conferências de caixa do mês (contado − previsto); já estão no lucro e no saldo calculado. */
+  cashAdjustments: number;
   /** Lucro disponível: zero enquanto não cobre recompras e custos. */
   availableProfit: number;
   /** O que o fechamento vai calcular se nada mais acontecer. */

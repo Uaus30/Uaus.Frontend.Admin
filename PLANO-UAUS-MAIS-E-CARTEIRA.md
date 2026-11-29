@@ -438,3 +438,100 @@ destino do lucro) está no topo, em "Decisões antes de aprovar".
 Caixa diário e conciliação bancária; taxa por adquirente; compra paga parte com
 caixa e parte com aporte; resgate do Capital de Giro para o lucro fora do
 fechamento (no fechamento, a divisão é editável); limite de faturamento do MEI.
+
+---
+
+## 7. O que falta (plano de 29/11/2026, depois da subida)
+
+Em produção desde 29/11/2026 16:29: a carteira (API e tela), "Pago com", destino
+do aporte, etiqueta Uaus+ automática, "Atualizar listas" e o filtro Máximo 30 /
+Uaus+. Falta o que está abaixo.
+
+### 7.1 Como o saldo funciona hoje (pergunta do dono)
+
+- O saldo só nasce no **fechamento**: no passo 3, o "saldo confirmado" é digitado
+  (o dinheiro contado), ao lado do calculado, e diferença acima de R$ 1,00 pede
+  observação. Esse número abre o mês seguinte.
+- **Não há onde corrigi-lo depois.** O fechamento confirmado não se edita: o único
+  caminho é excluir o último fechamento e refazê-lo.
+- **No meio do mês não há saldo digitado:** a Carteira mostra o *calculado*
+  (abertura + vendas + aportes − compras − custos), e esse cálculo conta os
+  custos fixos do mês inteiro como já pagos — por isso ele não bate com a gaveta
+  e o banco antes de os fixos serem pagos.
+
+### 7.2 Etapa A — Conferência de caixa (nova; decisão 1)
+
+Uma contagem opcional, quando o dono quiser (não é rotina diária):
+
+- Botão **"Conferir caixa"** na Carteira. O dono digita quanto há **na gaveta**,
+  **no banco** e **a receber da maquininha** (a soma é o dinheiro contado) e marca
+  quais custos fixos do mês **já foram pagos**.
+- O sistema mostra o **dinheiro que deveria existir agora**: abertura + vendas +
+  aportes − compras pagas − custos lançados − taxas − fixos marcados como pagos.
+- A diferença vira um lançamento **"Ajuste de caixa"** (positivo ou negativo, com
+  observação obrigatória acima de R$ 1,00 — taxa, troco errado, despesa sem
+  lançar). Ele entra no lucro disponível, como a diferença do fechamento já faz.
+- A partir daí a Carteira passa a bater com a contagem. No fechamento, a
+  diferença que sobra é só o que aconteceu depois da última conferência.
+- Mês fechado não aceita conferência. Excluir a conferência desfaz o ajuste.
+
+### 7.3 Etapa B — Fechamento com a carteira (versão 3; antes de 01/01)
+
+- **Passo 2:** os custos variáveis passam a vir dos lançamentos do mês (dá para
+  lançar ali também), e as taxas de cartão entram no resultado.
+- **Passo 3:** retiradas (aviso acima do lucro disponível); a parte do
+  **Reinvestimento** vai sozinha para o Capital de Giro; saldo confirmado; e a
+  **divisão para o mês seguinte**: Capital de Giro (sugerido: o do fim do mês mais
+  o reinvestimento, até o confirmado) e Lucro retido (o resto), editável.
+- **Sócios:** o "Reinvestimento" vira **conta da loja** — continua nos 10% do
+  rateio, sai das retiradas e da lista de aportes.
+- **Abertura da carteira (decisão 3):** o saldo confirmado de novembro (fechado na
+  conta atual, terça) abre dezembro. Na Carteira, um aviso "Dividir o saldo de
+  abertura" deixa o dono dizer quanto dele é Capital de Giro; o resto vira lucro
+  retido. Grava no fechamento de novembro (`closing_working_capital`, já existe).
+- A faixa congelada no fechamento passa a sair da conta da carteira (hoje ainda é
+  a antiga, sem taxas).
+
+### 7.4 Etapa C — Resultado da Uaus+
+
+O relatório por etiqueta da seção 3.10: investido x recuperado, giro (% vendido,
+esgotados, parados há mais de 30 dias), margem contra a da loja, ticket das
+vendas com e sem Uaus+, fatia no faturamento e ranking por produto. Na tela de
+Etiquetas (botão "Resultado") e no grupo BI.
+
+### 7.5 Pontos pequenos que entram junto
+
+- Excluir sócio que só tem compra paga com aporte: mensagem "desative em vez de
+  excluir" no lugar do erro genérico.
+- Compra de várias variações sem sugerido: a coluna Preço mostra o maior preço
+  (hoje "—"), o mesmo que o filtro Máximo 30 / Uaus+ usa.
+
+### 7.6 Ordem
+
+| Etapa | O quê | Quando |
+| --- | --- | --- |
+| A | Conferência de caixa | primeiro: pequena, e responde à dúvida do dono |
+| B | Fechamento v3, Reinvestimento como conta, abertura da carteira | na dev até meados de dezembro; produção antes de 01/01 |
+| C | Resultado da Uaus+ | depois de B; até lá, o relatório de 30 dias da etiqueta serve |
+
+### 7.7 Decisões antes de começar
+
+1. **Conferência de caixa (Etapa A):** fazer como em 7.2? (recomendado)
+2. **Onde a diferença da conferência cai:** no lucro disponível (recomendado, como
+   o fechamento já faz) — ou num "Ajustes de caixa" separado que só o fechamento
+   resolve?
+3. **Abertura da carteira:** o saldo de novembro entra todo como Capital de Giro e
+   o dono ajusta se quiser (recomendado) — ou a tela obriga a dividir antes?
+
+**Respostas do dono (29/11/2026):** aprovou as três recomendações. Sobre a
+conferência: "deva poder permitir lançar contagem de caixa com valores de saldo
+positivo, igual ou negativo. Se for lançado com valor negativo ao previsto pelo
+sistema, deveria ter que informar um motivo" — implementado sem a tolerância de
+R$ 1,00 do fechamento: qualquer falta pede motivo; sobra e igual, não. Contou ~R$
+2.600 no caixa em 29/11, troco (R$ 200 a 300) incluído — o troco é dinheiro da
+loja e entra na contagem da gaveta.
+
+**Etapa A entregue em 29/11/2026** (seção 7.2, com a regra acima). Em novembro a
+conferência fica bloqueada: o mês anterior (outubro) foi fechado na conta antiga e
+não há saldo de abertura. Ela começa a valer em dezembro, a partir do saldo
+confirmado no fechamento de novembro (01/12).

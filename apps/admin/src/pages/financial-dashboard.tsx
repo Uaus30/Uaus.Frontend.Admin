@@ -1,9 +1,11 @@
-import { RefreshCw, Wallet } from "lucide-react";
+import { Calculator, RefreshCw, Wallet } from "lucide-react";
 import { Button, cn } from "@workspace/ui";
 import { formatCurrency } from "@workspace/core";
 import { MonthSwitcher } from "@/components/month-switcher";
 import { useFinancialDashboard } from "@/features/financial-dashboard/hooks/useFinancialDashboard";
 import { useWalletEntries } from "@/features/financial-dashboard/hooks/useWalletEntries";
+import { useCashCount } from "@/features/financial-dashboard/hooks/useCashCount";
+import { CashCountModal } from "@/features/financial-dashboard/components/CashCountModal";
 import { WalletCards } from "@/features/financial-dashboard/components/WalletCards";
 import { SalesSplitDonut } from "@/features/financial-dashboard/components/SalesSplitDonut";
 import { WalletEntriesCard } from "@/features/financial-dashboard/components/WalletEntriesCard";
@@ -21,11 +23,14 @@ import { ClosingsHistoryCard } from "@/features/financial-dashboard/components/C
  * O dinheiro da loja dividido pelas partes que o compõem: Capital de Giro, Custos
  * do mês e Lucro disponível, a rosca do que se vendeu, os lançamentos do mês e,
  * abaixo, a faixa de compras, o mês em números, o estoque a custo, os aportes e o
- * histórico dos fechamentos. Página fina: tudo vem dos hooks da feature.
+ * histórico dos fechamentos. "Conferir caixa" (29/11/2026, só no mês corrente)
+ * compara o dinheiro contado com o previsto e lança a diferença como ajuste.
+ * Página fina: tudo vem dos hooks da feature.
  */
 export default function FinancialDashboardPage() {
   const dashboard = useFinancialDashboard();
   const entries = useWalletEntries(dashboard.month);
+  const cashCount = useCashCount(dashboard.month, dashboard.month === dashboard.currentMonth);
   const budget = dashboard.budget;
 
   return (
@@ -63,18 +68,34 @@ export default function FinancialDashboardPage() {
       <WalletCards budget={budget} isLoading={dashboard.isLoadingBudget} />
 
       {budget && (
-        <p className="text-sm text-muted-foreground" data-testid="calculated-balance">
-          Saldo calculado até agora:{" "}
-          <span className="font-semibold tabular-nums text-foreground">
-            {formatCurrency(budget.calculatedBalance)}
-          </span>{" "}
-          — é o que o fechamento vai calcular se nada mais acontecer no mês.
-        </p>
+        <div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-muted/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground" data-testid="calculated-balance">
+            Saldo calculado até agora:{" "}
+            <span className="font-semibold tabular-nums text-foreground">
+              {formatCurrency(budget.calculatedBalance)}
+            </span>{" "}
+            — com os custos fixos do mês inteiro já descontados.{" "}
+            {budget.cashAdjustments ? (
+              <>
+                Inclui {formatCurrency(budget.cashAdjustments)} de ajuste das conferências de caixa; o
+                fechamento calcula sem ele, e a falta ou sobra aparece lá como diferença do saldo confirmado.
+              </>
+            ) : (
+              <>É o que o fechamento vai calcular se nada mais acontecer no mês.</>
+            )}
+          </p>
+          {cashCount.canOpen && !budget.isClosedMonth && (
+            <Button variant="outline" onClick={cashCount.openCount} className="shrink-0 gap-1.5">
+              <Calculator className="h-4 w-4" />
+              Conferir caixa
+            </Button>
+          )}
+        </div>
       )}
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         <SalesSplitDonut budget={budget} isLoading={dashboard.isLoadingBudget} />
-        <WalletEntriesCard budget={budget} entries={entries} />
+        <WalletEntriesCard budget={budget} entries={entries} cashCount={cashCount} />
       </div>
 
       <BudgetBandCard budget={budget} isLoading={dashboard.isLoadingBudget} error={dashboard.budgetError} />
@@ -98,6 +119,7 @@ export default function FinancialDashboardPage() {
       <ClosingsHistoryCard closings={dashboard.closings} isLoading={dashboard.isLoadingHistory} />
 
       <WalletEntryModals entries={entries} availableProfit={budget?.availableProfit ?? 0} />
+      <CashCountModal state={cashCount} />
     </div>
   );
 }
