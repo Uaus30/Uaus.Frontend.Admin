@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertTriangle, Calculator, CheckCircle2, TrendingDown, TrendingUp } from "lucide-react";
 import {
   Button,
   Checkbox,
@@ -195,6 +195,12 @@ function Line({ label, value, strong }: { label: string; value: number; strong?:
 }
 
 const OUTCOMES = {
+  pending: {
+    icon: Calculator,
+    look: "border-border bg-muted/40 text-muted-foreground",
+    title: () => "Digite o que contou",
+    hint: "A diferença para o previsto aparece aqui enquanto você digita.",
+  },
   surplus: {
     icon: TrendingUp,
     look: "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100",

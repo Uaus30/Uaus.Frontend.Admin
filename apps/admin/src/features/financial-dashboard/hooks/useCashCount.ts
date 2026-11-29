@@ -57,10 +57,9 @@ export function useCashCount(month: string, isCurrentMonth: boolean) {
   const isLoadingExpected = open && (expectedQuery.isLoading || expectedQuery.isFetching);
 
   // Até o dono mexer, os fixos começam como na última contagem do mês.
-  const paidFixedCostIds =
-    paidChoice ??
-    expected?.fixedCosts.filter((item) => item.paidInLastCount).map((item) => item.fixedCostId) ??
-    [];
+  const defaultPaid =
+    expected?.fixedCosts.filter((item) => item.paidInLastCount).map((item) => item.fixedCostId) ?? [];
+  const paidFixedCostIds = paidChoice ?? defaultPaid;
   const form: CashCountForm = { ...typed, paidFixedCostIds };
 
   function setForm(next: CashCountForm) {
@@ -128,8 +127,12 @@ export function useCashCount(month: string, isCurrentMonth: boolean) {
   }
 
   function toggleFixedCost(id: number, paid: boolean) {
-    const others = paidFixedCostIds.filter((item) => item !== id);
-    setPaidChoice(paid ? [...others, id] : others);
+    // Atualização funcional: dois cliques antes de a tela redesenhar não podem
+    // perder o primeiro (achado no smoke de 29/11/2026).
+    setPaidChoice((current) => {
+      const others = (current ?? defaultPaid).filter((item) => item !== id);
+      return paid ? [...others, id] : others;
+    });
   }
 
   function submit(event: React.FormEvent) {

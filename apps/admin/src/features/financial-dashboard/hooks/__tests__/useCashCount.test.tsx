@@ -88,6 +88,19 @@ describe("useCashCount — conferência de caixa da Carteira (29/11/2026)", () =
     expect(result.current.preview?.expected).toBe(2200);
   });
 
+  it("dois cliques seguidos nos fixos guardam os dois (smoke de 29/11/2026)", async () => {
+    const { result } = render();
+    act(() => result.current.openCount());
+    await waitFor(() => expect(result.current.isLoadingExpected).toBe(false));
+
+    act(() => {
+      result.current.toggleFixedCost(2, true);
+      result.current.toggleFixedCost(1, false);
+    });
+
+    expect(result.current.form.paidFixedCostIds).toEqual([2]);
+  });
+
   it("a falta sem motivo não chega ao servidor", async () => {
     const { result } = render();
     act(() => result.current.openCount());

@@ -17,8 +17,12 @@ export type CashCountPreview = {
   expected: number;
   /** Contado − previsto. */
   difference: number;
-  /** Sobra (acima do previsto), bateu (igual, ao centavo) ou falta (abaixo). */
-  outcome: "surplus" | "match" | "shortfall";
+  /**
+   * Sobra (acima do previsto), bateu (igual, ao centavo) ou falta (abaixo). Antes
+   * de digitar qualquer valor é "pending": a modal não abre gritando "Faltam" o
+   * previsto inteiro (smoke de 29/11/2026).
+   */
+  outcome: "pending" | "surplus" | "match" | "shortfall";
   /**
    * Qualquer falta, mesmo de centavos, exige o motivo — pedido do dono
    * (29/11/2026): "se for lançado com valor negativo ao previsto pelo sistema,
@@ -56,13 +60,14 @@ export function cashCountPreview(expected: CashCountExpectedDto, form: CashCount
   );
   const expectedAmount = round2(expected.expectedBeforeFixedCosts - fixedCostsPaid);
   const difference = round2(counted - expectedAmount);
+  const hasCount = [form.drawer, form.bank, form.cardReceivable].some((value) => value.trim() !== "");
 
   return {
     counted,
     fixedCostsPaid,
     expected: expectedAmount,
     difference,
-    outcome: difference > 0 ? "surplus" : difference < 0 ? "shortfall" : "match",
-    needsReason: difference < 0,
+    outcome: !hasCount ? "pending" : difference > 0 ? "surplus" : difference < 0 ? "shortfall" : "match",
+    needsReason: hasCount && difference < 0,
   };
 }

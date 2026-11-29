@@ -53,6 +53,14 @@ describe("cashCountPreview — a conta da conferência na tela (29/11/2026)", ()
     });
   });
 
+  it("antes de digitar, nada de falta: o resultado espera (smoke de 29/11/2026)", () => {
+    expect(cashCountPreview(expected, form({}))).toMatchObject({ outcome: "pending", needsReason: false });
+    expect(cashCountPreview(expected, form({ bank: "0" }))).toMatchObject({
+      outcome: "shortfall",
+      needsReason: true,
+    });
+  });
+
   it("sobra não pede motivo", () => {
     const preview = cashCountPreview(expected, form({ drawer: "2800" }));
     expect(preview).toMatchObject({ difference: 80, outcome: "surplus", needsReason: false });

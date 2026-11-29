@@ -68,6 +68,14 @@ describe("CashCountModal — conferir caixa (29/11/2026)", () => {
     expect(screen.queryByText(/Faltou dinheiro/)).toBeNull();
   });
 
+  it("sem nada digitado, o resultado espera em vez de acusar falta", () => {
+    render(<CashCountModal state={state({})} />);
+
+    expect(screen.getByTestId("cash-count-result").dataset.outcome).toBe("pending");
+    expect(screen.getByText("Digite o que contou")).toBeTruthy();
+    expect(screen.queryByText(/Faltou dinheiro/)).toBeNull();
+  });
+
   it("sem o fechamento do mês anterior, só explica por quê", () => {
     const bloqueado = { ...expected, canCount: false, blockedReason: "Feche outubro/2026 primeiro." };
     render(<CashCountModal state={state({}, { expected: bloqueado, preview: null })} />);
