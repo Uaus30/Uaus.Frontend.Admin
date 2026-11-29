@@ -141,6 +141,7 @@ describe("useCapitalContributions", () => {
         contributionDate: "2026-11-23",
         amount: 750.5,
         notes: null,
+        destination: 1,
       }),
     );
     await waitFor(() =>
@@ -183,6 +184,7 @@ describe("useCapitalContributions", () => {
       partnerId: "2",
       amount: "500",
       notes: "Natal",
+      destination: "1",
     });
     await act(async () => {
       result.current.handleSubmit(submitEvent);
@@ -194,6 +196,7 @@ describe("useCapitalContributions", () => {
         contributionDate: "2026-11-10",
         amount: 500,
         notes: "Natal",
+        destination: 1,
       }),
     );
   });

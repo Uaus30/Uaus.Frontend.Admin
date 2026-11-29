@@ -2,8 +2,8 @@ import { useGetPurchaseBudget } from "@workspace/api-client-react";
 import { parseMonthKey } from "@workspace/core";
 import {
   purchaseBandImpact,
+  purchaseCashValue,
   purchaseMoneyDelta,
-  purchaseMoneyValue,
   type PurchaseMoney,
 } from "../lib/purchase-band-impact";
 import type { PurchaseForm } from "../types";
@@ -13,7 +13,7 @@ interface UsePurchaseBandImpactParams {
   open: boolean;
   /** Compra lançada abre em leitura: não muda mais nada. */
   readOnly: boolean;
-  form: Pick<PurchaseForm, "status" | "purchaseDate" | "grossTotal" | "finalTotal">;
+  form: Pick<PurchaseForm, "status" | "purchaseDate" | "grossTotal" | "finalTotal" | "fundingSource">;
   /** O que a compra gravada valia; `null` na compra nova. */
   original: PurchaseMoney | null;
 }
@@ -28,7 +28,8 @@ interface UsePurchaseBandImpactParams {
 export function usePurchaseBandImpact({ open, readOnly, form, original }: UsePurchaseBandImpactParams) {
   const current: PurchaseMoney = {
     monthKey: form.purchaseDate.slice(0, 7),
-    value: purchaseMoneyValue(Number(form.status), form.grossTotal, form.finalTotal),
+    // Paga com aporte, a compra não consome o Capital de Giro: não simula nada.
+    value: purchaseCashValue(Number(form.status), form.grossTotal, form.finalTotal, form.fundingSource),
   };
   const enabled =
     open &&

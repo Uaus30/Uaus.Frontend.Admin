@@ -1,4 +1,4 @@
-import { Lock, MessageSquareWarning, Package, Plus, ShoppingCart, Undo2, X } from "lucide-react";
+import { Lock, MessageSquareWarning, Package, Plus, RefreshCw, ShoppingCart, Undo2, X } from "lucide-react";
 import { Button, Input, Textarea, cn, uppercaseKeepingCaret } from "@workspace/ui";
 import { MOBILE_STICKY_FOOTER } from "./mobile-footer";
 import { blockImplicitSubmit } from "@/lib/block-implicit-submit";
@@ -20,6 +20,7 @@ import { PricingPreview } from "@/features/stock-entries/components/PricingPrevi
 import { ProductSearchPicker } from "@/components/product-search-picker";
 import { derivePurchaseTotals } from "../lib/purchase-totals";
 import { variationPricesDiffer } from "../lib/purchase-pricing";
+import { PurchaseFundingField } from "./PurchaseFundingField";
 import { PURCHASE_INVOICE_NUMBER_MAX_LENGTH } from "../lib/purchase-memory";
 import { purchaseHasProduct } from "../hooks/usePurchaseForm";
 import { PurchaseBarcodeField } from "./PurchaseBarcodeField";
@@ -36,6 +37,9 @@ type PurchaseEditorModalProps = {
   form: ReturnType<typeof usePurchaseForm>;
   suppliers: SupplierDto[];
   departments: DepartmentDto[];
+  /** Relê departamentos e categorias sem perder o formulário (29/11/2026). */
+  onRefreshCatalog?: () => unknown;
+  isRefreshingCatalog?: boolean;
   /** "Cancelar recebimento" da compra lançada. Sem ele, o botão do rodapé não aparece. */
   onCancelReceipt?: () => void;
 };
@@ -85,6 +89,8 @@ export function PurchaseEditorModal({
   form,
   suppliers,
   departments,
+  onRefreshCatalog,
+  isRefreshingCatalog = false,
   onCancelReceipt,
 }: PurchaseEditorModalProps) {
   const { form: values, update, readOnly, linkRequired, costRequired, categoryLocked } = form;
@@ -213,6 +219,15 @@ export function PurchaseEditorModal({
             </div>
           </div>
 
+          <PurchaseFundingField
+            fundingSource={values.fundingSource}
+            fundingPartnerId={values.fundingPartnerId}
+            partners={form.fundingPartners}
+            onSourceChange={(source) => update("fundingSource", source)}
+            onPartnerChange={(partnerId) => update("fundingPartnerId", partnerId)}
+            readOnly={readOnly}
+          />
+
           <div className="space-y-2">
             <label className="text-xs font-semibold uppercase text-muted-foreground">
               Produto já cadastrado (opcional)
@@ -330,9 +345,28 @@ export function PurchaseEditorModal({
               </Select>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase text-muted-foreground">
-                Categoria {!categoryLocked && <span className="text-red-500">*</span>}
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-semibold uppercase text-muted-foreground">
+                  Categoria {!categoryLocked && <span className="text-red-500">*</span>}
+                </label>
+                {/* Categoria ou departamento criado em outra aba no meio do cadastro:
+                    relê as duas listas sem recarregar a página (29/11/2026). */}
+                {onRefreshCatalog && !readOnly && !categoryLocked && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 gap-1 px-2 text-xs text-muted-foreground"
+                    onClick={() => void onRefreshCatalog()}
+                    disabled={isRefreshingCatalog}
+                    title="Atualizar departamentos e categorias"
+                    aria-label="Atualizar departamentos e categorias"
+                  >
+                    <RefreshCw className={cn("h-3.5 w-3.5", isRefreshingCatalog && "animate-spin")} />
+                    Atualizar listas
+                  </Button>
+                )}
+              </div>
               <Select
                 value={values.categoryId}
                 onValueChange={(value) => update("categoryId", value)}

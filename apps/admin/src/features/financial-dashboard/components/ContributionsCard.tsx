@@ -52,7 +52,11 @@ export function ContributionsCard({ contributions, isLoading, partnerTotals }: C
         ) : (
           <ul className="space-y-1.5 text-sm">
             {contributions.items.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3">
+              // A compra paga com aporte vem com id zero: a chave é a da compra.
+              <li
+                key={item.purchaseId ? `compra-${item.purchaseId}` : item.id}
+                className="flex items-center justify-between gap-3"
+              >
                 <span className="min-w-0 truncate">
                   <span className="tabular-nums text-muted-foreground">
                     {dayMonth(item.contributionDate)}

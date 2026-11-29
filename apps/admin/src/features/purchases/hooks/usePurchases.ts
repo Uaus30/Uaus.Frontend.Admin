@@ -17,6 +17,7 @@ import {
   useGetStockFreezeStatus,
   type PurchaseDto,
   type PurchasesParams,
+  getGetCapitalContributionsQueryKey,
 } from "@workspace/api-client-react";
 import { RESOURCE_KEYS, useAllCategories, useAllDepartments, useAllSuppliers } from "@/hooks/use-catalog";
 import { useApiErrorToast } from "@/hooks/use-api-error-toast";
@@ -205,8 +206,20 @@ export function usePurchases() {
   // Departamento e categoria saíram do cadastro de produto para a compra
   // (13/09/2026): o recebimento de produto novo gera o cadastro com os dois
   // preenchidos. O departamento não é gravado — ele filtra as categorias.
-  const { data: departments = [] } = useAllDepartments();
-  const { data: categories = [] } = useAllCategories();
+  const departmentsQuery = useAllDepartments();
+  const categoriesQuery = useAllCategories();
+  const departments = departmentsQuery.data ?? [];
+  const categories = categoriesQuery.data ?? [];
+
+  /**
+   * Relê departamentos e categorias sem recarregar a página (pedido do dono,
+   * 29/11/2026): a categoria nova costuma nascer em outra aba no meio do
+   * cadastro da compra, e recarregar perdia tudo o que já estava preenchido. O
+   * formulário mora em outro estado e fica intacto.
+   */
+  function refreshCatalog() {
+    return Promise.all([departmentsQuery.refetch(), categoriesQuery.refetch()]);
+  }
 
   /**
    * Invalida o PREFIXO: lista (todas as páginas e filtros) e itens. O
@@ -224,6 +237,8 @@ export function usePurchases() {
       // A faixa de compras soma as compras A caminho e Lançado (K): registrar,
       // trocar a situação, excluir e receber mudam o número do mês.
       queryClient.invalidateQueries({ queryKey: getGetPurchaseBudgetQueryKey() }),
+      // A compra paga com aporte aparece em Aportes (29/11/2026).
+      queryClient.invalidateQueries({ queryKey: getGetCapitalContributionsQueryKey() }),
     ]);
   }
 
@@ -538,6 +553,8 @@ export function usePurchases() {
     isLoading: list.isLoading,
     suppliers,
     departments,
+    refreshCatalog,
+    isRefreshingCatalog: departmentsQuery.isFetching || categoriesQuery.isFetching,
     // formulário
     form,
     // ações da linha

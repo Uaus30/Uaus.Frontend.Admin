@@ -129,6 +129,13 @@ export type PurchaseForm = {
    * "vender avulso", "atualizar o código de barras". Vazio é "sem instrução".
    */
   receivingInstructions: string;
+  /**
+   * "Pago com" (`PURCHASE_FUNDING_SOURCE`, carteira 29/11/2026): o caixa, o
+   * padrão, ou o aporte de um sócio.
+   */
+  fundingSource: number;
+  /** O sócio que pagou, como string do select; vazio sem aporte. */
+  fundingPartnerId: string;
   /** Dia da compra, `yyyy-MM-dd`. Nasce hoje. */
   purchaseDate: string;
   quantity: number;

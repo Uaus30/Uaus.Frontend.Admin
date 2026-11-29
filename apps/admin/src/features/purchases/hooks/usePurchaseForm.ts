@@ -8,7 +8,9 @@ import {
   buildPublicImageUrl,
   createPurchase,
   enumCode,
+  PURCHASE_FUNDING_SOURCE,
   updatePurchase,
+  useGetPartners,
   type CategoryDto,
   type PurchaseDto,
   type SavePurchasePayload,
@@ -34,7 +36,7 @@ import { usePurchaseImages } from "./usePurchaseImages";
 import { usePurchaseVariations } from "./usePurchaseVariations";
 import { useNewProductGrid } from "./useNewProductGrid";
 import { usePurchaseBandImpact } from "./usePurchaseBandImpact";
-import { purchaseMoneyValue, type PurchaseMoney } from "../lib/purchase-band-impact";
+import { purchaseCashValue, type PurchaseMoney } from "../lib/purchase-band-impact";
 
 /** Hoje, em `yyyy-MM-dd` — componentes LOCAIS, nunca `toISOString()`. */
 export function todayDateKey(): string {
@@ -63,6 +65,8 @@ export function emptyPurchaseForm(): PurchaseForm {
     details: "",
     purchaseLink: "",
     receivingInstructions: "",
+    fundingSource: PURCHASE_FUNDING_SOURCE.Cash,
+    fundingPartnerId: "",
     purchaseDate: todayDateKey(),
     quantity: 1,
     grossTotal: 0,
@@ -171,6 +175,8 @@ export function purchaseToForm(purchase: PurchaseDto, categories: CategoryDto[] 
     details: purchase.details ?? "",
     purchaseLink: purchase.purchaseLink ?? "",
     receivingInstructions: purchase.receivingInstructions ?? "",
+    fundingSource: enumCode(purchase.fundingSource, PURCHASE_FUNDING_SOURCE) || PURCHASE_FUNDING_SOURCE.Cash,
+    fundingPartnerId: purchase.fundingPartnerId ? String(purchase.fundingPartnerId) : "",
     purchaseDate: dateKeyFromApi(purchase.purchaseDate),
     quantity: purchase.quantity,
     grossTotal: purchase.grossTotal,
@@ -321,6 +327,8 @@ export function validatePurchaseForm(
     return "A quantidade deve ser um inteiro maior que zero.";
   if (form.grossTotal < 0 || form.finalTotal < 0) return "Os valores não podem ser negativos.";
   if (form.suggestedPrice < 0) return "O preço sugerido de venda não pode ser negativo.";
+  if (form.fundingSource === PURCHASE_FUNDING_SOURCE.PartnerContribution && !form.fundingPartnerId)
+    return "Informe qual sócio pagou a compra com aporte.";
   // Sem teto desde 29/11/2026 (parede Uaus+): acima de R$ 30 o formulário só
   // avisa em linha — aqui o preço ainda é sugestão; quem pergunta é o recebimento.
   // O bruto primeiro: o final nasce igual a ele, e digitá-lo resolve os dois.
@@ -519,6 +527,14 @@ export function usePurchaseForm({ onSaved, suppliers, categories }: UsePurchaseF
   // A linha da faixa de compras no editor (seção 7.3 do PLANO-FINANCEIRO).
   const bandImpact = usePurchaseBandImpact({ open, readOnly, form, original });
 
+  // Os sócios do "Pago com" (carteira, 29/11/2026): os ativos e, na edição, o que
+  // já pagou a compra, mesmo desativado — sem ele o select apareceria vazio.
+  const partnersQuery = useGetPartners({ includeInactive: true, limit: 100 }, { query: { enabled: open } });
+  const fundingPartners = (partnersQuery.data?.data ?? [])
+    .filter((partner) => partner.isActive || String(partner.id) === form.fundingPartnerId)
+    .map((partner) => ({ id: partner.id, name: partner.name }))
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+
   // O campo de código só existe na compra de produto novo, e é só ali que um
   // código já cadastrado tem o que vincular.
   const barcodeLookup = usePurchaseBarcodeLookup({
@@ -612,10 +628,11 @@ export function usePurchaseForm({ onSaved, suppliers, categories }: UsePurchaseF
     setReadOnly(enumCode(purchase.status, PURCHASE_STATUS) === PURCHASE_STATUS.Received);
     setOriginal({
       monthKey: dateKeyFromApi(purchase.purchaseDate).slice(0, 7),
-      value: purchaseMoneyValue(
+      value: purchaseCashValue(
         enumCode(purchase.status, PURCHASE_STATUS),
         purchase.grossTotal,
         purchase.finalTotal,
+        enumCode(purchase.fundingSource, PURCHASE_FUNDING_SOURCE) || PURCHASE_FUNDING_SOURCE.Cash,
       ),
     });
     // Preço já decidido é decisão tomada: o cálculo de margem não a substitui.
@@ -1008,6 +1025,11 @@ export function usePurchaseForm({ onSaved, suppliers, categories }: UsePurchaseF
       details: form.details.trim() || null,
       purchaseLink: form.purchaseLink.trim() || null,
       receivingInstructions: form.receivingInstructions.trim() || null,
+      fundingSource: form.fundingSource,
+      fundingPartnerId:
+        form.fundingSource === PURCHASE_FUNDING_SOURCE.PartnerContribution && form.fundingPartnerId
+          ? Number(form.fundingPartnerId)
+          : null,
       // Instante LOCAL sem fuso, como a entrada de estoque: a coluna é
       // `timestamp without time zone`, e `toISOString()` jogaria o dia para trás.
       purchaseDate: `${form.purchaseDate}T00:00:00`,
@@ -1110,6 +1132,8 @@ export function usePurchaseForm({ onSaved, suppliers, categories }: UsePurchaseF
     // Produto novo já com variações (fase 5): o tipo da grade.
     ...newProductGrid,
     submit,
+    /** Os sócios que o "Pago com" oferece. */
+    fundingPartners,
     isSaving: saveMutation.isPending,
     /** A pergunta da margem negativa: preço sugerido abaixo do custo unitário. */
     belowCostOpen,

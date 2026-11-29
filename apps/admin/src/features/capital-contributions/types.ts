@@ -12,6 +12,11 @@ export type CapitalContributionForm = {
   partnerId: string;
   amount: string;
   notes: string;
+  /**
+   * A conta da carteira (`CAPITAL_CONTRIBUTION_DESTINATION`), como string do
+   * select. Nasce no Capital de Giro (pedido do dono, 29/11/2026).
+   */
+  destination: string;
 };
 
 /** Sócio que o select oferece. */

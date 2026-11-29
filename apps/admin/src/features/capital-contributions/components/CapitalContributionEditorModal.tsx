@@ -20,6 +20,7 @@ import {
   guardCalendarDismiss,
   parseDateInput,
 } from "@workspace/ui";
+import { CAPITAL_CONTRIBUTION_DESTINATION } from "@workspace/api-client-react";
 import type { CapitalContributionForm, PartnerOption } from "../types";
 
 interface CapitalContributionEditorModalProps {
@@ -65,8 +66,8 @@ export function CapitalContributionEditorModal({
         <DialogHeader>
           <DialogTitle>{editing ? "Editar aporte" : "Novo aporte"}</DialogTitle>
           <DialogDescription>
-            O aporte entra como saldo disponível do mês e pode levar a faixa de compras ao verde. Não é dívida
-            da loja com o sócio.
+            O aporte entra na carteira do mês, na conta escolhida: no Capital de Giro ele é dinheiro de compra
+            e pode levar a faixa ao verde. Não é dívida da loja com o sócio.
           </DialogDescription>
         </DialogHeader>
 
@@ -116,6 +117,26 @@ export function CapitalContributionEditorModal({
               onChange={(event) => onFormChange({ ...form, amount: event.target.value })}
               required
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="contribution-destination">Conta de destino</Label>
+            <Select
+              value={form.destination}
+              onValueChange={(value) => onFormChange({ ...form, destination: value })}
+            >
+              <SelectTrigger id="contribution-destination" className="h-10">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={String(CAPITAL_CONTRIBUTION_DESTINATION.WorkingCapital)}>
+                  Capital de Giro — para comprar estoque
+                </SelectItem>
+                <SelectItem value={String(CAPITAL_CONTRIBUTION_DESTINATION.Costs)}>
+                  Custos do mês — aluguel, contas, insumos
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">

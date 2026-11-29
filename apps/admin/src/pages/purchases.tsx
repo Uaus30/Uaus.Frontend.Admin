@@ -81,6 +81,8 @@ export default function Purchases() {
         form={form}
         suppliers={purchases.suppliers}
         departments={purchases.departments}
+        onRefreshCatalog={purchases.refreshCatalog}
+        isRefreshingCatalog={purchases.isRefreshingCatalog}
         onCancelReceipt={purchases.cancelReceiptOfOpenPurchase}
       />
 

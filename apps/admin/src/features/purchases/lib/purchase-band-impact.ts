@@ -1,4 +1,8 @@
-import { PURCHASE_STATUS, type PurchaseBudgetDto } from "@workspace/api-client-react";
+import {
+  PURCHASE_FUNDING_SOURCE,
+  PURCHASE_STATUS,
+  type PurchaseBudgetDto,
+} from "@workspace/api-client-react";
 import { purchaseBandFor, round2, type PurchaseBand } from "@workspace/core";
 
 /**
@@ -46,6 +50,21 @@ export interface PurchaseBandImpact {
 export function purchaseMoneyValue(status: number, grossTotal: number, finalTotal: number): number {
   if (status !== PURCHASE_STATUS.InTransit && status !== PURCHASE_STATUS.Received) return 0;
   return finalTotal > 0 ? finalTotal : grossTotal;
+}
+
+/**
+ * Quanto a compra consome do Capital de Giro (carteira, 29/11/2026): o valor em
+ * K, ou zero quando um sócio pagou — a compra paga com aporte entra também como
+ * aporte no Capital de Giro, e um anula o outro. É o valor que a faixa simula.
+ */
+export function purchaseCashValue(
+  status: number,
+  grossTotal: number,
+  finalTotal: number,
+  fundingSource: number,
+): number {
+  if (fundingSource === PURCHASE_FUNDING_SOURCE.PartnerContribution) return 0;
+  return purchaseMoneyValue(status, grossTotal, finalTotal);
 }
 
 /**

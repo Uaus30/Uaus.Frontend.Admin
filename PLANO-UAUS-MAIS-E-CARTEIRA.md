@@ -359,6 +359,39 @@ dela) — vale para a Uaus+ e para qualquer outra (Natal, por exemplo):
   novos em compras, aportes, sócios e fechamentos. A faixa sai da mesma conta da
   carteira.
 
+### 3.11.1 Contrato da etapa de API (29/11/2026)
+
+A carteira é a faixa de compras escrita como saldos — a mesma conta, com S
+dividido em Capital de Giro e Lucro retido e com os custos variáveis dentro:
+
+```
+linha verde    = CG₀ + C + A_G + R                    (folga do verde = Capital de Giro)
+linha vermelha = (CG₀ + L₀) + V + (A_G + A_C) − F − X (folga do vermelho = saldo calculado)
+faixa          = PurchaseBudgetRules.Classify(K, verde, vermelho) — como hoje
+CG = verde − K;  E = máx(0, −CG);  LB = V − C;  B = L₀ + LB + A_C − R − E
+CU = F + X;  cobertos = mín(máx(B, 0), CU);  LD = máx(0, B − CU)
+```
+
+- **Abertura (CG₀, L₀):** do fechamento v2 do mês anterior. `closing_working_capital`
+  (nova, anulável) guarda quanto do saldo confirmado é Capital de Giro; nula, é o
+  saldo inteiro (L₀ = 0). A tela de abertura que a preenche vem com o fechamento.
+- **X** = `expenses` do mês (Insumo, Eventual) + taxa de cartão (`sale_payments.transaction_fee`
+  das vendas não canceladas — em reais por pagamento).
+- **A_G** = aportes com `destination` Capital de Giro + compras pagas (A caminho
+  ou Lançado) com `funding_source` aporte de sócio, pela data da compra. **A_C** =
+  aportes com destino Custos. `ContributionsTotal` = A_G + A_C: a compra paga com
+  aporte entra em K e em A, e o caixa não muda.
+- **R** = `reinvestments` do mês: do lucro disponível para o Capital de Giro, até
+  o LD do momento. Mês fechado não aceita custo, reinvestimento nem aporte.
+- `GET /PurchaseBudget` ganha os campos da carteira; as linhas verde e vermelha
+  passam às fórmulas acima, e a tela de Compras continua comparando K com elas.
+- Novos: `/Expenses` e `/Reinvestments` (GET `?month=`, POST, PUT, DELETE).
+  `/CapitalContributions` ganha `destination` (e lista as compras pagas com
+  aporte, só leitura, com `purchaseId`); `/Purchases` ganha `fundingSource` e
+  `fundingPartnerId`.
+- O fechamento v2 continua igual (custos variáveis digitados nele, sem taxa);
+  quem passa a ler `expenses` e taxa é o fechamento v3.
+
 ### 3.12 Testes
 
 A conta das contas no domínio (com as bordas: CG negativo, lucro zero, mês sem

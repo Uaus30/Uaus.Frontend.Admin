@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  PURCHASE_FUNDING_SOURCE,
   PURCHASE_STATUS,
   type CategoryDto,
   type DepartmentDto,
@@ -77,6 +78,24 @@ function budgetFor(month: string): PurchaseBudgetDto {
     reliesOnBalance: false,
     stockValueAtCost: 34400,
     stockDays: 195,
+    // A carteira (29/11/2026): neutra aqui — estes testes olham a faixa.
+    openingWorkingCapital: 0,
+    openingRetainedProfit: 0,
+    contributionsToWorkingCapital: 0,
+    contributionsToCosts: 0,
+    purchaseFundedContributions: 0,
+    reinvestments: 0,
+    expenses: 0,
+    cardFees: 0,
+    variableCosts: 0,
+    grossProfit: 0,
+    workingCapital: 0,
+    overPurchase: 0,
+    costs: 0,
+    costsCovered: 0,
+    costsUncovered: 0,
+    availableProfit: 0,
+    calculatedBalance: 0,
   };
 }
 
@@ -90,7 +109,7 @@ function formApi(): ReturnType<typeof usePurchaseForm> {
 }
 
 /** O hook de verdade por trás da modal, aberto numa compra nova durante o render. */
-function Harness() {
+function Harness({ onRefreshCatalog }: { onRefreshCatalog?: () => unknown } = {}) {
   const form = usePurchaseForm({ onSaved: vi.fn(), suppliers: SUPPLIERS, categories: CATEGORIES });
   // Num efeito, e não no render: atribuir fora do componente durante o render é
   // efeito colateral (o lint recusa), e o `act` do teste já espera os efeitos.
@@ -102,14 +121,21 @@ function Harness() {
     setOpened(true);
     form.openNew();
   }
-  return <PurchaseEditorModal form={form} suppliers={SUPPLIERS} departments={DEPARTMENTS} />;
+  return (
+    <PurchaseEditorModal
+      form={form}
+      suppliers={SUPPLIERS}
+      departments={DEPARTMENTS}
+      onRefreshCatalog={onRefreshCatalog}
+    />
+  );
 }
 
-function renderModal() {
+function renderModal(onRefreshCatalog?: () => unknown) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={queryClient}>
-      <Harness />
+      <Harness onRefreshCatalog={onRefreshCatalog} />
     </QueryClientProvider>,
   );
 }
@@ -176,6 +202,38 @@ describe("PurchaseEditorModal — faixa de compras (23/11/2026)", () => {
     // Voltar para Pendente tira a compra da conta — e a linha some.
     act(() => formApi().update("status", String(PURCHASE_STATUS.Pending)));
     expect(bandLine()).toBeNull();
+  });
+
+  it("paga com aporte de sócio, a compra não consome o Capital de Giro: sem linha de faixa (29/11/2026)", () => {
+    renderModal();
+    fillRequired(100);
+    setStatusAndTotal(PURCHASE_STATUS.InTransit, 2000);
+    expect(bandLine()?.dataset.band).toBe("red");
+
+    act(() => formApi().update("fundingSource", PURCHASE_FUNDING_SOURCE.PartnerContribution));
+
+    expect(bandLine()).toBeNull();
+  });
+
+  it("aporte sem sócio não grava e diz por quê", async () => {
+    renderModal();
+    fillRequired(1);
+    act(() => formApi().update("fundingSource", PURCHASE_FUNDING_SOURCE.PartnerContribution));
+
+    await act(async () => formApi().submit());
+
+    expect(mocks.createPurchase).not.toHaveBeenCalled();
+  });
+
+  it("o botão Atualizar listas relê departamentos e categorias sem fechar o formulário (29/11/2026)", () => {
+    const onRefreshCatalog = vi.fn();
+    renderModal(onRefreshCatalog);
+    fillRequired(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar departamentos e categorias" }));
+
+    expect(onRefreshCatalog).toHaveBeenCalledTimes(1);
+    expect(formApi().form.productName).toBe("CANECA");
   });
 
   it("no amarelo grava direto, sem perguntar", async () => {

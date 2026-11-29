@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { getPurchaseBudget, PURCHASE_STATUS, type PurchaseDto } from "@workspace/api-client-react";
-import { purchaseBandImpact, purchaseMoneyValue } from "../lib/purchase-band-impact";
+import { PURCHASE_FUNDING_SOURCE, enumCode } from "@workspace/api-client-react";
+import { purchaseBandImpact, purchaseCashValue } from "../lib/purchase-band-impact";
 
 /** A troca de situação que espera a resposta da pergunta do vermelho. */
 export interface PendingStatusChange {
@@ -44,7 +45,13 @@ export function useStatusRedBandGuard(
     checking.current = true;
 
     const monthKey = purchase.purchaseDate.slice(0, 7);
-    const value = purchaseMoneyValue(status, purchase.grossTotal, purchase.finalTotal);
+    // Paga com aporte de sócio, a compra não consome o Capital de Giro (29/11/2026).
+    const value = purchaseCashValue(
+      status,
+      purchase.grossTotal,
+      purchase.finalTotal,
+      enumCode(purchase.fundingSource, PURCHASE_FUNDING_SOURCE) || PURCHASE_FUNDING_SOURCE.Cash,
+    );
     let leadsToRed = false;
     try {
       const budget = await getPurchaseBudget({ month: monthKey });

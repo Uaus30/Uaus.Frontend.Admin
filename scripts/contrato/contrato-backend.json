@@ -1,12 +1,12 @@
 {
   "versao": 1,
-  "geradoEm": "2026-11-23",
+  "geradoEm": "2026-11-29",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "b0816c232bafa7052bfe0ae68505a27b15231748",
-    "commitData": "2026-11-05T15:02:01-03:00",
+    "commit": "6116b578e25a2b880d18d6e4a87d107e190a9e5c",
+    "commitData": "2026-11-29T14:53:23-03:00",
     "pastas": ["Uaus.Application/DTOs"],
-    "arquivos": 118
+    "arquivos": 119
   },
   "serializacao": {
     "ignoreCondition": "WhenWritingNull",
@@ -18,6 +18,7 @@
   "enums": [
     "AbcClass",
     "AbcCriterion",
+    "CapitalContributionDestination",
     "CashRegisterSessionStatus",
     "CatalogFormat",
     "CatalogRole",
@@ -33,6 +34,7 @@
     "CustomerGender",
     "CustomerRegistrationSource",
     "EventKind",
+    "ExpenseCategory",
     "GradeType",
     "ImageType",
     "InventoryCountStartMode",
@@ -64,6 +66,7 @@
     "PurchaseBand",
     "PurchaseEntryEffect",
     "PurchaseEntryType",
+    "PurchaseFundingSource",
     "PurchaseStatus",
     "RevenueFactor",
     "SalesFrequency",
@@ -2130,7 +2133,7 @@
     {
       "nome": "CapitalContributionDto",
       "arquivo": "Uaus.Application/DTOs/CapitalContributions/CapitalContributionDto.cs",
-      "linha": 4,
+      "linha": 6,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -2146,7 +2149,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 6
+          "linha": 8
         },
         {
           "nome": "partnerId",
@@ -2159,7 +2162,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 8
+          "linha": 10
         },
         {
           "nome": "partnerName",
@@ -2172,7 +2175,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 11
+          "linha": 13
         },
         {
           "nome": "contributionDate",
@@ -2185,7 +2188,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 14
+          "linha": 16
         },
         {
           "nome": "amount",
@@ -2198,7 +2201,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 16
+          "linha": 18
         },
         {
           "nome": "notes",
@@ -2211,7 +2214,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 18
+          "linha": 20
         },
         {
           "nome": "createdAt",
@@ -2224,7 +2227,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 21
+          "linha": 23
         },
         {
           "nome": "createdBy",
@@ -2237,14 +2240,53 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 24
+          "linha": 26
+        },
+        {
+          "nome": "destination",
+          "nomeCSharp": "Destination",
+          "tipo": "CapitalContributionDestination",
+          "tipoBase": "CapitalContributionDestination",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 29
+        },
+        {
+          "nome": "destinationName",
+          "nomeCSharp": "DestinationName",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 32
+        },
+        {
+          "nome": "purchaseId",
+          "nomeCSharp": "PurchaseId",
+          "tipo": "long?",
+          "tipoBase": "long",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 38
         }
       ]
     },
     {
       "nome": "CapitalContributionPartnerTotalDto",
       "arquivo": "Uaus.Application/DTOs/CapitalContributions/CapitalContributionDto.cs",
-      "linha": 50,
+      "linha": 64,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -2260,7 +2302,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 52
+          "linha": 66
         },
         {
           "nome": "partnerName",
@@ -2273,7 +2315,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 54
+          "linha": 68
         },
         {
           "nome": "total",
@@ -2286,7 +2328,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 56
+          "linha": 70
         },
         {
           "nome": "count",
@@ -2299,14 +2341,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 59
+          "linha": 73
         }
       ]
     },
     {
       "nome": "CapitalContributionsMonthDto",
       "arquivo": "Uaus.Application/DTOs/CapitalContributions/CapitalContributionDto.cs",
-      "linha": 28,
+      "linha": 42,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -2322,7 +2364,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 31
+          "linha": 45
         },
         {
           "nome": "isClosed",
@@ -2335,7 +2377,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 37
+          "linha": 51
         },
         {
           "nome": "total",
@@ -2348,7 +2390,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 40
+          "linha": 54
         },
         {
           "nome": "items",
@@ -2361,7 +2403,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 43
+          "linha": 57
         }
       ]
     },
@@ -7766,6 +7808,221 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 417
+        }
+      ]
+    },
+    {
+      "nome": "ExpenseDto",
+      "arquivo": "Uaus.Application/DTOs/Wallet/WalletDtos.cs",
+      "linha": 6,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "id",
+          "nomeCSharp": "Id",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 8
+        },
+        {
+          "nome": "expenseDate",
+          "nomeCSharp": "ExpenseDate",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 11
+        },
+        {
+          "nome": "category",
+          "nomeCSharp": "Category",
+          "tipo": "ExpenseCategory",
+          "tipoBase": "ExpenseCategory",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 13
+        },
+        {
+          "nome": "categoryName",
+          "nomeCSharp": "CategoryName",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 16
+        },
+        {
+          "nome": "description",
+          "nomeCSharp": "Description",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 18
+        },
+        {
+          "nome": "amount",
+          "nomeCSharp": "Amount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 19
+        },
+        {
+          "nome": "notes",
+          "nomeCSharp": "Notes",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 20
+        },
+        {
+          "nome": "createdAt",
+          "nomeCSharp": "CreatedAt",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 21
+        },
+        {
+          "nome": "createdBy",
+          "nomeCSharp": "CreatedBy",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 22
+        }
+      ]
+    },
+    {
+      "nome": "ExpensesMonthDto",
+      "arquivo": "Uaus.Application/DTOs/Wallet/WalletDtos.cs",
+      "linha": 26,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "month",
+          "nomeCSharp": "Month",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 29
+        },
+        {
+          "nome": "isClosed",
+          "nomeCSharp": "IsClosed",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 32
+        },
+        {
+          "nome": "total",
+          "nomeCSharp": "Total",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 34
+        },
+        {
+          "nome": "suppliesTotal",
+          "nomeCSharp": "SuppliesTotal",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 37
+        },
+        {
+          "nome": "occasionalTotal",
+          "nomeCSharp": "OccasionalTotal",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 40
+        },
+        {
+          "nome": "items",
+          "nomeCSharp": "Items",
+          "tipo": "List<ExpenseDto>",
+          "tipoBase": "List<ExpenseDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "ExpenseDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 42
         }
       ]
     },
@@ -23120,6 +23377,227 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 104
+        },
+        {
+          "nome": "openingWorkingCapital",
+          "nomeCSharp": "OpeningWorkingCapital",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 111
+        },
+        {
+          "nome": "openingRetainedProfit",
+          "nomeCSharp": "OpeningRetainedProfit",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 114
+        },
+        {
+          "nome": "contributionsToWorkingCapital",
+          "nomeCSharp": "ContributionsToWorkingCapital",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 117
+        },
+        {
+          "nome": "contributionsToCosts",
+          "nomeCSharp": "ContributionsToCosts",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 120
+        },
+        {
+          "nome": "purchaseFundedContributions",
+          "nomeCSharp": "PurchaseFundedContributions",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 123
+        },
+        {
+          "nome": "reinvestments",
+          "nomeCSharp": "Reinvestments",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 126
+        },
+        {
+          "nome": "expenses",
+          "nomeCSharp": "Expenses",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 129
+        },
+        {
+          "nome": "cardFees",
+          "nomeCSharp": "CardFees",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 132
+        },
+        {
+          "nome": "variableCosts",
+          "nomeCSharp": "VariableCosts",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 135
+        },
+        {
+          "nome": "grossProfit",
+          "nomeCSharp": "GrossProfit",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 138
+        },
+        {
+          "nome": "workingCapital",
+          "nomeCSharp": "WorkingCapital",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 141
+        },
+        {
+          "nome": "overPurchase",
+          "nomeCSharp": "OverPurchase",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 144
+        },
+        {
+          "nome": "costs",
+          "nomeCSharp": "Costs",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 147
+        },
+        {
+          "nome": "costsCovered",
+          "nomeCSharp": "CostsCovered",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 150
+        },
+        {
+          "nome": "costsUncovered",
+          "nomeCSharp": "CostsUncovered",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 153
+        },
+        {
+          "nome": "availableProfit",
+          "nomeCSharp": "AvailableProfit",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 156
+        },
+        {
+          "nome": "calculatedBalance",
+          "nomeCSharp": "CalculatedBalance",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 162
         }
       ]
     },
@@ -23405,6 +23883,45 @@
           "linha": 162
         },
         {
+          "nome": "fundingSource",
+          "nomeCSharp": "FundingSource",
+          "tipo": "PurchaseFundingSource",
+          "tipoBase": "PurchaseFundingSource",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 165
+        },
+        {
+          "nome": "fundingPartnerId",
+          "nomeCSharp": "FundingPartnerId",
+          "tipo": "long?",
+          "tipoBase": "long",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 168
+        },
+        {
+          "nome": "fundingPartnerName",
+          "nomeCSharp": "FundingPartnerName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 171
+        },
+        {
           "nome": "purchaseDate",
           "nomeCSharp": "PurchaseDate",
           "tipo": "DateTime",
@@ -23415,7 +23932,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 165
+          "linha": 174
         },
         {
           "nome": "quantity",
@@ -23428,7 +23945,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 167
+          "linha": 176
         },
         {
           "nome": "grossTotal",
@@ -23441,7 +23958,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 168
+          "linha": 177
         },
         {
           "nome": "finalTotal",
@@ -23454,7 +23971,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 174
+          "linha": 183
         },
         {
           "nome": "suggestedPrice",
@@ -23467,7 +23984,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 180
+          "linha": 189
         },
         {
           "nome": "unitGross",
@@ -23480,7 +23997,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 183
+          "linha": 192
         },
         {
           "nome": "unitFinal",
@@ -23493,7 +24010,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 186
+          "linha": 195
         },
         {
           "nome": "adjustmentPercent",
@@ -23506,7 +24023,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 192
+          "linha": 201
         },
         {
           "nome": "status",
@@ -23519,7 +24036,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 194
+          "linha": 203
         },
         {
           "nome": "receivedAt",
@@ -23532,7 +24049,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 195
+          "linha": 204
         },
         {
           "nome": "purchaseEntryId",
@@ -23545,7 +24062,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 196
+          "linha": 205
         },
         {
           "nome": "userName",
@@ -23558,7 +24075,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 197
+          "linha": 206
         },
         {
           "nome": "images",
@@ -23571,7 +24088,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 215
+          "linha": 224
         }
       ]
     },
@@ -24969,6 +25486,156 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 55
+        }
+      ]
+    },
+    {
+      "nome": "ReinvestmentDto",
+      "arquivo": "Uaus.Application/DTOs/Wallet/WalletDtos.cs",
+      "linha": 46,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "id",
+          "nomeCSharp": "Id",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 48
+        },
+        {
+          "nome": "reinvestmentDate",
+          "nomeCSharp": "ReinvestmentDate",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 49
+        },
+        {
+          "nome": "amount",
+          "nomeCSharp": "Amount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 50
+        },
+        {
+          "nome": "notes",
+          "nomeCSharp": "Notes",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 51
+        },
+        {
+          "nome": "createdAt",
+          "nomeCSharp": "CreatedAt",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 52
+        },
+        {
+          "nome": "createdBy",
+          "nomeCSharp": "CreatedBy",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 53
+        }
+      ]
+    },
+    {
+      "nome": "ReinvestmentsMonthDto",
+      "arquivo": "Uaus.Application/DTOs/Wallet/WalletDtos.cs",
+      "linha": 57,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "month",
+          "nomeCSharp": "Month",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 59
+        },
+        {
+          "nome": "isClosed",
+          "nomeCSharp": "IsClosed",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 60
+        },
+        {
+          "nome": "total",
+          "nomeCSharp": "Total",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 61
+        },
+        {
+          "nome": "items",
+          "nomeCSharp": "Items",
+          "tipo": "List<ReinvestmentDto>",
+          "tipoBase": "List<ReinvestmentDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "ReinvestmentDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 62
         }
       ]
     },

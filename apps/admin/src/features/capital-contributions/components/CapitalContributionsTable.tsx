@@ -85,11 +85,17 @@ export function CapitalContributionsTable({
         </TableHeader>
         <TableBody>
           {items.map((item) => (
-            <TableRow key={item.id}>
+            // A compra paga com aporte vem com id zero: a chave é a da compra.
+            <TableRow key={item.purchaseId ? `compra-${item.purchaseId}` : item.id}>
               <TableCell className="tabular-nums">{brDate(item.contributionDate)}</TableCell>
               <TableCell className="font-medium">{item.partnerName}</TableCell>
-              <TableCell className="text-right font-semibold tabular-nums">
-                {formatCurrency(item.amount)}
+              <TableCell className="text-right tabular-nums">
+                <span className="font-semibold">{formatCurrency(item.amount)}</span>
+                {item.destinationName && item.destinationName !== "Capital de Giro" && (
+                  <span className="block text-xs text-amber-700 dark:text-amber-400">
+                    {item.destinationName}
+                  </span>
+                )}
               </TableCell>
               <TableCell
                 className={`${WIDE} max-w-[18rem] truncate text-muted-foreground`}
@@ -99,30 +105,40 @@ export function CapitalContributionsTable({
               </TableCell>
               <TableCell className={`${WIDE} text-muted-foreground`}>{item.createdBy ?? "—"}</TableCell>
               <TableCell className="text-right">
-                <div className="flex items-center justify-end gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => onEdit(item)}
-                    disabled={isClosed}
-                    title={isClosed ? "Mês fechado: o aporte não pode ser alterado" : "Editar aporte"}
-                    aria-label={`Editar aporte de ${item.partnerName}`}
-                    className="h-9 w-9"
+                {item.purchaseId ? (
+                  // A compra paga com aporte é a própria compra: muda-se lá, em Compras.
+                  <span
+                    className="text-xs text-muted-foreground"
+                    title="Aporte registrado pela compra paga pelo sócio"
                   >
-                    <Edit2 className="h-4 w-4 text-muted-foreground" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setToDelete(item)}
-                    disabled={isClosed || isDeleting}
-                    title={isClosed ? "Mês fechado: o aporte não pode ser excluído" : "Excluir aporte"}
-                    aria-label={`Excluir aporte de ${item.partnerName}`}
-                    className="h-9 w-9 text-destructive hover:bg-destructive/10"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
+                    pela compra
+                  </span>
+                ) : (
+                  <div className="flex items-center justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onEdit(item)}
+                      disabled={isClosed}
+                      title={isClosed ? "Mês fechado: o aporte não pode ser alterado" : "Editar aporte"}
+                      aria-label={`Editar aporte de ${item.partnerName}`}
+                      className="h-9 w-9"
+                    >
+                      <Edit2 className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setToDelete(item)}
+                      disabled={isClosed || isDeleting}
+                      title={isClosed ? "Mês fechado: o aporte não pode ser excluído" : "Excluir aporte"}
+                      aria-label={`Excluir aporte de ${item.partnerName}`}
+                      className="h-9 w-9 text-destructive hover:bg-destructive/10"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
               </TableCell>
             </TableRow>
           ))}

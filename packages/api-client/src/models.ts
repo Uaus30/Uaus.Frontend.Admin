@@ -1515,6 +1515,15 @@ export interface CapitalContributionDto {
   createdAt: string;
   /** Nome de quem lançou. */
   createdBy?: string | null;
+  /** A conta da carteira (`CAPITAL_CONTRIBUTION_DESTINATION`), pelo NOME na resposta. */
+  destination?: EnumValue;
+  /** "Capital de Giro" ou "Custos do mês". */
+  destinationName?: string;
+  /**
+   * A compra paga com aporte deste sócio (29/11/2026). Presente, a linha É a
+   * compra: só leitura (o `id` vem zero) — quem muda é a compra.
+   */
+  purchaseId?: number | null;
 }
 
 /** Corpo do `POST` e do `PUT /CapitalContributions`. */
@@ -1526,6 +1535,95 @@ export interface SaveCapitalContributionPayload {
   /** Maior que zero. */
   amount: number;
   /** Para quê, até 300 caracteres. */
+  notes?: string | null;
+  /** A conta da carteira (`CAPITAL_CONTRIBUTION_DESTINATION`). Ausente é Capital de Giro. */
+  destination?: number;
+}
+
+/**
+ * Para qual conta da carteira vai o aporte (29/11/2026). Na resposta chega pelo
+ * NOME (`"WorkingCapital"`): leia com `enumCode`.
+ */
+export const CAPITAL_CONTRIBUTION_DESTINATION = {
+  WorkingCapital: 1,
+  Costs: 2,
+} as const;
+
+/** De onde saiu o dinheiro da compra (29/11/2026). Na resposta chega pelo NOME. */
+export const PURCHASE_FUNDING_SOURCE = {
+  Cash: 1,
+  PartnerContribution: 2,
+} as const;
+
+/** O tipo do custo variável do mês (29/11/2026). Na resposta chega pelo NOME. */
+export const EXPENSE_CATEGORY = {
+  Supplies: 1,
+  Occasional: 2,
+} as const;
+
+/** Um custo variável lançado no mês (carteira, 29/11/2026). */
+export interface ExpenseDto {
+  id: number;
+  /** `"yyyy-MM-ddT00:00:00"`, calendário de Brasília. */
+  expenseDate: string;
+  /** `EXPENSE_CATEGORY`, pelo nome. */
+  category: EnumValue;
+  /** "Insumo" ou "Eventual". */
+  categoryName: string;
+  description: string;
+  amount: number;
+  notes?: string | null;
+  createdAt: string;
+  createdBy?: string | null;
+}
+
+/** `GET /Expenses?month=yyyy-MM`. */
+export interface ExpensesMonthDto {
+  month: string;
+  /** Mês fechado: não aceita lançar, alterar nem excluir. */
+  isClosed: boolean;
+  total: number;
+  suppliesTotal: number;
+  occasionalTotal: number;
+  items: ExpenseDto[];
+}
+
+/** Corpo do `POST` e do `PUT /Expenses`. */
+export interface SaveExpensePayload {
+  /** `"yyyy-MM-dd"`, nunca no futuro. */
+  expenseDate: string;
+  /** `EXPENSE_CATEGORY`. */
+  category: number;
+  /** Até 150 caracteres. */
+  description: string;
+  /** Maior que zero. */
+  amount: number;
+  notes?: string | null;
+}
+
+/** Um reinvestimento: do lucro disponível para o Capital de Giro (29/11/2026). */
+export interface ReinvestmentDto {
+  id: number;
+  reinvestmentDate: string;
+  amount: number;
+  notes?: string | null;
+  createdAt: string;
+  createdBy?: string | null;
+}
+
+/** `GET /Reinvestments?month=yyyy-MM`. */
+export interface ReinvestmentsMonthDto {
+  month: string;
+  isClosed: boolean;
+  total: number;
+  items: ReinvestmentDto[];
+}
+
+/** Corpo do `POST` e do `PUT /Reinvestments`. Até o lucro disponível do mês. */
+export interface SaveReinvestmentPayload {
+  /** `"yyyy-MM-dd"`, nunca no futuro. */
+  reinvestmentDate: string;
+  amount: number;
   notes?: string | null;
 }
 
@@ -1615,6 +1713,41 @@ export interface PurchaseBudgetDto {
   stockValueAtCost: number;
   /** Dias de estoque; ausente sem custo vendido nos últimos 90 dias. */
   stockDays?: number | null;
+
+  // ---- carteira (29/11/2026). A conta é `WalletRules` no backend; `greenRoom`
+  // é o Capital de Giro e `redRoom`, o saldo calculado.
+  /** CG₀: quanto do saldo que abriu o mês é Capital de Giro. */
+  openingWorkingCapital: number;
+  /** L₀: quanto do saldo que abriu o mês é lucro retido. */
+  openingRetainedProfit: number;
+  /** A_G: aportes no Capital de Giro (inclui as compras pagas com aporte). */
+  contributionsToWorkingCapital: number;
+  /** A_C: aportes nos custos do mês. */
+  contributionsToCosts: number;
+  /** Parcela de A_G que são compras pagas com aporte de sócio. */
+  purchaseFundedContributions: number;
+  /** R: reinvestimentos do mês. */
+  reinvestments: number;
+  /** Custos variáveis lançados no mês. */
+  expenses: number;
+  /** Taxas de cartão das vendas do mês. */
+  cardFees: number;
+  /** X = custos variáveis lançados + taxas de cartão. */
+  variableCosts: number;
+  /** V − C. */
+  grossProfit: number;
+  /** Capital de Giro: o que ainda pode ir para compras; negativo quando passou da cota. */
+  workingCapital: number;
+  /** Compras acima da cota: o que saiu do lucro. */
+  overPurchase: number;
+  /** Custos do mês: fixos inteiros + variáveis. */
+  costs: number;
+  costsCovered: number;
+  costsUncovered: number;
+  /** Lucro disponível: zero enquanto não cobre recompras e custos. */
+  availableProfit: number;
+  /** O que o fechamento vai calcular se nada mais acontecer. */
+  calculatedBalance: number;
 }
 
 export interface AuthSession {

@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  CAPITAL_CONTRIBUTION_DESTINATION,
   createCapitalContribution,
+  enumCode,
   deleteCapitalContribution,
   getGetCapitalContributionsQueryKey,
   getGetPurchaseBudgetQueryKey,
@@ -28,7 +30,13 @@ const PARTNERS_LIMIT = 100;
 
 /** Formulário em branco: o aporte nasce com a data de hoje (componentes LOCAIS). */
 function emptyForm(): CapitalContributionForm {
-  return { contributionDate: toDateKey(new Date()), partnerId: "", amount: "", notes: "" };
+  return {
+    contributionDate: toDateKey(new Date()),
+    partnerId: "",
+    amount: "",
+    notes: "",
+    destination: String(CAPITAL_CONTRIBUTION_DESTINATION.WorkingCapital),
+  };
 }
 
 /** A faixa de um mês, sem deixar a falha dela derrubar a gravação do aporte. */
@@ -155,6 +163,10 @@ export function useCapitalContributions() {
       partnerId: String(contribution.partnerId),
       amount: String(contribution.amount),
       notes: contribution.notes ?? "",
+      destination: String(
+        enumCode(contribution.destination, CAPITAL_CONTRIBUTION_DESTINATION) ||
+          CAPITAL_CONTRIBUTION_DESTINATION.WorkingCapital,
+      ),
     });
     setModalOpen(true);
   }
@@ -194,6 +206,7 @@ export function useCapitalContributions() {
         contributionDate: form.contributionDate,
         amount,
         notes: form.notes.trim() || null,
+        destination: Number(form.destination) || CAPITAL_CONTRIBUTION_DESTINATION.WorkingCapital,
       },
     });
   }

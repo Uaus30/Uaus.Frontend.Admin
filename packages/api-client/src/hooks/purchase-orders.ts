@@ -94,6 +94,11 @@ export interface PurchaseDto {
    * não há; é a presença que acende o ícone da listagem.
    */
   receivingInstructions?: string | null;
+  /** De onde saiu o dinheiro (`PURCHASE_FUNDING_SOURCE`, pelo NOME). Ausente é o caixa. */
+  fundingSource?: EnumValue;
+  /** O sócio que pagou, com aporte. */
+  fundingPartnerId?: number | null;
+  fundingPartnerName?: string | null;
   /**
    * Dia em que a compra foi feita, `yyyy-MM-ddT00:00:00` sem fuso. NÃO é
    * `createdAt`: o pedido costuma ser lançado no sistema depois de fechado, e é
@@ -225,6 +230,14 @@ export interface SavePurchasePayload {
   purchaseLink: string | null;
   /** Instruções de recebimento, até 1000 caracteres. Nulo é "sem instrução". */
   receivingInstructions?: string | null;
+  /**
+   * De onde saiu o dinheiro (`PURCHASE_FUNDING_SOURCE`, carteira 29/11/2026).
+   * Ausente é o caixa. Com aporte, a compra paga conta também como aporte do
+   * sócio no Capital de Giro, e o Capital de Giro não muda.
+   */
+  fundingSource?: number;
+  /** Obrigatório com aporte. */
+  fundingPartnerId?: number | null;
   /** `yyyy-MM-ddT00:00:00`, sem fuso. Nulo é hoje. */
   purchaseDate: string | null;
   quantity: number;
