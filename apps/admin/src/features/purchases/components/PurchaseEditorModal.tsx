@@ -324,9 +324,13 @@ export function PurchaseEditorModal({
               obrigatórios: é com eles que o recebimento gera o produto pronto. */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase text-muted-foreground">
-                Departamento {!categoryLocked && <span className="text-red-500">*</span>}
-              </label>
+              {/* Mesma altura da linha da Categoria, que tem o "Atualizar listas":
+                  sem isso, os dois selects ficam desalinhados (29/11/2026). */}
+              <div className="flex h-7 items-center">
+                <label className="text-xs font-semibold uppercase text-muted-foreground">
+                  Departamento {!categoryLocked && <span className="text-red-500">*</span>}
+                </label>
+              </div>
               <Select
                 value={values.departmentId}
                 onValueChange={form.setDepartment}
@@ -345,7 +349,7 @@ export function PurchaseEditorModal({
               </Select>
             </div>
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex h-7 items-center justify-between gap-2">
                 <label className="text-xs font-semibold uppercase text-muted-foreground">
                   Categoria {!categoryLocked && <span className="text-red-500">*</span>}
                 </label>
