@@ -219,7 +219,7 @@ describe("PurchaseEditorModal — faixa de compras (23/11/2026)", () => {
 
   it("margem negativa e vermelho: as duas perguntas em fila, e a gravação sai uma vez só", async () => {
     renderModal();
-    // Dez unidades por R$ 2.000: custo de R$ 200, acima do teto de R$ 30.
+    // Dez unidades por R$ 2.000: custo de R$ 200, e a sugestão de produto novo para em R$ 30.
     fillRequired(10);
     setStatusAndTotal(PURCHASE_STATUS.InTransit, 2000);
 

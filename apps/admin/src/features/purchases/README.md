@@ -234,11 +234,16 @@ Diálogo: `components/CancelReceiptDialog.tsx`. A regra do servidor está em
 - **Margem em quatro faixas** — vermelho abaixo de 20%, laranja de 20% a 30%,
   amarelo-limão de 30% a 40%, verde a partir de 40% —, a mesma em toda tela
   (`marginBand` do `core` e `apps/admin/src/lib/margin-tone.ts`).
-- **Teto de R$ 30** no preço sugerido e no preço do recebimento: a sugestão pela
-  margem para no teto (`suggestedSalePrice`), e acima dele o formulário não grava
-  (o backend recusa do mesmo jeito). **Margem negativa é permitida**, mas pergunta
-  antes de gravar — na compra e no recebimento (onde o preço em branco é
-  conferido pelo preço atual do produto).
+- **Sem teto de preço desde 29/11/2026** (parede Uaus+; o teto de R$ 30 valeu de
+  22/10 a 29/11/2026). A sugestão de produto novo continua parando em R$ 30 — a
+  da linha Máximo 30 —, e o `PricingPreview` mostra ao lado a da Uaus+, com 40%
+  de margem cheia, para clicar. Na compra, preço acima de R$ 30 ganha aviso em
+  linha (é sugestão); no **recebimento**, onde o preço passa a valer, o confirmar
+  pergunta "É um produto da Uaus+?" — só o preço digitado: em branco mantém o
+  atual. A reposição de um produto da Uaus+ nasce com o preço atual dele, sem
+  baixar para R$ 30. **Margem negativa é permitida**, mas pergunta antes de
+  gravar — na compra e no recebimento (onde o preço em branco é conferido pelo
+  preço atual do produto), depois da pergunta de R$ 30.
 - **Reposição nasce com o preço ATUAL do produto** (`lib/purchase-pricing.ts`),
   e não com a margem sobre o custo: repor não é decidir preço de novo. Variações
   com preços diferentes nascem em BRANCO — em branco, o recebimento mantém o

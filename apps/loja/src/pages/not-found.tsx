@@ -14,7 +14,7 @@ export default function NotFoundPage() {
 
   return (
     <NotFoundScreen
-      description="O endereço que você tentou abrir não existe — mas a loja continua cheia de coisas por no máximo R$ 30,00."
+      description="O endereço que você tentou abrir não existe — mas a loja continua cheia de coisas boas por até R$ 30,00."
       action={
         <Link
           href="/"

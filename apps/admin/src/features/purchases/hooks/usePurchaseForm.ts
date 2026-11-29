@@ -1,13 +1,7 @@
 import { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@workspace/ui";
-import {
-  describeApiError,
-  exceedsMaxSalePrice,
-  isBelowCost,
-  resolveBarcodeInput,
-  toDateKey,
-} from "@workspace/core";
+import { describeApiError, isBelowCost, resolveBarcodeInput, toDateKey } from "@workspace/core";
 import {
   GRADE_TYPE,
   PURCHASE_STATUS,
@@ -327,9 +321,8 @@ export function validatePurchaseForm(
     return "A quantidade deve ser um inteiro maior que zero.";
   if (form.grossTotal < 0 || form.finalTotal < 0) return "Os valores não podem ser negativos.";
   if (form.suggestedPrice < 0) return "O preço sugerido de venda não pode ser negativo.";
-  // A loja é "tudo até R$ 30" (22/10/2026); o backend recusa do mesmo jeito.
-  if (exceedsMaxSalePrice(form.suggestedPrice))
-    return "O preço sugerido de venda não pode passar de R$ 30,00, o teto da loja.";
+  // Sem teto desde 29/11/2026 (parede Uaus+): acima de R$ 30 o formulário só
+  // avisa em linha — aqui o preço ainda é sugestão; quem pergunta é o recebimento.
   // O bruto primeiro: o final nasce igual a ele, e digitá-lo resolve os dois.
   if (purchaseCostIsRequired(form) && form.grossTotal <= 0)
     return "Informe o total bruto da compra: só compra pendente pode ficar sem ele.";
@@ -938,8 +931,8 @@ export function usePurchaseForm({ onSaved, suppliers, categories }: UsePurchaseF
 
   // O preço sugerido nasce PREENCHIDO e continua editável: na reposição, com o
   // preço ATUAL do produto (22/10/2026, pedido do dono); no produto novo, com o
-  // cálculo de margem (custo ÷ 0,6, para cima ao múltiplo de R$ 0,10) — e nunca
-  // acima do teto de R$ 30. Ver `defaultSuggestedPrice`. É ajuste durante o
+  // cálculo de margem (custo ÷ 0,6, para cima ao múltiplo de R$ 0,10), parando em
+  // R$ 30 (a sugestão da linha Máximo 30). Ver `defaultSuggestedPrice`. É ajuste durante o
   // RENDER, e não efeito: a condição se desfaz sozinha depois do ajuste, e num
   // efeito seria preciso guardar "já sugeri" só para não repor o número em cima
   // do que foi digitado.

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   handleSubmit: vi.fn(),
   validateProductForm: vi.fn(),
+  aboveCoreLineItems: vi.fn(),
   onRequestClose: vi.fn(),
   salesPaused: false,
 }));
@@ -51,10 +52,11 @@ vi.mock("@/features/inventory-count/components/ProductConferenceBanner", () => (
 }));
 
 // A validação tem teste próprio; aqui ela só precisa deixar o salvar seguir —
-// inclusive o teto de R$ 30 e a pergunta da margem negativa (22/10/2026).
+// inclusive a pergunta da margem negativa (22/10/2026). A de preço acima de
+// R$ 30 (29/11/2026) é controlada por teste.
 vi.mock("../../../lib/validateProductForm", () => ({
   validateProductForm: mocks.validateProductForm,
-  salePriceLimitProblem: () => null,
+  aboveCoreLineItems: mocks.aboveCoreLineItems,
   belowCostItems: () => [],
 }));
 // O "Último custo" do produto simples vem do servidor; aqui não há custo.
@@ -102,6 +104,7 @@ describe("ProductDetailScreen — cadastro da compra com o estoque congelado", (
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.validateProductForm.mockReturnValue({ errors: {}, firstErrorElementId: null });
+    mocks.aboveCoreLineItems.mockReturnValue({ itens: [], maiorPreco: null });
     mocks.handleSubmit.mockResolvedValue(true);
   });
 
@@ -141,7 +144,34 @@ describe("ProductDetailScreen — o que cada botão faz", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.validateProductForm.mockReturnValue({ errors: {}, firstErrorElementId: null });
+    mocks.aboveCoreLineItems.mockReturnValue({ itens: [], maiorPreco: null });
     mocks.handleSubmit.mockResolvedValue(true);
+  });
+
+  it("preço acima de R$ 30 pergunta se é Uaus+ e só grava com o sim (sem teto desde 29/11/2026)", async () => {
+    mocks.aboveCoreLineItems.mockReturnValue({ itens: ["CANECA"], maiorPreco: 189.9 });
+    renderScreen();
+
+    fireEvent.click(screen.getAllByRole("button", { name: /salvar/i })[0]);
+
+    expect(await screen.findByText("Preço acima de R$ 30")).toBeTruthy();
+    expect(screen.getByText(/R\$\s*189,90 passa de R\$\s*30,00/)).toBeTruthy();
+    expect(mocks.handleSubmit).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sim, é Uaus+" }));
+
+    await waitFor(() => expect(mocks.handleSubmit).toHaveBeenCalledTimes(1));
+  });
+
+  it("acima de R$ 30, Revisar o preço não grava", async () => {
+    mocks.aboveCoreLineItems.mockReturnValue({ itens: ["CANECA"], maiorPreco: 299 });
+    renderScreen();
+
+    fireEvent.click(screen.getAllByRole("button", { name: /salvar/i })[0]);
+    fireEvent.click(await screen.findByRole("button", { name: "Revisar o preço" }));
+
+    await waitFor(() => expect(screen.queryByText("Preço acima de R$ 30")).toBeNull());
+    expect(mocks.handleSubmit).not.toHaveBeenCalled();
   });
 
   it("Salvar grava e CONTINUA na tela (decisão do dono, 23/09/2026)", async () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  MAX_SALE_PRICE,
-  exceedsMaxSalePrice,
+  CORE_LINE_PRICE,
+  isAboveCoreLinePrice,
   isBelowCost,
   marginBand,
   marginPercent,
@@ -117,19 +117,22 @@ describe("marginBand", () => {
   });
 });
 
-describe("teto do preço de venda", () => {
-  it("a sugestão pela margem para no teto da loja", () => {
+describe("linha Máximo 30 (sem teto desde 29/11/2026)", () => {
+  it("a sugestão da linha Máximo 30 para em R$ 30; a cheia, da Uaus+, não", () => {
     // Custo 20 pede 33,40 para 40% de margem; a loja não vende acima de 30.
     expect(suggestedPrice(20)).toBe(33.4);
-    expect(suggestedSalePrice(20)).toBe(MAX_SALE_PRICE);
+    expect(suggestedSalePrice(20)).toBe(CORE_LINE_PRICE);
+    expect(suggestedPrice(20)).toBe(33.4);
+    expect(suggestedPrice(110)).toBe(183.4);
     expect(suggestedSalePrice(8.9)).toBe(14.9);
     expect(suggestedSalePrice(0)).toBeNull();
   });
 
-  it("só passa do teto o que é maior que 30", () => {
-    expect(exceedsMaxSalePrice(30)).toBe(false);
-    expect(exceedsMaxSalePrice(30.01)).toBe(true);
-    expect(exceedsMaxSalePrice(0)).toBe(false);
+  it("só é preço de Uaus+ o que passa de 30", () => {
+    expect(isAboveCoreLinePrice(30)).toBe(false);
+    expect(isAboveCoreLinePrice(30.01)).toBe(true);
+    expect(isAboveCoreLinePrice(189.9)).toBe(true);
+    expect(isAboveCoreLinePrice(0)).toBe(false);
   });
 });
 

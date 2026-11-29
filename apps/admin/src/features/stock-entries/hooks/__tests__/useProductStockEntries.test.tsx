@@ -189,14 +189,14 @@ describe("useProductStockEntries", () => {
       result.current.updateForm("entryDate", "2026-08-16");
       result.current.updateForm("quantity", 12);
       result.current.updateForm("unitCost", 18.4);
-      result.current.updateForm("price", 39.9);
+      result.current.updateForm("price", 29.9);
     });
     submit(result);
 
     expect(lastPayload()).toMatchObject({
       supplierId: 10,
       entryDate: "2026-08-16T00:00:00",
-      items: [{ productId: 201, quantity: 12, unitCost: 18.4, price: 39.9 }],
+      items: [{ productId: 201, quantity: 12, unitCost: 18.4, price: 29.9 }],
     });
     expect(lastPayload().entryDate).not.toContain("Z");
   });
@@ -209,7 +209,7 @@ describe("useProductStockEntries", () => {
     act(() => {
       result.current.updateForm("supplierId", "10");
       result.current.updateForm("quantity", 2);
-      result.current.updateForm("price", 39.9);
+      result.current.updateForm("price", 29.9);
     });
     submit(result);
     const primeira = lastPayload().clientReference;
@@ -222,11 +222,47 @@ describe("useProductStockEntries", () => {
     act(() => result.current.openNewEntry());
     act(() => {
       result.current.updateForm("supplierId", "10");
-      result.current.updateForm("price", 39.9);
+      result.current.updateForm("price", 29.9);
     });
     submit(result);
 
     expect(lastPayload().clientReference).not.toBe(primeira);
+  });
+
+  it("preço acima de R$ 30, diferente do atual, pergunta se é Uaus+ antes de gravar (29/11/2026)", async () => {
+    // O preço da entrada passa a valer no cadastro: 29,90 digitado como 299,00 ia
+    // direto para o PDV e o site depois que o teto saiu da API.
+    const { result } = renderHook(() => useProductStockEntries(201), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.product?.price).toBe(39.9));
+
+    act(() => {
+      result.current.updateForm("supplierId", "10");
+      result.current.updateForm("quantity", 2);
+      result.current.updateForm("price", 299);
+    });
+    submit(result);
+
+    expect(result.current.aboveCoreLineOpen).toBe(true);
+    expect(mocks.receiveEntry).not.toHaveBeenCalled();
+
+    act(() => result.current.confirmAboveCoreLine());
+    expect(lastPayload().items[0].price).toBe(299);
+    expect(result.current.aboveCoreLineOpen).toBe(false);
+  });
+
+  it("repor pelo preço que o produto já tem não pergunta, mesmo acima de R$ 30", async () => {
+    const { result } = renderHook(() => useProductStockEntries(201), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.product?.price).toBe(39.9));
+
+    act(() => {
+      result.current.updateForm("supplierId", "10");
+      result.current.updateForm("quantity", 2);
+      result.current.updateForm("price", 39.9);
+    });
+    submit(result);
+
+    expect(result.current.aboveCoreLineOpen).toBe(false);
+    expect(lastPayload().items[0].price).toBe(39.9);
   });
 
   it("recusa o envio sem fornecedor e com quantidade zerada", () => {

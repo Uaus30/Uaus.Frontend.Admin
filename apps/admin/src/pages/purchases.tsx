@@ -110,6 +110,9 @@ export default function Purchases() {
         onEditPurchase={purchases.editReceiving}
         isSaving={purchases.isReceiving}
         stockFrozen={purchases.stockFrozen}
+        aboveCoreLineOpen={purchases.aboveCoreLineOpen}
+        onConfirmAboveCoreLine={purchases.confirmReceiveAboveCoreLine}
+        onCancelAboveCoreLine={purchases.cancelReceiveAboveCoreLine}
         belowCostOpen={purchases.belowCostOpen}
         onConfirmBelowCost={purchases.confirmReceiveBelowCost}
         onCancelBelowCost={purchases.cancelReceiveBelowCost}

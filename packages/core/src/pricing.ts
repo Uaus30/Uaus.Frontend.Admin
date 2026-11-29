@@ -60,35 +60,44 @@ export function marginBand(margin: number | null): MarginBand | null {
 }
 
 /**
- * O teto do preço de venda da loja, em reais (22/10/2026): a Uaus é "tudo até
- * R$ 30". O backend recusa acima disso (`SalePriceLimit`); aqui ele limita a
- * SUGESTÃO de preço e avisa antes do salvar.
+ * O preço da linha Máximo 30, em reais.
+ *
+ * De 22/10 a 29/11/2026 foi TETO: o backend recusava acima dele. Desde 29/11/2026
+ * (pedido do dono: a parede Uaus+ vende peças de até ~R$ 200) não há teto. Ele
+ * ficou como régua: acima dele a tela pergunta se o produto é da Uaus+ — trava
+ * contra erro de digitação (29,90 virando 299,00), não contra o preço — e a
+ * sugestão da linha Máximo 30 para nele.
  */
-export const MAX_SALE_PRICE = 30;
+export const CORE_LINE_PRICE = 30;
 
 /**
- * O preço sugerido pela margem alvo, sem passar do teto da loja.
+ * O preço sugerido para a linha Máximo 30: a margem alvo, sem passar de
+ * {@link CORE_LINE_PRICE}.
  *
- * Custo de R$ 20 pede R$ 33,40 para 40% de margem — e a loja não vende acima de
- * R$ 30. A sugestão para no teto, e a margem que sobra aparece na cor dela.
+ * Custo de R$ 20 pede R$ 33,40 para 40% de margem. Na linha Máximo 30 a sugestão
+ * para em R$ 30, e a margem que sobra aparece na cor dela; a sugestão cheia, para
+ * a Uaus+, é {@link suggestedPrice}. A tela mostra as duas quando diferem.
  *
- * @returns O preço sugerido limitado a {@link MAX_SALE_PRICE}, ou `null` sem custo.
+ * @returns O preço sugerido limitado a {@link CORE_LINE_PRICE}, ou `null` sem custo.
  */
 export function suggestedSalePrice(cost: number): number | null {
   const sugerido = suggestedPrice(cost);
-  return sugerido === null ? null : Math.min(sugerido, MAX_SALE_PRICE);
+  return sugerido === null ? null : Math.min(sugerido, CORE_LINE_PRICE);
 }
 
-/** O preço passa do teto da loja? Zero (em branco) não passa. */
-export function exceedsMaxSalePrice(price: number): boolean {
-  return Number.isFinite(price) && price > MAX_SALE_PRICE;
+/**
+ * O preço passa da linha Máximo 30 — ou seja, é preço de Uaus+? Zero (em branco)
+ * não passa. A tela pergunta antes de gravar; a API aceita.
+ */
+export function isAboveCoreLinePrice(price: number): boolean {
+  return Number.isFinite(price) && price > CORE_LINE_PRICE;
 }
 
 /**
  * O preço fica ABAIXO do custo — margem negativa?
  *
- * A loja permite (o custo pode passar do teto de R$ 30, e o desconto do
- * fornecedor nem sempre traz para baixo dele), mas a tela pede confirmação antes
+ * A loja permite (o custo pode passar do preço que se quer cobrar, e o desconto
+ * do fornecedor nem sempre traz para baixo dele), mas a tela pede confirmação antes
  * de gravar: é o tipo de número que só se digita por engano ou de propósito, e a
  * pergunta separa os dois. Preço em branco (zero) ou custo desconhecido não
  * contam — sem os dois não há margem.

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Loader2, Plus } from "lucide-react";
 import { usePageTitle } from "@/hooks/use-page-title";
-import { Button } from "@workspace/ui";
+import { Button, ConfirmDialog } from "@workspace/ui";
+import { aboveCoreLineQuestion } from "@/lib/uaus-plus";
 import { useProductTable } from "@/features/products/hooks/useProductTable";
 import { useProductEditor } from "@/features/products/hooks/useProductEditor";
 import { useProductDetailFromUrl } from "@/features/products/hooks/useProductDetailFromUrl";
@@ -208,6 +209,16 @@ export default function Products() {
           }
         />
       </div>
+
+      {/* Preço da célula acima de R$ 30: "É Uaus+?" (29/11/2026). "Revisar" desiste,
+          e a célula volta a mostrar o preço gravado. */}
+      <ConfirmDialog
+        open={table.pendingAboveCoreLine !== null}
+        onOpenChange={(aberto) => !aberto && table.cancelAboveCoreLinePrice()}
+        {...aboveCoreLineQuestion(table.pendingAboveCoreLine?.newPrice ?? null)}
+        details={table.pendingAboveCoreLine?.product.name}
+        onConfirm={table.confirmAboveCoreLinePrice}
+      />
 
       <ProductListStockCount state={stockCount} />
       <SpotlightDialog state={spotlight} />

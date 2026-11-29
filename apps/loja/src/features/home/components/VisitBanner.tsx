@@ -54,7 +54,7 @@ function Divider() {
  *
  * O cartão responde a duas perguntas, e só: **onde fica** e **está aberto?**.
  * A terceira linha, "Preço máximo — R$ 30,00 em tudo", saiu em 30/08/2026: o
- * parágrafo ao lado já diz "nenhum deles passa de R$ 30,00", o nome da loja é
+ * parágrafo ao lado já fala do preço ("quase todos por até R$ 30,00"), o nome da loja é
  * "Máximo 30" e o cartão do meio da home repete a regra em caixa alta. Dizer de
  * novo aqui não informava nada e ainda empurrava o horário — que é o dado
  * realmente consultado antes de sair de casa — para o meio de uma lista de três.
@@ -81,7 +81,7 @@ export function VisitBanner() {
           <div className="max-w-xl text-center md:text-left">
             <h2 className="text-3xl font-bold md:text-4xl">Venha conhecer a loja!</h2>
             <p className="mt-4 text-lg text-white/90">
-              Milhares de produtos esperando por você — e nenhum deles passa de R$ 30,00.
+              Milhares de produtos esperando por você, quase todos por até R$ 30,00.
             </p>
           </div>
 

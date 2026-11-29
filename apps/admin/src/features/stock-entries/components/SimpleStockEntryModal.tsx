@@ -2,12 +2,14 @@ import React from "react";
 import { Package, Receipt } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@workspace/ui";
 import { DatePicker, formatDateInput, guardCalendarDismiss, parseDateInput } from "@workspace/ui";
-import { Button } from "@workspace/ui";
+import { Button, ConfirmDialog } from "@workspace/ui";
 import { Input } from "@workspace/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import { Textarea } from "@workspace/ui";
 import type { SupplierDto } from "@workspace/api-client-react";
+import { isAboveCoreLinePrice } from "@workspace/core";
 import { CurrencyInput } from "@/features/products/components/CurrencyInput";
+import { ABOVE_CORE_LINE_NOTICE, aboveCoreLineQuestion } from "@/lib/uaus-plus";
 import type { SimpleEntryForm } from "../hooks/useProductStockEntries";
 import { PricingPreview } from "./PricingPreview";
 
@@ -25,6 +27,10 @@ type SimpleStockEntryModalProps = {
   onChange: <K extends keyof SimpleEntryForm>(field: K, value: SimpleEntryForm[K]) => void;
   isSaving: boolean;
   onSubmit: (e: React.FormEvent) => void;
+  /** O preço passou de R$ 30: a pergunta "É Uaus+?" está aberta (29/11/2026). */
+  aboveCoreLineOpen?: boolean;
+  onConfirmAboveCoreLine?: () => void;
+  onCancelAboveCoreLine?: () => void;
 };
 
 /**
@@ -48,6 +54,9 @@ export function SimpleStockEntryModal({
   onChange,
   isSaving,
   onSubmit,
+  aboveCoreLineOpen = false,
+  onConfirmAboveCoreLine,
+  onCancelAboveCoreLine,
 }: SimpleStockEntryModalProps) {
   const vendeAbaixoDoCusto = form.price > 0 && form.unitCost > 0 && form.price < form.unitCost;
   return (
@@ -201,6 +210,12 @@ export function SimpleStockEntryModal({
                   Preço abaixo do custo unitário — a margem será negativa.
                 </p>
               )}
+              {/* Sem teto desde 29/11/2026: acima de R$ 30 é preço de Uaus+. */}
+              {isAboveCoreLinePrice(form.price) && (
+                <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                  {ABOVE_CORE_LINE_NOTICE}
+                </p>
+              )}
             </div>
           </div>
 
@@ -238,6 +253,15 @@ export function SimpleStockEntryModal({
             </div>
           </div>
         </form>
+
+        {/* O preço da entrada passa a valer no cadastro: acima de R$ 30, a mesma
+            pergunta do cadastro e do recebimento (29/11/2026). */}
+        <ConfirmDialog
+          open={aboveCoreLineOpen}
+          onOpenChange={(aberto) => !aberto && onCancelAboveCoreLine?.()}
+          {...aboveCoreLineQuestion(form.price)}
+          onConfirm={() => onConfirmAboveCoreLine?.()}
+        />
       </DialogContent>
     </Dialog>
   );

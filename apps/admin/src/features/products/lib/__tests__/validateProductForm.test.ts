@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GRADE_TYPE } from "@workspace/api-client-react";
-import { belowCostItems, salePriceLimitProblem, validateProductForm } from "../validateProductForm";
+import { aboveCoreLineItems, belowCostItems, validateProductForm } from "../validateProductForm";
 import type { ProductEditorForm, ProductGroupForm, VariationDraft } from "../../types";
 
 function grupo(overrides: Partial<ProductGroupForm> = {}): ProductGroupForm {
@@ -161,29 +161,29 @@ describe("marca em branco (22/10/2026)", () => {
   });
 });
 
-describe("salePriceLimitProblem — teto de R$ 30", () => {
-  it("aponta o preço do produto simples acima do teto", () => {
-    const problema = salePriceLimitProblem({
-      form: grupo(),
-      productEditor: produto({ price: 30.01 }),
-      variationDrafts: [],
-    });
-
-    expect(problema?.errors).toEqual({ price: true });
-    expect(problema?.message).toMatch(/teto da loja/);
+describe("aboveCoreLineItems — acima de R$ 30 pergunta se é Uaus+ (sem teto desde 29/11/2026)", () => {
+  it("lista o produto simples acima de R$ 30, com o preço para o texto", () => {
+    expect(
+      aboveCoreLineItems({ form: grupo(), productEditor: produto({ price: 189.9 }), variationDrafts: [] }),
+    ).toEqual({ itens: ["COPO TÉRMICO"], maiorPreco: 189.9 });
   });
 
-  it("aponta só as variações acima do teto, e o teto exato passa", () => {
-    const problema = salePriceLimitProblem({
+  it("lista só as variações acima de R$ 30, com o maior preço; R$ 30 exato não pergunta", () => {
+    const resultado = aboveCoreLineItems({
       form: grupo({ hasVariations: true }),
       productEditor: produto(),
-      variationDrafts: [variacao({ key: "a", price: 30 }), variacao({ key: "b", price: 35 })],
+      variationDrafts: [
+        variacao({ key: "a", price: 30 }),
+        variacao({ key: "b", price: 35, values: [{ gradeType: GRADE_TYPE.Color, value: "AZUL" }] }),
+        variacao({ key: "c", price: 59.9, values: [{ gradeType: GRADE_TYPE.Color, value: "ROSA" }] }),
+      ],
     });
 
-    expect(problema?.errors).toEqual({ "price-b": true });
+    expect(resultado.itens).toEqual(["COPO TÉRMICO [AZUL]", "COPO TÉRMICO [ROSA]"]);
+    expect(resultado.maiorPreco).toBe(59.9);
     expect(
-      salePriceLimitProblem({ form: grupo(), productEditor: produto({ price: 30 }), variationDrafts: [] }),
-    ).toBeNull();
+      aboveCoreLineItems({ form: grupo(), productEditor: produto({ price: 30 }), variationDrafts: [] }).itens,
+    ).toEqual([]);
   });
 });
 

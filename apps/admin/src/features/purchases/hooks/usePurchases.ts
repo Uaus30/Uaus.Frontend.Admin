@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useDebounce, useToast } from "@workspace/ui";
-import { describeApiError, exceedsMaxSalePrice, isBelowCost } from "@workspace/core";
+import { describeApiError, isAboveCoreLinePrice, isBelowCost } from "@workspace/core";
 import {
   PURCHASE_STATUS,
   deletePurchase,
@@ -305,6 +305,8 @@ export function usePurchases() {
   const [receiveForm, setReceiveForm] = useState<ReceiveForm>(emptyReceiveForm);
   /** O preço do recebimento fica abaixo do custo: a confirmação está aberta. */
   const [belowCostOpen, setBelowCostOpen] = useState(false);
+  /** O preço do recebimento passa de R$ 30: a pergunta "é Uaus+?" está aberta. */
+  const [aboveCoreLineOpen, setAboveCoreLineOpen] = useState(false);
 
   const receiveMutation = useMutation({
     mutationFn: ({ id, payload }: { id: number; payload: ReceiveForm }) =>
@@ -480,26 +482,39 @@ export function usePurchases() {
   /**
    * Confirma o recebimento.
    *
-   * Preço abaixo do custo — margem negativa — é permitido (22/10/2026: o custo
-   * pode passar do teto de R$ 30), mas pergunta antes: é o número que só se digita
-   * por engano ou de propósito. Em branco vale o preço atual do produto, que
-   * também é conferido.
+   * Duas perguntas, nesta ordem, cada uma só uma vez:
+   * - preço acima de R$ 30 (29/11/2026, fim do teto): "é um produto da Uaus+?" —
+   *   trava contra erro de digitação, não contra o preço;
+   * - preço abaixo do custo (margem negativa, 22/10/2026): permitido, mas é o
+   *   número que só se digita por engano ou de propósito. Em branco vale o preço
+   *   atual do produto, que também é conferido.
    */
-  function confirmReceive(aceitaPrejuizo = false) {
+  function confirmReceive(aceite: { acimaDe30?: boolean; prejuizo?: boolean } = {}) {
     if (!receiving) return;
     if (!receiveForm.entryDate) {
       toast({ title: "Informe a data da entrada", variant: "warning" });
       return;
     }
-    const problema = exceedsMaxSalePrice(receiveForm.price)
-      ? "O preço de venda não pode passar de R$ 30,00, o teto da loja."
-      : receiveBarcodeProblem(receiveForm.items, receiveForm.barcodeChanges);
+    const problema = receiveBarcodeProblem(receiveForm.items, receiveForm.barcodeChanges);
     if (problema) {
       toast({ title: "Atenção", description: problema, variant: "warning" });
       return;
     }
+    // Só o preço NOVO pergunta: em branco ou igual ao atual mantém o preço que
+    // já era do cadastro — repor um produto da Uaus+ não pergunta de novo (o
+    // formulário nasce com o preço atual, e a pergunta repetida ensinaria a
+    // clicar "Sim" sem ler).
+    if (
+      !aceite.acimaDe30 &&
+      isAboveCoreLinePrice(receiveForm.price) &&
+      receiveForm.price !== receiving.productPrice
+    ) {
+      setAboveCoreLineOpen(true);
+      return;
+    }
+    setAboveCoreLineOpen(false);
     const preco = receiveForm.price > 0 ? receiveForm.price : (receiving.productPrice ?? 0);
-    if (!aceitaPrejuizo && isBelowCost(receiveUnitCost(receiving, receiveForm.items), preco)) {
+    if (!aceite.prejuizo && isBelowCost(receiveUnitCost(receiving, receiveForm.items), preco)) {
       setBelowCostOpen(true);
       return;
     }
@@ -545,11 +560,18 @@ export function usePurchases() {
     cancelReceive: () => setReceiving(null),
     editReceiving,
     confirmReceive: () => confirmReceive(),
+    /** A pergunta "é Uaus+?" do preço acima de R$ 30 no recebimento. */
+    aboveCoreLineOpen,
+    // Só com a pergunta de pé — ver `usePurchaseForm.confirmBelowCost`.
+    confirmReceiveAboveCoreLine: () => {
+      if (aboveCoreLineOpen) confirmReceive({ acimaDe30: true });
+    },
+    cancelReceiveAboveCoreLine: () => setAboveCoreLineOpen(false),
     /** A pergunta da margem negativa no recebimento. */
     belowCostOpen,
-    // Só com a pergunta de pé — ver `usePurchaseForm.confirmBelowCost`.
+    // A pergunta do prejuízo vem depois da de R$ 30: chegar nela é ter passado pela outra.
     confirmReceiveBelowCost: () => {
-      if (belowCostOpen) confirmReceive(true);
+      if (belowCostOpen) confirmReceive({ acimaDe30: true, prejuizo: true });
     },
     cancelReceiveBelowCost: () => setBelowCostOpen(false),
     isReceiving: receiveMutation.isPending,

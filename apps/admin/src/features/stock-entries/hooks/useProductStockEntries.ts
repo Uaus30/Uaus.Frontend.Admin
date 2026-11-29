@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { useToast } from "@workspace/ui";
-import { describeApiError, formatCurrency, formatShortDate } from "@workspace/core";
+import { describeApiError, formatCurrency, formatShortDate, isAboveCoreLinePrice } from "@workspace/core";
 import {
   getGetPurchaseEntriesQueryKey,
   type ProductDto,
@@ -260,7 +260,18 @@ export function useProductStockEntries(
    */
   function handleSaveEntry(e: React.FormEvent) {
     e.preventDefault();
+    saveEntry();
+  }
 
+  /**
+   * Preço da entrada acima de R$ 30, diferente do atual: o preço da entrada passa
+   * a valer no cadastro, então a pergunta "É Uaus+?" é a mesma do cadastro e do
+   * recebimento (29/11/2026, fim do teto). Repor um produto da Uaus+ pelo preço
+   * que ele já tem não pergunta.
+   */
+  const [aboveCoreLineOpen, setAboveCoreLineOpen] = useState(false);
+
+  function saveEntry(aceitaAcimaDe30 = false) {
     if (productId === null) return;
 
     if (!form.supplierId) {
@@ -289,6 +300,12 @@ export function useProductStockEntries(
       });
       return;
     }
+
+    if (!aceitaAcimaDe30 && isAboveCoreLinePrice(form.price) && form.price !== product?.price) {
+      setAboveCoreLineOpen(true);
+      return;
+    }
+    setAboveCoreLineOpen(false);
 
     receiveEntry({
       data: {
@@ -333,6 +350,12 @@ export function useProductStockEntries(
     updateForm,
     isSavingEntry,
     handleSaveEntry,
+    aboveCoreLineOpen,
+    // Só com a pergunta de pé: o diálogo que fecha ainda aceita clique na saída.
+    confirmAboveCoreLine: () => {
+      if (aboveCoreLineOpen) saveEntry(true);
+    },
+    cancelAboveCoreLine: () => setAboveCoreLineOpen(false),
     formatCurrency,
     formatShortDate,
   };

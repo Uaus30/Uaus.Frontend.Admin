@@ -13,9 +13,9 @@ import { round2 } from "./money";
  *
  * Aqui mora só a comparação do gasto com as linhas, que a tela precisa refazer
  * para uma compra que ainda não foi gravada ("esta compra leva novembro para o
- * amarelo"). É o mesmo par backend/core do `SalePriceLimit` com o
- * `MAX_SALE_PRICE`: o domínio do backend (`PurchaseBudgetRules.Classify`) e esta
- * função têm que dar a mesma faixa para os mesmos números.
+ * amarelo"). É um par backend/core: o domínio do backend
+ * (`PurchaseBudgetRules.Classify`) e esta função têm que dar a mesma faixa para
+ * os mesmos números.
  */
 export type PurchaseBand = "green" | "yellow" | "red";
 

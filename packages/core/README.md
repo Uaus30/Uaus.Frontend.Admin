@@ -110,8 +110,8 @@ ApiError` — é o que mantém o helper independente do cliente HTTP e testável
     nos demais — nessa ordem, porque no começo do mês a linha vermelha fica
     negativa e comprar dentro do custo vendido não pode dar vermelho. Bordas
     inclusivas e comparação em centavos (`round2`). É o par do domínio do
-    backend (`PurchaseBudgetRules.Classify`), como `MAX_SALE_PRICE` é o do
-    `SalePriceLimit`: a tela de Compras e o Painel simulam a compra com ela.
+    backend (`PurchaseBudgetRules.Classify`): a tela de Compras e o Painel
+    simulam a compra com ela.
 
 11. **Mês é `yyyy-MM` lido pelos dígitos** (`month.ts`, 23/11/2026). A chave
     sai dos componentes LOCAIS (`toMonthKey`), nunca de `toISOString()`, e a

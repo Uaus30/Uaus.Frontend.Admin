@@ -239,6 +239,42 @@ describe("useProductTable Hook", () => {
     );
   });
 
+  it("preço da célula acima de R$ 30 pergunta se é Uaus+ e só grava com o sim (29/11/2026)", async () => {
+    // Sem a pergunta, 29,90 digitado como 299,0 ia direto para o PDV e o site:
+    // a API deixou de recusar acima de R$ 30.
+    const { result } = renderHook(() => useProductTable(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.enrichedProducts).toHaveLength(1));
+
+    await act(async () => {
+      await result.current.updateProductPrice(result.current.enrichedProducts[0], 299);
+    });
+
+    expect(upsertProduct).not.toHaveBeenCalled();
+    expect(result.current.pendingAboveCoreLine?.newPrice).toBe(299);
+
+    await act(async () => {
+      await result.current.confirmAboveCoreLinePrice();
+    });
+
+    expect(upsertProduct).toHaveBeenCalledWith(expect.objectContaining({ id: 10, price: 299 }));
+    expect(result.current.pendingAboveCoreLine).toBeNull();
+  });
+
+  it("acima de R$ 30, Revisar o preço não grava", async () => {
+    const { result } = renderHook(() => useProductTable(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.enrichedProducts).toHaveLength(1));
+
+    await act(async () => {
+      await result.current.updateProductPrice(result.current.enrichedProducts[0], 299);
+    });
+    act(() => result.current.cancelAboveCoreLinePrice());
+    await act(async () => {
+      await result.current.confirmAboveCoreLinePrice();
+    });
+
+    expect(upsertProduct).not.toHaveBeenCalled();
+  });
+
   it("invalida o prefixo do recurso na edição inline de preço", async () => {
     // Regressão: a linha lê preço e estoque de UMA query (`["products","table"]`).
     // Invalidar as chaves antigas da cascata compilaria, rodaria sem erro e

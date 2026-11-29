@@ -592,17 +592,43 @@ describe("usePurchases — código de barras mudou e margem negativa no recebime
     expect(result.current.belowCostOpen).toBe(true);
   });
 
-  it("preço acima do teto da loja não vai à rede", () => {
+  it("preço acima de R$ 30 pergunta se é Uaus+ e só lança com o sim (sem teto desde 29/11/2026)", async () => {
     const { result } = renderHook(() => usePurchases(), { wrapper: createWrapper() });
 
     act(() => result.current.startReceive(comItem()));
-    act(() => result.current.updateReceiveForm("price", 31));
+    act(() => result.current.updateReceiveForm("price", 189.9));
     act(() => result.current.confirmReceive());
 
+    expect(result.current.aboveCoreLineOpen).toBe(true);
     expect(mocks.receivePurchase).not.toHaveBeenCalled();
-    expect(mocks.toast).toHaveBeenCalledWith(
-      expect.objectContaining({ description: expect.stringMatching(/teto da loja/) }),
+
+    act(() => result.current.confirmReceiveAboveCoreLine());
+    await waitFor(() =>
+      expect(mocks.receivePurchase).toHaveBeenCalledWith(7, expect.objectContaining({ price: 189.9 })),
     );
+    expect(result.current.aboveCoreLineOpen).toBe(false);
+  });
+
+  it("repor um produto da Uaus+ pelo preço que ele já tem não pergunta de novo", () => {
+    const { result } = renderHook(() => usePurchases(), { wrapper: createWrapper() });
+
+    act(() => result.current.startReceive({ ...(comItem() as object), productPrice: 189.9 } as never));
+    act(() => result.current.updateReceiveForm("price", 189.9));
+    act(() => result.current.confirmReceive());
+
+    expect(result.current.aboveCoreLineOpen).toBe(false);
+  });
+
+  it("acima de R$ 30, a pergunta fechada não lança no clique atrasado", () => {
+    const { result } = renderHook(() => usePurchases(), { wrapper: createWrapper() });
+
+    act(() => result.current.startReceive(comItem()));
+    act(() => result.current.updateReceiveForm("price", 189.9));
+    act(() => result.current.confirmReceive());
+    act(() => result.current.cancelReceiveAboveCoreLine());
+    act(() => result.current.confirmReceiveAboveCoreLine());
+
+    expect(mocks.receivePurchase).not.toHaveBeenCalled();
   });
 });
 

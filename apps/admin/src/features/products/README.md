@@ -1014,12 +1014,17 @@ estoque mínimo vai para a variação nova, que é a que se repõe dali em diant
   `features/purchases/README.md`), onde as unidades que chegaram vão para a
   variação do código novo.
 
-### Teto de R$ 30 e margem negativa (22/10/2026)
+### Preço acima de R$ 30 (Uaus+) e margem negativa
 
-A loja é "tudo até R$ 30": o salvar recusa preço acima disso
-(`salePriceLimitProblem`, pintando o campo) e a API também (`SalePriceLimit`).
-Preço ABAIXO do custo — margem negativa — é permitido, porque o custo pode
-passar do teto, mas o salvar pergunta antes (`belowCostItems` e o
-`ConfirmDialog` do `ProductDetailScreen`); vindo do Avançar, confirmado, segue de
-aba. O cadastro vindo de uma compra também mostra as **instruções de
+De 22/10 a 29/11/2026 a loja teve teto de R$ 30: o salvar e a API recusavam
+acima disso. Em 29/11/2026 o dono tirou o teto para a parede **Uaus+** (peças de
+até ~R$ 200). Agora o salvar só **pergunta** "É um produto da Uaus+?" quando um
+preço passa de R$ 30 (`aboveCoreLineItems`, listando o produto ou as variações
+acima) — é trava contra erro de digitação (29,90 virando 299,00), não contra o
+preço. O texto lembra de marcar a etiqueta pública "Uaus+", que põe a fita no
+site (`apps/admin/src/lib/uaus-plus.ts`). A API aceita.
+
+Preço ABAIXO do custo — margem negativa — é permitido, mas o salvar pergunta
+antes (`belowCostItems`). As duas perguntas vêm nesta ordem, cada uma uma vez só;
+vindo do Avançar, confirmado, segue de aba. O cadastro vindo de uma compra também mostra as **instruções de
 recebimento** dela, em âmbar, no alto da tela.

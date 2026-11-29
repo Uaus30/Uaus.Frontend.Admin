@@ -6,7 +6,7 @@ import type { CategoryDto, PurchaseDto, SupplierDto } from "@workspace/api-clien
 
 /**
  * O preço sugerido da compra e as instruções de recebimento (22/10/2026):
- * reposição nasce com o preço ATUAL do produto, nada passa do teto de R$ 30,
+ * reposição nasce com o preço ATUAL do produto, a sugestão de produto novo para em R$ 30 (linha Máximo 30),
  * margem negativa pergunta antes de gravar, e o recado para quem recebe vai no
  * corpo da compra.
  */
@@ -182,26 +182,26 @@ describe("reposição com o preço não mexido vai em branco (revisão de 22/10/
   });
 });
 
-describe("teto de R$ 30 (22/10/2026)", () => {
-  it("a sugestão pela margem para no teto", async () => {
+describe("sem teto desde 29/11/2026 (parede Uaus+)", () => {
+  it("a sugestão de produto novo para em R$ 30, a da linha Máximo 30", async () => {
     const { result } = renderForm();
 
     produtoNovo(result, 1, 20);
 
-    // Custo 20 pede 33,40 para 40% de margem; a loja não vende acima de 30.
+    // Custo 20 pede 33,40 para 40% de margem; a sugestão que nasce no campo é a
+    // da linha Máximo 30. A da Uaus+ aparece ao lado, para clicar.
     await waitFor(() => expect(result.current.form.suggestedPrice).toBe(30));
   });
 
-  it("preço digitado acima do teto não vai à rede", async () => {
+  it("preço digitado acima de R$ 30 grava: na compra ele é sugestão, e a tela só avisa", async () => {
     const { result } = renderForm();
-    produtoNovo(result, 1, 10);
-    act(() => result.current.update("suggestedPrice", 31));
+    produtoNovo(result, 1, 110);
+    act(() => result.current.update("suggestedPrice", 189.9));
 
     await act(async () => result.current.submit());
 
-    expect(mocks.createPurchase).not.toHaveBeenCalled();
-    expect(mocks.toast).toHaveBeenCalledWith(
-      expect.objectContaining({ description: expect.stringMatching(/teto da loja/) }),
+    await waitFor(() =>
+      expect(mocks.createPurchase).toHaveBeenCalledWith(expect.objectContaining({ suggestedPrice: 189.9 })),
     );
   });
 });

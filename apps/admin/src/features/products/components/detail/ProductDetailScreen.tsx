@@ -9,7 +9,8 @@ import type { ProductGrade, VariationDraft } from "../../types";
 import { resolveBarcodeInput } from "@workspace/core";
 import { nomeExibidoDaVariacao, opcoesDeVariacao } from "../../lib/variationNames";
 import { collectPastedImageFiles, optimizePastedImages } from "../../lib/pasteProductImages";
-import { belowCostItems, salePriceLimitProblem, validateProductForm } from "../../lib/validateProductForm";
+import { aboveCoreLineItems, belowCostItems, validateProductForm } from "../../lib/validateProductForm";
+import { aboveCoreLineQuestion } from "@/lib/uaus-plus";
 import { resolveMarginBase } from "../../lib/costAndStock";
 import { useProductForEntry } from "../../hooks/useProductForEntry";
 import { useFirstPhotoSitePrompt } from "../../hooks/editor/useFirstPhotoSitePrompt";
@@ -166,6 +167,16 @@ export function ProductDetailScreen({
    * com margem negativa e se o salvar veio do Avançar, para seguir de aba depois.
    */
   const [prejuizo, setPrejuizo] = useState<{ itens: string[]; avancar: boolean } | null>(null);
+  /**
+   * Preço acima de R$ 30 esperando a confirmação de que é Uaus+ (29/11/2026, fim
+   * do teto): o que passa de R$ 30, o maior preço (para o texto) e se o salvar
+   * veio do Avançar.
+   */
+  const [acimaDe30, setAcimaDe30] = useState<{
+    itens: string[];
+    maiorPreco: number | null;
+    avancar: boolean;
+  } | null>(null);
 
   // Só na montagem: a tela desmonta ao fechar, então cada abertura relê a aba.
   const [activeTab, setActiveTab] = useState<string>(initialTab ?? "dados");
@@ -293,7 +304,9 @@ export function ProductDetailScreen({
    * Valida e grava. Devolve `true` só quando o servidor confirmou — é o que o
    * Avançar espera para trocar de aba.
    */
-  async function salvar(opcoes: { aceitaPrejuizo?: boolean; avancar?: boolean } = {}): Promise<boolean> {
+  async function salvar(
+    opcoes: { aceitaAcimaDe30?: boolean; aceitaPrejuizo?: boolean; avancar?: boolean } = {},
+  ): Promise<boolean> {
     const { errors, firstErrorElementId } = validateProductForm({ form, productEditor, variationDrafts });
     if (Object.keys(errors).length > 0) {
       setValidationErrors(errors);
@@ -306,19 +319,19 @@ export function ProductDetailScreen({
       return false;
     }
 
-    // A loja é "tudo até R$ 30" (22/10/2026); o backend recusa do mesmo jeito.
-    const acimaDoTeto = salePriceLimitProblem({ form, productEditor, variationDrafts });
-    if (acimaDoTeto) {
-      setValidationErrors(acimaDoTeto.errors);
-      setActiveTab("dados");
-      toast({ title: "Atenção", description: acimaDoTeto.message, variant: "warning" });
-      return false;
-    }
-
     setValidationErrors({});
 
-    // Preço abaixo do custo é permitido (o custo pode passar do teto), mas
-    // pergunta antes de gravar.
+    // Sem teto desde 29/11/2026 (parede Uaus+): acima de R$ 30 a tela pergunta se
+    // é Uaus+, contra erro de digitação. A API aceita.
+    if (!opcoes.aceitaAcimaDe30) {
+      const { itens, maiorPreco } = aboveCoreLineItems({ form, productEditor, variationDrafts });
+      if (itens.length > 0) {
+        setAcimaDe30({ itens, maiorPreco, avancar: opcoes.avancar ?? false });
+        return false;
+      }
+    }
+
+    // Preço abaixo do custo é permitido, mas pergunta antes de gravar.
     if (!opcoes.aceitaPrejuizo) {
       const custoSimples = resolveMarginBase(produtoDoCusto?.costPrice, purchaseContext)?.cost ?? null;
       const itens = belowCostItems({ form, productEditor, variationDrafts, simpleCost: custoSimples });
@@ -379,9 +392,23 @@ export function ProductDetailScreen({
     // gravaria o prejuízo que a pessoa acabou de recusar (smoke de 22/10/2026).
     if (pendente === null) return;
     setPrejuizo(null);
-    const gravou = await salvar({ aceitaPrejuizo: true });
+    // A pergunta do prejuízo vem depois da de R$ 30: chegar aqui é ter passado por ela.
+    const gravou = await salvar({ aceitaAcimaDe30: true, aceitaPrejuizo: true });
     if (gravou && pendente?.avancar) setActiveTab(PROXIMA_ABA[activeTab] ?? "dados");
   }
+
+  /** "Sim, é Uaus+": segue o salvar, que ainda pode perguntar do prejuízo. */
+  async function confirmarAcimaDe30() {
+    const pendente = acimaDe30;
+    // Só com a pergunta de pé: o diálogo que fecha ainda aceita clique durante a
+    // animação de saída (a mesma armadilha do prejuízo).
+    if (pendente === null) return;
+    setAcimaDe30(null);
+    const gravou = await salvar({ aceitaAcimaDe30: true, avancar: pendente.avancar });
+    if (gravou && pendente.avancar) setActiveTab(PROXIMA_ABA[activeTab] ?? "dados");
+  }
+
+  const perguntaAcimaDe30 = aboveCoreLineQuestion(acimaDe30?.maiorPreco ?? null);
 
   const cadastroNovo = editingGroupId === null;
   const proximaAba = ROTULO_DA_ABA[PROXIMA_ABA[activeTab] ?? "dados"];
@@ -603,6 +630,25 @@ export function ProductDetailScreen({
         onGoToConflictingPurchase={editor.goToConflictingPurchase}
         onDismissPurchaseConflict={editor.dismissPurchaseConflict}
         sitePrompt={sitePrompt}
+      />
+
+      <ConfirmDialog
+        open={acimaDe30 !== null}
+        onOpenChange={(aberto) => !aberto && setAcimaDe30(null)}
+        title={perguntaAcimaDe30.title}
+        details={
+          acimaDe30 && (
+            <ul className="list-disc pl-5 text-sm">
+              {acimaDe30.itens.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )
+        }
+        description={perguntaAcimaDe30.description}
+        confirmLabel={perguntaAcimaDe30.confirmLabel}
+        cancelLabel={perguntaAcimaDe30.cancelLabel}
+        onConfirm={confirmarAcimaDe30}
       />
 
       <ConfirmDialog

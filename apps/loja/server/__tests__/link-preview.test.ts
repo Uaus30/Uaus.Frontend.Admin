@@ -188,7 +188,7 @@ describe("injectLinkPreview", () => {
     expect(html).toContain('<meta property="og:image" content="https://s3.exemplo/foto.webp" />');
     expect(html).toContain("<title>PF.FARMAX ACETONA AZUL 100ML UN</title>");
     expect(html).not.toContain("https://uaus.com.br/og-image.png");
-    expect(html).not.toContain("Tudo por até R$ 30 em Tapira-PR");
+    expect(html).not.toContain("Preço baixo de verdade em Tapira-PR");
   });
 
   it("preserva o app — o robô não é o único que pode cair aqui", () => {

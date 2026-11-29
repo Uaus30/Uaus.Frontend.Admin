@@ -43,16 +43,18 @@ type PricingPreviewProps = {
  * "margem 100%" para eles seria informação enganosa.
  */
 export function PricingPreview({ unitCost, price, onApplySuggested, readOnly }: PricingPreviewProps) {
-  // A sugestão para no teto de R$ 30 da loja (22/10/2026): custo acima de ~R$ 18
-  // pediria mais que isso para 40% de margem, e o salvar recusaria o próprio
-  // número que a tela acabou de sugerir.
+  // Duas sugestões quando a margem alvo passa de R$ 30 (29/11/2026, fim do teto):
+  // a da linha Máximo 30, que para em R$ 30, e a cheia, para a Uaus+. Custo acima
+  // de ~R$ 18 pede mais de R$ 30 para 40% de margem; a tela não escolhe sozinha
+  // um preço acima de R$ 30 — quem escolhe é quem clica.
   const suggested = suggestedSalePrice(unitCost);
   if (suggested === null) return null;
-  const noTeto = suggested < (suggestedPrice(unitCost) ?? 0);
+  const full = suggestedPrice(unitCost) ?? suggested;
+  const capped = suggested < full;
 
   const margin = marginPercent(unitCost, price);
   const markup = markupPercent(unitCost, price);
-  const alreadySuggested = price > 0 && Math.abs(price - suggested) < 0.005;
+  const applied = (valor: number) => price > 0 && Math.abs(price - valor) < 0.005;
 
   return (
     <div
@@ -74,27 +76,63 @@ export function PricingPreview({ unitCost, price, onApplySuggested, readOnly }: 
         </span>
       </div>
 
-      <div className="flex items-center gap-2">
-        <span className="text-muted-foreground">
-          {noTeto ? "Sugerido (teto da loja)" : `Sugerido (${DEFAULT_TARGET_MARGIN_PERCENT}% de margem)`}:{" "}
-          <span className="font-semibold text-foreground">{formatCurrency(suggested)}</span>
-        </span>
-        {/* `type="button"`: a modal é um <form>, e um botão sem tipo enviaria a
-            entrada ao aplicar o preço. */}
-        {!readOnly && (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-7 gap-1 px-2 text-xs"
-            disabled={alreadySuggested}
-            onClick={() => onApplySuggested(suggested)}
-          >
-            <Sparkles className="h-3 w-3" />
-            {alreadySuggested ? "Aplicado" : "Usar sugerido"}
-          </Button>
+      <div className="flex flex-col gap-1.5 sm:items-end">
+        <SuggestionLine
+          label={capped ? "Sugerido (Máximo 30)" : `Sugerido (${DEFAULT_TARGET_MARGIN_PERCENT}% de margem)`}
+          value={suggested}
+          applied={applied(suggested)}
+          readOnly={readOnly}
+          onApply={onApplySuggested}
+        />
+        {capped && (
+          <SuggestionLine
+            label={`Uaus+ (${DEFAULT_TARGET_MARGIN_PERCENT}% de margem)`}
+            value={full}
+            applied={applied(full)}
+            readOnly={readOnly}
+            onApply={onApplySuggested}
+          />
         )}
       </div>
+    </div>
+  );
+}
+
+/** Uma sugestão e o botão que a aplica. */
+function SuggestionLine({
+  label,
+  value,
+  applied,
+  readOnly,
+  onApply,
+}: {
+  label: string;
+  value: number;
+  applied: boolean;
+  readOnly?: boolean;
+  onApply: (price: number) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-muted-foreground">
+        {label}: <span className="font-semibold text-foreground">{formatCurrency(value)}</span>
+      </span>
+      {/* `type="button"`: a modal é um <form>, e um botão sem tipo enviaria a
+          entrada ao aplicar o preço. */}
+      {!readOnly && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-7 gap-1 px-2 text-xs"
+          disabled={applied}
+          aria-label={applied ? `Aplicado: ${label}` : `Usar ${label}`}
+          onClick={() => onApply(value)}
+        >
+          <Sparkles className="h-3 w-3" />
+          {applied ? "Aplicado" : "Usar"}
+        </Button>
+      )}
     </div>
   );
 }

@@ -3,7 +3,8 @@ import { Button, ConfirmDialog, Input, Textarea, cn, uppercaseKeepingCaret } fro
 import { MOBILE_STICKY_FOOTER } from "./mobile-footer";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@workspace/ui";
 import { DatePicker, formatDateInput, guardCalendarDismiss, parseDateInput } from "@workspace/ui";
-import { exceedsMaxSalePrice, formatCurrency } from "@workspace/core";
+import { formatCurrency } from "@workspace/core";
+import { aboveCoreLineQuestion } from "@/lib/uaus-plus";
 import { blockImplicitSubmit } from "@/lib/block-implicit-submit";
 import { CurrencyInput } from "@/features/products/components/CurrencyInput";
 import { PricingPreview } from "@/features/stock-entries/components/PricingPreview";
@@ -43,6 +44,10 @@ type PurchaseReceiveDialogProps = {
    * avisa e trava o confirmar, em vez de o operador descobrir pela recusa.
    */
   stockFrozen?: boolean;
+  /** O preço passou de R$ 30: a pergunta "é Uaus+?" está aberta (29/11/2026). */
+  aboveCoreLineOpen?: boolean;
+  onConfirmAboveCoreLine?: () => void;
+  onCancelAboveCoreLine?: () => void;
   /** O preço ficou abaixo do custo: a confirmação da margem negativa está aberta. */
   belowCostOpen?: boolean;
   onConfirmBelowCost?: () => void;
@@ -98,6 +103,9 @@ export function PurchaseReceiveDialog({
   onEditPurchase,
   isSaving,
   stockFrozen = false,
+  aboveCoreLineOpen = false,
+  onConfirmAboveCoreLine,
+  onCancelAboveCoreLine,
   belowCostOpen = false,
   onConfirmBelowCost,
   onCancelBelowCost,
@@ -116,11 +124,8 @@ export function PurchaseReceiveDialog({
   const problemaDaMarca =
     receiveNewBrandProblem(form.items, produtoNovo ? "variação" : "marca") ??
     (pedeMarcaAtual ? currentBrandProblem(form.items, form.currentBrand) : null) ??
-    (produtoNovo && form.price <= 0 ? "Informe o preço de venda: o produto novo nasce com ele." : null) ??
-    // A loja é "tudo até R$ 30" (22/10/2026).
-    (exceedsMaxSalePrice(form.price)
-      ? "O preço de venda não pode passar de R$ 30,00, o teto da loja."
-      : null);
+    (produtoNovo && form.price <= 0 ? "Informe o preço de venda: o produto novo nasce com ele." : null);
+  const perguntaAcimaDe30 = aboveCoreLineQuestion(form.price);
   const somaDaGrade =
     Math.round(
       form.items.filter((item) => item.quantity > 0).reduce((total, item) => total + item.finalTotal, 0) *
@@ -243,8 +248,7 @@ export function PurchaseReceiveDialog({
                     ? "O preço do produto novo, em todas as variações."
                     : purchase.suggestedPrice
                       ? "Veio do preço sugerido na compra. Em branco (zero) mantém o preço atual."
-                      : "Em branco (zero) mantém o preço atual do cadastro."}{" "}
-                  Até R$ 30,00.
+                      : "Em branco (zero) mantém o preço atual do cadastro."}
                 </p>
               </div>
             </div>
@@ -347,8 +351,19 @@ export function PurchaseReceiveDialog({
           </form>
         )}
 
-        {/* Margem negativa é permitida (o custo pode passar do teto de R$ 30), mas
-            pergunta antes: é o número que só se digita por engano ou de propósito. */}
+        {/* Sem teto desde 29/11/2026: acima de R$ 30 pergunta se é Uaus+. */}
+        <ConfirmDialog
+          open={aboveCoreLineOpen}
+          onOpenChange={(aberto) => !aberto && onCancelAboveCoreLine?.()}
+          title={perguntaAcimaDe30.title}
+          description={perguntaAcimaDe30.description}
+          confirmLabel={perguntaAcimaDe30.confirmLabel}
+          cancelLabel={perguntaAcimaDe30.cancelLabel}
+          onConfirm={() => onConfirmAboveCoreLine?.()}
+        />
+
+        {/* Margem negativa é permitida, mas pergunta antes: é o número que só se
+            digita por engano ou de propósito. */}
         <ConfirmDialog
           open={belowCostOpen}
           onOpenChange={(aberto) => !aberto && onCancelBelowCost?.()}

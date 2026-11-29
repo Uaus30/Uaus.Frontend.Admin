@@ -20,9 +20,13 @@ export function HighlightsGrid() {
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-primary">
             <Star className="h-10 w-10" />
           </div>
-          <h3 className="mt-6 text-2xl font-black">MÁXIMO 30 REAIS</h3>
+          {/* Até 29/11/2026: "MÁXIMO 30 REAIS — nenhum produto passa de R$ 30,00, sem
+              exceção". A parede Uaus+ vende acima disso, e a promessa mudou (texto
+              aprovado pelo dono). */}
+          <h3 className="mt-6 text-2xl font-black">PREÇO BAIXO DE VERDADE</h3>
           <p className="mt-3 text-white/90">
-            Nenhum produto da loja passa de R$ 30,00. É a regra da casa, sem exceção e sem letra miúda.
+            Quase tudo custa até R$ 30,00, e as novidades da linha Uaus+ são escolhidas a dedo para valer cada
+            centavo. Comprar bem e pagar pouco é a regra da casa.
           </p>
         </div>
 

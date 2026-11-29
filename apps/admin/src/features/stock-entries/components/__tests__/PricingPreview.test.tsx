@@ -20,7 +20,7 @@ describe("PricingPreview", () => {
     const onApplySuggested = vi.fn();
     render(<PricingPreview unitCost={10} price={15} onApplySuggested={onApplySuggested} />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Usar sugerido/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Usar Sugerido \(40% de margem\)/ }));
 
     expect(onApplySuggested).toHaveBeenCalledWith(16.7);
   });
@@ -40,15 +40,26 @@ describe("PricingPreview", () => {
     expect(screen.queryByTestId("pricing-preview")).toBeNull();
   });
 
-  it("a sugestão para no teto de R$ 30 da loja, e diz por quê (22/10/2026)", () => {
-    // Custo 20 pediria R$ 33,40 para 40% de margem — acima do que a loja vende.
+  it("acima de R$ 30 mostra as duas sugestões: Máximo 30 e Uaus+ (29/11/2026)", () => {
+    // Custo 20 pede R$ 33,40 para 40% de margem. A linha Máximo 30 para em R$ 30;
+    // a Uaus+ (sem teto) leva a margem cheia. Quem escolhe é quem clica.
     const onApplySuggested = vi.fn();
     render(<PricingPreview unitCost={20} price={25} onApplySuggested={onApplySuggested} />);
 
-    expect(screen.getByText(/Sugerido \(teto da loja\)/)).toBeTruthy();
+    expect(screen.getByText(/Sugerido \(Máximo 30\)/)).toBeTruthy();
     expect(screen.getByText("R$ 30,00")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Usar sugerido/ }));
-    expect(onApplySuggested).toHaveBeenCalledWith(30);
+    expect(screen.getByText(/Uaus\+ \(40% de margem\)/)).toBeTruthy();
+    expect(screen.getByText("R$ 33,40")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Usar Sugerido \(Máximo 30\)/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Usar Uaus\+/ }));
+    expect(onApplySuggested.mock.calls).toEqual([[30], [33.4]]);
+  });
+
+  it("até R$ 30 há uma sugestão só", () => {
+    render(<PricingPreview unitCost={10} price={15} onApplySuggested={vi.fn()} />);
+
+    expect(screen.queryByText(/Uaus\+/)).toBeNull();
   });
 
   it("mostra a margem negativa quando o preço está abaixo do custo", () => {

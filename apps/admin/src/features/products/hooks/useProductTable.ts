@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useDebounce } from "@workspace/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@workspace/ui";
-import { describeApiError } from "@workspace/core";
+import { describeApiError, isAboveCoreLinePrice } from "@workspace/core";
 import { getEnumOptions } from "@/services/core";
 
 import { createImageFromFile, downloadWebImageAsFile } from "@/services/images.service";
@@ -208,8 +208,35 @@ export function useProductTable() {
     ]);
   };
 
+  /**
+   * Preço digitado na célula que passa de R$ 30 num produto que estava até R$ 30,
+   * esperando o "É um produto da Uaus+?" (29/11/2026, fim do teto). Sem a
+   * pergunta, 29,90 digitado como 299,0 ia direto para o PDV e o site — antes a
+   * API recusava. Produto que já era da Uaus+ não pergunta de novo.
+   */
+  const [pendingAboveCoreLine, setPendingAboveCoreLine] = useState<{
+    product: ProductTableRow;
+    newPrice: number;
+  } | null>(null);
+
   /** Atualiza o preço de venda do produto direto na célula. */
   const updateProductPrice = async (product: ProductTableRow, newPrice: number) => {
+    if (isAboveCoreLinePrice(newPrice) && !isAboveCoreLinePrice(product.price)) {
+      setPendingAboveCoreLine({ product, newPrice });
+      return;
+    }
+    await saveProductPrice(product, newPrice);
+  };
+
+  /** "Sim, é Uaus+": grava o preço que esperava a pergunta. Fechada, não faz nada. */
+  const confirmAboveCoreLinePrice = async () => {
+    const pendente = pendingAboveCoreLine;
+    if (pendente === null) return;
+    setPendingAboveCoreLine(null);
+    await saveProductPrice(pendente.product, pendente.newPrice);
+  };
+
+  const saveProductPrice = async (product: ProductTableRow, newPrice: number) => {
     setUpdatingPriceId(product.id);
     try {
       // A linha exibe o nome do GRUPO; o PUT tem que devolver o nome do PRODUTO,
@@ -308,6 +335,10 @@ export function useProductTable() {
     totalPages,
     updatingPriceId,
     updateProductPrice,
+    /** O preço da célula que espera o "É Uaus+?"; "Revisar" volta ao preço antigo. */
+    pendingAboveCoreLine,
+    confirmAboveCoreLinePrice,
+    cancelAboveCoreLinePrice: () => setPendingAboveCoreLine(null),
     saveWebImageAsPrincipal,
   };
 }

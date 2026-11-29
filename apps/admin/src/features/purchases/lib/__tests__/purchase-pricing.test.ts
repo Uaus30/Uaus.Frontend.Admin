@@ -26,13 +26,13 @@ describe("defaultSuggestedPrice", () => {
     ).toBe(14.9);
   });
 
-  it("nunca passa do teto da loja", () => {
+  it("produto novo para em R$ 30 (linha Máximo 30); reposição da Uaus+ mantém o preço (29/11/2026)", () => {
     expect(
       defaultSuggestedPrice({ hasProduct: false, productPrice: null, groupPrices: [], unitCost: 20 }),
     ).toBe(30);
-    expect(defaultSuggestedPrice({ hasProduct: true, productPrice: 35, groupPrices: [], unitCost: 20 })).toBe(
-      30,
-    );
+    expect(
+      defaultSuggestedPrice({ hasProduct: true, productPrice: 189.9, groupPrices: [], unitCost: 110 }),
+    ).toBe(189.9);
   });
 
   it("sem custo e sem preço, em branco", () => {

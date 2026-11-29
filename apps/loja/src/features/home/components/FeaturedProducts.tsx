@@ -70,7 +70,7 @@ export function FeaturedProducts() {
           <div>
             <h2 className="text-3xl font-black text-foreground md:text-4xl">Novidades</h2>
             <p className="mt-3 text-muted-foreground">
-              Os últimos produtos que chegaram à loja — e nenhum passa de R$ 30,00.
+              Os últimos produtos que chegaram à loja, com o preço baixo de sempre.
             </p>
           </div>
 

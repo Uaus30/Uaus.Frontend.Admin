@@ -57,7 +57,9 @@ export interface LinkPreview {
 }
 
 const SITE_NAME = "Uaus! Máximo 30";
-const SITE_DESCRIPTION = "Tudo o que você precisa por no máximo R$ 30,00, em Tapira-PR.";
+// Igual ao og:description do index.html. Até 29/11/2026 dizia "por no máximo
+// R$ 30,00"; a parede Uaus+ vende acima disso.
+const SITE_DESCRIPTION = "Comprar bem e pagar pouco em Tapira-PR: quase tudo por até R$ 30,00.";
 /** Mesma arte do `index.html` — usada quando o produto não tem foto ou não carregou. */
 const FALLBACK_IMAGE_PATH = "/og-image.png";
 /** Teto da descrição: o WhatsApp corta em duas linhas, e cortar aqui evita partir palavra. */

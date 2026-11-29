@@ -86,9 +86,13 @@ export const SITE_CONTACT = {
   mapsEmbedUrl: "https://maps.google.com/maps?cid=9678015255071346104&output=embed",
 } as const;
 
-/** Tagline longa do rodapé, verbatim do site original. */
+/**
+ * Tagline longa do rodapé. Era a do site original ("Tudo o que você precisa por no
+ * máximo R$ 30,00…") até 29/11/2026, quando a parede Uaus+ passou a vender acima
+ * de R$ 30.
+ */
 export const SITE_FOOTER_TAGLINE =
-  "Tudo o que você precisa por no máximo R$ 30,00. Qualidade e preço baixo em um só lugar.";
+  "Tudo o que você precisa com preço baixo de verdade, quase tudo por até R$ 30,00. Qualidade e custo-benefício em um só lugar.";
 
 /** Uma regra de horário: para quais dias vale e em que janelas a loja abre. */
 export interface OpeningHoursRule {

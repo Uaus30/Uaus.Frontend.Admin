@@ -393,12 +393,12 @@ describe("PurchaseReceiveDialog — instruções, código novo e teto (22/10/202
     expect(screen.getByLabelText("Código novo de SACOLA")).toBeTruthy();
   });
 
-  it("preço acima do teto trava o confirmar e diz por quê", () => {
-    renderCom({}, { price: 31 });
+  it("preço acima de R$ 30 não trava o confirmar: quem pergunta é o confirmar (29/11/2026)", () => {
+    renderCom({}, { price: 189.9 });
 
-    expect(screen.getByText(/teto da loja/)).toBeTruthy();
+    expect(screen.queryByText(/teto da loja/)).toBeNull();
     expect(
       (screen.getByRole("button", { name: /confirmar recebimento/i }) as HTMLButtonElement).disabled,
-    ).toBe(true);
+    ).toBe(false);
   });
 });

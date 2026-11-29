@@ -1,4 +1,4 @@
-import { MAX_SALE_PRICE, suggestedSalePrice } from "@workspace/core";
+import { suggestedSalePrice } from "@workspace/core";
 
 type DefaultSuggestedPriceParams = {
   /** A compra aponta para um produto cadastrado (reposição) — ver `purchaseHasProduct`. */
@@ -20,9 +20,11 @@ type DefaultSuggestedPriceParams = {
  *   nascem em branco: um preço único no recebimento achataria os outros, e em
  *   branco cada variação mantém o seu — é a regra do backend (`ReceiveAsync`).
  * - **Produto novo**: 40% de margem sobre o custo (`suggestedSalePrice`), como
- *   desde 13/09/2026.
+ *   desde 13/09/2026, parando em R$ 30 — a sugestão da linha Máximo 30. A
+ *   sugestão cheia, para a Uaus+, aparece ao lado no `PricingPreview`.
  *
- * Nos dois casos o teto da loja vale: nunca acima de {@link MAX_SALE_PRICE}.
+ * Desde 29/11/2026 (fim do teto) a reposição mantém o preço atual mesmo acima de
+ * R$ 30: repor um produto da Uaus+ não pode baixar a etiqueta dele para R$ 30.
  * Zero é "em branco", que mantém o preço atual no recebimento.
  */
 export function defaultSuggestedPrice({
@@ -35,7 +37,7 @@ export function defaultSuggestedPrice({
 
   const precos = groupPrices.filter((preco) => preco > 0);
   const atual = precos.length > 0 ? (new Set(precos).size === 1 ? precos[0] : 0) : (productPrice ?? 0);
-  return Math.min(atual, MAX_SALE_PRICE);
+  return atual;
 }
 
 /** As variações do grupo têm preços diferentes entre si? */

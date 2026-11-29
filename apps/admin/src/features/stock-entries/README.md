@@ -39,7 +39,9 @@ deixou de existir, e redirecionar para Produtos seria adivinhar.
   também pela compra e pelo recebimento (`features/purchases`).
 - A cor de cada faixa de margem mora em `apps/admin/src/lib/margin-tone.ts`
   (saiu daqui em 22/10/2026, quando passou a ser usada por toda tela que mostra
-  margem). O preço sugerido do `PricingPreview` para no teto de R$ 30 da loja.
+  margem). Quando a margem alvo passa de R$ 30, o `PricingPreview` mostra duas
+  sugestões: a da linha Máximo 30, que para em R$ 30, e a cheia, para a Uaus+
+  (sem teto desde 29/11/2026). Preço acima de R$ 30 ganha aviso em linha.
 - `types.ts` — só o que é da TELA. O que descreve a resposta da API vive em
   `packages/api-client` (`ReceivedPurchaseEntryDto`); as cópias locais saíram em
   13/09/2026, e uma delas já estava incompleta — faltava `userName`, e era por

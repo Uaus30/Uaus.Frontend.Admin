@@ -7,7 +7,9 @@ import { Link } from "wouter";
  * primeiro clique: a regra de preço, como se compra e onde fica. Ficam abaixo
  * dos botões porque quem já decidiu clica antes de ler.
  */
-const PROOF_POINTS = ["Nenhum produto acima de R$ 30,00", "Reserva pelo WhatsApp", "Tapira-PR, no Centro"];
+// "Quase tudo": desde 29/11/2026 a parede Uaus+ vende acima de R$ 30, e prometer
+// "nenhum" passou a ser falso.
+const PROOF_POINTS = ["Quase tudo por até R$ 30,00", "Reserva pelo WhatsApp", "Tapira-PR, no Centro"];
 
 /**
  * Hero da home — o texto é o do site original; a ênfase, não.
@@ -41,13 +43,13 @@ export function HeroSection() {
 
         <h1 className="mt-7 text-4xl leading-[1.12] font-black text-balance text-foreground md:text-6xl">
           Chegou em Tapira...
-          <span className="mt-3 block text-primary">Uma loja com tudo por no máximo 30 reais!</span>
+          <span className="mt-3 block text-primary">O lugar para comprar bem e pagar pouco!</span>
         </h1>
 
         <p className="mt-7 text-lg text-muted-foreground">
           A Uaus fica na rua da prefeitura, pertinho do Correio e traz até você um conceito inovador:
-          qualidade, variedade e preço baixo de verdade. Nenhum produto em nossa loja custa mais que 30
-          reais... Surpreenda-se!
+          qualidade, variedade e preço baixo de verdade. Quase tudo custa até 30 reais, e cada peça é
+          escolhida para valer o que custa... Surpreenda-se!
         </p>
 
         <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">

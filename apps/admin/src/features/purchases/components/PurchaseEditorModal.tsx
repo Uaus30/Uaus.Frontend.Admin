@@ -13,7 +13,8 @@ import {
   type GradeTypeCode,
   type SupplierDto,
 } from "@workspace/api-client-react";
-import { MAX_SALE_PRICE, formatCurrency, monthNameOf } from "@workspace/core";
+import { formatCurrency, isAboveCoreLinePrice, monthNameOf } from "@workspace/core";
+import { ABOVE_CORE_LINE_NOTICE } from "@/lib/uaus-plus";
 import { CurrencyInput } from "@/features/products/components/CurrencyInput";
 import { PricingPreview } from "@/features/stock-entries/components/PricingPreview";
 import { ProductSearchPicker } from "@/components/product-search-picker";
@@ -518,9 +519,13 @@ export function PurchaseEditorModal({
                   As variações têm preços diferentes: em branco, cada uma mantém o seu.
                 </p>
               )}
-              <p className="text-xs text-muted-foreground">
-                Até {formatCurrency(MAX_SALE_PRICE)}, o teto da loja.
-              </p>
+              {/* Sem teto desde 29/11/2026: acima de R$ 30 é preço de Uaus+, e o
+                  aviso pede para conferir (o recebimento ainda pergunta). */}
+              {isAboveCoreLinePrice(values.suggestedPrice) && (
+                <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                  {ABOVE_CORE_LINE_NOTICE}
+                </p>
+              )}
             </div>
             <div className="md:col-span-2">
               <PricingPreview
@@ -639,8 +644,7 @@ export function PurchaseEditorModal({
           onCancel={form.cancelProductSelection}
         />
 
-        {/* Margem negativa é permitida (o custo pode passar do teto de R$ 30), mas
-            pergunta antes de gravar — 22/10/2026. */}
+        {/* Margem negativa é permitida, mas pergunta antes de gravar — 22/10/2026. */}
         <ConfirmDialog
           open={form.belowCostOpen}
           onOpenChange={(aberto) => !aberto && form.cancelBelowCost()}

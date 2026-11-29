@@ -415,6 +415,9 @@ export function ProductStockTab({
         onChange={stock.updateForm}
         isSaving={stock.isSavingEntry}
         onSubmit={stock.handleSaveEntry}
+        aboveCoreLineOpen={stock.aboveCoreLineOpen}
+        onConfirmAboveCoreLine={stock.confirmAboveCoreLine}
+        onCancelAboveCoreLine={stock.cancelAboveCoreLine}
       />
     </div>
   );

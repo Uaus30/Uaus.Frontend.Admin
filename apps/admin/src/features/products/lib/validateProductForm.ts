@@ -1,5 +1,5 @@
 import { GRADE_TYPE } from "@workspace/api-client-react";
-import { MAX_SALE_PRICE, exceedsMaxSalePrice, formatCurrency, isBelowCost } from "@workspace/core";
+import { isAboveCoreLinePrice, isBelowCost } from "@workspace/core";
 import type { ProductEditorForm, ProductGroupForm, VariationDraft } from "../types";
 import { gradesDasVariacoes } from "./variationGrades";
 
@@ -77,33 +77,39 @@ export function validateProductForm({
 }
 
 /**
- * Preço acima do teto da loja (R$ 30, 22/10/2026): as chaves dos campos para a
- * tela pintar e a mensagem do aviso, ou `null` quando está tudo dentro. O backend
- * recusa do mesmo jeito; aqui o aviso aponta o campo antes da ida à rede.
+ * O que vai ser gravado com preço acima de R$ 30 — preço de Uaus+ (29/11/2026).
+ *
+ * Até essa data era o teto da loja e o salvar recusava. Agora a tela só pergunta
+ * se o produto é da Uaus+, contra erro de digitação; a API aceita. Devolve o nome
+ * de cada item acima (o produto simples, ou cada variação), para a pergunta
+ * listar, e o maior preço, para o texto.
  */
-export function salePriceLimitProblem({
-  form,
-  productEditor,
-  variationDrafts,
-}: ValidateProductFormParams): { errors: Record<string, boolean>; message: string } | null {
-  const errors: Record<string, boolean> = {};
-  if (!form.hasVariations) {
-    if (exceedsMaxSalePrice(productEditor.price)) errors.price = true;
-  } else {
-    for (const draft of variationDrafts)
-      if (exceedsMaxSalePrice(draft.price)) errors[`price-${draft.key}`] = true;
-  }
-  if (Object.keys(errors).length === 0) return null;
+export function aboveCoreLineItems({ form, productEditor, variationDrafts }: ValidateProductFormParams): {
+  itens: string[];
+  maiorPreco: number | null;
+} {
+  if (!form.hasVariations)
+    return isAboveCoreLinePrice(productEditor.price)
+      ? { itens: [form.productGroupName || productEditor.name], maiorPreco: productEditor.price }
+      : { itens: [], maiorPreco: null };
+
+  const acima = variationDrafts.filter((draft) => isAboveCoreLinePrice(draft.price));
   return {
-    errors,
-    message: `O preço de venda não pode passar de ${formatCurrency(MAX_SALE_PRICE)}, o teto da loja.`,
+    itens: acima.map((draft) => nomeDaVariacao(form.productGroupName, draft)),
+    maiorPreco: acima.length > 0 ? Math.max(...acima.map((draft) => draft.price)) : null,
   };
+}
+
+/** "COPO [AZUL, 300ML]", ou só o nome do grupo quando a variação não tem grade preenchida. */
+function nomeDaVariacao(grupo: string, draft: VariationDraft): string {
+  const valores = draft.values.map((value) => value.value.trim()).filter(Boolean);
+  return valores.length > 0 ? `${grupo} [${valores.join(", ")}]` : grupo;
 }
 
 /**
  * O que vai ser gravado com preço ABAIXO do custo — margem negativa (22/10/2026).
  *
- * A loja permite (o custo pode passar do teto de R$ 30), mas a tela pergunta
+ * A loja permite (o custo pode passar do preço que se quer cobrar), mas a tela pergunta
  * antes. O custo do produto simples vem de fora (o "Último custo" da aba, ou o
  * da compra no cadastro que veio dela); o de cada variação gravada vem do
  * rascunho. Variação nova não tem custo, e não entra.
@@ -121,8 +127,5 @@ export function belowCostItems({
 
   return variationDrafts
     .filter((draft) => draft.costPrice !== undefined && isBelowCost(draft.costPrice, draft.price))
-    .map((draft) => {
-      const valores = draft.values.map((value) => value.value.trim()).filter(Boolean);
-      return valores.length > 0 ? `${form.productGroupName} [${valores.join(", ")}]` : form.productGroupName;
-    });
+    .map((draft) => nomeDaVariacao(form.productGroupName, draft));
 }
