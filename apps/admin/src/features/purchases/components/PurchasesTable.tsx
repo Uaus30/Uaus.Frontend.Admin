@@ -19,13 +19,14 @@ import {
   PURCHASE_STATUS,
   buildPublicImageUrl,
   enumCode,
+  PURCHASE_PRICE_LINE,
   type SupplierDto,
 } from "@workspace/api-client-react";
 import { formatCurrency, formatPercentage, formatShortDate, marginBand } from "@workspace/core";
 import { marginToneClass } from "@/lib/margin-tone";
 import type { PurchaseDto } from "../types";
 import { STATUS_FILTER_ALL, STATUS_FILTER_OPEN } from "../hooks/usePurchases";
-import { SUPPLIER_FILTER_ALL } from "../lib/purchase-filters";
+import { PRICE_LINE_FILTER_ALL, SUPPLIER_FILTER_ALL } from "../lib/purchase-filters";
 import { purchaseMarginPercent, purchaseSalePrice } from "../lib/purchase-totals";
 import { PurchaseStatusBadge } from "./PurchaseStatusBadge";
 import { ReceivingInstructionsIcon } from "./ReceivingInstructionsIcon";
@@ -40,6 +41,9 @@ type PurchasesTableProps = {
   /** Fornecedor filtrado (id como string) ou `SUPPLIER_FILTER_ALL`. Lembrado entre visitas. */
   supplierFilter: string;
   setSupplierFilter: (value: string) => void;
+  /** Tipo da compra (`PURCHASE_PRICE_LINE` como string) ou `PRICE_LINE_FILTER_ALL`. */
+  priceLineFilter?: string;
+  setPriceLineFilter?: (value: string) => void;
   /** O catálogo de fornecedores, já na ordem da loja (Shopee primeiro). */
   suppliers: SupplierDto[];
   page: number;
@@ -90,6 +94,8 @@ export function PurchasesTable({
   setStatusFilter,
   supplierFilter,
   setSupplierFilter,
+  priceLineFilter = PRICE_LINE_FILTER_ALL,
+  setPriceLineFilter,
   suppliers,
   page,
   totalPages,
@@ -134,6 +140,23 @@ export function PurchasesTable({
               ))}
             </SelectContent>
           </Select>
+          {/* Máximo 30 / Uaus+ (29/11/2026), para a transição para a parede Uaus+:
+              pelo preço da compra, classificado no servidor. */}
+          {setPriceLineFilter && (
+            <Select value={priceLineFilter} onValueChange={setPriceLineFilter}>
+              <SelectTrigger
+                className={`w-full sm:w-[170px] ${priceLineFilter !== PRICE_LINE_FILTER_ALL ? "border-primary/60 bg-primary/5" : ""}`}
+                aria-label="Tipo de compra"
+              >
+                <SelectValue placeholder="Tipo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={PRICE_LINE_FILTER_ALL}>Todos os tipos</SelectItem>
+                <SelectItem value={String(PURCHASE_PRICE_LINE.CoreLine)}>Máximo 30</SelectItem>
+                <SelectItem value={String(PURCHASE_PRICE_LINE.UausPlus)}>Uaus+</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-full sm:w-[180px]" aria-label="Situação">
               <SelectValue placeholder="Situação" />

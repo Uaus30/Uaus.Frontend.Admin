@@ -3,8 +3,8 @@
   "geradoEm": "2026-11-29",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "6116b578e25a2b880d18d6e4a87d107e190a9e5c",
-    "commitData": "2026-11-29T14:53:23-03:00",
+    "commit": "73e30fe03120f1ee58fc04516f03d44392025e8f",
+    "commitData": "2026-11-29T15:44:59-03:00",
     "pastas": ["Uaus.Application/DTOs"],
     "arquivos": 119
   },
@@ -67,6 +67,7 @@
     "PurchaseEntryEffect",
     "PurchaseEntryType",
     "PurchaseFundingSource",
+    "PurchasePriceLine",
     "PurchaseStatus",
     "RevenueFactor",
     "SalesFrequency",

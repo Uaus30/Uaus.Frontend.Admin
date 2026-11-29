@@ -177,6 +177,26 @@ describe("usePurchases — o caminho do 'Lançar recebimento'", () => {
   });
 });
 
+describe("usePurchases — filtro Máximo 30 / Uaus+ (29/11/2026)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.useGetPurchases.mockReturnValue({ data: { data: [], total: 0 }, isLoading: false });
+  });
+
+  it("começa em todos os tipos e manda o tipo escolhido na consulta, voltando à primeira página", () => {
+    const { result } = renderHook(() => usePurchases(), { wrapper: createWrapper() });
+    expect(lastQueryParams()).not.toHaveProperty("priceLine");
+
+    act(() => result.current.setPage(3));
+    act(() => result.current.setPriceLineFilter("2"));
+
+    expect(lastQueryParams()).toMatchObject({ priceLine: 2, page: 1 });
+
+    act(() => result.current.setPriceLineFilter("all"));
+    expect(lastQueryParams()).not.toHaveProperty("priceLine");
+  });
+});
+
 describe("usePurchases — conferência de estoque aberta", () => {
   beforeEach(() => {
     mocks.navigate.mockClear();

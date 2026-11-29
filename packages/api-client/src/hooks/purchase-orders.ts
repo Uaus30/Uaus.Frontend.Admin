@@ -349,6 +349,16 @@ export interface MarkPurchaseReceivedPayload {
  */
 export const getGetPurchasesQueryKey = (): QueryKey => ["purchases"];
 
+/**
+ * O tipo da compra pelo preço de venda (29/11/2026): Uaus+ passa de R$ 30 — o
+ * sugerido na compra, senão o atual do produto, senão o maior das variações.
+ * Compra sem preço fica em Máximo 30.
+ */
+export const PURCHASE_PRICE_LINE = {
+  CoreLine: 1,
+  UausPlus: 2,
+} as const;
+
 export interface PurchasesParams {
   /** Código de PurchaseStatus. */
   status?: number;
@@ -358,6 +368,8 @@ export interface PurchasesParams {
    */
   onlyOpen?: boolean;
   supplierId?: number;
+  /** `PURCHASE_PRICE_LINE`: só Máximo 30 ou só Uaus+. Ausente é todas. */
+  priceLine?: number;
   search?: string;
   page?: number;
   limit?: number;
@@ -381,6 +393,7 @@ export function useGetPurchases(
         // Só viaja quando é verdadeiro: `false` é o padrão da API.
         onlyOpen: params?.onlyOpen ? true : undefined,
         supplierId: params?.supplierId,
+        priceLine: params?.priceLine,
         search: params?.search,
         page: params?.page ?? 1,
         size: params?.limit ?? 20,

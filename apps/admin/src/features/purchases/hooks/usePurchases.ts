@@ -29,6 +29,8 @@ import { productFromPurchasePath } from "../purchases-route";
 import { conferencia, isNewBrandRow, purchaseItemIdOf } from "../lib/new-brand";
 import {
   effectiveSupplierFilter,
+  PRICE_LINE_FILTER_ALL,
+  purchasesPriceLineParams,
   purchasesSupplierParams,
   readSupplierFilter,
   rememberSupplierFilter,
@@ -192,9 +194,17 @@ export function usePurchases() {
     setPage(1);
   }
 
+  // Máximo 30 / Uaus+ (29/11/2026): começa em todos os tipos a cada visita.
+  const [priceLineFilter, setPriceLineFilterState] = useState(PRICE_LINE_FILTER_ALL);
+  function setPriceLineFilter(value: string) {
+    setPriceLineFilterState(value);
+    setPage(1);
+  }
+
   const list = useGetPurchases({
     ...purchasesStatusParams(statusFilter),
     ...purchasesSupplierParams(supplierFilter),
+    ...purchasesPriceLineParams(priceLineFilter),
     search: search || undefined,
     page,
     limit: PAGE_SIZE,
@@ -545,6 +555,8 @@ export function usePurchases() {
     setStatusFilter,
     supplierFilter,
     setSupplierFilter,
+    priceLineFilter,
+    setPriceLineFilter,
     page,
     setPage,
     totalPages: list.data?.totalPages ?? 1,

@@ -53,6 +53,8 @@ export default function Purchases() {
           setStatusFilter={purchases.setStatusFilter}
           supplierFilter={purchases.supplierFilter}
           setSupplierFilter={purchases.setSupplierFilter}
+          priceLineFilter={purchases.priceLineFilter}
+          setPriceLineFilter={purchases.setPriceLineFilter}
           suppliers={purchases.suppliers}
           page={purchases.page}
           totalPages={purchases.totalPages}

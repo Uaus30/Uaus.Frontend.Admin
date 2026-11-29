@@ -56,6 +56,18 @@ export function effectiveSupplierFilter(value: string, suppliers: SupplierDto[])
   return suppliers.some((supplier) => String(supplier.id) === value) ? value : SUPPLIER_FILTER_ALL;
 }
 
+/** O "Todos os tipos" do filtro de tipo de compra (29/11/2026). */
+export const PRICE_LINE_FILTER_ALL = "all";
+
+/**
+ * Traduz o valor do `<Select>` de tipo (Máximo 30 / Uaus+) no parâmetro da
+ * consulta. O filtro existe para a transição para a parede Uaus+ (pedido do
+ * dono, 29/11/2026), e quem classifica é o servidor, pelo preço da compra.
+ */
+export function purchasesPriceLineParams(filter: string): Pick<PurchasesParams, "priceLine"> {
+  return filter === PRICE_LINE_FILTER_ALL ? {} : { priceLine: Number(filter) };
+}
+
 /** Traduz o valor do `<Select>` de fornecedor no parâmetro da consulta. */
 export function purchasesSupplierParams(filter: string): Pick<PurchasesParams, "supplierId"> {
   return filter === SUPPLIER_FILTER_ALL ? {} : { supplierId: Number(filter) };
