@@ -1,11 +1,16 @@
 /**
  * Desempenho de produtos (`/ProductPerformance`) — terceira tela do menu BI.
  *
- * Um endpoint só, como a curva ABC: os dois rankings, a comparação entre eles e
- * o tamanho de cada ação sugerida saem do MESMO varrimento do período. Separá-los
- * faria a tela pedir quatro vezes o mesmo recorte, e — pior — abriria a chance de
- * as réguas da loja (giro, margem, lucro médio) serem calculadas duas vezes sobre
- * conjuntos ligeiramente diferentes.
+ * Um endpoint só, como a curva ABC: as três listas (melhores, piores que
+ * venderam e parados), a comparação entre elas e o tamanho de cada ação sugerida
+ * saem do MESMO varrimento do período. Separá-los faria a tela pedir várias vezes
+ * o mesmo recorte, e — pior — abriria a chance de as réguas da loja (giro,
+ * margem, lucro médio) serem calculadas duas vezes sobre conjuntos ligeiramente
+ * diferentes.
+ *
+ * A exceção é a EXPORTAÇÃO (`/lista/{lista}`): uma lista inteira, sem o recorte
+ * de cem, pedida só quando alguém clica em baixar — os parados passam de
+ * quatrocentos, e trazê-los em toda abertura da tela pesaria para ninguém ler.
  *
  * Campos anuláveis são declarados OPCIONAIS porque a API serializa com
  * `WhenWritingNull` — nulo não chega como `null`, o campo não vem.
@@ -22,7 +27,13 @@ export type ProductPerformanceClass = "Standout" | "Steady" | "Weak" | "Stalled"
 /** A decisão que o produto está pedindo. Uma só por produto. */
 export type ProductActionCode = "None" | "RaisePrice" | "Restock" | "Replicate" | "Burn";
 
-/** Pesos, cortes e as médias da loja que servem de régua para a nota. */
+/**
+ * Pesos, cortes e as médias da loja que servem de régua para a nota.
+ *
+ * Os pesos são os DA NOTA e somam 1. Desde 04/12/2026 só margem, resultado e
+ * constância entram nela; giro, capital e liquidez chegam com peso ZERO — as
+ * parciais continuam calculadas e guardadas, mas não posicionam mais ninguém.
+ */
 export interface ProductPerformanceParametersDto {
   turnoverWeight: number;
   marginWeight: number;
@@ -72,7 +83,7 @@ export interface ProductPerformanceTotalsDto {
   sellThrough: number;
 }
 
-/** Um lado da comparação — os cem melhores ou os cem piores, somados. */
+/** Um lado da comparação — os melhores, os piores que venderam ou os parados, somados. */
 export interface ProductGroupSummaryDto {
   products: number;
   units: number;
@@ -91,7 +102,20 @@ export interface ProductGroupSummaryDto {
 
 export interface ProductPerformanceComparisonDto {
   best: ProductGroupSummaryDto;
+  /** Os piores ENTRE QUEM VENDEU, no recorte. */
   worst: ProductGroupSummaryDto;
+  /** TODOS os parados, e não o recorte: o tamanho do dinheiro sem venda é a pergunta. */
+  stalled: ProductGroupSummaryDto;
+}
+
+/** As três listas do relatório. Viaja como NOME na rota da exportação. */
+export type ProductPerformanceList = "Best" | "Worst" | "Stalled";
+
+/** Quantos produtos cada lista tem INTEIRA — o tamanho do que a exportação baixa. */
+export interface ProductPerformanceListSizesDto {
+  best: number;
+  worst: number;
+  stalled: number;
 }
 
 /** Uma ação sugerida, com quantos produtos a pedem e quanto ela vale. */
@@ -175,9 +199,28 @@ export interface ProductPerformanceReportDto {
   parameters: ProductPerformanceParametersDto;
   totals: ProductPerformanceTotalsDto;
   comparison: ProductPerformanceComparisonDto;
+  listSizes: ProductPerformanceListSizesDto;
   suggestions: ProductSuggestionDto[];
   best: ProductPerformanceItemDto[];
+  /**
+   * Os piores ENTRE OS QUE VENDERAM. Até 04/12/2026 os parados entravam aqui e,
+   * com a menor nota, tomavam a lista inteira — quem vendia mal nunca aparecia.
+   */
   worst: ProductPerformanceItemDto[];
+  /** Saldo em casa e nenhuma venda no período, do maior dinheiro preso para o menor. */
+  stalled: ProductPerformanceItemDto[];
+}
+
+/** Uma lista INTEIRA, sem o recorte de cem — o que a planilha exportada leva. */
+export interface ProductPerformanceListDto {
+  startDate: string;
+  endDate: string;
+  periodDays: number;
+  /** Ausente é cálculo ao vivo, como no relatório. */
+  snapshotAt?: string | null;
+  list: ProductPerformanceList;
+  /** Na mesma ordem e com a mesma posição da tela. */
+  products: ProductPerformanceItemDto[];
 }
 
 export interface ProductPerformanceParams {
@@ -293,6 +336,32 @@ export function useGetLatestProductPerformance(
     queryFn: () => getLatestProductPerformance(limit),
     ...options?.query,
   });
+}
+
+/**
+ * Uma lista inteira, calculada ao vivo para o período — a exportação de
+ * qualquer período que não seja o padrão.
+ *
+ * Função, e não hook: só é pedida no clique de baixar, e guardar no cache uma
+ * resposta de quatrocentas linhas que ninguém vai reler seria memória à toa.
+ */
+export async function getProductPerformanceList(
+  list: ProductPerformanceList,
+  params?: Pick<ProductPerformanceParams, "startDate" | "endDate">,
+) {
+  return apiGetOrThrow<ProductPerformanceListDto>(`/ProductPerformance/lista/${list}`, {
+    startDate: params?.startDate,
+    endDate: params?.endDate,
+  });
+}
+
+/**
+ * A mesma lista inteira, a partir da última apuração — a exportação do período
+ * padrão. Sem apuração, o servidor cai no cálculo ao vivo sozinho, como em
+ * `/ultima`, e então `snapshotAt` vem ausente.
+ */
+export async function getLatestProductPerformanceList(list: ProductPerformanceList) {
+  return apiGetOrThrow<ProductPerformanceListDto>(`/ProductPerformance/ultima/lista/${list}`);
 }
 
 /**

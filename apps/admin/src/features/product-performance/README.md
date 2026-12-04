@@ -1,7 +1,7 @@
 # BI › Desempenho de Produtos (`features/product-performance`)
 
-Os dois extremos do catálogo, lado a lado — e a decisão que cada produto está
-pedindo.
+Os extremos do catálogo em três listas — os melhores, os que vendem mal e os
+parados — e a decisão que cada produto está pedindo.
 
 Rota: `/bi/produtos` (`pages/product-performance.tsx`). A resposta traz custo,
 lucro e margem item a item.
@@ -26,6 +26,11 @@ antes de mandar queimar alguma coisa.
 Trocar para 30 dias muda as réguas da loja e reclassifica todo mundo — não há
 foto que sirva.
 
+A lista **inteira** de cada tabela sai por outro par, com a mesma divisão:
+`GET /ProductPerformance/ultima/lista/{Best|Worst|Stalled}` e
+`GET /ProductPerformance/lista/{...}?startDate&endDate` (ver "Baixar a lista
+completa", abaixo).
+
 ---
 
 ## O que ela responde que a curva ABC não responde
@@ -43,106 +48,92 @@ A pergunta da tela é a seguinte à do ABC: não "quanto este produto pesa", mas
 
 ---
 
-## A nota, e por que ela mede contra a própria loja
+## A nota mede só a venda (desde 04/12/2026)
 
-Média ponderada de seis componentes, cada um de 0 a 100. **Cinco medem o produto
-contra a loja no período**, e não contra um alvo escrito à mão:
+Média ponderada de três componentes, cada um de 0 a 100, **medidos contra a
+loja no período** — e não contra um alvo escrito à mão:
 
-| Componente   | Peso | Régua                                             |
-| ------------ | ---- | ------------------------------------------------- |
-| Giro         | 22%  | o sell-through da loja no período                 |
-| Margem       | 18%  | a margem média da loja                            |
-| Resultado    | 18%  | o lucro médio por produto que vendeu              |
-| Constância   | 14%  | 60% das semanas do período (alvo fixo)            |
-| **Capital**  | 16%  | o custo de prateleira médio por produto com saldo |
-| **Liquidez** | 12%  | os dias que o estoque da loja inteira cobre       |
+| Componente | Peso  | Régua                                  |
+| ---------- | ----- | -------------------------------------- |
+| Margem     | 35,7% | a margem média da loja                 |
+| Resultado  | 35,7% | o lucro médio por produto que vendeu   |
+| Constância | 28,6% | 60% das semanas do período (alvo fixo) |
 
-As quatro primeiras somam **72%** e mantêm entre si a proporção calibrada
-original (30/25/25/20). Esse bloco tem nome — `SaleWeight`, no backend — porque
-ele é usado duas vezes: para compor a nota e para renormalizar a **nota de
-venda**, que é o que pesa o capital em risco.
+Os pesos são a proporção calibrada original (25/25/20) renormalizada para somar
+um; a tela mostra uma casa decimal porque, arredondados para inteiro, eles
+somariam 101%. O backend ainda calcula e manda as parciais de **giro, capital e
+liquidez**, com peso **zero** — a tela esconde da conta o que não pesa, para o
+produto não parecer punido por elas.
 
-A loja escoou **23,17%** do que tinha em noventa dias. Um alvo fixo de 25% ou de
-50% decidiria, por fora, que a loja inteira vai bem ou vai mal — e a nota
-deixaria de separar os produtos entre si, que é a única coisa que um ranking
-precisa fazer.
+**Por que o estoque saiu da nota.** Até 03/12/2026 ela tinha seis componentes,
+e três deles (giro 22%, capital 16% e liquidez 12% — quase metade do peso)
+olhavam o saldo. Um produto que vendia uma peça e esgotava ganhava cerca de 50
+pontos só por ter zerado a prateleira: na apuração de 03/12/2026, **127 dos 352
+`Destaque` estavam esgotados, e 113 deles tinham vendido de uma a três peças**.
+Do outro lado, quem nunca vendeu tirava nota acima de zero por prender pouco
+dinheiro — o que o dono leu como "a nota nunca é zero". O estoque continua na
+tela, mas como o que é: **ação** (repor, queimar), **capital em risco** e a
+**lista dos parados**, não nota.
 
-A **constância** é a exceção, com alvo fixo, e é deliberado: numa loja de
+A **constância** é a única com alvo fixo, e é deliberado: numa loja de
 variedades a maior parte do catálogo vende em uma ou duas semanas do trimestre, e
 a média da loja arrastaria o alvo para tão baixo que "vendeu uma vez" viraria
-nota cheia. O que se quer saber é se dá para **repor por média**, e isso não é
-relativo aos vizinhos.
+nota cheia. O que se quer saber é se dá para **repor por média**.
 
-### Capital e liquidez existem para DESEMPATAR
-
-Os dois entraram em 13/09/2026, quando a nota virou a ordem dos rankings. Antes,
-quem não vendia no período recebia zero por atalho: **390 produtos parados com a
-mesma nota**, e nenhuma maneira de dizer qual é o pior.
-
-Hoje o atalho não existe. Quem não vendeu chega às quatro medidas de venda com
-valores que já valem zero — a conta por extenso continua honesta —, e o que o
-posiciona são capital e liquidez:
-
-```
-capital  = 100 × média / (média + custo na prateleira)
-liquidez = 100 × cobertura da loja / (cobertura da loja + dias que o saldo dura)
-```
-
-A forma é hiperbólica, e não uma razão cortada em 0 e 100, por duas razões:
-
-- **Não satura.** Um corte em 100 empataria todo mundo que prende pouco; um corte
-  em 0 empataria todo mundo que prende muito — as duas pontas que a lista precisa
-  separar. R$ 800 e R$ 810 numa loja de média R$ 25 valem 3,03 e 3,00.
-- **Lê-se direto.** Quem está na média da loja tira 50; o dobro tira 33; a metade
-  tira 67. É a mesma filosofia das outras quatro: medir contra a própria loja.
-
-**Quem não vendeu no período não tem cobertura** — não há ritmo para dividir — e
-aí a liquidez responde pelo outro lado: **há quanto tempo o produto está
-parado**, com teto em 50, para nenhum parado passar à frente de quem vendeu.
-Quem nunca vendeu na vida fica com zero de verdade: dele não há evidência
-nenhuma.
+**Parado tira zero.** A nota mede venda, e não houve. Com isso ela deixou de
+servir para ordenar os parados entre si — e eles ganharam lista própria.
 
 ---
 
-## Os dois rankings saem pela nota
+## As três listas
 
-Os melhores descem da maior para a menor; os piores sobem da menor para a maior.
-A posição é **sempre** a nota — foi o pedido que originou a mudança: com a ordem
-por dinheiro, a coluna "situação" descia embaralhada, e um `Regular` de R$ 400
-aparecia acima de um `Parado` de R$ 30.
+| Lista                          | Quem entra                       | Ordem                                          |
+| ------------------------------ | -------------------------------- | ---------------------------------------------- |
+| **Os 100 melhores**            | vendeu no período                | nota, da maior para a menor                    |
+| **Os 100 piores que venderam** | vendeu e não é `Destaque`        | nota, da menor para a maior                    |
+| **Parados**                    | não vendeu no período, com saldo | custo na prateleira; nunca vendeu antes; tempo |
 
-A tela mostra a nota com **uma casa decimal**, e a casa não é enfeite: é ela que
-torna a ordem legível. Arredondada para inteiro, meia dúzia de parados seguidos
-aparece como "4, 4, 4" quando o que os separa é 4,1 · 3,9 · 3,6.
+A separação é de 04/12/2026. Antes os parados disputavam a lista dos piores com
+quem vendia mal, e a tomavam inteira: **os cem piores não tinham vendido nada**,
+e um produto que vendeu duas peças com margem de 12% nunca aparecia — o caso em
+que preço e exposição ainda dão jeito. Na apuração de 03/12/2026 eram **423 que
+vendem mal** (R$ 10,8 mil de custo) e **401 parados** (R$ 11,3 mil, 249 deles
+nunca vendidos, R$ 6,7 mil).
+
+A tela mostra a nota com **uma casa decimal**: é ela que torna a ordem legível
+entre notas vizinhas.
+
+**Os parados têm colunas próprias** (`StalledRow`): custo parado, estoque,
+margem de entrada, **sem vender** ("nunca vendeu", ou há quanto tempo saiu a
+última peça, com o tempo de casa embaixo) e ação. Nota, vendidos, faturamento,
+lucro, giro e "dura" seriam zero ou "sem giro" em todas as linhas.
 
 **Capital em risco** = custo na prateleira × (100 − **nota de venda**) / 100 +
-prejuízo já realizado.
-
-Ele deixou de ordenar a lista e continua respondendo **quanto**, em reais, depois
-que a ordem já respondeu **quem**. O peso é a nota de venda, e não a nota cheia,
-porque esta já desconta o capital parado — usá-la aqui contaria o mesmo dinheiro
-duas vezes e mudaria o patamar de um número que o dono já conhece.
-
-Três consequências que valem estar escritas:
+prejuízo já realizado. Só aparece na lista dos piores, onde responde **quanto**
+depois que a ordem respondeu **quem**. A nota de venda ainda inclui o giro — é
+a que diz se o dinheiro está saindo —, então ela não é a nota da tela.
 
 - **Produto `Destaque` nunca entra** na lista dos piores, por mais estoque que
-  tenha. Uma lista chamada "piores" com o campeão de vendas dentro perde o leitor
-  na primeira linha. O dinheiro dele continua contado no KPI de capital em risco.
-- **Não há mais filtro por capital em risco.** O antigo (`> 0`) tirava da lista,
-  em silêncio, o produto com saldo e nenhum lote cadastrado — o custo dele sai
-  zero, e ele podia estar parado havia meses.
-- **Prejuízo entra em reais**, não como nota negativa. As parciais são de 0 a 100
-  e a média ponderada precisa continuar sendo lida como percentual; o prejuízo
-  não se perde, ele muda de coluna.
+  tenha. O dinheiro dele continua contado no KPI de capital em risco.
+- **Prejuízo entra em reais**, não como nota negativa: as parciais são de 0 a
+  100 e a média precisa continuar sendo lida como percentual.
+
+### A comparação, lado a lado
+
+Três lados: os cem melhores, os cem piores que venderam e **todos** os parados
+— este soma a lista inteira, e não as cem primeiras, porque cortar em cem
+mostraria metade do dinheiro sem venda. Cada lado diz quanto do capital em
+estoque prende e quanto do lucro devolve.
+
+---
 
 ---
 
 ## Ordenar clicando na coluna
 
-`lib/ranking-sort.ts`. Respondem ao clique: **Produto, Nota, Em risco, Vendidos,
-Faturamento, Margem, Estoque e Dura**; clicar de novo inverte. Situação, giro,
-lucro e ação sugerida ficam de fora — as três primeiras não acrescentam ângulo
-que as outras já não deem, e ação é rótulo, não medida.
+`lib/ranking-sort.ts`. Nos melhores e piores respondem ao clique **Produto, Nota,
+Em risco, Vendidos, Faturamento, Margem, Estoque e Dura**; nos parados,
+**Produto, Custo parado, Estoque, Margem e Sem vender**. Clicar de novo inverte.
 
 - **A ordenação é local**, sobre as cem linhas que já chegaram classificadas.
   Pedir outra ordem ao servidor traria outras cem linhas e trocaria o conjunto
@@ -156,15 +147,41 @@ que as outras já não deem, e ação é rótulo, não medida.
   aquele produto não está entre os piores, mas é o que mais ocupa prateleira.
 - **Cada valor ordena pelo número que a célula mostra.** Duas exceções, e as duas
   são leitura da própria célula: em "Dura", `esgotado` vale zero (já acabou) e
-  `sem giro` vale infinito (não acaba nunca); em "Margem", quem não vendeu mostra
-  "—" e vai para o fim nas duas direções — "não se aplica" não é 0%.
+  `sem giro` vale infinito (não acaba nunca); em "Margem", quem não tem nem
+  margem realizada nem de entrada mostra "—" e vai para o fim nas duas direções
+  — "não se aplica" não é 0%. Em "Sem vender", **nunca vendeu** vale infinito e
+  abre a lista: é o caso mais grave, não o de zero dias.
+
+---
+
+## Baixar a lista completa
+
+Cada tabela tem um botão **"Baixar lista completa (N)"**, com N = o tamanho da
+lista no servidor (`listSizes`), não as cem da tela. Pedido do dono em
+04/12/2026, quando eram 401 parados.
+
+- **A lista é pedida no clique** (`hooks/usePerformanceExport.ts`), e não tirada
+  da memória: a tela só tem as cem primeiras.
+- **Mesma origem da tela.** No período padrão sai da mesma apuração
+  (`/ultima/lista`); em outro, do cálculo ao vivo com as mesmas datas. Misturar
+  faria a planilha discordar da tela que a gerou.
+- **Ignora a busca e o card em foco.** "Lista completa" com linhas tiradas por um
+  recorte esquecido seria a planilha mentindo em silêncio.
+- **A planilha** (`lib/export-performance.ts`) leva número como número e
+  percentual como fração, para o Excel somar e filtrar; **margem vendida e de
+  entrada em colunas separadas** (na tela a palavra "entrada" avisa, na planilha
+  ela se perderia no primeiro filtro); "nunca vendeu" em coluna própria; e uma
+  aba **Sobre** com lista, período, origem (apuração de que dia ou ao vivo) e a
+  hora em que foi gerada.
 
 ---
 
 ## As quatro decisões, e a ordem entre elas
 
 Cada produto recebe **uma só** ação (`ProductScoreRules.ActionOf`, no backend).
-Duas sugestões na mesma linha não são recomendação, são menu.
+Duas sugestões na mesma linha não são recomendação, são menu. Produto **fora do
+controle de estoque** (fim de linha, sazonal) nunca recebe "Repor": a loja já
+decidiu não comprar de novo.
 
 | Ação                    | Quando                                                             | O valor do card mede   |
 | ----------------------- | ------------------------------------------------------------------ | ---------------------- |
@@ -190,7 +207,7 @@ como "manter" sem essa regra.
 
 ## Produto novo não é julgado
 
-Quem entrou há menos de 21 dias e nunca vendeu fica **fora dos dois rankings** —
+Quem entrou há menos de 21 dias e nunca vendeu fica **fora das três listas** —
 condená-lo mandaria queimar o estoque que acabou de chegar. O KPI diz quantos
 são, para a exclusão não ser silenciosa.
 
@@ -207,8 +224,8 @@ catálogo inteiro pareceria ter nascido naquele dia.
   de todo mundo. Recortar depois deixaria a nota da tela sendo a nota de outro
   período.
 - **Busca, ação em foco e ordenação são locais.** Só estreitam ou reordenam as
-  duas listas já pontuadas. Clicar de novo no mesmo card desfaz.
-- **As duas tabelas ordenam separado.** O estado da ordenação vive em
+  três listas já pontuadas. Clicar de novo no mesmo card desfaz.
+- **As três tabelas ordenam separado.** O estado da ordenação vive em
   `ProductRankingTable`, e não no hook da tela: olhar os piores por estoque não
   tem por que mexer na lista dos melhores, que está respondendo outra pergunta na
   mesma rolagem.

@@ -1,11 +1,10 @@
 import { Flame, Gauge, ListOrdered, Sparkles } from "lucide-react";
 import { cn } from "@workspace/ui";
 import type { ProductPerformanceParametersDto } from "@workspace/api-client-react";
-import { formatCurrency } from "@workspace/core";
 import { BiHelpDialog, BiHelpTerm } from "@/components/bi-help-dialog";
-import { formatInteger, formatPercent } from "@/features/supplier-performance/lib/format";
+import { formatPercent } from "@/features/supplier-performance/lib/format";
 import { BI_TONE_PILL } from "@/lib/bi-tone";
-import { ACTION_INFO, CLASS_INFO } from "../lib/performance";
+import { ACTION_INFO, CLASS_INFO, formatWeight } from "../lib/performance";
 
 type PerformanceHelpProps = {
   parameters: ProductPerformanceParametersDto;
@@ -47,13 +46,14 @@ export function PerformanceHelp({ parameters, size }: PerformanceHelpProps) {
                 vendeu e não ocupa prateleira fica de fora — não há decisão pendente sobre ele.
               </p>
               <p>
-                É essa diferença que faz existir uma lista dos piores: na curva ABC, quem não vendeu nada
+                É essa diferença que faz existir a lista dos{" "}
+                <strong className="text-foreground/85">parados</strong>: na curva ABC, quem não vendeu nada
                 simplesmente não aparece, porque não há o que acumular. E é justamente o produto que não
                 vendeu e está na prateleira que custa dinheiro todo mês.
               </p>
               <p>
-                Produto que entrou há menos de {parameters.newProductDays} dias e nunca vendeu fica fora dos
-                dois rankings: ele não teve chance, e condená-lo mandaria queimar o estoque que acabou de
+                Produto que entrou há menos de {parameters.newProductDays} dias e nunca vendeu fica fora das
+                três listas: ele não teve chance, e condená-lo mandaria queimar o estoque que acabou de
                 chegar.
               </p>
             </div>
@@ -65,62 +65,44 @@ export function PerformanceHelp({ parameters, size }: PerformanceHelpProps) {
           body: (
             <div className="flex flex-col gap-2">
               <p>
-                Média ponderada de seis medidas. Cinco delas comparam o produto com a{" "}
+                <strong className="text-foreground/85">A nota mede só a venda</strong>: três medidas, todas
+                comparando o produto com a{" "}
                 <strong className="text-foreground/85">própria loja no período</strong>, e não com um alvo
                 inventado — é o que faz a nota separar os produtos entre si em vez de decidir, por fora, que a
                 loja inteira vai bem ou vai mal.
               </p>
-              <p>
-                <strong className="text-foreground/85">É a nota que ordena as duas tabelas</strong>: os piores
-                sobem da menor para a maior, os melhores descem da maior para a menor. Por isso ela precisa
-                desempatar — as duas últimas medidas existem para isso.
-              </p>
               <ul className="flex flex-col gap-1.5">
                 <li>
-                  <BiHelpTerm term={`Giro (${peso(parameters.turnoverWeight)})`}>
-                    quanto do que existia do produto saiu no período. A loja escoou{" "}
-                    {formatPercent(parameters.storeSellThrough)} — quem escoa isso tira nota 100.
-                  </BiHelpTerm>
-                </li>
-                <li>
-                  <BiHelpTerm term={`Margem (${peso(parameters.marginWeight)})`}>
+                  <BiHelpTerm term={`Margem (${formatWeight(parameters.marginWeight)})`}>
                     quanto da margem média da loja ({formatPercent(parameters.storeMargin)}) o produto
                     alcança.
                   </BiHelpTerm>
                 </li>
                 <li>
-                  <BiHelpTerm term={`Resultado (${peso(parameters.resultWeight)})`}>
+                  <BiHelpTerm term={`Resultado (${formatWeight(parameters.resultWeight)})`}>
                     o lucro do produto contra o lucro médio por produto que vendeu. É o que impede a nota de
                     virar concurso de percentual: duas unidades com 90% de margem são R$ 6.
                   </BiHelpTerm>
                 </li>
                 <li>
-                  <BiHelpTerm term={`Constância (${peso(parameters.consistencyWeight)})`}>
+                  <BiHelpTerm term={`Constância (${formatWeight(parameters.consistencyWeight)})`}>
                     em quantas semanas do período o produto vendeu. Vender em 60% das semanas vale nota cheia
                     — é o que diz se dá para repor por média.
                   </BiHelpTerm>
                 </li>
-                <li>
-                  <BiHelpTerm term={`Capital preso (${peso(parameters.capitalWeight)})`}>
-                    quanto POUCO dinheiro o produto segura na prateleira. Quem está na média da loja (
-                    {formatCurrency(parameters.averageStockCost)} por produto com saldo) tira 50; o dobro da
-                    média tira 33, a metade tira 67. Nunca chega a zero nem a 100 — é o que impede o topo e o
-                    fundo da lista de empatarem.
-                  </BiHelpTerm>
-                </li>
-                <li>
-                  <BiHelpTerm term={`Liquidez (${peso(parameters.liquidityWeight)})`}>
-                    em quanto tempo o saldo sai. Quem dura o que a loja dura (
-                    {formatInteger(Math.round(parameters.storeCoverageDays))} dias) tira 50. Quem não vendeu
-                    no período não tem ritmo para projetar, e aí conta há quanto tempo está parado — com teto
-                    na metade, para nenhum parado passar à frente de quem vendeu.
-                  </BiHelpTerm>
-                </li>
               </ul>
               <p>
-                Quem não vendeu nada no período zera as quatro primeiras — elas medem venda, e não houve. O
-                que o posiciona são as duas últimas, e é por isso que os produtos parados deixaram de empatar
-                todos na mesma nota.
+                <strong className="text-foreground/85">O estoque não entra na nota</strong> (desde
+                04/12/2026). Antes giro, capital preso e liquidez pesavam quase metade dela, e um produto que
+                vendia uma peça e esgotava ganhava cerca de 50 pontos só por ter zerado o saldo: em
+                03/12/2026, 127 dos 352 Destaques estavam esgotados, e 113 deles tinham vendido de uma a três
+                peças. O estoque continua na tela — nas colunas, no capital em risco e na lista dos parados —,
+                só não decide mais quem é bom.
+              </p>
+              <p>
+                <strong className="text-foreground/85">Quem não vendeu nada tira zero</strong> e vai para a
+                lista dos parados, que é ordenada pelo dinheiro preso: entre notas zero, a nota não tem o que
+                separar.
               </p>
             </div>
           ),
@@ -175,8 +157,12 @@ export function PerformanceHelp({ parameters, size }: PerformanceHelpProps) {
                 ))}
               </ul>
               <p>
-                Clicar num dos quatro cards recorta as duas tabelas para aquela decisão. A contagem do card é
-                da loja inteira, e as tabelas mostram os {size} primeiros de cada lado — por isso a tabela
+                Produto <strong className="text-foreground/85">fora do controle de estoque</strong> (sazonal,
+                fim de linha) nunca recebe "Repor": alguém já decidiu não comprar de novo.
+              </p>
+              <p>
+                Clicar num dos quatro cards recorta as três tabelas para aquela decisão. A contagem do card é
+                da loja inteira, e as tabelas mostram os {size} primeiros de cada lista — por isso a tabela
                 pode trazer menos linhas do que o card anuncia.
               </p>
             </div>
@@ -188,25 +174,29 @@ export function PerformanceHelp({ parameters, size }: PerformanceHelpProps) {
           body: (
             <div className="flex flex-col gap-2">
               <p>
-                As duas listas descem pela <strong className="text-foreground/85">nota</strong>: os piores da
-                menor para a maior, os melhores ao contrário. A posição na coluna{" "}
-                <strong className="text-foreground/85">#</strong> é sempre a da nota — ela não muda quando
+                Os melhores descem pela <strong className="text-foreground/85">nota</strong>, da maior para a
+                menor; os piores que venderam sobem da menor para a maior; os parados descem pelo{" "}
+                <strong className="text-foreground/85">custo na prateleira</strong>. A posição na coluna{" "}
+                <strong className="text-foreground/85">#</strong> é sempre a de origem — ela não muda quando
                 você ordena por outra coluna, e é isso que permite ver que o produto que mais ocupa prateleira
                 é o 47º pior, e não o primeiro.
               </p>
               <p>
                 <strong className="text-foreground/85">Clique no nome de uma coluna para reordenar</strong> —
-                produto, nota, em risco, vendidos, faturamento, margem, estoque e dura respondem ao clique;
                 clicar de novo inverte o sentido. A reordenação é sobre as {size} linhas que já estão na tela,
                 e não um novo pedido ao servidor: trocar o conjunto embaixo de quem está lendo responderia
                 outra pergunta.
               </p>
               <p>
+                <strong className="text-foreground/85">Baixar lista completa</strong> gera uma planilha do
+                Excel com a lista INTEIRA — sem o corte de {size}, e sem a busca nem o card em foco. Ela vem
+                da mesma origem da tela: a apuração das 19h no período padrão, o cálculo ao vivo nos outros.
+              </p>
+              <p>
                 <strong className="text-foreground/85">Capital em risco</strong> é o custo do que está na
-                prateleira ponderado pela parte de VENDA da nota, mais o prejuízo já realizado. Dos R$ 400
-                parados num produto que vende como nota 10, R$ 360 estão em risco; num nota 90, R$ 40. O peso
-                é só a parte de venda porque o capital preso já entra na nota cheia — usá-la aqui contaria o
-                mesmo dinheiro duas vezes.
+                prateleira ponderado pela nota de VENDA (margem, resultado, constância e giro), mais o
+                prejuízo já realizado. Dos R$ 400 parados num produto que vende como nota 10, R$ 360 estão em
+                risco; num nota 90, R$ 40.
               </p>
               <p>
                 Produto <strong className="text-foreground/85">Destaque</strong> nunca entra na lista dos
@@ -236,8 +226,12 @@ export function PerformanceHelp({ parameters, size }: PerformanceHelpProps) {
                 {formatPercent(parameters.lowMarginThreshold, 0)} — a mesma faixa da entrada de estoque.
               </BiHelpTerm>
               <BiHelpTerm term="Em risco">
-                o capital em risco da linha. Só aparece na tabela dos piores, que é a única em que a pergunta
-                "quanto dinheiro está preso aqui" faz sentido.
+                o capital em risco da linha. Só aparece na tabela dos piores que venderam; nos parados, que
+                não têm venda para ponderar, a coluna é o custo parado inteiro.
+              </BiHelpTerm>
+              <BiHelpTerm term="Sem vender">
+                nos parados, há quanto tempo saiu a última peça — "nunca vendeu" é o produto sem nenhuma venda
+                na história. Embaixo, há quanto tempo ele está na loja.
               </BiHelpTerm>
             </div>
           ),
@@ -245,9 +239,4 @@ export function PerformanceHelp({ parameters, size }: PerformanceHelpProps) {
       ]}
     />
   );
-}
-
-/** Peso em percentual inteiro: `0.3` vira "30%". */
-function peso(fracao: number): string {
-  return `${Math.round(fracao * 100)}%`;
 }

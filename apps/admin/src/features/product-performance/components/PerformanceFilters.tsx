@@ -112,7 +112,7 @@ export function PerformanceFilters({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:max-w-xs">
-        <Label className={FILTER_LABEL_CLASS}>Buscar nos dois rankings</Label>
+        <Label className={FILTER_LABEL_CLASS}>Buscar nas três listas</Label>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input

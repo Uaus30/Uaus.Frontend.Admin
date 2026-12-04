@@ -3,8 +3,12 @@ import { useGetLatestProductPerformance, useGetProductPerformance } from "@works
 import type { ProductActionCode, ProductPerformanceItemDto } from "@workspace/api-client-react";
 import { resolveCustom, resolvePreset } from "@/features/dashboard/utils";
 import type { PeriodMode, PeriodPreset } from "@/features/dashboard/types";
+import { usePerformanceExport } from "./usePerformanceExport";
 
-/** Quantos produtos cada ranking traz. O pedido do dono: os cem melhores e os cem piores. */
+/**
+ * Quantos produtos cada lista traz na tela. O pedido do dono: os cem melhores e
+ * os cem piores. A lista inteira sai pela exportação.
+ */
 export const RANKING_SIZE = 100;
 
 /**
@@ -14,7 +18,7 @@ export const RANKING_SIZE = 100;
  * médio) e, com elas, a nota de todo mundo. Recortar depois deixaria a nota da
  * tela sendo a nota de outro período.
  *
- * A busca e a ação em foco são LOCAIS — só estreitam as duas listas que já
+ * A busca e a ação em foco são LOCAIS — só estreitam as três listas que já
  * chegaram classificadas. Clicar de novo no mesmo card desfaz o recorte, como na
  * curva ABC.
  */
@@ -66,6 +70,13 @@ export function useProductPerformance() {
 
   const best = React.useMemo(() => recortar(report?.best, search, action), [report, search, action]);
   const worst = React.useMemo(() => recortar(report?.worst, search, action), [report, search, action]);
+  const stalled = React.useMemo(() => recortar(report?.stalled, search, action), [report, search, action]);
+
+  const exportacao = usePerformanceExport({
+    usaApuracao,
+    startDate: period.startDate,
+    endDate: period.endDate,
+  });
 
   return {
     period,
@@ -105,6 +116,9 @@ export function useProductPerformance() {
     report,
     best,
     worst,
+    stalled,
+    exportList: exportacao.exportList,
+    exporting: exportacao.exporting,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
@@ -114,7 +128,7 @@ export function useProductPerformance() {
 }
 
 /**
- * Aplica busca e foco a um dos rankings.
+ * Aplica busca e foco a uma das listas.
  *
  * O foco vem da AÇÃO gravada na própria linha, e não de uma lista de ids devolvida
  * junto com os cards. Os dois caminhos dariam o mesmo resultado hoje e

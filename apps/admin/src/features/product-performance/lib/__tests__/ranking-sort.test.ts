@@ -172,6 +172,34 @@ describe("ordenarRanking", () => {
   });
 });
 
+describe("ordenarRanking — colunas dos parados", () => {
+  it("em Custo parado, o mais caro primeiro", () => {
+    const lista = [
+      item({ productName: "BARATO", stockCost: 20 }),
+      item({ productName: "CARO", stockCost: 900 }),
+      item({ productName: "MEDIO", stockCost: 300 }),
+    ];
+
+    expect(
+      nomes(ordenarRanking(lista, { coluna: "custo", direcao: direcaoInicial("custo", false) })),
+    ).toEqual(["CARO", "MEDIO", "BARATO"]);
+  });
+
+  it("em Sem vender, quem nunca vendeu passa à frente de qualquer número de dias", () => {
+    // "Nunca" não é zero dias — é o caso mais grave da lista. Tratado como zero,
+    // iria para o fim justamente na ordem que procura os mais antigos.
+    const lista = [
+      item({ productName: "RECENTE", daysWithoutSelling: 40 }),
+      item({ productName: "NUNCA", daysWithoutSelling: null }),
+      item({ productName: "ANTIGO", daysWithoutSelling: 400 }),
+    ];
+
+    expect(
+      nomes(ordenarRanking(lista, { coluna: "parado", direcao: direcaoInicial("parado", false) })),
+    ).toEqual(["NUNCA", "ANTIGO", "RECENTE"]);
+  });
+});
+
 describe("direcaoInicial e proximaOrdem", () => {
   it("a nota abre para o lado que cada tabela responde", () => {
     expect(direcaoInicial("nota", true)).toBe("desc");

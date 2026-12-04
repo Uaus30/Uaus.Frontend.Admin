@@ -10,7 +10,9 @@ import {
   ACTION_INFO,
   CLASS_INFO,
   coberturaLegivel,
+  componentesDaNota,
   formatScore,
+  formatWeight,
 } from "@/features/product-performance/lib/performance";
 import { formatInteger, formatPercent } from "@/features/supplier-performance/lib/format";
 import { ScoreHistoryChart } from "./ScoreHistoryChart";
@@ -179,11 +181,12 @@ export function ProductPerformanceTab({ productId }: ProductPerformanceTabProps)
 }
 
 /**
- * As seis parciais em barras.
+ * As parciais que entram na nota, em barras.
  *
- * É o que separa "a nota caiu" de "a nota caiu POR QUÊ": num produto parado as
- * quatro de venda ficam zeradas e fica visível que quem o posicionou foram
- * capital e liquidez — e aí a ação é de estoque, não de preço.
+ * É o que separa "a nota caiu" de "a nota caiu POR QUÊ" — margem, lucro ou
+ * regularidade. Só as de peso maior que zero: desde 04/12/2026 giro, capital e
+ * liquidez não entram na nota, e mostrá-las aqui sugeriria que o estoque está
+ * puxando a nota para baixo.
  */
 function Parciais({
   ponto,
@@ -192,18 +195,11 @@ function Parciais({
   ponto: ProductPerformancePointDto;
   parameters: ProductPerformanceParametersDto;
 }) {
-  const linhas: [string, number, number][] = [
-    ["Giro", ponto.scoreBreakdown.turnover, parameters.turnoverWeight],
-    ["Margem", ponto.scoreBreakdown.margin, parameters.marginWeight],
-    ["Resultado", ponto.scoreBreakdown.result, parameters.resultWeight],
-    ["Constância", ponto.scoreBreakdown.consistency, parameters.consistencyWeight],
-    ["Capital", ponto.scoreBreakdown.capital, parameters.capitalWeight],
-    ["Liquidez", ponto.scoreBreakdown.liquidity, parameters.liquidityWeight],
-  ];
+  const linhas = componentesDaNota(ponto.scoreBreakdown, parameters);
 
   return (
     <div className="flex flex-col gap-1.5">
-      {linhas.map(([nome, valor, peso]) => (
+      {linhas.map(({ nome, valor, peso }) => (
         <div key={nome} className="flex items-center gap-2 text-[11.5px]">
           <span className="w-20 shrink-0 text-muted-foreground">{nome}</span>
           <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
@@ -213,7 +209,7 @@ function Parciais({
             />
           </span>
           <span className="w-10 shrink-0 text-right font-mono tabular-nums">{formatScore(valor)}</span>
-          <span className="w-8 shrink-0 text-right text-muted-foreground">{Math.round(peso * 100)}%</span>
+          <span className="w-12 shrink-0 text-right text-muted-foreground">{formatWeight(peso)}</span>
         </div>
       ))}
     </div>

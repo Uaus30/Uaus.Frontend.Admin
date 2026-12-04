@@ -5,6 +5,8 @@ import type {
   ProductActionCode,
   ProductPerformanceClass,
   ProductPerformanceItemDto,
+  ProductPerformanceParametersDto,
+  ProductScoreBreakdownDto,
 } from "@workspace/api-client-react";
 import type { BiTone } from "@/lib/bi-tone";
 
@@ -34,7 +36,7 @@ export const CLASS_INFO: Record<ProductPerformanceClass, Descricao> = {
     rotulo: "Destaque",
     tom: "bom",
     icone: Sparkles,
-    explicacao: "Nota 70 ou mais: gira, lucra e vende com regularidade acima da loja.",
+    explicacao: "Nota 70 ou mais: vende com margem, lucro e regularidade acima da loja.",
   },
   Steady: {
     rotulo: "Regular",
@@ -46,13 +48,14 @@ export const CLASS_INFO: Record<ProductPerformanceClass, Descricao> = {
     rotulo: "Fraco",
     tom: "atencao",
     icone: TrendingUp,
-    explicacao: "Nota abaixo de 40: vendeu, mas fica atrás da loja em giro, margem ou resultado.",
+    explicacao: "Nota abaixo de 40: vendeu, mas fica atrás da loja em margem, lucro ou regularidade.",
   },
   Stalled: {
     rotulo: "Parado",
     tom: "ruim",
     icone: XCircle,
-    explicacao: "Tinha estoque e não vendeu nenhuma unidade no período.",
+    explicacao:
+      "Tinha estoque e não vendeu nenhuma unidade no período. A nota é zero — ela mede venda, e não houve.",
   },
   New: {
     rotulo: "Novo",
@@ -138,14 +141,49 @@ export function margemDaLinha(produto: ProductPerformanceItemDto): MargemDaLinha
 /**
  * A nota com uma casa decimal.
  *
- * A casa não é enfeite: ela É a ordem. Desde que o capital preso e a liquidez
- * entraram na conta (13/09/2026), a nota passou a posicionar o produto no
- * ranking, e duas linhas seguidas exibindo "4" e "4" estão de fato em 4,1 e 3,6
- * — arredondar para inteiro esconderia justamente o que decidiu qual delas vem
- * primeiro, e a lista voltaria a parecer desordenada.
+ * A casa não é enfeite: ela É a ordem. A nota posiciona o produto no ranking, e
+ * duas linhas seguidas exibindo "41" e "41" estão de fato em 41,4 e 40,6 —
+ * arredondar para inteiro esconderia justamente o que decidiu qual delas vem
+ * primeiro, e a lista pareceria desordenada.
  */
 export function formatScore(nota: number): string {
   return nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+/**
+ * Um peso da nota com até uma casa: `0.3571` vira "35,7%".
+ *
+ * Inteiro não serve desde 04/12/2026: os três pesos de hoje (25/25/20
+ * renormalizados) arredondados dariam 36% + 36% + 29% = 101%, e a explicação
+ * da nota somaria mais que a nota.
+ */
+export function formatWeight(fracao: number): string {
+  return `${(fracao * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+}
+
+/** Uma parcial da nota, com o peso com que ela entra na média. */
+export type ComponenteDaNota = { nome: string; valor: number; peso: number };
+
+/**
+ * As parciais que ENTRAM na nota, na ordem da média.
+ *
+ * O filtro é o PESO que o servidor mandou, e não uma lista escrita aqui. Desde
+ * 04/12/2026 giro, capital e liquidez viajam com peso zero: mostrá-los na conta
+ * por extenso faria o produto parecer punido por um estoque que não pesa mais —
+ * e o dia em que um peso voltar, a tela acompanha sem mudar uma linha.
+ */
+export function componentesDaNota(
+  parciais: ProductScoreBreakdownDto,
+  parameters: ProductPerformanceParametersDto,
+): ComponenteDaNota[] {
+  return [
+    { nome: "Giro", valor: parciais.turnover, peso: parameters.turnoverWeight },
+    { nome: "Margem", valor: parciais.margin, peso: parameters.marginWeight },
+    { nome: "Resultado", valor: parciais.result, peso: parameters.resultWeight },
+    { nome: "Constância", valor: parciais.consistency, peso: parameters.consistencyWeight },
+    { nome: "Capital", valor: parciais.capital, peso: parameters.capitalWeight },
+    { nome: "Liquidez", valor: parciais.liquidity, peso: parameters.liquidityWeight },
+  ].filter((componente) => componente.peso > 0);
 }
 
 /**
@@ -174,6 +212,22 @@ export function coberturaLegivel(dias: number | null | undefined, estoque: numbe
   if (estoque <= 0) return "esgotado";
   if (dias == null) return "sem giro";
   if (dias < 1) return "acaba hoje";
+  return duracaoLegivel(dias);
+}
+
+/**
+ * Há quanto tempo o produto não vende, em palavras — a coluna dos parados.
+ *
+ * Ausente é "nunca vendeu", e não "0 dias": a API omite o campo de quem não tem
+ * venda nenhuma na história, e é justamente o caso mais grave da lista.
+ */
+export function semVenderLegivel(dias: number | null | undefined): string {
+  if (dias == null) return "nunca vendeu";
+  return `há ${duracaoLegivel(dias)}`;
+}
+
+/** Dias em dias, meses ou anos — a mesma escala nas duas colunas de tempo. */
+export function duracaoLegivel(dias: number): string {
   if (dias <= 60) return `${Math.round(dias)} dias`;
   if (dias <= 720) return `${Math.round(dias / 30)} meses`;
   return `${(dias / 365).toFixed(1)} anos`;

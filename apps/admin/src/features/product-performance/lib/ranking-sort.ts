@@ -2,7 +2,7 @@ import type { ProductPerformanceItemDto } from "@workspace/api-client-react";
 import { margemDaLinha } from "./performance";
 
 /**
- * A ordenação manual das duas tabelas de ranking.
+ * A ordenação manual das três tabelas de ranking.
  *
  * <b>A ordem que chega do servidor é a nota</b>, e ela é a resposta da tela: os
  * piores sobem da menor nota para a maior, os melhores descem da maior para a
@@ -23,7 +23,16 @@ import { margemDaLinha } from "./performance";
 
 /** As colunas que respondem ao clique. As outras são rótulo, não medida. */
 export type RankingSortColumn =
-  "produto" | "nota" | "risco" | "vendidos" | "faturamento" | "margem" | "estoque" | "dura";
+  | "produto"
+  | "nota"
+  | "risco"
+  | "vendidos"
+  | "faturamento"
+  | "margem"
+  | "estoque"
+  | "dura"
+  | "custo"
+  | "parado";
 
 export type SortDir = "asc" | "desc";
 
@@ -55,6 +64,13 @@ const VALOR: Record<Exclude<RankingSortColumn, "produto">, (item: ProductPerform
   // "Dura" tem duas pontas que não são número de dias, e as duas são leitura da
   // própria célula: esgotado já acabou (zero), e sem giro não acaba nunca.
   dura: (item) => (item.stock <= 0 ? 0 : (item.coverageDays ?? Number.POSITIVE_INFINITY)),
+
+  // As duas da tabela dos parados. O custo é a ordem em que eles chegam: o
+  // dinheiro preso é a pergunta daquela lista, já que a nota de todos é zero.
+  custo: (item) => item.stockCost,
+  // Quem nunca vendeu está parado há mais tempo que qualquer um — a célula diz
+  // "nunca vendeu", e é o caso mais grave da lista.
+  parado: (item) => item.daysWithoutSelling ?? Number.POSITIVE_INFINITY,
 };
 
 /**
@@ -79,6 +95,8 @@ const DIRECAO_PADRAO: Record<RankingSortColumn, SortDir> = {
   margem: "desc",
   estoque: "desc",
   dura: "desc",
+  custo: "desc",
+  parado: "desc",
 };
 
 /**

@@ -1,7 +1,15 @@
-import { AlertCircle, Camera as CameraIcon, Flame, Megaphone, Radio, Sparkles, X } from "lucide-react";
+import {
+  AlertCircle,
+  Camera as CameraIcon,
+  Flame,
+  Megaphone,
+  Radio,
+  Sparkles,
+  X,
+  XCircle,
+} from "lucide-react";
 import { Link } from "wouter";
 import { Button, buttonVariants, Card, Spinner } from "@workspace/ui";
-import { formatCurrency } from "@workspace/core";
 import {
   useProductPerformance,
   RANKING_SIZE,
@@ -12,17 +20,19 @@ import { PerformanceComparison } from "@/features/product-performance/components
 import { PerformanceSuggestions } from "@/features/product-performance/components/PerformanceSuggestions";
 import { PerformanceHelp } from "@/features/product-performance/components/PerformanceHelp";
 import { ProductRankingTable } from "@/features/product-performance/components/ProductRankingTable";
-import { ACTION_INFO } from "@/features/product-performance/lib/performance";
+import { ACTION_INFO, formatWeight } from "@/features/product-performance/lib/performance";
 import { formatInteger, formatIsoDate } from "@/features/supplier-performance/lib/format";
 
 /**
  * BI › Desempenho de Produtos.
  *
- * Duas listas e uma pergunta cada. Os melhores respondem "onde não posso deixar
- * faltar, e o que vale repetir na próxima compra"; os piores respondem "onde o
- * meu dinheiro está preso". O bloco de cima existe para as duas serem lidas
- * juntas: é lá que se vê que um terço do capital está no grupo que devolve 4% do
- * lucro.
+ * Três listas e uma pergunta cada. Os melhores respondem "onde não posso deixar
+ * faltar, e o que vale repetir na próxima compra"; os piores que venderam, "o que
+ * vende mal e precisa de outro preço ou outra exposição"; os parados, "onde o meu
+ * dinheiro está preso". O bloco de cima existe para as três serem lidas juntas.
+ *
+ * Até 04/12/2026 eram duas: os parados entravam nos piores e, com a menor nota,
+ * tomavam a lista inteira — os cem piores eram cem produtos sem venda.
  */
 /**
  * De onde o número veio: da apuração das 19h ou do cálculo ao vivo.
@@ -142,7 +152,7 @@ export default function ProductPerformancePage() {
           <div className="mt-1 flex flex-wrap items-baseline gap-3">
             <h2 className="text-[17px] font-semibold">O que fazer com isso</h2>
             <span className="text-[12.5px] text-muted-foreground">
-              clique num card para recortar as duas tabelas
+              clique num card para recortar as tabelas
             </span>
             {recorteLabel && (
               <Button
@@ -170,46 +180,60 @@ export default function ProductPerformancePage() {
             variant="best"
             products={tela.best}
             total={relatorio.best.length}
+            fullSize={relatorio.listSizes.best}
             parameters={relatorio.parameters}
             focusLabel={recorteLabel || null}
             emptyMessage="Nenhum produto deste recorte entrou no ranking dos melhores."
+            onExport={() => void tela.exportList("Best")}
+            exporting={tela.exporting === "Best"}
           />
 
           <ProductRankingTable
-            title={`Os ${RANKING_SIZE} piores`}
-            description="da menor nota para a maior — a nota já carrega o dinheiro preso e o tempo que o saldo dura. Clique num cabeçalho para reordenar"
+            title={`Os ${RANKING_SIZE} piores que venderam`}
+            description="da menor nota para a maior, só entre quem vendeu no período — vende pouco, com margem baixa ou de vez em quando. Clique num cabeçalho para reordenar"
             icon={Flame}
             variant="worst"
             products={tela.worst}
             total={relatorio.worst.length}
+            fullSize={relatorio.listSizes.worst}
             parameters={relatorio.parameters}
             focusLabel={recorteLabel || null}
             emptyMessage="Nenhum produto deste recorte entrou no ranking dos piores."
+            onExport={() => void tela.exportList("Worst")}
+            exporting={tela.exporting === "Worst"}
+          />
+
+          <ProductRankingTable
+            title={`Parados — os ${RANKING_SIZE} que mais prendem dinheiro`}
+            description="saldo em casa e nenhuma venda no período, do maior custo na prateleira para o menor. Clique num cabeçalho para reordenar"
+            icon={XCircle}
+            variant="stalled"
+            products={tela.stalled}
+            total={relatorio.stalled.length}
+            fullSize={relatorio.listSizes.stalled}
+            parameters={relatorio.parameters}
+            focusLabel={recorteLabel || null}
+            emptyMessage="Nenhum produto parado neste recorte."
+            onExport={() => void tela.exportList("Stalled")}
+            exporting={tela.exporting === "Stalled"}
           />
 
           <p className="mt-2 border-t border-dashed border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-            <strong className="text-foreground/80">Como a nota é calculada</strong> — média ponderada de seis
-            componentes, cada um de 0 a 100: <strong className="text-foreground/80">giro</strong> (
-            {Math.round(relatorio.parameters.turnoverWeight * 100)}%, quanto do que existia saiu, contra os{" "}
-            {Math.round(relatorio.parameters.storeSellThrough)}% da loja) ·{" "}
-            <strong className="text-foreground/80">margem</strong> (
-            {Math.round(relatorio.parameters.marginWeight * 100)}%, contra os{" "}
+            <strong className="text-foreground/80">Como a nota é calculada</strong> — ela mede{" "}
+            <strong className="text-foreground/80">só a venda</strong>, numa média ponderada de três
+            componentes de 0 a 100: <strong className="text-foreground/80">margem</strong> (
+            {formatWeight(relatorio.parameters.marginWeight)}, contra os{" "}
             {Math.round(relatorio.parameters.storeMargin)}% da loja) ·{" "}
             <strong className="text-foreground/80">resultado</strong> (
-            {Math.round(relatorio.parameters.resultWeight * 100)}%, o lucro contra o lucro médio por produto
-            que vendeu) · <strong className="text-foreground/80">constância</strong> (
-            {Math.round(relatorio.parameters.consistencyWeight * 100)}%, em quantas semanas do período o
-            produto vendeu) · <strong className="text-foreground/80">capital preso</strong> (
-            {Math.round(relatorio.parameters.capitalWeight * 100)}%, o custo na prateleira contra os{" "}
-            {formatCurrency(relatorio.parameters.averageStockCost)} de um produto médio com saldo) ·{" "}
-            <strong className="text-foreground/80">liquidez</strong> (
-            {Math.round(relatorio.parameters.liquidityWeight * 100)}%, em quanto tempo o saldo sai, contra os{" "}
-            {formatInteger(Math.round(relatorio.parameters.storeCoverageDays))} dias da loja). Quem não vendeu
-            no período zera as quatro primeiras, e são as duas últimas que o posicionam —{" "}
-            <strong className="text-foreground/80">é a nota que ordena as duas tabelas</strong>, e ela precisa
-            desempatar até entre os parados. <strong className="text-foreground/80">Capital em risco</strong>{" "}
-            continua sendo o custo na prateleira ponderado pela parte de venda da nota, mais o prejuízo já
-            realizado: ele responde "quanto", depois que a ordem já respondeu "quem".
+            {formatWeight(relatorio.parameters.resultWeight)}, o lucro contra o lucro médio por produto que
+            vendeu) · <strong className="text-foreground/80">constância</strong> (
+            {formatWeight(relatorio.parameters.consistencyWeight)}, em quantas semanas do período o produto
+            vendeu). O estoque não entra: produto que esgotou não ganha nota por isso, e{" "}
+            <strong className="text-foreground/80">quem não vendeu tira zero</strong> e vai para a lista dos
+            parados, ordenada pelo dinheiro preso.{" "}
+            <strong className="text-foreground/80">Capital em risco</strong> é o custo na prateleira ponderado
+            pela nota de venda, mais o prejuízo já realizado: ele responde "quanto", depois que a ordem já
+            respondeu "quem".
           </p>
         </>
       )}

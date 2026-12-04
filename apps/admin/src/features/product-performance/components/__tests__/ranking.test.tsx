@@ -1,225 +1,110 @@
+import type { ComponentProps } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Flame, Sparkles } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
-import type { ProductPerformanceItemDto, ProductPerformanceParametersDto } from "@workspace/api-client-react";
-import { PerformanceComparison } from "../PerformanceComparison";
+import type { ProductPerformanceItemDto } from "@workspace/api-client-react";
 import { PerformanceSuggestions } from "../PerformanceSuggestions";
 import { ProductRankingTable } from "../ProductRankingTable";
+import type { RankingVariant } from "../RankingHeader";
+import { PARAMETROS, produto } from "./fixtures";
 
 /**
- * As peças visuais dos dois rankings.
+ * As peças visuais dos melhores e dos piores que venderam.
  *
- * O que está protegido aqui é o que a tela AFIRMA de relance: a leitura da
- * comparação (muito capital devolvendo pouco lucro), a coluna que só existe do
- * lado dos piores e o texto de cada ação. Nada disso quebra compilação quando
- * erra — a tela só passa a recomendar outra coisa.
+ * O que está protegido aqui é o que a tela AFIRMA de relance: a coluna que só
+ * existe do lado dos piores, a conta da nota (que não pode listar o que deixou
+ * de pesar), o botão da lista completa e o texto de cada ação. Nada disso quebra
+ * compilação quando erra — a tela só passa a recomendar outra coisa.
  */
 
-const PARAMETROS: ProductPerformanceParametersDto = {
-  turnoverWeight: 0.216,
-  marginWeight: 0.18,
-  resultWeight: 0.18,
-  consistencyWeight: 0.144,
-  capitalWeight: 0.16,
-  liquidityWeight: 0.12,
-  standoutScore: 70,
-  steadyScore: 40,
-  goodScore: 60,
-  lowMarginThreshold: 30,
-  healthyMarginThreshold: 40,
-  shortCoverageDays: 21,
-  excessCoverageDays: 365,
-  newProductDays: 21,
-  storeSellThrough: 23.17,
-  storeMargin: 39.78,
-  averageProfitPerProduct: 18.78,
-  averageStockCost: 271.5,
-  storeCoverageDays: 298.5,
-};
-
-function produto(overrides: Partial<ProductPerformanceItemDto>): ProductPerformanceItemDto {
-  return {
-    productId: 1,
-    productGroupId: 1,
-    productName: "CAMISETA DO BRASIL",
-    barcode: "1",
-    categoryName: "Vestuário",
-    supplierName: "Shopee",
-    rank: 1,
-    units: 110,
-    sales: 60,
-    revenue: 2587.7,
-    profit: 1084,
-    margin: 41.89,
-    price: 25,
-    costPrice: 14,
-    stock: 26,
-    stockCost: 364,
-    sellThrough: 80.88,
-    coverageDays: 21.27,
-    weeksWithSales: 11,
-    frequency: "Constant",
-    lastSaleAt: "2026-09-06T10:00:00",
-    daysWithoutSelling: 1,
-    daysInStore: 190,
-    score: 100,
-    salesScore: 100,
-    scoreBreakdown: {
-      turnover: 100,
-      margin: 100,
-      result: 100,
-      consistency: 100,
-      capital: 100,
-      liquidity: 100,
-    },
-    class: "Standout",
-    action: "Replicate",
-    capitalAtRisk: 0,
-    missedProfit: 0,
-    ...overrides,
-  };
+function tabela(
+  variant: RankingVariant,
+  products: ProductPerformanceItemDto[],
+  extra: Partial<ComponentProps<typeof ProductRankingTable>> = {},
+) {
+  return (
+    <ProductRankingTable
+      title={variant === "best" ? "Os 100 melhores" : "Os 100 piores que venderam"}
+      description="pela nota"
+      icon={variant === "best" ? Sparkles : Flame}
+      variant={variant}
+      products={products}
+      total={products.length}
+      fullSize={products.length}
+      parameters={PARAMETROS}
+      focusLabel={null}
+      emptyMessage="vazio"
+      onExport={() => undefined}
+      exporting={false}
+      {...extra}
+    />
+  );
 }
 
-describe("ProductRankingTable", () => {
-  it("a coluna de capital em risco só existe do lado dos piores", () => {
-    const { rerender } = render(
-      <ProductRankingTable
-        title="Os 100 melhores"
-        description="por nota"
-        icon={Sparkles}
-        variant="best"
-        products={[produto({})]}
-        total={100}
-        parameters={PARAMETROS}
-        focusLabel={null}
-        emptyMessage="vazio"
-      />,
-    );
+const FRACO = produto({
+  productId: 3,
+  productName: "JARRA DE PLASTICO",
+  class: "Weak",
+  action: "Burn",
+  score: 10.66,
+  salesScore: 10.66,
+  units: 1,
+  margin: -428.57,
+  profit: -60,
+  sellThrough: 6.25,
+  coverageDays: 1350,
+  capitalAtRisk: 525.84,
+  stockCost: 555,
+});
 
+describe("ProductRankingTable — melhores e piores", () => {
+  it("a coluna de capital em risco só existe do lado dos piores", () => {
+    const { rerender } = render(tabela("best", [produto({})]));
     expect(screen.queryByText("Em risco")).toBeNull();
 
-    rerender(
-      <ProductRankingTable
-        title="Os 100 piores"
-        description="por capital em risco"
-        icon={Flame}
-        variant="worst"
-        products={[
-          produto({
-            productId: 3,
-            productName: "JARRA DE PLASTICO",
-            class: "Weak",
-            action: "Burn",
-            score: 10.66,
-            units: 1,
-            margin: -428.57,
-            profit: -60,
-            sellThrough: 6.25,
-            coverageDays: 1350,
-            capitalAtRisk: 525.84,
-            stockCost: 555,
-          }),
-        ]}
-        total={100}
-        parameters={PARAMETROS}
-        focusLabel={null}
-        emptyMessage="vazio"
-      />,
-    );
-
+    rerender(tabela("worst", [FRACO]));
     expect(screen.getByText("Em risco")).toBeTruthy();
   });
 
   it("a linha diz em palavras o que o produto é e o que fazer com ele", () => {
-    render(
-      <ProductRankingTable
-        title="Os 100 piores"
-        description="por capital em risco"
-        icon={Flame}
-        variant="worst"
-        products={[
-          produto({
-            productName: "CHAPEU PESCADOR",
-            class: "Stalled",
-            action: "Burn",
-            score: 0,
-            units: 0,
-            stock: 9,
-            coverageDays: null,
-            capitalAtRisk: 104.4,
-          }),
-        ]}
-        total={1}
-        parameters={PARAMETROS}
-        focusLabel={null}
-        emptyMessage="vazio"
-      />,
-    );
+    render(tabela("worst", [FRACO]));
 
     // Cor nunca sozinha: o rótulo em texto é o que sobrevive à impressão em
     // preto e branco e a quem não distingue verde de âmbar.
-    expect(screen.getByText("Parado")).toBeTruthy();
+    expect(screen.getByText("Fraco")).toBeTruthy();
     expect(screen.getByText("Queimar estoque")).toBeTruthy();
-    // Sem venda no período não há cobertura a prever — "0 dias" diria "acaba
-    // hoje" para um produto que não sai.
-    expect(screen.getByText("sem giro")).toBeTruthy();
+    expect(screen.getByText("3.7 anos")).toBeTruthy();
   });
 
-  it("sem venda no período a margem mostra a da última entrada, dizendo que é ela", () => {
+  it("a conta da nota lista só o que pesa — o estoque saiu dela em 04/12/2026", () => {
     render(
-      <ProductRankingTable
-        title="Os 100 piores"
-        description="pela nota"
-        icon={Flame}
-        variant="worst"
-        products={[
-          produto({
-            productName: "CHAPEU PESCADOR",
-            class: "Stalled",
-            units: 0,
-            margin: 0,
-            price: 20,
-            costPrice: 5,
-          }),
-        ]}
-        total={1}
-        parameters={PARAMETROS}
-        focusLabel={null}
-        emptyMessage="vazio"
-      />,
+      tabela("best", [
+        produto({
+          score: 81.4,
+          scoreBreakdown: { turnover: 12, margin: 90, result: 80, consistency: 72, capital: 5, liquidity: 3 },
+        }),
+      ]),
     );
 
-    // R$ 20 de preço contra R$ 5 do último lote: 75% de espaço para descontar —
-    // a informação que decide se dá para queimar o estoque, e que a coluna
-    // escondia atrás de um "—".
-    expect(screen.getByText("75,0%")).toBeTruthy();
-    // E a origem em texto, não só num tom apagado: a tela vai impressa ao balcão.
-    expect(screen.getByText("entrada")).toBeTruthy();
+    const conta = screen.getByText("81,4").getAttribute("title") ?? "";
+
+    // Listar giro, capital e liquidez com peso zero faria o produto parecer
+    // punido por um estoque que não conta mais.
+    expect(conta).toBe("Nota 81,4 — Margem 90,0 (35,7%) · Resultado 80,0 (35,7%) · Constância 72,0 (28,6%)");
+    expect(conta).not.toMatch(/Giro|Capital|Liquidez/);
   });
 
   it("abre na ordem que o servidor mandou e reordena ao clicar no cabeçalho", () => {
-    // Os três chegam como o servidor numerou: pior nota primeiro. O PARADO BARATO
+    // Os três chegam como o servidor numerou: pior nota primeiro. O FRACO BARATO
     // é o que menos prende dinheiro e o que tem a nota menos ruim — é ele que
     // troca de ponta quando a leitura passa a ser pelo dinheiro.
     const piores = [
-      produto({ productId: 1, productName: "PARADO CARO", score: 4.1, capitalAtRisk: 800, rank: 1 }),
-      produto({ productId: 2, productName: "FRACO", score: 16.9, capitalAtRisk: 120, rank: 2 }),
-      produto({ productId: 3, productName: "PARADO BARATO", score: 21.4, capitalAtRisk: 5, rank: 3 }),
+      produto({ productId: 1, productName: "FRACO CARO", score: 4.1, capitalAtRisk: 800, rank: 1 }),
+      produto({ productId: 2, productName: "MEIO", score: 16.9, capitalAtRisk: 120, rank: 2 }),
+      produto({ productId: 3, productName: "FRACO BARATO", score: 21.4, capitalAtRisk: 5, rank: 3 }),
     ];
 
-    render(
-      <ProductRankingTable
-        title="Os 100 piores"
-        description="pela nota"
-        icon={Flame}
-        variant="worst"
-        products={piores}
-        total={3}
-        parameters={PARAMETROS}
-        focusLabel={null}
-        emptyMessage="vazio"
-      />,
-    );
+    render(tabela("worst", piores));
 
     const nomes = () =>
       screen
@@ -227,35 +112,25 @@ describe("ProductRankingTable", () => {
         .slice(1)
         .map((linha) => within(linha).getAllByRole("cell")[1].textContent);
 
-    expect(nomes()?.[0]).toContain("PARADO CARO");
-    expect(nomes()?.[2]).toContain("PARADO BARATO");
+    expect(nomes()?.[0]).toContain("FRACO CARO");
+    expect(nomes()?.[2]).toContain("FRACO BARATO");
 
     // Um clique em "Nota" inverte: o menos pior sobe.
     fireEvent.click(screen.getByRole("button", { name: /Nota/ }));
-    expect(nomes()?.[0]).toContain("PARADO BARATO");
+    expect(nomes()?.[0]).toContain("FRACO BARATO");
 
     // E "Em risco" responde a outra pergunta, sobre as mesmas três linhas.
     fireEvent.click(screen.getByRole("button", { name: /Em risco/ }));
-    expect(nomes()?.[0]).toContain("PARADO CARO");
-    expect(nomes()?.[2]).toContain("PARADO BARATO");
+    expect(nomes()?.[0]).toContain("FRACO CARO");
+    expect(nomes()?.[2]).toContain("FRACO BARATO");
   });
 
   it("a nota aparece com uma casa decimal, que é o que separa uma linha da outra", () => {
     render(
-      <ProductRankingTable
-        title="Os 100 piores"
-        description="pela nota"
-        icon={Flame}
-        variant="worst"
-        products={[
-          produto({ productId: 1, productName: "PARADO A", score: 4.08, class: "Stalled", units: 0 }),
-          produto({ productId: 2, productName: "PARADO B", score: 3.61, class: "Stalled", units: 0 }),
-        ]}
-        total={2}
-        parameters={PARAMETROS}
-        focusLabel={null}
-        emptyMessage="vazio"
-      />,
+      tabela("worst", [
+        produto({ productId: 1, productName: "FRACO A", score: 4.08, class: "Weak", units: 1 }),
+        produto({ productId: 2, productName: "FRACO B", score: 3.61, class: "Weak", units: 1 }),
+      ]),
     );
 
     // Arredondadas para inteiro as duas virariam "4" e a lista pareceria fora de
@@ -266,17 +141,11 @@ describe("ProductRankingTable", () => {
 
   it("o recorte vazio explica em vez de mostrar tabela em branco", () => {
     render(
-      <ProductRankingTable
-        title="Os 100 melhores"
-        description="por nota"
-        icon={Sparkles}
-        variant="best"
-        products={[]}
-        total={100}
-        parameters={PARAMETROS}
-        focusLabel="Queimar estoque"
-        emptyMessage="Nenhum produto deste recorte entrou no ranking dos melhores."
-      />,
+      tabela("best", [], {
+        total: 100,
+        focusLabel: "Queimar estoque",
+        emptyMessage: "Nenhum produto deste recorte entrou no ranking dos melhores.",
+      }),
     );
 
     expect(screen.getByText("Nenhum produto deste recorte entrou no ranking dos melhores.")).toBeTruthy();
@@ -284,44 +153,32 @@ describe("ProductRankingTable", () => {
   });
 });
 
-describe("PerformanceComparison", () => {
-  it("diz em uma frase o que os dois percentuais significam juntos", () => {
-    render(
-      <PerformanceComparison
-        size={100}
-        comparison={{
-          best: {
-            products: 100,
-            units: 2000,
-            revenue: 15000,
-            profit: 5992.54,
-            margin: 40,
-            stockCost: 7336.42,
-            capitalAtRisk: 300,
-            sellThrough: 55,
-            averageScore: 91.99,
-            profitShare: 64.21,
-            stockCostShare: 23.98,
-          },
-          worst: {
-            products: 100,
-            units: 90,
-            revenue: 1200,
-            profit: 391.59,
-            margin: 32,
-            stockCost: 9463.26,
-            capitalAtRisk: 6000,
-            sellThrough: 2,
-            averageScore: 26.28,
-            profitShare: 4.2,
-            stockCostShare: 30.94,
-          },
-        }}
-      />,
-    );
+describe("ProductRankingTable — baixar a lista completa", () => {
+  it("o botão diz o tamanho da lista INTEIRA, e não o das cem da tela", () => {
+    const onExport = vi.fn();
+    render(tabela("worst", [FRACO], { total: 100, fullSize: 423, onExport }));
 
-    expect(screen.getByText(/Ocupam 24% do capital em estoque e devolvem 64% do lucro/)).toBeTruthy();
-    expect(screen.getByText(/Ocupam 31% do capital em estoque e devolvem 4% do lucro/)).toBeTruthy();
+    // O pedido do dono foi a lista completa — eram 401 parados no dia. O botão
+    // dizendo "100" faria parecer que a planilha traz só o que está na tela.
+    const botao = screen.getByRole("button", { name: /Baixar lista completa \(423\)/ });
+    fireEvent.click(botao);
+
+    expect(onExport).toHaveBeenCalledTimes(1);
+  });
+
+  it("enquanto gera, o botão avisa e não aceita um segundo clique", () => {
+    const onExport = vi.fn();
+    render(tabela("best", [produto({})], { fullSize: 204, onExport, exporting: true }));
+
+    const botao = screen.getByRole("button", { name: /Gerando planilha/ });
+    expect((botao as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("lista vazia no servidor não oferece planilha vazia", () => {
+    render(tabela("best", [], { fullSize: 0 }));
+
+    const botao = screen.getByRole("button", { name: /Baixar lista completa \(0\)/ });
+    expect((botao as HTMLButtonElement).disabled).toBe(true);
   });
 });
 

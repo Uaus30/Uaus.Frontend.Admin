@@ -70,12 +70,12 @@ const RELATORIO: ProductPerformanceReportDto = {
   endDate: "2026-09-07T00:00:00",
   periodDays: 90,
   parameters: {
-    turnoverWeight: 0.216,
-    marginWeight: 0.18,
-    resultWeight: 0.18,
-    consistencyWeight: 0.144,
-    capitalWeight: 0.16,
-    liquidityWeight: 0.12,
+    turnoverWeight: 0,
+    marginWeight: 0.3571,
+    resultWeight: 0.3571,
+    consistencyWeight: 0.2857,
+    capitalWeight: 0,
+    liquidityWeight: 0,
     standoutScore: 70,
     steadyScore: 40,
     goodScore: 60,
@@ -133,7 +133,21 @@ const RELATORIO: ProductPerformanceReportDto = {
       profitShare: 4,
       stockCostShare: 31,
     },
+    stalled: {
+      products: 1,
+      units: 0,
+      revenue: 0,
+      profit: 0,
+      margin: 0,
+      stockCost: 104.4,
+      capitalAtRisk: 104.4,
+      sellThrough: 0,
+      averageScore: 0,
+      profitShare: 0,
+      stockCostShare: 3,
+    },
   },
+  listSizes: { best: 2, worst: 1, stalled: 1 },
   suggestions: [
     { action: "RaisePrice", products: 23, amount: 330.47, revenue: 900, profit: 100, stockCost: 300 },
     { action: "Restock", products: 95, amount: 3129.89, revenue: 3129.89, profit: 900, stockCost: 200 },
@@ -161,6 +175,8 @@ const RELATORIO: ProductPerformanceReportDto = {
       capitalAtRisk: 525.84,
       rank: 1,
     }),
+  ],
+  stalled: [
     produto({
       productId: 4,
       productName: "CHAPEU PESCADOR",
@@ -169,7 +185,7 @@ const RELATORIO: ProductPerformanceReportDto = {
       score: 0,
       units: 0,
       capitalAtRisk: 104.4,
-      rank: 2,
+      rank: 1,
     }),
   ],
 };
@@ -241,17 +257,22 @@ describe("useProductPerformance", () => {
     );
   });
 
-  it("a ação recorta os DOIS rankings, e clicar de novo desfaz", async () => {
+  it("a ação recorta as TRÊS listas, e clicar de novo desfaz", async () => {
     const { result } = renderHook(() => useProductPerformance(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.report).toBeDefined());
 
     act(() => result.current.toggleAction("Burn"));
     expect(result.current.best).toHaveLength(0);
-    expect(result.current.worst.map((x) => x.productId)).toEqual([3, 4]);
+    expect(result.current.worst.map((x) => x.productId)).toEqual([3]);
+    expect(result.current.stalled.map((x) => x.productId)).toEqual([4]);
 
-    act(() => result.current.toggleAction("Burn"));
+    act(() => result.current.toggleAction("Replicate"));
+    expect(result.current.stalled).toHaveLength(0);
+
+    act(() => result.current.toggleAction("Replicate"));
     expect(result.current.best).toHaveLength(2);
-    expect(result.current.worst).toHaveLength(2);
+    expect(result.current.worst).toHaveLength(1);
+    expect(result.current.stalled).toHaveLength(1);
   });
 
   it("o recorte usa a ação gravada na linha, e não uma lista de ids à parte", async () => {
@@ -280,13 +301,16 @@ describe("useProductPerformance", () => {
     expect(result.current.search).toBe("");
   });
 
-  it("a busca alcança os dois rankings ao mesmo tempo", async () => {
+  it("a busca alcança as três listas ao mesmo tempo", async () => {
     const { result } = renderHook(() => useProductPerformance(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.report).toBeDefined());
 
     act(() => result.current.setSearch("jarra"));
-
     expect(result.current.best).toHaveLength(0);
     expect(result.current.worst.map((x) => x.productName)).toEqual(["JARRA DE PLASTICO"]);
+    expect(result.current.stalled).toHaveLength(0);
+
+    act(() => result.current.setSearch("chapeu"));
+    expect(result.current.stalled.map((x) => x.productName)).toEqual(["CHAPEU PESCADOR"]);
   });
 });
