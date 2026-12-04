@@ -32,7 +32,7 @@ vi.mock("@workspace/receipt", async (importOriginal) => ({
 
 // A folha e a aba são de outro módulo, com teste próprio: aqui interessa O QUE
 // o hook manda imprimir e o que ele faz quando a aba não abre.
-vi.mock("../../banner-print", () => ({
+vi.mock("@/lib/promotion-banner-sheet", () => ({
   buildPromotionBannerSheetHtml: mocks.buildHtml,
   openPromotionBannerTab: mocks.openTab,
 }));

@@ -2,7 +2,10 @@
 
 Geração e impressão de etiquetas de preço para fixar na gôndola, em folha A4
 com duas colunas (20 etiquetas por página, 95mm × 24mm, coladas umas nas outras
-e centralizadas na folha), com histórico de lotes e reimpressão.
+e centralizadas na folha), com histórico de lotes e reimpressão. Desde
+04/12/2026 a tela tem três abas — **Comum** (a etiqueta de preço), **Promocional**
+(o banner amarelo de promoção para qualquer produto, seção abaixo) e
+**Histórico** (os lotes da Comum).
 
 > Não confundir com a feature `tags` (rota `/etiquetas`), que classifica
 > produtos para análise. Aqui a etiqueta é o papel impresso com preço e código
@@ -10,7 +13,7 @@ e centralizadas na folha), com histórico de lotes e reimpressão.
 
 ## Fluxo
 
-1. **Gerar Etiquetas**: busca produtos (`GET /Pdv/products/search`), digitando
+1. **Comum** (era "Gerar Etiquetas" até 04/12/2026): busca produtos (`GET /Pdv/products/search`), digitando
    ou **lendo o código pela câmera**, monta a lista com nome, tipo, preço e
    quantidade por item e pré-visualiza as etiquetas. **A lista se salva
    sozinha no servidor** (o rascunho, abaixo).
@@ -93,6 +96,40 @@ etiqueta-específica mora em `promotion.ts`.
 - **No papel o preço desce de 32pt para 25pt** só nessas etiquetas, para o "De" e
   o selo caberem nos ~13,8mm abaixo do nome (`print.ts`, e a prévia em
   `LabelPreviewCard` com as mesmas medidas).
+
+## Aba Promocional: o banner de qualquer produto (04/12/2026)
+
+Pedido do dono: imprimir no formato promocional uma lista de N produtos
+quaisquer, **sem que eles precisem estar em promoção**. O formato é o banner
+amarelo de Promoções (faixa vermelha "PROMOÇÃO", nome e preço grande, quadrado de
+93mm, seis por folha) — confirmado com o dono, contra a alternativa da etiqueta
+de gôndola amarela, que a aba Comum já imprime trocando o tipo do item. Até aqui
+o banner só saía da modal "Imprimir Banner" de Promoções, e só para promoção
+cadastrada, no ar ou programada.
+
+- **A mesma folha, a mesma régua.** A folha (`@/lib/promotion-banner-sheet`) e as
+  regras do papel — título, nome em duas linhas, cópias (`@/lib/promotion-banner`)
+  — subiram de `features/promotions` para o `lib` do app: feature não importa de
+  feature. Quem mexer no desenho do banner muda as duas portas de uma vez.
+- **Busca e câmera da Comum**, com instância própria: cada aba guarda o seu
+  termo. O mesmo produto de novo soma uma cópia, até o teto de 20.
+- **O preço vem o de agora, e é editável.** Sem edição, segue a promoção que vale
+  no momento — o promocional da relâmpago e do Dia a Dia, o de tabela no resto
+  (`bannerDefaultPrice`) —, e acompanha a promoção que começar ou acabar com a
+  lista aberta. O **combo** sai no de tabela: o "3 por R$ 20" é preço de kit, e
+  esse cartaz, com a frase, continua na tela de Promoções. Preço digitado vence;
+  campo vazio barra a impressão com o nome do banner a revisar.
+- **Nome editável só para o papel**, com o aviso de nome que passa de duas linhas
+  medido na fonte do banner (o mesmo da modal de Promoções).
+- **Nada é gravado e o Histórico não mostra banner** — a decisão de 16/10/2026
+  para o banner continua: ele é descartável, e a aba aberta com a folha é a
+  reimpressão. A lista vive na tela enquanto ela estiver aberta (trocar de aba não
+  a apaga; recarregar a página, sim).
+- **Imprimir é síncrono**: o `window.open` precisa acontecer dentro do clique, ou
+  o bloqueador de pop-up segura. Sem aviso de sucesso — o `print()` da aba nova
+  congela o processo que ela divide com o admin, e um aviso animando nesse
+  instante ficaria preso. Um segundo clique em menos de 1,5 s é ignorado (o duplo
+  clique abriria duas abas).
 
 ## Rascunho: a lista que se salva sozinha (30/09/2026)
 
@@ -240,6 +277,8 @@ baixo) e a grade de duas colunas só entra no `lg`. Mexeu no layout? Confira em
   vigor e resultados.
 - `hooks/useLabelBatchHistory.ts` — listagem paginada, detalhes, reimpressão e
   exclusão.
+- `hooks/usePromotionalBanners.ts` + `promotional-banner.ts` — a aba
+  Promocional: a lista, o preço de agora e a abertura da folha do banner.
 - `components/` — subcomponentes puros ligados pela página
   `@/pages/gondola-labels.tsx` (rota `/etiquetas-gondola`).
 - Contratos da API em `@workspace/api-client-react` (módulo "Etiquetas de

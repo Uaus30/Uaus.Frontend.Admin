@@ -5,9 +5,7 @@ import {
   bannerNameStyle,
   type BannerTextMeasure,
   type PromotionBannerItem,
-} from "./hooks/promotionBannerRules";
-
-export { BANNER_NAME_FONT_PT, bannerNameStyle };
+} from "./promotion-banner";
 
 /**
  * A folha A4 dos banners de promoção (pedido do dono, 16/10/2026), no desenho
@@ -32,6 +30,11 @@ export { BANNER_NAME_FONT_PT, bannerNameStyle };
  * falhar, a folha continua aberta para imprimir de novo com Ctrl+P ou pelo
  * botão, sem remontar a seleção. Por isso a folha carrega o próprio botão e o
  * próprio `print()` — nada depende da aba do admin depois de aberta.
+ *
+ * **Duas portas para a mesma folha** (04/12/2026): a modal "Imprimir Banner" de
+ * Promoções (as promoções cadastradas) e a aba Promocional das Etiquetas
+ * (qualquer produto). Por isso a folha mora no `lib` do app, e não numa das
+ * duas features.
  */
 
 /** Banners por folha A4 em pé: 2 colunas × 3 linhas. */

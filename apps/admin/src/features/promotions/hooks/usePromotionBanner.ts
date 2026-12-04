@@ -2,12 +2,12 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useToast } from "@workspace/ui";
 import { waitForScreenToSettle } from "@workspace/receipt";
 import { useGetPromotions } from "@workspace/api-client-react";
-import { buildPromotionBannerSheetHtml, openPromotionBannerTab } from "../banner-print";
+import { buildPromotionBannerSheetHtml, openPromotionBannerTab } from "@/lib/promotion-banner-sheet";
+import { bannerTitleOf } from "@/lib/promotion-banner";
 import {
   DEFAULT_BANNER_EDIT,
   bannerCandidates,
   bannerItemsOf,
-  bannerTitleOf,
   type PromotionBannerEdit,
 } from "./promotionBannerRules";
 import type { PromotionRow } from "../types";

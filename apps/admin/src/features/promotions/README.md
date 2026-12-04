@@ -260,7 +260,7 @@ acabou só é descoberto no caixa).
   ainda recebe clique, e o duplo clique abriria duas abas ou devolveria a modal
   com um aviso falso de pop-up (o segundo `window.open` volta `null`, porque o
   primeiro consome a ativação do clique).
-- **Aba nova por `blob:`, não pelo iframe do cupom** (`banner-print.ts`): o
+- **Aba nova por `blob:`, não pelo iframe do cupom** (`@/lib/promotion-banner-sheet`): o
   documento nasce inteiro, com o `print()` e o botão dentro dele — a folha já
   aberta imprime de novo mesmo com o admin fechado. O que depende do admin é
   só o F5 nela: o navegador revoga a URL `blob:` quando a aba do admin recarrega
@@ -329,10 +329,13 @@ acabou só é descoberto no caixa).
 - `components/PromotionArtworkPanel.tsx`: os dois slots, com o botão "Prompt".
 - `components/PromotionPromptDialog.tsx`: o prompt editável, com copiar e a foto
   de capa para anexar.
-- `banner-print.ts`: a folha A4 dos banners (HTML em string, como a etiqueta) e a
-  abertura da aba de impressão.
-- `hooks/promotionBannerRules.ts`: o que vale um banner, a frase do preço, o
-  nome reescrito e as cópias — função pura.
+- `@/lib/promotion-banner-sheet.ts` e `@/lib/promotion-banner.ts`: a folha A4 dos
+  banners (HTML em string, como a etiqueta), a abertura da aba de impressão e as
+  regras do papel (título, nome em duas linhas, cópias). Moravam aqui até
+  04/12/2026, quando a aba Promocional das Etiquetas passou a imprimir o mesmo
+  banner para qualquer produto — feature não importa de feature.
+- `hooks/promotionBannerRules.ts`: o que vale um banner e a frase do preço —
+  função pura.
 - `hooks/usePromotionBanner.ts`: a modal "Imprimir Banner" — a consulta (só com
   ela aberta), a seleção que sobrevive ao fechar e o clique que abre a aba.
 - `components/PromotionBannerDialog.tsx`: a modal, componente puro.

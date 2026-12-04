@@ -5,15 +5,23 @@ import { LabelBatchHistoryTable } from "@/features/gondola-labels/components/Lab
 import { LabelItemsTable } from "@/features/gondola-labels/components/LabelItemsTable";
 import { LabelPreviewCard } from "@/features/gondola-labels/components/LabelPreviewCard";
 import { LabelProductSearch } from "@/features/gondola-labels/components/LabelProductSearch";
+import { PromotionalBannerList } from "@/features/gondola-labels/components/PromotionalBannerList";
 import { useLabelBatchHistory } from "@/features/gondola-labels/hooks/useLabelBatchHistory";
 import { useLabelComposer } from "@/features/gondola-labels/hooks/useLabelComposer";
+import { usePromotionalBanners } from "@/features/gondola-labels/hooks/usePromotionalBanners";
 
 /**
- * Página de Etiquetas de Gôndola: monta e imprime lotes de etiquetas de preço
- * em A4 (duas colunas) e mantém o histórico com reimpressão fiel.
+ * Página de Etiquetas de Gôndola, em três abas (04/12/2026, pedido do dono):
+ * **Comum** monta e imprime lotes de etiquetas de preço em A4 (duas colunas),
+ * **Promocional** imprime o banner amarelo de promoção para qualquer produto, e
+ * **Histórico** reimprime os lotes da Comum — o banner não é gravado.
+ *
+ * Os hooks das abas moram AQUI, e não dentro delas: o Radix desmonta a aba
+ * escondida, e a lista montada sumiria a cada troca de aba.
  */
 export default function GondolaLabels() {
   const composer = useLabelComposer();
+  const banners = usePromotionalBanners();
   const history = useLabelBatchHistory();
 
   return (
@@ -22,17 +30,19 @@ export default function GondolaLabels() {
         <div>
           <h1 className="text-2xl font-display font-bold text-foreground sm:text-3xl">Etiquetas</h1>
           <p className="mt-1 text-sm text-muted-foreground sm:text-base">
-            Monte o lote (no celular, pela câmera, se quiser), imprima em A4 e reimprima pelo histórico.
+            Monte a lista (no celular, pela câmera, se quiser) e imprima em A4: etiqueta de preço na Comum,
+            banner de promoção de qualquer produto na Promocional.
           </p>
         </div>
 
-        <Tabs defaultValue="generate" className="flex flex-col gap-4">
+        <Tabs defaultValue="common" className="flex flex-col gap-4">
           <TabsList className="w-fit">
-            <TabsTrigger value="generate">Gerar Etiquetas</TabsTrigger>
+            <TabsTrigger value="common">Comum</TabsTrigger>
+            <TabsTrigger value="promotional">Promocional</TabsTrigger>
             <TabsTrigger value="history">Histórico</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="generate" className="flex flex-col gap-6">
+          <TabsContent value="common" className="flex flex-col gap-6">
             <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-[340px_1fr] [&>*]:min-w-0">
               <LabelProductSearch
                 search={composer.search}
@@ -81,6 +91,37 @@ export default function GondolaLabels() {
                 </div>
               </div>
             )}
+          </TabsContent>
+
+          <TabsContent value="promotional">
+            <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-[340px_1fr] [&>*]:min-w-0">
+              <LabelProductSearch
+                search={banners.search}
+                setSearch={banners.setSearch}
+                onSubmit={banners.submitSearch}
+                onClear={banners.clearSearch}
+                results={banners.searchResults}
+                isLoading={banners.isSearching}
+                hasSearched={banners.hasSearched}
+                hasFailed={banners.searchFailed}
+                onAdd={banners.addFromSearch}
+                onScanCode={banners.addByBarcode}
+                disabled={false}
+                priceOf={banners.searchResultShelf}
+              />
+              <PromotionalBannerList
+                items={banners.items}
+                title={banners.title}
+                onTitleChange={banners.setTitle}
+                shelfOf={banners.shelfOf}
+                priceInputOf={banners.priceInputOf}
+                onUpdate={banners.updateItem}
+                onRemove={banners.removeItem}
+                onClear={banners.clear}
+                bannerCount={banners.bannerCount}
+                onPrint={banners.print}
+              />
+            </div>
           </TabsContent>
 
           <TabsContent value="history">

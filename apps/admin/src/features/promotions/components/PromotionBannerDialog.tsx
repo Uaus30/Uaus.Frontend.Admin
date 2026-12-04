@@ -17,16 +17,15 @@ import {
   enumCode,
 } from "@workspace/api-client-react";
 import { Printer } from "lucide-react";
-import { BANNERS_PER_PAGE, createBannerNameMeasure } from "../banner-print";
+import { BANNERS_PER_PAGE, createBannerNameMeasure } from "@/lib/promotion-banner-sheet";
 import {
   BANNER_MAX_COPIES,
   BANNER_NAME_MAX_CHARS,
   DEFAULT_BANNER_TITLE,
   bannerNameFits,
   type BannerTextMeasure,
-  bannerPriceLabel,
-  type PromotionBannerEdit,
-} from "../hooks/promotionBannerRules";
+} from "@/lib/promotion-banner";
+import { bannerPriceLabel, type PromotionBannerEdit } from "../hooks/promotionBannerRules";
 import { PromotionSituationBadge } from "./PromotionSituationBadge";
 import type { PromotionRow } from "../types";
 

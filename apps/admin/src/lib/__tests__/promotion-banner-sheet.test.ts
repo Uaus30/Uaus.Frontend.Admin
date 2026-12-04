@@ -1,17 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   BANNERS_PER_PAGE,
-  BANNER_NAME_FONT_PT,
   BANNER_SIZE_MM,
   CUT_LINE,
-  bannerNameStyle,
   bannerTitleFontSizePt,
   bannerPriceFontSizePt,
   buildPromotionBannerSheetHtml,
   openPromotionBannerTab,
   splitBannerPrice,
-} from "../banner-print";
-import type { PromotionBannerItem } from "../hooks/promotionBannerRules";
+} from "../promotion-banner-sheet";
+import type { PromotionBannerItem } from "../promotion-banner";
 
 /** Banner de exemplo; os testes ajustam só o que interessa. */
 function banner(patch?: Partial<PromotionBannerItem>): PromotionBannerItem {
@@ -46,24 +44,6 @@ describe("bannerTitleFontSizePt", () => {
     expect(bannerTitleFontSizePt("LIQUIDAÇÃO")).toBe(31);
     expect(bannerTitleFontSizePt("QUEIMA DE ESTOQUE")).toBe(18);
     expect(bannerTitleFontSizePt("A".repeat(40))).toBe(12);
-  });
-});
-
-describe("bannerNameStyle", () => {
-  it("um corpo só, em duas linhas, para o nome curto e o longo", () => {
-    // Pedido do dono (20/10/2026): o mesmo tamanho com uma ou duas linhas.
-    for (const nome of [
-      "COPO AMERICANO",
-      "NOME DO PRODUTO COMPLETO",
-      "CONJUNTO DE POTES DE VIDRO HERMETICO 3 PECAS",
-    ]) {
-      expect(bannerNameStyle(nome)).toEqual({ fontSizePt: BANNER_NAME_FONT_PT, lines: 2 });
-    }
-  });
-
-  it("só a palavra que sozinha não cabe numa linha encolhe", () => {
-    expect(bannerNameStyle("DESENGORDURANTE CONCENTRADO")).toEqual({ fontSizePt: 15, lines: 2 });
-    expect(bannerNameStyle("SUPERDESENGORDURANTEPLUS")).toEqual({ fontSizePt: 12, lines: 2 });
   });
 });
 
