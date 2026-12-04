@@ -4,9 +4,19 @@ import { Card, cn } from "@workspace/ui";
 import { formatCurrency } from "@workspace/core";
 import type { ProfitBucketDto, ProfitLeaderDto } from "@workspace/api-client-react";
 import { BiCardHelp, BiCardHelpExample } from "@/components/bi-card-help";
+import { BI_TONE_PILL } from "@/lib/bi-tone";
 import { ArchetypeBadge, AlertBadge } from "./ProfitBadges";
 import { ProfitSparkline } from "./ProfitSparkline";
-import { ARCHETYPE_ICONS, FALLBACK_ICON, MEDALS, readArchetype, readPosition } from "../lib/profit-leaders";
+import {
+  ALERT_ICONS,
+  ARCHETYPE_ICONS,
+  FALLBACK_ICON,
+  MEDALS,
+  alertLabel,
+  readArchetype,
+  readPosition,
+} from "../lib/profit-leaders";
+import { isShortage, readShortage } from "../lib/shortage";
 
 type ProfitPodiumProps = {
   podium: ProfitLeaderDto[];
@@ -162,6 +172,8 @@ function CartaoDoPodio({ leader, buckets, indice, montado }: CartaoDoPodioProps)
   const cor = ACCENT[indice] ?? ACCENT[2];
   const IconeDeTendencia = ARCHETYPE_ICONS[leader.archetype] ?? FALLBACK_ICON;
   const IconeDoSelo = ouro ? Crown : Medal;
+  const emFalta = isShortage(leader);
+  const IconeDaFalta = ALERT_ICONS[leader.alert] ?? FALLBACK_ICON;
 
   return (
     <div
@@ -214,9 +226,28 @@ function CartaoDoPodio({ leader, buckets, indice, montado }: CartaoDoPodioProps)
       </p>
       <p className="mt-1 text-[11.5px] text-muted-foreground">{readPosition(leader)}</p>
 
+      {/* Medalha com a prateleira vazia é o caso mais caro da tela: o produto
+          que mais lucrou não tem o que vender. Faixa inteira, e não só a
+          pílula, para não se perder entre o ouro e o preço. */}
+      {emFalta && (
+        <p
+          className={cn(
+            "mt-3 flex items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11.5px] leading-snug",
+            BI_TONE_PILL.ruim,
+          )}
+          role="alert"
+        >
+          <IconeDaFalta className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>
+            <strong className="font-semibold uppercase tracking-wide">{alertLabel(leader.alert)}</strong>{" "}
+            {readShortage(leader)}
+          </span>
+        </p>
+      )}
+
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <ArchetypeBadge leader={leader} />
-        <AlertBadge leader={leader} />
+        {!emFalta && <AlertBadge leader={leader} />}
       </div>
 
       <p className="mt-2.5 flex items-start gap-1.5 text-[11.5px] leading-relaxed text-muted-foreground">

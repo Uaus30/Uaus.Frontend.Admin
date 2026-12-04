@@ -84,8 +84,9 @@ export function ProfitRanking({
             <p>
               <strong className="text-foreground/85">Aqui não existe produto ruim.</strong> Todos chegaram ao
               corte. Os selos âmbar e vermelho não julgam o item: dizem o que olhar nele. Vermelho é reservado
-              para quando queda forte e dinheiro parado se somam — se tudo que preocupa fosse vermelho, nada
-              seria.
+              a dois casos — campeão <strong className="text-foreground/85">esgotado ou acabando</strong> em
+              menos de uma semana, e queda forte com dinheiro parado. Se tudo que preocupa fosse vermelho,
+              nada seria.
             </p>
             <p>
               O desenho à direita é o lucro por intervalo. O trecho{" "}

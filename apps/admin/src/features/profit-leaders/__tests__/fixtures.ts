@@ -81,6 +81,9 @@ export const RELATORIO_DE_TESTE: ProfitLeadersReportDto = {
     decliningLeaders: 25,
     decliningStockUnits: 463,
     decliningStockCost: 3051.94,
+    stockOutLeaders: 0,
+    runningOutLeaders: 0,
+    shortageProfit: 0,
   },
   buckets: BUCKETS_DE_TESTE,
   leaders: [

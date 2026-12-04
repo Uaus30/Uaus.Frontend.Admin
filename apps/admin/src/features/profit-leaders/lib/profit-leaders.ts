@@ -1,24 +1,21 @@
-import { Flame, Gem, Rocket, ShieldCheck, TrendingDown, Minus, PackageX, Timer, Boxes } from "lucide-react";
+import {
+  Flame,
+  Gem,
+  Rocket,
+  ShieldCheck,
+  TrendingDown,
+  Minus,
+  PackageX,
+  Timer,
+  Boxes,
+  Hourglass,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { formatCurrency } from "@workspace/core";
-import {
-  PROFIT_LEADERS_PERIOD,
-  type ProfitAlertName,
-  type ProfitArchetypeName,
-  type ProfitLeaderDto,
-  type ProfitLeadersPeriod,
-} from "@workspace/api-client-react";
+import type { ProfitAlertName, ProfitArchetypeName, ProfitLeaderDto } from "@workspace/api-client-react";
 import type { BiTone } from "@/lib/bi-tone";
-
-/** Os períodos do seletor, na ordem em que a tela os oferece. */
-export const PERIOD_OPTIONS: { value: ProfitLeadersPeriod; label: string }[] = [
-  { value: PROFIT_LEADERS_PERIOD.Last30Days, label: "Últimos 30 dias" },
-  { value: PROFIT_LEADERS_PERIOD.Last90Days, label: "Últimos 90 dias" },
-  { value: PROFIT_LEADERS_PERIOD.CurrentMonth, label: "Mês atual" },
-  { value: PROFIT_LEADERS_PERIOD.PreviousMonth, label: "Mês anterior" },
-  { value: PROFIT_LEADERS_PERIOD.AllTime, label: "Desde a inauguração" },
-  { value: PROFIT_LEADERS_PERIOD.Custom, label: "Personalizado" },
-];
+import { formatDay } from "./period";
+import { isShortage, readShortage } from "./shortage";
 
 export const ARCHETYPE_LABELS: Record<ProfitArchetypeName, string> = {
   Newcomer: "Estreante",
@@ -54,7 +51,8 @@ export const ARCHETYPE_ICONS: Record<ProfitArchetypeName, LucideIcon> = {
 export const ALERT_LABELS: Record<ProfitAlertName, string> = {
   None: "",
   ParkedStock: "Estoque parado",
-  StockOut: "Sem estoque",
+  StockOut: "Esgotado",
+  RunningOut: "Acabando",
   LowCoverage: "Estoque curto",
 };
 
@@ -62,6 +60,7 @@ export const ALERT_ICONS: Record<ProfitAlertName, LucideIcon> = {
   None: Minus,
   ParkedStock: Boxes,
   StockOut: PackageX,
+  RunningOut: Hourglass,
   LowCoverage: Timer,
 };
 
@@ -95,9 +94,10 @@ export const HEAVY_PARKED_COST = 300;
  * O tom da linha.
  *
  * <b>Aqui não existe produto ruim</b> — todo item chegou ao corte. Por isso o
- * padrão dos pontos de atenção é âmbar, e o vermelho é reservado para quando
- * <b>queda forte e dinheiro parado se somam</b>: se tudo que preocupa for
- * vermelho, nada é. O texto da pílula sempre diz o que é, porque cor sozinha não
+ * padrão dos pontos de atenção é âmbar, e o vermelho é reservado a dois casos:
+ * <b>campeão esgotado ou acabando</b> (perda certa de lucro, desde 04/12/2026) e
+ * <b>queda forte com dinheiro parado</b>. Se tudo que preocupa for vermelho,
+ * nada é. O texto da pílula sempre diz o que é, porque cor sozinha não
  * informa quem não a distingue nem sobrevive à impressão em preto e branco.
  */
 export function isEscalated(leader: ProfitLeaderDto): boolean {
@@ -109,6 +109,7 @@ export function isEscalated(leader: ProfitLeaderDto): boolean {
 }
 
 export function leaderTone(leader: ProfitLeaderDto): BiTone {
+  if (isShortage(leader)) return "ruim";
   if (leader.alert === "ParkedStock") return isEscalated(leader) ? "ruim" : "atencao";
   if (leader.alert !== "None") return "atencao";
 
@@ -259,7 +260,8 @@ export function readAlert(leader: ProfitLeaderDto): string | null {
       )} de custo. Divulgar, entender o motivo ou aceitar a sazonalidade.`;
 
     case "StockOut":
-      return "Caiu sem saldo em casa: pode não ter sido a procura, e sim faltar o que vender.";
+    case "RunningOut":
+      return readShortage(leader);
 
     case "LowCoverage":
       return leader.stock === 0
@@ -271,17 +273,6 @@ export function readAlert(leader: ProfitLeaderDto): string | null {
     default:
       return null;
   }
-}
-
-/** Data curta a partir do que a API devolve, sem passar por fuso. */
-export function formatDay(iso: string): string {
-  const [ano, mes, dia] = iso.slice(0, 10).split("-");
-  return `${dia}/${mes}/${ano.slice(2)}`;
-}
-
-/** "23/08/26 a 21/09/26" — o intervalo que a resposta diz ter medido. */
-export function describePeriod(startDate: string, endDate: string): string {
-  return `${formatDay(startDate)} a ${formatDay(endDate)}`;
 }
 
 /** Ícone de destaque para a manchete, quando há muito dinheiro parado. */

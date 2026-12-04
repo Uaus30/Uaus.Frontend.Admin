@@ -1,10 +1,13 @@
+import { PackageX } from "lucide-react";
 import { Card, cn } from "@workspace/ui";
 import { formatCurrency } from "@workspace/core";
 import type { ProfitLeadersReportDto } from "@workspace/api-client-react";
 import { BiCardHelp, BiCardHelpExample } from "@/components/bi-card-help";
 import { BI_TONE_PILL } from "@/lib/bi-tone";
 import { formatInteger } from "@/features/supplier-performance/lib/format";
-import { ATTENTION_ICON, describeDays, describePeriod } from "../lib/profit-leaders";
+import { ATTENTION_ICON, describeDays } from "../lib/profit-leaders";
+import { describePeriod } from "../lib/period";
+import { RUNNING_OUT_DAYS, describeShortage } from "../lib/shortage";
 
 /**
  * A manchete: quantos produtos fazem metade do lucro.
@@ -17,6 +20,7 @@ import { ATTENTION_ICON, describeDays, describePeriod } from "../lib/profit-lead
 export function ProfitHeadline({ report }: { report: ProfitLeadersReportDto }) {
   const { summary } = report;
   const temDinheiroParado = summary.decliningLeaders > 0 && summary.decliningStockCost > 0;
+  const falta = describeShortage(summary);
 
   return (
     <Card className="border-border/60 p-5">
@@ -49,6 +53,12 @@ export function ProfitHeadline({ report }: { report: ProfitLeadersReportDto }) {
                 Produto com prejuízo no período fica de fora do ranking — ele não compõe lucro nenhum —, mas
                 continua descontado do total.
               </p>
+              <p>
+                <strong className="text-foreground/85">O aviso vermelho</strong> conta os campeões esgotados e
+                os que acabam em menos de {RUNNING_OUT_DAYS} dias no ritmo do período, com o lucro que eles
+                fizeram — é o que deixa de entrar sem reposição. Produto marcado como fim de linha ou sazonal
+                no estoque baixo não entra: a loja já decidiu não comprar de novo.
+              </p>
             </BiCardHelp>
           </div>
 
@@ -67,6 +77,25 @@ export function ProfitHeadline({ report }: { report: ProfitLeadersReportDto }) {
             {summary.leaderShare.toFixed(1).replace(".", ",")}% do lucro do período, saindo de{" "}
             {summary.leaderShareOfProducts.toFixed(1).replace(".", ",")}% do que a loja vendeu.
           </p>
+
+          {/* Vermelho e ANTES do âmbar: campeão sem estoque é lucro perdido
+              agora; o dinheiro parado atrás de quem desacelerou pode esperar a
+              investigação. A contagem vai escrita — cor sozinha some na
+              impressão em preto e branco. */}
+          {falta && (
+            <p
+              className={cn(
+                "mt-3 flex max-w-xl items-start gap-2 rounded-lg border px-3 py-2 text-[12.5px] leading-relaxed",
+                BI_TONE_PILL.ruim,
+              )}
+              role="alert"
+            >
+              <PackageX className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                <strong className="font-semibold">{falta.titulo}</strong> — {falta.detalhe}
+              </span>
+            </p>
+          )}
 
           {temDinheiroParado && (
             <p

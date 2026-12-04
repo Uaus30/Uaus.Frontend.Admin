@@ -68,9 +68,24 @@ dev, com os testes verdes:
   em sete meses: as metades têm 100 dias cada e o pico de junho cai na segunda, e
   a camiseta da Copa saía como "em ascensão".
 
-Alerta, por precedência: caindo **com** saldo → `ParkedStock` (investigar a
-procura); caindo **sem** saldo → `StockOut` (comprar, não investigar); não
-caindo com cobertura < 45 dias → `LowCoverage`.
+Alerta, por precedência (`ProfitLeaderRules.AlertFor`):
+
+1. caindo **com** saldo → `ParkedStock` (investigar a procura);
+2. produto **fora do controle de estoque** (fim de linha, sazonal) → nada além
+   disso: a loja já decidiu não repor, e avisar que acabou seria ruído;
+3. **sem saldo**, em qualquer arquétipo → `StockOut` (**Esgotado**);
+4. saldo para menos de **7 dias** no ritmo do período → `RunningOut`
+   (**Acabando**) — a mesma régua do "crítico" do painel;
+5. saldo para menos de 45 dias → `LowCoverage` (**Estoque curto**).
+
+Até 03/12/2026 o esgotado só existia para quem estava caindo; o campeão estável
+que zerava a prateleira saía como "estoque curto", em âmbar, igual a quem ainda
+tinha um mês de saldo. Na apuração de 03/12/2026 eram três campeões esgotados e
+quatro com até 21 dias entre os que fazem metade do lucro.
+
+O resumo traz `stockOutLeaders`, `runningOutLeaders` e `shortageProfit` (o lucro
+que esses fizeram no período) para a manchete; a tradução em texto mora em
+`lib/shortage.ts`.
 
 ---
 
@@ -79,9 +94,14 @@ caindo com cobertura < 45 dias → `LowCoverage`.
 Todo item chegou ao corte. Os selos não julgam o produto — apontam o que olhar.
 
 - **Âmbar** é o padrão de todo ponto de atenção.
-- **Vermelho** só quando **queda forte e dinheiro parado se somam**
-  (`HEAVY_DROP` −50% e `HEAVY_PARKED_COST` R$ 300). Se tudo que preocupa fosse
-  vermelho, nada seria.
+- **Vermelho** em dois casos, e só neles. Se tudo que preocupa fosse vermelho,
+  nada seria.
+  - **Campeão esgotado ou acabando** (desde 04/12/2026): é lucro que deixa de
+    entrar agora. Ganha aviso próprio na manchete (antes do âmbar), faixa no
+    cartão do pódio e moldura vermelha na linha, com "Esgotado" ou "Acabando"
+    escrito — o pedido do dono foi que eles se destacassem dos demais.
+  - **Queda forte com dinheiro parado** (`HEAVY_DROP` −50% e
+    `HEAVY_PARKED_COST` R$ 300).
 - **Verde** por **força do sinal de ascensão**, não por qualidade geral: esta já
   está codificada na POSIÇÃO, e pintá-la de novo gasta o contraste.
 

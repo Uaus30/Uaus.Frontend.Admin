@@ -15,7 +15,7 @@ import {
 } from "@workspace/ui";
 import { PROFIT_LEADERS_PERIOD, type ProfitLeadersPeriod } from "@workspace/api-client-react";
 import type { CustomRange } from "../hooks/useProfitLeaders";
-import { PERIOD_OPTIONS } from "../lib/profit-leaders";
+import { PERIOD_OPTIONS } from "../lib/period";
 
 const FILTER_LABEL_CLASS = "text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
 

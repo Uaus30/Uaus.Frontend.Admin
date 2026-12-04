@@ -49,10 +49,17 @@ export type ProfitArchetypeName = "Newcomer" | "Rising" | "Workhorse" | "Steady"
  * O ponto de atenção da linha — NUNCA um defeito do produto.
  *
  * Todo item desta tela é vencedor por definição; o alerta responde "o que olhar
- * neste aqui". Caiu com estoque em casa é demanda a investigar; caiu sem estoque
- * é compra a fazer.
+ * neste aqui". Caiu com estoque em casa é demanda a investigar.
+ *
+ * - `StockOut` — esgotado, em QUALQUER arquétipo (até 04/12/2026, só quem estava
+ *   caindo). Num líder de lucro, cada dia sem saldo é lucro que não volta.
+ * - `RunningOut` — o saldo dura menos de uma semana no ritmo do período.
+ * - `LowCoverage` — dura menos de 45 dias.
+ *
+ * Produto fora do controle de estoque (sazonal, fim de linha) não acende
+ * nenhum dos três: alguém já decidiu não repor.
  */
-export type ProfitAlertName = "None" | "ParkedStock" | "StockOut" | "LowCoverage";
+export type ProfitAlertName = "None" | "ParkedStock" | "StockOut" | "LowCoverage" | "RunningOut";
 
 /** Um intervalo do eixo X dos gráficos de linha. */
 export interface ProfitBucketDto {
@@ -98,6 +105,13 @@ export interface ProfitLeadersSummaryDto {
   decliningLeaders: number;
   decliningStockUnits: number;
   decliningStockCost: number;
+
+  /** Líderes esgotados (`StockOut`) — o alerta vermelho da tela. */
+  stockOutLeaders: number;
+  /** Líderes cujo saldo acaba em menos de uma semana (`RunningOut`). */
+  runningOutLeaders: number;
+  /** Lucro do período feito por esses líderes esgotados ou acabando — o que está em jogo. */
+  shortageProfit: number;
 }
 
 /** Uma linha do ranking. */

@@ -16,6 +16,7 @@ import {
   readPerUnit,
   readPosition,
 } from "../lib/profit-leaders";
+import { isShortage } from "../lib/shortage";
 
 type ProfitRowProps = {
   leader: ProfitLeaderDto;
@@ -37,14 +38,20 @@ export function ProfitRow({ leader, buckets, median }: ProfitRowProps) {
   const destaque = highlightLevel(leader);
   const alerta = readAlert(leader);
   const porPeca = readPerUnit(leader, median);
+  const emFalta = isShortage(leader);
+  const saldo = leader.stock > 0 ? `${leader.stock} em casa` : "sem estoque";
 
   return (
     <li
       className={cn(
         "relative flex gap-2.5 rounded-xl border bg-card p-3 pl-3.5 transition-colors sm:gap-3.5 sm:p-3.5 sm:pl-4",
-        destaque === "forte"
-          ? "border-emerald-500/40 bg-emerald-500/[0.04]"
-          : "border-border/60 hover:border-border",
+        // Campeão esgotado ou acabando ganha a moldura vermelha inteira: a faixa
+        // lateral sozinha se perde numa lista de sessenta linhas.
+        emFalta
+          ? "border-destructive/40 bg-destructive/[0.03]"
+          : destaque === "forte"
+            ? "border-emerald-500/40 bg-emerald-500/[0.04]"
+            : "border-border/60 hover:border-border",
       )}
     >
       {/* A faixa lateral repete o tom da pílula. Nunca sozinha: o texto da
@@ -111,9 +118,9 @@ export function ProfitRow({ leader, buckets, median }: ProfitRowProps) {
             nome numa tela de 375 (06/10/2026). */}
         <p className="mt-1.5 text-[13px] sm:hidden">
           <span className="font-semibold">{formatCurrency(leader.profit)}</span>
-          <span className="text-muted-foreground">
+          <span className={emFalta ? cn("font-semibold", BI_TONE_TEXT.ruim) : "text-muted-foreground"}>
             {" · "}
-            {leader.stock > 0 ? `${leader.stock} em casa` : "sem estoque"}
+            {saldo}
           </span>
         </p>
 
@@ -150,8 +157,13 @@ export function ProfitRow({ leader, buckets, median }: ProfitRowProps) {
         <p className="mt-0.5 text-[11.5px] text-muted-foreground">
           {leader.sales} {leader.sales === 1 ? "venda" : "vendas"}
         </p>
-        <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-          {leader.stock > 0 ? `${leader.stock} em casa` : "sem estoque"}
+        <p
+          className={cn(
+            "mt-0.5 text-[11.5px]",
+            emFalta ? cn("font-semibold", BI_TONE_TEXT.ruim) : "text-muted-foreground",
+          )}
+        >
+          {saldo}
         </p>
       </div>
     </li>

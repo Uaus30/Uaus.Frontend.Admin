@@ -6,7 +6,6 @@ import {
   archetypeAction,
   archetypeLabel,
   describeDays,
-  formatDay,
   isEscalated,
   highlightLevel,
   leaderTone,
@@ -15,6 +14,7 @@ import {
   readPerUnit,
   readPosition,
 } from "../profit-leaders";
+import { formatDay } from "../period";
 import { liderDeTeste } from "../../__tests__/fixtures";
 
 describe("leaderTone", () => {
@@ -50,9 +50,13 @@ describe("leaderTone", () => {
     expect(leaderTone(leve)).toBe("atencao");
   });
 
-  it("ruptura e estoque curto sao atencao, nunca vermelho", () => {
-    expect(leaderTone(liderDeTeste({ archetype: "Declining", alert: "StockOut" }))).toBe("atencao");
+  it("estoque curto e atencao; esgotado e acabando sao vermelho em qualquer arquetipo", () => {
+    // Desde 04/12/2026: campeao sem estoque e lucro que deixa de entrar agora,
+    // e saia no mesmo ambar de quem ainda tinha um mes de saldo.
     expect(leaderTone(liderDeTeste({ archetype: "Workhorse", alert: "LowCoverage" }))).toBe("atencao");
+    expect(leaderTone(liderDeTeste({ archetype: "Declining", alert: "StockOut" }))).toBe("ruim");
+    expect(leaderTone(liderDeTeste({ archetype: "Workhorse", alert: "StockOut" }))).toBe("ruim");
+    expect(leaderTone(liderDeTeste({ archetype: "Newcomer", alert: "RunningOut" }))).toBe("ruim");
   });
 
   it("linha sem alerta e boa, e a estavel e neutra", () => {
@@ -243,7 +247,7 @@ describe("readAlert", () => {
     // Diagnosticos opostos: um manda investigar a procura, o outro manda comprar.
     // Troca-los manda comprar justamente o que esta encalhado.
     const parado = readAlert(liderDeTeste({ alert: "ParkedStock", stock: 24, stockCost: 264 }));
-    const ruptura = readAlert(liderDeTeste({ alert: "StockOut", stock: 0 }));
+    const ruptura = readAlert(liderDeTeste({ archetype: "Declining", alert: "StockOut", stock: 0 }));
 
     expect(parado).toContain("24 peças");
     expect(parado).toContain("264,00");

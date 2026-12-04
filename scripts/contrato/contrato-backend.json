@@ -1,10 +1,10 @@
 {
   "versao": 1,
-  "geradoEm": "2026-11-29",
+  "geradoEm": "2026-12-04",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "00d990c819fd621dd573c23050fa952b50934612",
-    "commitData": "2026-11-29T16:11:22-03:00",
+    "commit": "c9582435df0b9f346cb3eff5d05306ba93766021",
+    "commitData": "2026-11-29T17:20:41-03:00",
     "pastas": ["Uaus.Application/DTOs"],
     "arquivos": 120
   },
@@ -56,6 +56,7 @@
     "ProductLabelBatchStatus",
     "ProductLabelType",
     "ProductPerformanceClass",
+    "ProductPerformanceList",
     "ProductStatus",
     "ProfitAlert",
     "ProfitArchetype",
@@ -17999,7 +18000,7 @@
     {
       "nome": "ProductGroupSummaryDto",
       "arquivo": "Uaus.Application/DTOs/ProductPerformance/ProductPerformanceDtos.cs",
-      "linha": 149,
+      "linha": 217,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -18015,7 +18016,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 151
+          "linha": 219
         },
         {
           "nome": "units",
@@ -18028,7 +18029,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 152
+          "linha": 220
         },
         {
           "nome": "revenue",
@@ -18041,7 +18042,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 153
+          "linha": 221
         },
         {
           "nome": "profit",
@@ -18054,7 +18055,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 154
+          "linha": 222
         },
         {
           "nome": "margin",
@@ -18067,7 +18068,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 155
+          "linha": 223
         },
         {
           "nome": "stockCost",
@@ -18080,7 +18081,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 156
+          "linha": 224
         },
         {
           "nome": "capitalAtRisk",
@@ -18093,7 +18094,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 157
+          "linha": 225
         },
         {
           "nome": "sellThrough",
@@ -18106,7 +18107,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 158
+          "linha": 226
         },
         {
           "nome": "averageScore",
@@ -18119,7 +18120,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 161
+          "linha": 229
         },
         {
           "nome": "profitShare",
@@ -18132,7 +18133,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 164
+          "linha": 232
         },
         {
           "nome": "stockCostShare",
@@ -18145,7 +18146,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 167
+          "linha": 235
         }
       ]
     },
@@ -18810,7 +18811,7 @@
     {
       "nome": "ProductPerformanceAnalysisDto",
       "arquivo": "Uaus.Application/DTOs/ProductPerformance/ProductPerformanceDtos.cs",
-      "linha": 56,
+      "linha": 110,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -18826,7 +18827,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 58
+          "linha": 112
         },
         {
           "nome": "endDate",
@@ -18839,7 +18840,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 59
+          "linha": 113
         },
         {
           "nome": "periodDays",
@@ -18852,7 +18853,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 60
+          "linha": 114
         },
         {
           "nome": "parameters",
@@ -18865,7 +18866,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 62
+          "linha": 116
         },
         {
           "nome": "totals",
@@ -18878,7 +18879,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 63
+          "linha": 117
         },
         {
           "nome": "products",
@@ -18891,7 +18892,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 66
+          "linha": 120
         }
       ]
     },
@@ -18960,7 +18961,7 @@
     {
       "nome": "ProductPerformanceComparisonDto",
       "arquivo": "Uaus.Application/DTOs/ProductPerformance/ProductPerformanceDtos.cs",
-      "linha": 138,
+      "linha": 197,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -18976,7 +18977,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 140
+          "linha": 200
         },
         {
           "nome": "worst",
@@ -18989,14 +18990,164 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 141
+          "linha": 203
+        },
+        {
+          "nome": "stalled",
+          "nomeCSharp": "Stalled",
+          "tipo": "ProductGroupSummaryDto",
+          "tipoBase": "ProductGroupSummaryDto",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 209
+        }
+      ]
+    },
+    {
+      "nome": "ProductPerformanceListDto",
+      "arquivo": "Uaus.Application/DTOs/ProductPerformance/ProductPerformanceDtos.cs",
+      "linha": 85,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "startDate",
+          "nomeCSharp": "StartDate",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 87
+        },
+        {
+          "nome": "endDate",
+          "nomeCSharp": "EndDate",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 88
+        },
+        {
+          "nome": "periodDays",
+          "nomeCSharp": "PeriodDays",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 89
+        },
+        {
+          "nome": "snapshotAt",
+          "nomeCSharp": "SnapshotAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 92
+        },
+        {
+          "nome": "list",
+          "nomeCSharp": "List",
+          "tipo": "ProductPerformanceList",
+          "tipoBase": "ProductPerformanceList",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 94
+        },
+        {
+          "nome": "products",
+          "nomeCSharp": "Products",
+          "tipo": "List<ProductPerformanceItemDto>",
+          "tipoBase": "List<ProductPerformanceItemDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "ProductPerformanceItemDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 97
+        }
+      ]
+    },
+    {
+      "nome": "ProductPerformanceListSizesDto",
+      "arquivo": "Uaus.Application/DTOs/ProductPerformance/ProductPerformanceDtos.cs",
+      "linha": 74,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "best",
+          "nomeCSharp": "Best",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 76
+        },
+        {
+          "nome": "worst",
+          "nomeCSharp": "Worst",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 77
+        },
+        {
+          "nome": "stalled",
+          "nomeCSharp": "Stalled",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 78
         }
       ]
     },
     {
       "nome": "ProductPerformanceParametersDto",
       "arquivo": "Uaus.Application/DTOs/ProductPerformance/ProductPerformanceDtos.cs",
-      "linha": 70,
+      "linha": 129,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -19012,7 +19163,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 72
+          "linha": 131
         },
         {
           "nome": "marginWeight",
@@ -19025,7 +19176,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 73
+          "linha": 132
         },
         {
           "nome": "resultWeight",
@@ -19038,7 +19189,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 74
+          "linha": 133
         },
         {
           "nome": "consistencyWeight",
@@ -19051,7 +19202,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 75
+          "linha": 134
         },
         {
           "nome": "capitalWeight",
@@ -19064,7 +19215,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 76
+          "linha": 135
         },
         {
           "nome": "liquidityWeight",
@@ -19077,7 +19228,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 77
+          "linha": 136
         },
         {
           "nome": "standoutScore",
@@ -19090,7 +19241,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 79
+          "linha": 138
         },
         {
           "nome": "steadyScore",
@@ -19103,7 +19254,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 80
+          "linha": 139
         },
         {
           "nome": "goodScore",
@@ -19116,7 +19267,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 81
+          "linha": 140
         },
         {
           "nome": "lowMarginThreshold",
@@ -19129,7 +19280,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 83
+          "linha": 142
         },
         {
           "nome": "healthyMarginThreshold",
@@ -19142,7 +19293,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 84
+          "linha": 143
         },
         {
           "nome": "shortCoverageDays",
@@ -19155,7 +19306,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 85
+          "linha": 144
         },
         {
           "nome": "excessCoverageDays",
@@ -19168,7 +19319,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 86
+          "linha": 145
         },
         {
           "nome": "newProductDays",
@@ -19181,7 +19332,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 87
+          "linha": 146
         },
         {
           "nome": "storeSellThrough",
@@ -19194,7 +19345,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 90
+          "linha": 149
         },
         {
           "nome": "storeMargin",
@@ -19207,7 +19358,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 93
+          "linha": 152
         },
         {
           "nome": "averageProfitPerProduct",
@@ -19220,7 +19371,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 96
+          "linha": 155
         },
         {
           "nome": "averageStockCost",
@@ -19233,7 +19384,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 99
+          "linha": 158
         },
         {
           "nome": "storeCoverageDays",
@@ -19246,7 +19397,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 102
+          "linha": 161
         }
       ]
     },
@@ -19669,6 +19820,19 @@
           "linha": 34
         },
         {
+          "nome": "listSizes",
+          "nomeCSharp": "ListSizes",
+          "tipo": "ProductPerformanceListSizesDto",
+          "tipoBase": "ProductPerformanceListSizesDto",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 40
+        },
+        {
           "nome": "suggestions",
           "nomeCSharp": "Suggestions",
           "tipo": "List<ProductSuggestionDto>",
@@ -19679,7 +19843,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 37
+          "linha": 43
         },
         {
           "nome": "best",
@@ -19692,7 +19856,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 40
+          "linha": 46
         },
         {
           "nome": "worst",
@@ -19705,14 +19869,27 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 43
+          "linha": 55
+        },
+        {
+          "nome": "stalled",
+          "nomeCSharp": "Stalled",
+          "tipo": "List<ProductPerformanceItemDto>",
+          "tipoBase": "List<ProductPerformanceItemDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "ProductPerformanceItemDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 62
         }
       ]
     },
     {
       "nome": "ProductPerformanceTotalsDto",
       "arquivo": "Uaus.Application/DTOs/ProductPerformance/ProductPerformanceDtos.cs",
-      "linha": 105,
+      "linha": 164,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -19728,7 +19905,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 108
+          "linha": 167
         },
         {
           "nome": "soldProducts",
@@ -19741,7 +19918,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 110
+          "linha": 169
         },
         {
           "nome": "stalledProducts",
@@ -19754,7 +19931,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 113
+          "linha": 172
         },
         {
           "nome": "newProducts",
@@ -19767,7 +19944,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 116
+          "linha": 175
         },
         {
           "nome": "revenue",
@@ -19780,7 +19957,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 118
+          "linha": 177
         },
         {
           "nome": "profit",
@@ -19793,7 +19970,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 119
+          "linha": 178
         },
         {
           "nome": "margin",
@@ -19806,7 +19983,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 120
+          "linha": 179
         },
         {
           "nome": "units",
@@ -19819,7 +19996,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 121
+          "linha": 180
         },
         {
           "nome": "sales",
@@ -19832,7 +20009,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 122
+          "linha": 181
         },
         {
           "nome": "stockUnits",
@@ -19845,7 +20022,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 124
+          "linha": 183
         },
         {
           "nome": "stockCost",
@@ -19858,7 +20035,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 125
+          "linha": 184
         },
         {
           "nome": "stalledStockCost",
@@ -19871,7 +20048,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 128
+          "linha": 187
         },
         {
           "nome": "capitalAtRisk",
@@ -19884,7 +20061,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 131
+          "linha": 190
         },
         {
           "nome": "sellThrough",
@@ -19897,7 +20074,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 134
+          "linha": 193
         }
       ]
     },
@@ -20031,7 +20208,7 @@
     {
       "nome": "ProductScoreBreakdownDto",
       "arquivo": "Uaus.Application/DTOs/ProductPerformance/ProductPerformanceDtos.cs",
-      "linha": 190,
+      "linha": 258,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -20047,7 +20224,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 192
+          "linha": 260
         },
         {
           "nome": "margin",
@@ -20060,7 +20237,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 193
+          "linha": 261
         },
         {
           "nome": "result",
@@ -20073,7 +20250,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 194
+          "linha": 262
         },
         {
           "nome": "consistency",
@@ -20086,7 +20263,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 195
+          "linha": 263
         },
         {
           "nome": "capital",
@@ -20099,7 +20276,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 198
+          "linha": 266
         },
         {
           "nome": "liquidity",
@@ -20112,14 +20289,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 201
+          "linha": 269
         }
       ]
     },
     {
       "nome": "ProductSuggestionDto",
       "arquivo": "Uaus.Application/DTOs/ProductPerformance/ProductPerformanceDtos.cs",
-      "linha": 171,
+      "linha": 239,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -20135,7 +20312,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 173
+          "linha": 241
         },
         {
           "nome": "products",
@@ -20148,7 +20325,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 174
+          "linha": 242
         },
         {
           "nome": "amount",
@@ -20161,7 +20338,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 182
+          "linha": 250
         },
         {
           "nome": "revenue",
@@ -20174,7 +20351,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 184
+          "linha": 252
         },
         {
           "nome": "profit",
@@ -20187,7 +20364,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 185
+          "linha": 253
         },
         {
           "nome": "stockCost",
@@ -20200,7 +20377,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 186
+          "linha": 254
         }
       ]
     },
@@ -20995,7 +21172,7 @@
     {
       "nome": "ProfitBucketDto",
       "arquivo": "Uaus.Application/DTOs/ProfitLeaders/ProfitLeadersDtos.cs",
-      "linha": 164,
+      "linha": 176,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -21011,7 +21188,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 166
+          "linha": 178
         },
         {
           "nome": "endDate",
@@ -21024,7 +21201,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 169
+          "linha": 181
         },
         {
           "nome": "label",
@@ -21037,7 +21214,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 172
+          "linha": 184
         },
         {
           "nome": "isPartial",
@@ -21050,14 +21227,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 187
+          "linha": 199
         }
       ]
     },
     {
       "nome": "ProfitLeaderDto",
       "arquivo": "Uaus.Application/DTOs/ProfitLeaders/ProfitLeadersDtos.cs",
-      "linha": 256,
+      "linha": 278,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -21073,7 +21250,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 262
+          "linha": 287
         },
         {
           "nome": "productId",
@@ -21086,7 +21263,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 264
+          "linha": 289
         },
         {
           "nome": "productGroupId",
@@ -21099,7 +21276,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 265
+          "linha": 290
         },
         {
           "nome": "productName",
@@ -21112,7 +21289,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 268
+          "linha": 293
         },
         {
           "nome": "barcode",
@@ -21125,7 +21302,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 270
+          "linha": 295
         },
         {
           "nome": "categoryName",
@@ -21138,7 +21315,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 271
+          "linha": 296
         },
         {
           "nome": "supplierName",
@@ -21151,7 +21328,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 272
+          "linha": 297
         },
         {
           "nome": "profit",
@@ -21164,7 +21341,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 277
+          "linha": 302
         },
         {
           "nome": "profitPerUnit",
@@ -21177,7 +21354,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 286
+          "linha": 311
         },
         {
           "nome": "revenue",
@@ -21190,7 +21367,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 288
+          "linha": 313
         },
         {
           "nome": "marginPercentage",
@@ -21203,7 +21380,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 291
+          "linha": 316
         },
         {
           "nome": "units",
@@ -21216,7 +21393,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 294
+          "linha": 319
         },
         {
           "nome": "sales",
@@ -21229,7 +21406,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 297
+          "linha": 322
         },
         {
           "nome": "share",
@@ -21242,7 +21419,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 300
+          "linha": 325
         },
         {
           "nome": "cumulativeShare",
@@ -21255,7 +21432,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 303
+          "linha": 328
         },
         {
           "nome": "stock",
@@ -21268,7 +21445,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 308
+          "linha": 333
         },
         {
           "nome": "stockCost",
@@ -21281,7 +21458,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 311
+          "linha": 336
         },
         {
           "nome": "coverageDays",
@@ -21294,7 +21471,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 317
+          "linha": 342
         },
         {
           "nome": "firstSaleDate",
@@ -21307,7 +21484,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 325
+          "linha": 350
         },
         {
           "nome": "weeksWithSales",
@@ -21320,7 +21497,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 334
+          "linha": 359
         },
         {
           "nome": "periodWeeks",
@@ -21333,7 +21510,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 337
+          "linha": 362
         },
         {
           "nome": "recentProfit",
@@ -21346,7 +21523,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 343
+          "linha": 368
         },
         {
           "nome": "recentDays",
@@ -21359,7 +21536,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 346
+          "linha": 371
         },
         {
           "nome": "earlierProfit",
@@ -21372,7 +21549,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 349
+          "linha": 374
         },
         {
           "nome": "earlierDays",
@@ -21385,7 +21562,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 352
+          "linha": 377
         },
         {
           "nome": "trendPercentage",
@@ -21398,7 +21575,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 362
+          "linha": 387
         },
         {
           "nome": "archetype",
@@ -21411,7 +21588,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 364
+          "linha": 389
         },
         {
           "nome": "alert",
@@ -21424,7 +21601,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 366
+          "linha": 391
         },
         {
           "nome": "history",
@@ -21437,7 +21614,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 376
+          "linha": 401
         }
       ]
     },
@@ -21718,6 +21895,45 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 160
+        },
+        {
+          "nome": "stockOutLeaders",
+          "nomeCSharp": "StockOutLeaders",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 163
+        },
+        {
+          "nome": "runningOutLeaders",
+          "nomeCSharp": "RunningOutLeaders",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 166
+        },
+        {
+          "nome": "shortageProfit",
+          "nomeCSharp": "ShortageProfit",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 172
         }
       ]
     },

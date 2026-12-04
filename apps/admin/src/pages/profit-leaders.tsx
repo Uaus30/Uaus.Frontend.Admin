@@ -6,7 +6,7 @@ import { ProfitHeadline } from "@/features/profit-leaders/components/ProfitHeadl
 import { ProfitPodium } from "@/features/profit-leaders/components/ProfitPodium";
 import { ProfitRanking } from "@/features/profit-leaders/components/ProfitRanking";
 import { ProfitLeadersHelp } from "@/features/profit-leaders/components/ProfitLeadersHelp";
-import { describePeriod, PERIOD_OPTIONS } from "@/features/profit-leaders/lib/profit-leaders";
+import { describePeriod, PERIOD_OPTIONS } from "@/features/profit-leaders/lib/period";
 
 /**
  * BI › O que trouxe lucro.
