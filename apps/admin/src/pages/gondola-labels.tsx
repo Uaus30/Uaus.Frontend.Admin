@@ -6,15 +6,17 @@ import { LabelItemsTable } from "@/features/gondola-labels/components/LabelItems
 import { LabelPreviewCard } from "@/features/gondola-labels/components/LabelPreviewCard";
 import { LabelProductSearch } from "@/features/gondola-labels/components/LabelProductSearch";
 import { PromotionalBannerList } from "@/features/gondola-labels/components/PromotionalBannerList";
+import { UausPlusLabelList } from "@/features/gondola-labels/components/UausPlusLabelList";
 import { useLabelBatchHistory } from "@/features/gondola-labels/hooks/useLabelBatchHistory";
 import { useLabelComposer } from "@/features/gondola-labels/hooks/useLabelComposer";
-import { usePromotionalBanners } from "@/features/gondola-labels/hooks/usePromotionalBanners";
+import { usePromotionalBanners, useUausPlusLabels } from "@/features/gondola-labels/hooks/useStickerList";
 
 /**
- * Página de Etiquetas de Gôndola, em três abas (04/12/2026, pedido do dono):
+ * Página de Etiquetas de Gôndola, em quatro abas (04/12/2026, pedidos do dono):
  * **Comum** monta e imprime lotes de etiquetas de preço em A4 (duas colunas),
- * **Promocional** imprime o banner amarelo de promoção para qualquer produto, e
- * **Histórico** reimprime os lotes da Comum — o banner não é gravado.
+ * **Promocional** imprime o banner amarelo de promoção para qualquer produto,
+ * **Uaus+** imprime a etiqueta pequena de preço da parede Uaus+, e
+ * **Histórico** reimprime os lotes da Comum — banner e Uaus+ não são gravados.
  *
  * Os hooks das abas moram AQUI, e não dentro delas: o Radix desmonta a aba
  * escondida, e a lista montada sumiria a cada troca de aba.
@@ -22,6 +24,7 @@ import { usePromotionalBanners } from "@/features/gondola-labels/hooks/usePromot
 export default function GondolaLabels() {
   const composer = useLabelComposer();
   const banners = usePromotionalBanners();
+  const uausPlus = useUausPlusLabels();
   const history = useLabelBatchHistory();
 
   return (
@@ -31,7 +34,7 @@ export default function GondolaLabels() {
           <h1 className="text-2xl font-display font-bold text-foreground sm:text-3xl">Etiquetas</h1>
           <p className="mt-1 text-sm text-muted-foreground sm:text-base">
             Monte a lista (no celular, pela câmera, se quiser) e imprima em A4: etiqueta de preço na Comum,
-            banner de promoção de qualquer produto na Promocional.
+            banner de promoção na Promocional e a etiqueta pequena da parede na Uaus+.
           </p>
         </div>
 
@@ -39,6 +42,7 @@ export default function GondolaLabels() {
           <TabsList className="w-fit">
             <TabsTrigger value="common">Comum</TabsTrigger>
             <TabsTrigger value="promotional">Promocional</TabsTrigger>
+            <TabsTrigger value="uaus-plus">Uaus+</TabsTrigger>
             <TabsTrigger value="history">Histórico</TabsTrigger>
           </TabsList>
 
@@ -118,8 +122,39 @@ export default function GondolaLabels() {
                 onUpdate={banners.updateItem}
                 onRemove={banners.removeItem}
                 onClear={banners.clear}
-                bannerCount={banners.bannerCount}
+                bannerCount={banners.count}
                 onPrint={banners.print}
+              />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="uaus-plus">
+            <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-[340px_1fr] [&>*]:min-w-0">
+              <LabelProductSearch
+                search={uausPlus.search}
+                setSearch={uausPlus.setSearch}
+                onSubmit={uausPlus.submitSearch}
+                onClear={uausPlus.clearSearch}
+                results={uausPlus.searchResults}
+                isLoading={uausPlus.isSearching}
+                hasSearched={uausPlus.hasSearched}
+                hasFailed={uausPlus.searchFailed}
+                onAdd={uausPlus.addFromSearch}
+                onScanCode={uausPlus.addByBarcode}
+                disabled={false}
+                priceOf={uausPlus.searchResultShelf}
+              />
+              <UausPlusLabelList
+                items={uausPlus.items}
+                title={uausPlus.title}
+                onTitleChange={uausPlus.setTitle}
+                shelfOf={uausPlus.shelfOf}
+                priceInputOf={uausPlus.priceInputOf}
+                onUpdate={uausPlus.updateItem}
+                onRemove={uausPlus.removeItem}
+                onClear={uausPlus.clear}
+                count={uausPlus.count}
+                onPrint={uausPlus.print}
               />
             </div>
           </TabsContent>

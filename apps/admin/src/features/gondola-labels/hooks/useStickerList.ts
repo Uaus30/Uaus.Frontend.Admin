@@ -3,19 +3,20 @@ import { searchPdvProducts, type ProductPdvSearchDto } from "@workspace/api-clie
 import type { ShelfPrice } from "@workspace/core";
 import { useToast } from "@workspace/ui";
 import { useShelfPrice } from "@/hooks/use-shelf-price";
-import { bannerTitleOf } from "@/lib/promotion-banner";
-import { buildPromotionBannerSheetHtml, openPromotionBannerTab } from "@/lib/promotion-banner-sheet";
+import { openPromotionBannerTab } from "@/lib/promotion-banner-sheet";
 import { exactBarcodeMatches, scanToastOf, type BarcodeScanOutcome } from "../barcode-lookup";
+import { PROMOTIONAL_BANNER } from "../promotional-banner";
 import {
-  addBannerProduct,
-  bannerNameOfDraft,
-  bannerPriceInputOf,
-  firstUnpricedBanner,
-  promotionalBannerCount,
-  promotionalBannerItemsOf,
-  type PromotionalBannerDraft,
-  type PromotionalBannerPatch,
-} from "../promotional-banner";
+  addSticker,
+  firstUnpricedSticker,
+  stickerCount,
+  stickerNameOf,
+  stickerPriceInputOf,
+  type StickerDraft,
+  type StickerKind,
+  type StickerPatch,
+} from "../sticker-list";
+import { UAUS_PLUS_LABEL } from "../uaus-plus-label";
 import { useLabelProductSearch } from "./useLabelProductSearch";
 
 /**
@@ -26,21 +27,24 @@ import { useLabelProductSearch } from "./useLabelProductSearch";
 export const PRINT_GUARD_MS = 1500;
 
 /**
- * A aba Promocional: a lista de produtos que viram banner de promoção, o título
- * da faixa e a abertura da folha (ver `promotional-banner.ts`).
+ * Uma lista avulsa das Etiquetas — a do banner (aba Promocional) ou a da
+ * etiqueta Uaus+ —: os produtos, o título da folha e a abertura da folha numa
+ * aba nova (ver `sticker-list.ts`). O `kind` diz o preço sem edição, o teto de
+ * cópias e a folha; precisa ser uma constante de módulo, porque entra nas
+ * dependências dos callbacks.
  *
  * A busca e a câmera são as da aba Comum, com instância própria: cada aba tem o
  * seu termo, e trocar de aba não apaga a busca da outra. O estado mora aqui, no
  * hook que a PÁGINA chama, e não no conteúdo da aba — o Radix desmonta a aba
  * escondida, e a lista sumiria a cada troca.
  */
-export function usePromotionalBanners() {
+export function useStickerList(kind: StickerKind) {
   const { toast } = useToast();
   const productSearch = useLabelProductSearch();
   const { shelfPriceOf } = useShelfPrice();
 
-  const [items, setItems] = useState<PromotionalBannerDraft[]>([]);
-  /** O texto da faixa, como digitado. Vazio = "PROMOÇÃO" (`bannerTitleOf`). */
+  const [items, setItems] = useState<StickerDraft[]>([]);
+  /** O texto da faixa, como digitado. Vazio = o título padrão do tipo. */
   const [title, setTitle] = useState("");
 
   // A câmera responde de forma assíncrona; as cópias do aviso precisam da lista
@@ -50,9 +54,14 @@ export function usePromotionalBanners() {
     itemsRef.current = items;
   }, [items]);
 
-  const addProduct = useCallback((product: ProductPdvSearchDto) => {
-    setItems((current) => addBannerProduct(current, product));
-  }, []);
+  const defaultPrice = useMemo(() => kind.defaultPrice(shelfPriceOf), [kind, shelfPriceOf]);
+
+  const addProduct = useCallback(
+    (product: ProductPdvSearchDto) => {
+      setItems((current) => addSticker(current, product, kind.maxCopies));
+    },
+    [kind],
+  );
 
   /** O "+" da busca: adiciona e esvazia o campo para o próximo, como na aba Comum. */
   const addFromSearch = (product: ProductPdvSearchDto) => {
@@ -78,7 +87,7 @@ export function usePromotionalBanners() {
       }
 
       const product = matches[0];
-      const depois = addBannerProduct(itemsRef.current, product);
+      const depois = addSticker(itemsRef.current, product, kind.maxCopies);
       addProduct(product);
       const outcome: BarcodeScanOutcome = {
         kind: "added",
@@ -93,7 +102,7 @@ export function usePromotionalBanners() {
     }
   };
 
-  const updateItem = (index: number, patch: PromotionalBannerPatch) => {
+  const updateItem = (index: number, patch: StickerPatch) => {
     setItems((current) => current.map((draft, i) => (i === index ? { ...draft, ...patch } : draft)));
   };
 
@@ -109,18 +118,18 @@ export function usePromotionalBanners() {
 
   /** O preço de agora de um item (ou de um resultado da busca), com a promoção. */
   const shelfOf = useCallback(
-    (draft: PromotionalBannerDraft): ShelfPrice => shelfPriceOf(draft.productGroupId, draft.catalogPrice),
+    (draft: StickerDraft): ShelfPrice => shelfPriceOf(draft.productGroupId, draft.catalogPrice),
     [shelfPriceOf],
   );
   const searchResultShelf = (product: ProductPdvSearchDto): ShelfPrice =>
     shelfPriceOf(product.productGroupId, product.price);
 
   const priceInputOf = useCallback(
-    (draft: PromotionalBannerDraft) => bannerPriceInputOf(draft, shelfPriceOf),
-    [shelfPriceOf],
+    (draft: StickerDraft) => stickerPriceInputOf(draft, defaultPrice),
+    [defaultPrice],
   );
 
-  const bannerCount = useMemo(() => promotionalBannerCount(items), [items]);
+  const count = useMemo(() => stickerCount(items, kind.maxCopies), [items, kind]);
 
   const lastPrintRef = useRef(0);
 
@@ -138,22 +147,18 @@ export function usePromotionalBanners() {
     const agora = Date.now();
     if (agora - lastPrintRef.current < PRINT_GUARD_MS) return;
 
-    const semPreco = firstUnpricedBanner(items, shelfPriceOf);
+    const semPreco = firstUnpricedSticker(items, defaultPrice);
     if (semPreco) {
       toast({
-        title: "Revise os banners",
-        description: `"${bannerNameOfDraft(semPreco)}" precisa de um preço maior que zero.`,
+        title: kind.reviewTitle,
+        description: `"${stickerNameOf(semPreco)}" precisa de um preço maior que zero.`,
         variant: "destructive",
       });
       return;
     }
 
     lastPrintRef.current = agora;
-    const html = buildPromotionBannerSheetHtml(
-      promotionalBannerItemsOf(items, shelfPriceOf),
-      bannerTitleOf(title),
-    );
-    if (!openPromotionBannerTab(html)) {
+    if (!openPromotionBannerTab(kind.buildSheetHtml(items, defaultPrice, title))) {
       lastPrintRef.current = 0;
       toast({
         title: "O navegador bloqueou a aba da impressão",
@@ -183,8 +188,18 @@ export function usePromotionalBanners() {
     updateItem,
     removeItem,
     clear,
-    /** Quantos banners saem no papel, somadas as cópias. */
-    bannerCount,
+    /** Quantas peças saem no papel, somadas as cópias. */
+    count,
     print,
   };
+}
+
+/** A aba Promocional: o banner amarelo de promoção, para qualquer produto. */
+export function usePromotionalBanners() {
+  return useStickerList(PROMOTIONAL_BANNER);
+}
+
+/** A aba Uaus+: a etiqueta pequena de preço da parede Uaus+, para qualquer produto. */
+export function useUausPlusLabels() {
+  return useStickerList(UAUS_PLUS_LABEL);
 }

@@ -30,7 +30,7 @@ vi.mock("@/lib/promotion-banner-sheet", async (importOriginal) => ({
   openPromotionBannerTab: mocks.openPromotionBannerTab,
 }));
 
-const { usePromotionalBanners, PRINT_GUARD_MS } = await import("../usePromotionalBanners");
+const { usePromotionalBanners, PRINT_GUARD_MS } = await import("../useStickerList");
 
 /** Sem promoção nenhuma. Referência ÚNICA: o React Query devolve dado estável. */
 const SEM_PROMOCOES = { data: [] };
@@ -94,7 +94,7 @@ describe("usePromotionalBanners", () => {
       [1, 2],
       [2, 1],
     ]);
-    expect(result.current.bannerCount).toBe(3);
+    expect(result.current.count).toBe(3);
     expect(result.current.search).toBe("");
   });
 

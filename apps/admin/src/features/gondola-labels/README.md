@@ -3,9 +3,10 @@
 Geração e impressão de etiquetas de preço para fixar na gôndola, em folha A4
 com duas colunas (20 etiquetas por página, 95mm × 24mm, coladas umas nas outras
 e centralizadas na folha), com histórico de lotes e reimpressão. Desde
-04/12/2026 a tela tem três abas — **Comum** (a etiqueta de preço), **Promocional**
-(o banner amarelo de promoção para qualquer produto, seção abaixo) e
-**Histórico** (os lotes da Comum).
+04/12/2026 a tela tem quatro abas — **Comum** (a etiqueta de preço), **Promocional**
+(o banner amarelo de promoção para qualquer produto), **Uaus+** (a etiqueta
+pequena da parede Uaus+; as duas em seções abaixo) e **Histórico** (os lotes da
+Comum).
 
 > Não confundir com a feature `tags` (rota `/etiquetas`), que classifica
 > produtos para análise. Aqui a etiqueta é o papel impresso com preço e código
@@ -113,6 +114,8 @@ cadastrada, no ar ou programada.
   feature. Quem mexer no desenho do banner muda as duas portas de uma vez.
 - **Busca e câmera da Comum**, com instância própria: cada aba guarda o seu
   termo. O mesmo produto de novo soma uma cópia, até o teto de 20.
+- **Título editável** (o "PROMOÇÃO" da faixa), um para a folha inteira; campo
+  vazio volta ao padrão.
 - **O preço vem o de agora, e é editável.** Sem edição, segue a promoção que vale
   no momento — o promocional da relâmpago e do Dia a Dia, o de tabela no resto
   (`bannerDefaultPrice`) —, e acompanha a promoção que começar ou acabar com a
@@ -130,6 +133,48 @@ cadastrada, no ar ou programada.
   congela o processo que ela divide com o admin, e um aviso animando nesse
   instante ficaria preso. Um segundo clique em menos de 1,5 s é ignorado (o duplo
   clique abriria duas abas).
+
+## Aba Uaus+: a etiqueta pequena da parede (04/12/2026)
+
+Pedido do dono: uma etiqueta de preço para **fixar nos produtos da Uaus+**, que
+os diferencie dos demais e deixe o preço fácil de ler. O desenho é o do esboço
+dele: faixa preta com "Uaus" em branco e o "+" em verde, corpo amarelo com o
+nome do produto numa linha e, embaixo, o preço em Arial Black — "39," grande e
+os centavos menores, sem "R$". O nome entrou num segundo esboço, no mesmo dia.
+
+- **4 × 3 cm, 36 por folha A4** (4 colunas × 9 linhas; `uaus-plus-sheet.ts`). O
+  dono pediu "próximo de 4cm por 3cm" e "10 por página ou até mais". A folha
+  segue a do banner: etiquetas coladas dividindo uma linha de corte laranja, a
+  grade no canto superior esquerdo, colunas = min(etiquetas, 4) para não passar
+  traço sobre célula vazia, e a aba nova com "Imprimir de novo".
+- **Qualquer produto**, com a busca e a câmera das outras abas. Cópias até 99:
+  uma etiqueta por peça, se a loja quiser.
+- **O preço sem edição é o de TABELA, mesmo com promoção no ar** (diferente do
+  banner). A etiqueta fica colada no produto depois que a promoção acaba; saindo
+  com o preço da relâmpago, continuaria anunciando um preço que o caixa não
+  cobra mais — e o cliente tem direito ao menor preço anunciado. A linha mostra
+  o preço de agora e avisa quando o produto está em promoção; digitar o preço
+  vence o de tabela.
+- **Nome numa linha só, acima do preço, e editável só para o papel.** Até 24
+  caracteres (o "NOME DO PRODUTO EDITÁVEL" do esboço): o campo não deixa digitar
+  mais, e o nome do cadastro mais longo sai cortado com "…" — a linha mostra como
+  ele vai sair. O corpo vai de 7,5pt (nome curto) a 6,5pt (24 letras), em Arial
+  negrito; letra larga que ainda passe dos 37mm é cortada com "…" pela folha, em
+  vez de quebrar a linha.
+- **Título editável** ("Uaus+" por padrão), um para a folha inteira: todo "+"
+  sai em verde, e título longo encolhe para caber numa linha (8 a 24pt). A
+  prévia ao lado do campo usa as mesmas medidas e corpos do papel.
+- **Nada é gravado e o Histórico não a mostra**, como o banner.
+- **Corpo do preço pelos dígitos**: 38pt (1 e 2), 30pt (3), 22pt (4) e 18pt
+  (5+); os centavos a 55%. A Uaus+ não tem teto de preço, então quatro e cinco
+  dígitos precisam caber nos 37mm úteis. Na altura, o nome tira ~4mm dos 19mm do
+  corpo amarelo: a 46pt, o "1," passava da borda de baixo. A tinta da Arial Black
+  fica 0,13 em abaixo do meio da caixa da linha (é a vírgula), e a folha a sobe
+  esse tanto (`transform`), senão o preço sai baixo.
+
+A etiqueta **Comum não ganhou título**: o papel dela não tem faixa (é nome,
+código de barras e preço, com a cor do tipo). O título editável vale para o
+banner e a Uaus+.
 
 ## Rascunho: a lista que se salva sozinha (30/09/2026)
 
@@ -277,8 +322,12 @@ baixo) e a grade de duas colunas só entra no `lg`. Mexeu no layout? Confira em
   vigor e resultados.
 - `hooks/useLabelBatchHistory.ts` — listagem paginada, detalhes, reimpressão e
   exclusão.
-- `hooks/usePromotionalBanners.ts` + `promotional-banner.ts` — a aba
-  Promocional: a lista, o preço de agora e a abertura da folha do banner.
+- `hooks/useStickerList.ts` + `sticker-list.ts` — a lista avulsa das abas
+  Promocional e Uaus+ (busca, câmera, cópias, preço editável, título, abertura
+  da aba de impressão). O que muda entre as duas é o `StickerKind`: o teto de
+  cópias, o preço sem edição e a folha — `promotional-banner.ts`
+  (`usePromotionalBanners`) e `uaus-plus-label.ts` + `uaus-plus-sheet.ts`
+  (`useUausPlusLabels`).
 - `components/` — subcomponentes puros ligados pela página
   `@/pages/gondola-labels.tsx` (rota `/etiquetas-gondola`).
 - Contratos da API em `@workspace/api-client-react` (módulo "Etiquetas de

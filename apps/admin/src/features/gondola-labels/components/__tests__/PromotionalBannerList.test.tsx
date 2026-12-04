@@ -2,9 +2,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ShelfPrice } from "@workspace/core";
 import { PromotionalBannerList } from "../PromotionalBannerList";
-import type { PromotionalBannerDraft } from "../../promotional-banner";
+import type { StickerDraft } from "../../sticker-list";
 
-function rascunho(patch?: Partial<PromotionalBannerDraft>): PromotionalBannerDraft {
+function rascunho(patch?: Partial<StickerDraft>): StickerDraft {
   return {
     productId: 1,
     productGroupId: null,
@@ -22,10 +22,10 @@ const regua = (texto: string) => texto.length * 4;
 
 function renderList(overrides: Partial<Parameters<typeof PromotionalBannerList>[0]> = {}) {
   const props = {
-    items: [] as PromotionalBannerDraft[],
+    items: [] as StickerDraft[],
     title: "",
     onTitleChange: vi.fn(),
-    shelfOf: (item: PromotionalBannerDraft): ShelfPrice => ({ kind: "regular", price: item.catalogPrice }),
+    shelfOf: (item: StickerDraft): ShelfPrice => ({ kind: "regular", price: item.catalogPrice }),
     priceInputOf: () => "12,50",
     onUpdate: vi.fn(),
     onRemove: vi.fn(),

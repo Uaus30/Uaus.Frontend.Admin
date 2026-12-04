@@ -20,22 +20,18 @@ import {
   type BannerTextMeasure,
 } from "@/lib/promotion-banner";
 import { BANNERS_PER_PAGE, createBannerNameMeasure } from "@/lib/promotion-banner-sheet";
-import {
-  bannerNameOfDraft,
-  type PromotionalBannerDraft,
-  type PromotionalBannerPatch,
-} from "../promotional-banner";
+import { stickerNameOf, type StickerDraft, type StickerPatch } from "../sticker-list";
 
 interface PromotionalBannerListProps {
-  items: PromotionalBannerDraft[];
+  items: StickerDraft[];
   /** O texto da faixa vermelha, como digitado. Vazio = "PROMOÇÃO". */
   title: string;
   onTitleChange: (title: string) => void;
   /** O preço de agora do produto, com a promoção — o que a linha mostra ao lado do nome. */
-  shelfOf: (item: PromotionalBannerDraft) => ShelfPrice;
+  shelfOf: (item: StickerDraft) => ShelfPrice;
   /** O texto do campo de preço: o digitado, ou o preço de agora. */
-  priceInputOf: (item: PromotionalBannerDraft) => string;
-  onUpdate: (index: number, patch: PromotionalBannerPatch) => void;
+  priceInputOf: (item: StickerDraft) => string;
+  onUpdate: (index: number, patch: StickerPatch) => void;
   onRemove: (index: number) => void;
   onClear: () => void;
   /** Quantos banners saem no papel, somadas as cópias. */
@@ -52,7 +48,8 @@ interface PromotionalBannerListProps {
  * A lista da aba Promocional: cada produto vira um banner amarelo de promoção,
  * com o nome e o preço editáveis SÓ para o papel e as cópias.
  *
- * Componente puro: a lista, a busca e a impressão vêm de `usePromotionalBanners`.
+ * Componente puro: a lista, a busca e a impressão vêm de `usePromotionalBanners`
+ * (`useStickerList.ts`).
  * O aviso de nome cortado é o da modal de Promoções — mede o nome que vai sair
  * na fonte do banner, porque a terceira linha some no papel.
  */
@@ -122,7 +119,7 @@ export function PromotionalBannerList({
               const nameId = `promotional-banner-name-${item.productId}`;
               const priceId = `promotional-banner-price-${item.productId}`;
               const copiesId = `promotional-banner-copies-${item.productId}`;
-              const nomeNoPapel = bannerNameOfDraft(item);
+              const nomeNoPapel = stickerNameOf(item);
               const nomeCortado = medirNome
                 ? !bannerNameFits(nomeNoPapel, medirNome)
                 : nomeNoPapel.length > BANNER_NAME_MAX_CHARS;

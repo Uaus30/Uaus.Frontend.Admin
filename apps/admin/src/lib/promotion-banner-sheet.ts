@@ -219,10 +219,11 @@ const SHEET_STYLES = `
 
 /**
  * Roda DENTRO da folha: abre a caixa de impressão quando as fontes carregarem
- * e liga o botão de reimpressão. É inline porque a aba precisa funcionar
- * sozinha — inclusive depois de a aba do admin fechar.
+ * e liga o botão de reimpressão (`id="reprint"`). É inline porque a aba precisa
+ * funcionar sozinha — inclusive depois de a aba do admin fechar. Exportado
+ * porque a folha da etiqueta Uaus+ (04/12/2026) abre do mesmo jeito.
  */
-const SHEET_SCRIPT = `
+export const PRINT_TAB_SCRIPT = `
   (function () {
     var imprimir = function () { window.focus(); window.print(); };
     var botao = document.getElementById("reprint");
@@ -358,7 +359,7 @@ export function buildPromotionBannerSheetHtml(
     "<body>",
     '<button type="button" class="reprint" id="reprint">Imprimir de novo</button>',
     `<div class="pages">${pages.join("")}</div>`,
-    `<script>${SHEET_SCRIPT}</script>`,
+    `<script>${PRINT_TAB_SCRIPT}</script>`,
     "</body>",
     "</html>",
   ].join("");
