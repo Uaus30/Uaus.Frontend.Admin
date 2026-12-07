@@ -40,7 +40,7 @@ describe("useReceiptPrinter", () => {
     await act(() => result.current.sendReceiptToPrinter(RECEIPT, { customerPhone: "44999990001" }));
 
     expect(mocks.printReceipt).toHaveBeenCalledWith(RECEIPT);
-    expect(useReceiptShare.getState().request).toBeNull();
+    expect(useReceiptShare.getState().open).toBe(false);
   });
 
   it.each([
@@ -55,7 +55,10 @@ describe("useReceiptPrinter", () => {
     await act(() => result.current.sendReceiptToPrinter(RECEIPT, { customerPhone: "44999990001" }));
 
     expect(mocks.printReceipt).not.toHaveBeenCalled();
-    expect(useReceiptShare.getState().request).toEqual({ receipt: RECEIPT, customerPhone: "44999990001" });
+    expect(useReceiptShare.getState()).toMatchObject({
+      open: true,
+      request: { receipt: RECEIPT, customerPhone: "44999990001" },
+    });
   });
 
   it("sem cliente na venda, o pedido vai sem telefone", async () => {

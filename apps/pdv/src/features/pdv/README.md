@@ -22,6 +22,7 @@ A referência do modo offline (IndexedDB, fila, snapshot) é `apps/pdv/docs/offl
 - `hooks/use-stock-write-off-draft.ts`: rascunho da baixa de estoque (motivo, itens, observação) e a gravação.
 - `hooks/use-offline-queue.ts`: as duas filas locais (vendas e baixas) e as ações do painel offline.
 - `hooks/use-pdv-dialogs.ts`, `hooks/use-receipt-printer.ts`: estado dos modais e impressão que não derruba a venda.
+- `hooks/use-receipt-share.ts`, `hooks/use-receipt-image.ts`, `hooks/use-receipt-share-actions.ts`: o comprovante compartilhado como imagem — o pedido, a imagem desenhada e o que cada botão faz (regra 18).
 
 ### Lib (funções puras, com teste)
 
@@ -29,6 +30,7 @@ A referência do modo offline (IndexedDB, fila, snapshot) é `apps/pdv/docs/offl
 - `lib/build-sale-receipt.ts`: venda gravada + carrinho → `ReceiptData`.
 - `lib/format-queue-time.ts`: data curta do painel offline.
 - `lib/stock-correction.ts` e `lib/stock-correction-action.tsx`: o atalho "Corrigir estoque" — anotação dos produtos, disponibilidade e o botão dos avisos (seção 10.2).
+- `lib/receipt-image-share.ts`: as saídas da imagem do comprovante (folha de compartilhar, copiar, baixar) e a ordem dos botões por aparelho (regra 18).
 
 ### Componentes
 
@@ -195,11 +197,17 @@ Uma forma por vez no DOM, nunca as duas: o campo de busca é um só (`searchInpu
 
 **No celular o cursor não volta sozinho para a busca** (`autoFocus` de `usePdvCounter`): sem leitor de mão para recebê-lo, focar o campo só abria o teclado virtual por cima da tela no fim de cada venda. Escolher um produto da lista fecha o teclado. A regra 7 continua valendo no balcão. Campos de dinheiro abrem o teclado numérico (`inputMode="decimal"`), e todo campo tem no mínimo 16px no celular (`index.css`).
 
-### 18. No celular, o comprovante vai pelo WhatsApp (07/10/2026)
+### 18. Compartilhar: o comprovante como imagem, pelo WhatsApp (07/10/2026; imagem em 06/12/2026)
 
-Decisão do dono: no celular não há impressora, e o comprovante sai **só pelo WhatsApp**. A reimpressão do histórico passa por `useReceiptPrinter`, e é lá que a escolha acontece: no balcão imprime como sempre; no celular abre o `ReceiptShareDialog`, com "Enviar pelo WhatsApp" e "Agora não". Na tela de encerramento (regra 20) o celular nem mostra "Imprimir": só "Compartilhar". Nada é mandado sozinho: nem toda venda quer comprovante, mas na entrega (o cliente não está ali) ele é o único que o cliente recebe. O extrato da fidelidade e o relatório do caixa não passam por ali e continuam indo para a impressora — são do balcão.
+Decisão do dono: no celular não há impressora, e o comprovante sai **só pelo WhatsApp**. A reimpressão do histórico passa por `useReceiptPrinter`, e é lá que a escolha acontece: no balcão imprime como sempre; no celular abre o `ReceiptShareDialog`. Na tela de encerramento (regra 20) o "Compartilhar" abre o mesmo diálogo, no balcão e no celular — que lá nem mostra "Imprimir". Nada é mandado sozinho: nem toda venda quer comprovante, mas na entrega (o cliente não está ali) ele é o único que o cliente recebe. O extrato da fidelidade e o relatório do caixa não passam por ali e continuam indo para a impressora — são do balcão.
 
-O texto é `buildReceiptText` (`@workspace/receipt`), a mesma conta do papel linha por linha, com o negrito do WhatsApp. Com o telefone do cliente da venda, a conversa abre direto com ele (`wa.me/55…`, `lib/whatsapp.ts`); sem telefone ou com número sem DDD, o WhatsApp pergunta o contato — mandar para um número incompleto seria mandar para outra pessoa. Sem internet o WhatsApp abre do mesmo jeito e envia quando a conexão voltar.
+**O comprovante vai como imagem** (pedido do dono, 06/12/2026: "como se fosse um cupom bem formatado", no modelo da InfinitePay, com letra fácil de ler, ícones, a logo e textura de fundo). A imagem é desenhada no próprio aparelho, sem internet (`renderReceiptImage` do `@workspace/receipt`), e o diálogo mostra a prévia antes de mandar. Os botões dependem do aparelho (`planShareActions`):
+
+- **Celular:** "Enviar imagem" abre a folha de compartilhar do sistema com o arquivo; o operador escolhe o WhatsApp e o contato. Desistir da folha não é erro.
+- **Computador:** "Copiar e abrir o WhatsApp" copia a imagem e abre a conversa do cliente; o operador cola (Ctrl+V). A cópia vem antes de abrir a conversa: com a aba nova na frente, o navegador recusa a área de transferência. O link do WhatsApp não carrega imagem, por isso não há envio direto.
+- **Sempre:** "Baixar imagem" e "Enviar como texto" — o texto antigo (`buildReceiptText`), que também é a saída quando a imagem não monta.
+
+Com o telefone do cliente da venda, a conversa abre direto com ele (`wa.me/55…`, `lib/whatsapp.ts`); sem telefone ou com número sem DDD, o WhatsApp pergunta o contato — mandar para um número incompleto seria mandar para outra pessoa. Sem internet o WhatsApp abre do mesmo jeito e envia quando a conexão voltar.
 
 **O checkout no celular** tem o total e o "Confirmar Pagamento" numa barra presa ao pé (`CheckoutDialog` com `compact`): deitado, o diálogo tem ~370px, e o confirmar ficava depois do troco, só rolando. O valor recebido não ganha foco sozinho, para o teclado não cobrir as formas de pagamento antes da escolha.
 
@@ -214,7 +222,7 @@ O fechamento de caixa lembra de subir a fila do celular antes de fechar: ele con
 Pedido do dono: toda venda termina numa tela só (`sale-closing-dialog.tsx`, estado em `useSaleClosing`), com ou sem cliente. Ela substituiu o aviso verde que sumia, a impressão automática e o cartão digital avulso (`loyalty-result-dialog.tsx`, apagado).
 
 - **O que mostra:** "Venda #N finalizada" (ou "atualizada", na reedição; "registrada sem internet", com o número `OFF-n`), o total e o **troco em letra grande e verde**, o "Obrigado, Maria! Até a próxima ♥" para o cliente identificado (primeiro nome, sem gritar em maiúsculas — `greetingName`) e o cartão fidelidade (regra 15).
-- **Comprovante só quando pedido.** A impressão automática saiu: a caixa do navegador cobria a tela e gastava bobina com quem não queria papel. No balcão, "Imprimir" e "Compartilhar"; no celular, só "Compartilhar" (decisão do dono, 06/12/2026). CPF na nota sem cadastro não é cliente do programa: não agradece pelo nome nem mostra cartão.
+- **Comprovante só quando pedido.** A impressão automática saiu: a caixa do navegador cobria a tela e gastava bobina com quem não queria papel. No balcão, "Imprimir" e "Compartilhar"; no celular, só "Compartilhar" (decisão do dono, 06/12/2026). "Compartilhar" abre a imagem do comprovante por cima desta tela (regra 18), que continua embaixo. CPF na nota sem cadastro não é cliente do programa: não agradece pelo nome nem mostra cartão.
 - **"Nova venda" vem focado:** Enter, Esc ou o clique fora fecham, e o cursor volta para a busca (regra 7).
 - **O próximo cliente não espera.** O que o leitor bipa com a tela aberta fecha a tela e vai para a busca com o Enter do leitor (`useTypeAhead`); o produto entra no carrinho como sempre. Digitar um nome e parar (700 ms) também vai para a busca, sem disparar a busca na hora. Sem isso o primeiro bipe da venda seguinte caía no botão e se perdia.
 - O estado guarda a última venda depois de fechar, para a tela não ficar vazia na animação de saída; a chave `seq` remonta o conteúdo, para o "Carimbei" de uma venda não vazar para a seguinte.

@@ -17,15 +17,19 @@ para a mesma venda.
 
 ## O que entra
 
-| Arquivo           | Responsabilidade                                                                |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `types.ts`        | `ReceiptData`, `ReceiptItem`, `ReceiptPayment`, `ReceiptCoupon`, `ReceiptStore` |
-| `document.ts`     | Folha de estilo da bobina, `row`, `divider`, formatação de dinheiro/data        |
-| `render.ts`       | `buildReceiptHtml` — o layout do comprovante                                    |
-| `from-sale.ts`    | `buildReceiptFromSale` — venda da API → `ReceiptData` (reimpressão)             |
-| `sales-report.ts` | Relatório de vendas: fechamento do caixa, ou do dia quando não há turno         |
-| `store-info.ts`   | Identidade da loja, com padrão embutido para cadastro pela metade               |
-| `print.ts`        | Impressão via iframe isolado                                                    |
+| Arquivo                              | Responsabilidade                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------- |
+| `types.ts`                           | `ReceiptData`, `ReceiptItem`, `ReceiptPayment`, `ReceiptCoupon`, `ReceiptStore` |
+| `document.ts`                        | Folha de estilo da bobina, `row`, `divider`, formatação de dinheiro/data        |
+| `render.ts`                          | `buildReceiptHtml` — o layout do comprovante                                    |
+| `from-sale.ts`                       | `buildReceiptFromSale` — venda da API → `ReceiptData` (reimpressão)             |
+| `sales-report.ts`                    | Relatório de vendas: fechamento do caixa, ou do dia quando não há turno         |
+| `store-info.ts`                      | Identidade da loja, com padrão embutido para cadastro pela metade               |
+| `print.ts`                           | Impressão via iframe isolado                                                    |
+| `text.ts`                            | `buildReceiptText` — o comprovante em texto, para o WhatsApp                    |
+| `image-model.ts`                     | `buildReceiptImageModel` — o que a imagem mostra, já formatado (puro, testado)  |
+| `image-render.ts`                    | `renderReceiptImage` — desenha a imagem no canvas e devolve o PNG               |
+| `image-surface.ts`, `image-icons.ts` | O papel com textura, o cartão, os separadores e os ícones                       |
 
 ## O que NÃO entra
 
@@ -198,6 +202,29 @@ quando o cliente pede ("Comprovante com saldo", no cartão digital depois da
 venda). `buildLoyaltyStatementHtml` / `printLoyaltyStatement` imprimem a segunda
 via do cartão: cada carimbo com a data e os prêmios — é o que resolve o cartão
 de papel perdido.
+
+### O comprovante como imagem (06/12/2026)
+
+Pedido do dono: o comprovante do WhatsApp com cara de cupom bem formatado, no
+modelo da InfinitePay — o total grande no alto, a data numa pílula, os itens em
+letra grande, ícones, a logo da loja e um papel creme com textura no fundo, para
+não parecer captura de tela. `renderReceiptImage` desenha num canvas de 1080 px
+de largura e devolve o PNG; quem compartilha é o PDV.
+
+- **A conta é a do papel.** `buildReceiptImageModel` usa as mesmas regras de
+  `buildReceiptText` (preço de tabela na linha, promoção e desconto do item,
+  cupom antes do total, "Você economizou"). Mudou a conta lá, mude aqui — o
+  teste do modelo repete o caso do texto para pegar a divergência.
+- **Sem espaço inquebrável.** O `formatCurrency` põe `\u00a0` depois do R$, e
+  algumas fontes do canvas o desenham como quadradinho; o modelo troca por
+  espaço comum.
+- **Duas passadas.** A primeira mede e empilha as operações de desenho para
+  saber a altura (comprovante de 3 ou de 30 itens); a segunda pinta no canvas
+  já com o tamanho certo. Desenhar e depois cortar perderia a sombra do cartão.
+- **A textura é determinística** (sorteio com semente fixa): duas imagens da
+  mesma venda saem iguais.
+- A logo é opcional: se não carregar (sem internet e fora do cache), sai só o
+  nome da loja.
 
 ## Testes
 

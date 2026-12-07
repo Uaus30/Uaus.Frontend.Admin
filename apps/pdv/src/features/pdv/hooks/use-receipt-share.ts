@@ -9,21 +9,28 @@ export interface ReceiptShareRequest {
 }
 
 interface ReceiptShareState {
+  /** O último pedido. Fica depois de fechar, para a saída animada não piscar vazia. */
   request: ReceiptShareRequest | null;
+  open: boolean;
+  /** Conta os pedidos: remonta o conteúdo, e a imagem de um não vaza para o outro. */
+  seq: number;
   show: (receipt: ReceiptData, customerPhone?: string | null) => void;
   close: () => void;
 }
 
 /**
- * O comprovante que o celular vai mandar pelo WhatsApp (07/10/2026).
+ * O comprovante que vai ser compartilhado (07/10/2026; imagem em 06/12/2026).
  *
  * Store, e não estado de um componente: quem pede o comprovante são três
- * lugares (o fim da venda, o cartão digital da fidelidade e a reimpressão do
- * histórico), todos pelo `useReceiptPrinter`, e o diálogo que mostra é um só,
- * montado em `PdvDialogs` — o mesmo desenho do cartão fidelidade.
+ * lugares (a tela de encerramento, a reimpressão do histórico no celular e o
+ * `useReceiptPrinter`), e o diálogo que mostra é um só, montado em
+ * `PdvDialogs` — o mesmo desenho da tela de encerramento (`useSaleClosing`).
  */
 export const useReceiptShare = create<ReceiptShareState>((set) => ({
   request: null,
-  show: (receipt, customerPhone = null) => set({ request: { receipt, customerPhone } }),
-  close: () => set({ request: null }),
+  open: false,
+  seq: 0,
+  show: (receipt, customerPhone = null) =>
+    set((state) => ({ request: { receipt, customerPhone }, open: true, seq: state.seq + 1 })),
+  close: () => set({ open: false }),
 }));

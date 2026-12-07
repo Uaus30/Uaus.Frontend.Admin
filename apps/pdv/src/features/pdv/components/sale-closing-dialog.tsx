@@ -3,9 +3,9 @@ import { CheckCircle2, CloudOff, Heart, Printer, ScrollText, Share2 } from "luci
 import { formatCurrency } from "@workspace/core";
 import { Button, Checkbox, Dialog, DialogContent, DialogDescription, DialogTitle, cn } from "@workspace/ui";
 import { usePdvScreen } from "@/hooks/use-pdv-screen";
-import { openWhatsappReceipt } from "@/lib/whatsapp";
 import { useLoyaltyStore } from "../hooks/use-loyalty";
 import { useReceiptPrinter } from "../hooks/use-receipt-printer";
+import { useReceiptShare } from "../hooks/use-receipt-share";
 import { useSaleClosing, type ClosedSale } from "../hooks/use-sale-closing";
 import { useTypeAhead } from "../hooks/use-type-ahead";
 import { greetingName, withLoyaltyBalance } from "../lib/sale-closing";
@@ -47,8 +47,9 @@ function headline(sale: ClosedSale): { title: string; description: string } {
  * comprovante **só quando pedido** — a impressão automática saiu, porque a
  * caixa do navegador cobria esta tela e gastava bobina em quem não queria papel.
  *
- * - **Balcão:** "Imprimir" e "Compartilhar" (WhatsApp). **Celular:** só
- *   "Compartilhar", que lá não há impressora (regra 18).
+ * - **Balcão:** "Imprimir" e "Compartilhar". **Celular:** só "Compartilhar",
+ *   que lá não há impressora (regra 18). "Compartilhar" abre a imagem do
+ *   comprovante, com a prévia, por cima desta tela (`ReceiptShareDialog`).
  * - **"Nova venda"** é o botão grande e já vem focado. Enter fecha a tela de
  *   qualquer botão — depois de tocar em "Carimbei" ou "Imprimir" o foco fica
  *   neles, e o Enter da próxima venda não pode desfazer nem reimprimir. Esc e o
@@ -180,7 +181,7 @@ function SaleClosingContent({ sale, onNewSale }: { sale: ClosedSale; onNewSale: 
             type="button"
             variant="outline"
             className="h-11 flex-1 gap-2"
-            onClick={() => openWhatsappReceipt(receipt, sale.customer?.phone)}
+            onClick={() => useReceiptShare.getState().show(receipt, sale.customer?.phone ?? null)}
           >
             <Share2 className="h-4 w-4" aria-hidden /> Compartilhar
           </Button>

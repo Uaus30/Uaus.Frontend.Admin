@@ -17,3 +17,12 @@ export { buildReceiptFromSale } from "./from-sale";
 export { printReceipt, printReceiptHtml, waitForScreenToSettle } from "./print";
 export type { LoyaltyStatementReceipt, ReceiptLoyalty, StatementStampLine } from "./loyalty";
 export { buildLoyaltyStatementHtml, loyaltyReceiptBlock, printLoyaltyStatement } from "./loyalty";
+export type {
+  ReceiptImageItem,
+  ReceiptImageLoyalty,
+  ReceiptImageModel,
+  ReceiptImageRow,
+} from "./image-model";
+export { buildReceiptImageModel } from "./image-model";
+export type { ReceiptImageOptions } from "./image-render";
+export { RECEIPT_IMAGE_WIDTH, renderReceiptImage, wrapText } from "./image-render";

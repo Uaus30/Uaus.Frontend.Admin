@@ -141,7 +141,7 @@ export function PdvDialogs({
 
       {/* O comprovante no celular, pelo WhatsApp: aberto por `useReceiptPrinter`
           onde o balcão imprimiria. */}
-      <ReceiptShareDialog />
+      <ReceiptShareDialog onTypeAhead={onTypeAhead} onClosed={onClosingClosed} />
 
       <DiscountDialog
         open={dialogs.discount.open}

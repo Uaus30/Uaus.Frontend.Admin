@@ -18,6 +18,7 @@ vi.mock("@/hooks/use-pdv-screen", async (importOriginal) => ({
 
 const { SaleClosingDialog } = await import("../sale-closing-dialog");
 const { useSaleClosing } = await import("../../hooks/use-sale-closing");
+const { useReceiptShare } = await import("../../hooks/use-receipt-share");
 
 const card = {
   id: 1,
@@ -80,6 +81,7 @@ describe("tela de encerramento da venda", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    useReceiptShare.getState().close();
   });
 
   it("mostra a venda, o total e o troco em destaque, e não imprime sozinha", () => {
@@ -213,18 +215,19 @@ describe("tela de encerramento da venda", () => {
   });
 
   it("no balcão: Imprimir e Compartilhar; o comprovante só sai quando pedido", () => {
-    const openWindow = vi.spyOn(window, "open").mockReturnValue(null);
     open({ customer: maria });
 
     fireEvent.click(screen.getByRole("button", { name: /Imprimir/ }));
     expect(mocks.printReceipt).toHaveBeenCalledWith(expect.objectContaining({ saleId: 42 }));
 
+    // Compartilhar abre a imagem do comprovante por cima, para o telefone da Maria.
     fireEvent.click(screen.getByRole("button", { name: /Compartilhar/ }));
-    expect(openWindow).toHaveBeenCalledWith(
-      expect.stringContaining("https://wa.me/5544999998888?text="),
-      "_blank",
-      "noopener",
-    );
+    expect(useReceiptShare.getState()).toMatchObject({
+      open: true,
+      request: { receipt: expect.objectContaining({ saleId: 42 }), customerPhone: "44999998888" },
+    });
+    // A tela de encerramento continua embaixo.
+    expect(useSaleClosing.getState().open).toBe(true);
   });
 
   it("no celular: só Compartilhar, que lá não há impressora", () => {
