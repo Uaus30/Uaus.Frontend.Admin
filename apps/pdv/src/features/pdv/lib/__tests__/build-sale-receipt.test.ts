@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { COUPON_DISCOUNT_TYPE } from "@workspace/api-client-react";
 import { buildReceiptFromSale, formatReceiptCurrency } from "@workspace/receipt";

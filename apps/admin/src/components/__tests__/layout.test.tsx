@@ -50,6 +50,12 @@ describe("AppLayout header version", () => {
     });
   });
 
+  afterEach(() => {
+    // Com o pool `vmForks` o `process.env` é do processo, e não do arquivo: a
+    // versão dublada aqui chegaria aos arquivos seguintes do mesmo worker.
+    vi.unstubAllEnvs();
+  });
+
   it("renderiza a versão e a data de atualização formatadas no cabeçalho", () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SavePurchasePayload, SupplierDto } from "@workspace/api-client-react";
 import { toDateKey } from "@workspace/core";

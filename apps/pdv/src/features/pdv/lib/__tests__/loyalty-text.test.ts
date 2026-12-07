@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import type { LoyaltyRewardDto } from "@workspace/api-client-react";
 import { describeLoyaltyPrize, pickReward, rewardToCoupon } from "../../hooks/use-loyalty";

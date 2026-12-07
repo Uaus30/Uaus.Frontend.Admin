@@ -187,10 +187,61 @@ export default defineConfig({
    * escrever. `src/services/` continua DENTRO: está congelado, mas roda em
    * produção, e o relatório existe justamente para mostrar quanto código vivo
    * ninguém cobre.
+   *
+   * **Velocidade (07/12/2026).** O custo da suíte é fixo POR ARQUIVO, não por
+   * teste: medido em 07/12/2026, os 293 arquivos somavam ~755 s de import e
+   * ~674 s montando o jsdom contra ~112 s rodando teste, e o admin levava ~95 s
+   * de parede. Duas escolhas atacam esse custo; a medição de cada uma está em
+   * `Uaus.Docs/historico/2026-12-07-tempo-da-suite-do-front.md`.
+   *
+   * 1. `pool: "vmForks"` — cada arquivo roda num contexto de VM novo dentro de
+   *    um processo reaproveitado, em vez de um processo novo por arquivo: o jsdom
+   *    e o Node já carregados servem ao arquivo seguinte. O ISOLAMENTO POR
+   *    ARQUIVO CONTINUA — contexto novo é grafo de módulos novo, e `vi.mock` e
+   *    estado de módulo não vazam (por isso o `isolate: false` ficou de fora).
+   *    O que passa a ser dividido entre os arquivos de um mesmo processo é o
+   *    `process`: teste que troca `process.env` devolve o valor no `afterEach`
+   *    — o `TZ` com `delete` quando não havia (atribuir `undefined` grava o
+   *    texto "undefined" e põe o resto do processo em UTC), o `vi.stubEnv` com
+   *    `vi.unstubAllEnvs()`. O `unstubEnvs: true` daqui não bastaria: ele limpa
+   *    ANTES de cada teste, e o que o último teste deixa chega ao arquivo
+   *    seguinte. Modelo do `TZ`: `packages/core/src/format.test.ts`. Outra
+   *    diferença: no jsdom da VM o
+   *    `window` É o contexto, e `window.location` não aceita `defineProperty` —
+   *    teste que precisa de outro endereço troca o `window` inteiro com
+   *    `vi.stubGlobal` num arquivo `.test.ts` (modelo:
+   *    `src/services/__tests__/api-request-401.contract.test.ts`). Se o pool
+   *    der problema, voltar é apagar as linhas `pool` e `vmMemoryLimit`: o
+   *    padrão é `forks`.
+   *
+   *    `vmMemoryLimit: "1.5GB"` — a memória do processo cresce de arquivo em
+   *    arquivo, e o Vitest troca o processo quando ela passa do limite. O
+   *    limite padrão é a RAM dividida pelos workers: no CI (16 GB, 3 workers)
+   *    daria ~5,3 GB, acima do teto do próprio Node (~4 GB), e o processo
+   *    estouraria antes de ser trocado. Medido em 07/12/2026 com 3 workers: o
+   *    pico ia a 2,1 GB e ficou em 1,46 GB, no mesmo tempo (68 s).
+   * 2. **O ambiente segue a extensão do arquivo:** `.test.tsx` roda no jsdom,
+   *    `.test.ts` no Node — a maioria dos `.test.ts` é regra pura e pagava o
+   *    jsdom à toa. A exceção se declara na primeira linha do arquivo:
+   *    `// @vitest-environment jsdom` no `.test.ts` que precisa de DOM
+   *    (`renderHook`, `localStorage`, `document`…), `// @vitest-environment node`
+   *    no `.test.tsx` que não monta nada (os moldes do catálogo de divulgação).
+   *    Errar não passa calado: teste de DOM no Node quebra na hora, com
+   *    "document is not defined" ou "window is not defined". Foram dois
+   *    `projects`, e não o comentário `node` em cada `.test.ts` puro, porque
+   *    assim o padrão é o barato e é a exceção que avisa; com o comentário, todo
+   *    `.test.ts` novo voltaria ao jsdom sem ninguém notar. `extends: true` faz
+   *    os dois herdarem o resto deste arquivo (plugins, alias, `globals`, pool);
+   *    a cobertura é uma só, a desta raiz.
    */
   test: {
     globals: true,
-    environment: "jsdom",
+    pool: "vmForks",
+    vmMemoryLimit: "1.5GB",
     coverage: createCoverageOptions("admin", ["src/main.tsx"]),
+    projects: [
+      { extends: true, test: { name: "dom", environment: "jsdom", include: ["src/**/*.test.tsx"] } },
+      { extends: true, test: { name: "node", environment: "node", include: ["src/**/*.test.ts"] } },
+    ],
   },
 });

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import type { LoyaltySaleOutcomeDto } from "@workspace/api-client-react";
 import type { ReceiptData } from "@workspace/receipt";

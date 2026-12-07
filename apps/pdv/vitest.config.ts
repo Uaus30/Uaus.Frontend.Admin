@@ -23,10 +23,22 @@ export default defineConfig({
     },
     dedupe: ["react", "react-dom"],
   },
+  /**
+   * Velocidade (07/12/2026): `pool: "vmForks"` e o ambiente pela extensão do
+   * arquivo — `.test.tsx` no jsdom, `.test.ts` no Node, a exceção declarada na
+   * primeira linha com `// @vitest-environment jsdom`. É a mesma configuração do
+   * admin, e o porquê de cada escolha (o que muda no isolamento, o `window` da VM,
+   * o limite de memória, como voltar atrás) está no bloco `test` de
+   * `apps/admin/vite.config.ts`.
+   */
   test: {
     globals: true,
-    environment: "jsdom",
-    include: ["src/**/*.test.{ts,tsx}"],
+    pool: "vmForks",
+    vmMemoryLimit: "1.5GB",
+    projects: [
+      { extends: true, test: { name: "dom", environment: "jsdom", include: ["src/**/*.test.tsx"] } },
+      { extends: true, test: { name: "node", environment: "node", include: ["src/**/*.test.ts"] } },
+    ],
     /**
      * `main.tsx` e `sw-register.ts` ficam de fora: são o `createRoot` e o
      * registro do service worker, código que só existe para pendurar o app no

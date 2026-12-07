@@ -36,34 +36,51 @@ function fetchRespondingWith(status: number, body: unknown = { message: "Unautho
   }));
 }
 
-const originalLocation = window.location;
+/** O `localStorage` do navegador, em memória — a sessão e a chave da fila offline moram nele. */
+function memoryStorage(): Storage {
+  const items = new Map<string, string>();
+  return {
+    get length() {
+      return items.size;
+    },
+    clear: () => items.clear(),
+    getItem: (key) => items.get(key) ?? null,
+    key: (index) => [...items.keys()][index] ?? null,
+    removeItem: (key) => void items.delete(key),
+    setItem: (key, value) => void items.set(key, String(value)),
+  };
+}
+
+let storage: Storage;
 
 /**
- * Substitui o `window.location` inteiro: o jsdom marca `assign` como não
- * configurável ([LegacyUnforgeable]) e um `vi.spyOn` direto é recusado, mas a
- * propriedade `location` do próprio `window` é substituível.
+ * Põe o app na página `pathname`, trocando o `window` inteiro por um navegador
+ * mínimo: o `localStorage` em memória e um `location` com o `assign` espionado —
+ * tudo o que o api-client usa do `window`.
+ *
+ * Não dá para trocar só o `location` do jsdom: o `assign` é [LegacyUnforgeable]
+ * (`vi.spyOn` é recusado), e no pool `vmForks` o próprio `location` não aceita
+ * `defineProperty`, porque lá o `window` é o contexto da VM. Por isso o arquivo
+ * roda no ambiente `node` (é `.test.ts`), onde o `window` é só o que se põe nele.
  */
 function stubLocation(pathname: string) {
   const assign = vi.fn();
-  Object.defineProperty(window, "location", {
-    configurable: true,
-    value: { origin: originalLocation.origin, pathname, assign },
+  vi.stubGlobal("window", {
+    localStorage: storage,
+    location: { origin: "http://localhost:3000", pathname, assign },
   });
   return assign;
 }
 
 describe("apiRequest (contrato do 401 global)", () => {
   beforeEach(() => {
-    window.localStorage.clear();
+    storage = memoryStorage();
+    stubLocation("/");
     setAuthSession(SESSION);
     resetUnauthorizedRedirect();
   });
 
   afterEach(() => {
-    Object.defineProperty(window, "location", {
-      configurable: true,
-      value: originalLocation,
-    });
     vi.unstubAllGlobals();
   });
 

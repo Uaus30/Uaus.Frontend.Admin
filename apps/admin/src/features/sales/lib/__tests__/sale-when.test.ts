@@ -4,7 +4,10 @@ import { isSaleInFuture, isSaleToday, joinSaleWhen, nowSaleWhen, splitApiDateTim
 const fusoOriginal = process.env.TZ;
 
 afterEach(() => {
-  process.env.TZ = fusoOriginal;
+  // `process.env.TZ = undefined` grava o texto "undefined", e o fuso vira UTC
+  // para o resto do processo — que, com o pool `vmForks`, roda outros arquivos.
+  if (fusoOriginal === undefined) delete process.env.TZ;
+  else process.env.TZ = fusoOriginal;
 });
 
 describe("data e hora da venda", () => {
