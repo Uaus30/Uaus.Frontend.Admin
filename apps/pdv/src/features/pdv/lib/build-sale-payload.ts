@@ -35,6 +35,11 @@ export interface BuildSalePayloadParams {
    * quem começou 17:59:40 e pagou 18:00:12.
    */
   promotionReferenceAt?: string | null;
+  /**
+   * Resposta a "É sua primeira compra aqui?", ou nula quando o caixa não
+   * perguntou (`asksFirstPurchase`) — aí, com cliente, o servidor responde.
+   */
+  firstPurchase?: boolean | null;
 }
 
 /**
@@ -82,6 +87,7 @@ export function buildSalePayload({
   paymentMethodNameById,
   coupon = null,
   promotionReferenceAt = null,
+  firstPurchase = null,
 }: BuildSalePayloadParams): RegisterSalePayload {
   const totals = computeCartTotals(items, globalDiscount, coupon);
 
@@ -99,6 +105,7 @@ export function buildSalePayload({
     customerDocument: consumer.document,
     // Só sem ID: com o cliente já cadastrado, o servidor ignoraria o bloco.
     newCustomer: consumer.customerId === null ? (consumer.newCustomer ?? null) : null,
+    firstPurchase,
     discount: round2(totals.globalDiscount + totals.couponDiscount),
     coupon: activeCoupon
       ? {

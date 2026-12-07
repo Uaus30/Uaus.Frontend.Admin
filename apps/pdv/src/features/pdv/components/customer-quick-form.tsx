@@ -1,7 +1,6 @@
-import { useState, type ReactNode } from "react";
-import { Loader2, UserPlus } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Loader2, UserPlus } from "lucide-react";
 import {
-  CUSTOMER_ACQUISITION_CHANNEL_LABEL,
   CUSTOMER_AGE_RANGE_LABEL,
   CUSTOMER_GENDER_LABEL,
   CUSTOMER_REGISTRATION_SOURCE,
@@ -10,30 +9,18 @@ import {
   type CustomerAgeRangeCode,
   type CustomerGenderCode,
 } from "@workspace/api-client-react";
-import {
-  Button,
-  ChoiceChips,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Textarea,
-  cn,
-  filledFieldClass,
-  formatDigitsKeepingCaret,
-} from "@workspace/ui";
+import { Button, ChoiceChips, Input, cn, filledFieldClass } from "@workspace/ui";
 import {
   ageRangeFromBirthDate,
   checkCustomerIdentity,
   formatCpf,
-  formatDateBr,
   formatPhone,
   normalizePhone,
   parseDateBr,
   type CustomerIdentityErrors,
 } from "@workspace/core";
+import { CustomerMoreFields, type MoreFieldsValue } from "./customer-more-fields";
+import { QuickFormField as Field } from "./quick-form-field";
 
 /** O que a busca já sabia quando o operador pediu para cadastrar. */
 export type QuickFormPrefill = { name?: string; phone?: string; document?: string };
@@ -47,50 +34,27 @@ type CustomerQuickFormProps = {
   onBack: () => void;
 };
 
+type ProfileErrors = { gender?: string; ageRange?: string };
+
 const GENDER_OPTIONS = [1, 2].map((value) => ({ value, label: CUSTOMER_GENDER_LABEL[value] }));
 const AGE_RANGE_OPTIONS = [1, 2, 3, 4, 5, 6].map((value) => ({
   value,
   label: CUSTOMER_AGE_RANGE_LABEL[value],
 }));
-const CHANNEL_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8].map((value) => ({
-  value,
-  label: CUSTOMER_ACQUISITION_CHANNEL_LABEL[value],
-}));
-
-/** Rótulo, campo e a linha de baixo (dica ou erro), na mesma ordem nas duas colunas. */
-function Field({
-  label,
-  hint,
-  error,
-  wide,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  error?: string;
-  wide?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className={cn("space-y-1", wide && "col-span-2")}>
-      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
-      {children}
-      {error ? (
-        <p className="text-[11px] text-destructive">{error}</p>
-      ) : (
-        hint && <p className="text-[11px] text-muted-foreground">{hint}</p>
-      )}
-    </div>
-  );
-}
 
 /**
- * Cadastro rápido do cliente no caixa (01/10/2026).
+ * Cadastro rápido do cliente no caixa (01/10/2026; quatro campos desde
+ * 06/12/2026).
  *
- * Obrigatórios: o nome (apelido serve) e o telefone ou o CPF. O perfil é
- * opcional e o operador preenche perguntando, ou sem perguntar quando já
- * conhece o cliente — a cidade já vem com a da loja. O que está preenchido fica
- * verde, para o operador ver de relance o que falta com o cliente esperando.
+ * Em cima, só o que se pergunta em dez segundos: **nome** (apelido serve),
+ * **telefone**, **sexo** e **faixa de idade** — os três com asterisco são
+ * obrigatórios, e o telefone pode dar lugar ao CPF. Sexo e idade passaram a
+ * obrigatórios porque o relatório "Perfil dos clientes" compara quem se
+ * cadastra com quem só compra, e cadastro sem perfil é o buraco do relatório;
+ * o nascimento, quando informado, já dá a faixa.
+ *
+ * O resto ("Mais dados") fica recolhido. O que está preenchido fica verde, para
+ * o operador ver de relance o que falta com o cliente esperando.
  *
  * Confere com as mesmas regras do servidor (`checkCustomerIdentity`) antes de
  * mandar: sem internet o cadastro vai junto com a venda, e um telefone que o
@@ -115,20 +79,28 @@ export function CustomerQuickForm({
     birthDate: "",
     notes: "",
   });
-  const [errors, setErrors] = useState<CustomerIdentityErrors>({});
+  const [errors, setErrors] = useState<CustomerIdentityErrors & ProfileErrors>({});
+  // O CPF que veio da busca precisa estar à vista: foi ele que o operador digitou.
+  const [moreOpen, setMoreOpen] = useState(Boolean(prefill.document));
   const set = <K extends keyof typeof form>(field: K, value: (typeof form)[K]) =>
     setForm((current) => ({ ...current, [field]: value }));
 
   const birthDate = parseDateBr(form.birthDate);
   const ageFromBirth = birthDate ? ageRangeFromBirthDate(birthDate) : null;
   const ageRange = ageFromBirth ?? form.ageRange;
-  const filled = (value: string) => filledFieldClass(value.trim().length > 0);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const check = checkCustomerIdentity(form, defaultAreaCode);
-    setErrors(check.errors);
-    if (Object.keys(check.errors).length > 0) return;
+    const found: CustomerIdentityErrors & ProfileErrors = { ...check.errors };
+    if (!form.gender) found.gender = "Marque o sexo.";
+    if (!ageRange) found.ageRange = "Marque a faixa de idade.";
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      // O erro de CPF ou de nascimento mora em "Mais dados": abre para aparecer.
+      if (found.document || found.birthDate) setMoreOpen(true);
+      return;
+    }
 
     onSubmit({
       name: form.name.trim(),
@@ -146,10 +118,18 @@ export function CustomerQuickForm({
     });
   };
 
+  const more: MoreFieldsValue = {
+    document: form.document,
+    city: form.city,
+    acquisitionChannel: form.acquisitionChannel,
+    birthDate: form.birthDate,
+    notes: form.notes,
+  };
+
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
       <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-        <Field label="Nome *" error={errors.name} wide>
+        <Field label="Nome *" error={errors.name}>
           <Input
             aria-label="Nome"
             autoFocus={!prefill.name}
@@ -157,10 +137,14 @@ export function CustomerQuickForm({
             onChange={(event) => set("name", event.target.value)}
             placeholder="Apelido ou primeiro nome serve"
             maxLength={150}
-            className={cn("h-10", filled(form.name))}
+            className={cn("h-10", filledFieldClass(form.name.trim().length > 0))}
           />
         </Field>
-        <Field label="Telefone" hint={`Sem DDD, vale o ${defaultAreaCode}.`} error={errors.phone}>
+        <Field
+          label="Telefone"
+          hint={`Sem DDD, vale o ${defaultAreaCode}. Sem telefone, o CPF em "Mais dados".`}
+          error={errors.phone}
+        >
           <Input
             aria-label="Telefone"
             inputMode="tel"
@@ -171,98 +155,51 @@ export function CustomerQuickForm({
               if (normalized.ok && normalized.phone) set("phone", formatPhone(normalized.phone));
             }}
             placeholder="(44) 99876-4321"
-            className={cn("h-10 font-mono", filled(form.phone))}
+            className={cn("h-10 font-mono", filledFieldClass(form.phone.trim().length > 0))}
           />
         </Field>
-        <Field label="CPF" hint="Telefone ou CPF: pelo menos um." error={errors.document}>
-          <Input
-            aria-label="CPF"
-            inputMode="numeric"
-            value={form.document}
-            onChange={(event) => set("document", formatDigitsKeepingCaret(event.target, formatCpf))}
-            placeholder="000.000.000-00"
-            className={cn("h-10 font-mono", filled(form.document))}
+        <Field label="Sexo *" error={errors.gender} wide>
+          <ChoiceChips
+            label="Sexo"
+            options={GENDER_OPTIONS}
+            value={form.gender || null}
+            onChange={(value) => set("gender", value ?? 0)}
+          />
+        </Field>
+        <Field
+          label="Faixa de idade *"
+          hint={ageFromBirth ? "Calculada pelo nascimento." : undefined}
+          error={errors.ageRange}
+          wide
+        >
+          <ChoiceChips
+            label="Faixa de idade"
+            options={AGE_RANGE_OPTIONS}
+            value={ageRange || null}
+            onChange={(value) => !ageFromBirth && set("ageRange", value ?? 0)}
           />
         </Field>
       </div>
 
-      <div className="space-y-2.5 border-t border-border/60 pt-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Perfil · opcional
-        </p>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-          <Field label="Sexo">
-            <ChoiceChips
-              label="Sexo"
-              options={GENDER_OPTIONS}
-              value={form.gender || null}
-              onChange={(value) => set("gender", value ?? 0)}
+      <div className="border-t border-border/60 pt-2">
+        <button
+          type="button"
+          aria-expanded={moreOpen}
+          onClick={() => setMoreOpen((open) => !open)}
+          className="flex w-full cursor-pointer items-center justify-between py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+        >
+          Mais dados · CPF, cidade, nascimento
+          <ChevronDown aria-hidden className={cn("h-4 w-4 transition-transform", moreOpen && "rotate-180")} />
+        </button>
+        {moreOpen && (
+          <div className="pt-2">
+            <CustomerMoreFields
+              value={more}
+              errors={errors}
+              onChange={(field, value) => setForm((current) => ({ ...current, [field]: value }))}
             />
-          </Field>
-          <Field label="Cidade">
-            <Input
-              aria-label="Cidade"
-              value={form.city}
-              onChange={(event) => set("city", event.target.value)}
-              maxLength={80}
-              className={cn("h-9", filled(form.city))}
-            />
-          </Field>
-          <Field label="Faixa de idade" hint={ageFromBirth ? "Calculada pelo nascimento." : undefined} wide>
-            <ChoiceChips
-              label="Faixa de idade"
-              options={AGE_RANGE_OPTIONS}
-              value={ageRange || null}
-              onChange={(value) => !ageFromBirth && set("ageRange", value ?? 0)}
-            />
-          </Field>
-          <Field label="Como conheceu a loja">
-            <Select
-              value={String(form.acquisitionChannel)}
-              onValueChange={(value) => set("acquisitionChannel", Number(value))}
-            >
-              <SelectTrigger
-                aria-label="Como conheceu a loja"
-                className={cn("h-9", filledFieldClass(form.acquisitionChannel > 0))}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="0">Não informado</SelectItem>
-                {CHANNEL_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={String(option.value)}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Nascimento" hint="Para o brinde do aniversário." error={errors.birthDate}>
-            <Input
-              aria-label="Nascimento"
-              inputMode="numeric"
-              value={form.birthDate}
-              onChange={(event) => set("birthDate", formatDigitsKeepingCaret(event.target, formatDateBr))}
-              placeholder="dd/mm/aaaa"
-              className={cn("h-9 font-mono", filled(form.birthDate))}
-            />
-          </Field>
-          <Field
-            label="Observações"
-            hint="Não anote saúde, religião, política, senhas nem dados de cartão."
-            wide
-          >
-            <Textarea
-              aria-label="Observações"
-              value={form.notes}
-              onChange={(event) => set("notes", event.target.value)}
-              maxLength={500}
-              rows={2}
-              placeholder="Preferências e pedidos. Ex.: gosta de maquiagem; quer aviso quando chegar o pote grande."
-              className={filled(form.notes)}
-            />
-          </Field>
-        </div>
+          </div>
+        )}
       </div>
 
       <div className="flex justify-between gap-2">

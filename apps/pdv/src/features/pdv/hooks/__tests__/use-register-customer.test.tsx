@@ -72,6 +72,9 @@ describe("useRegisterCustomer", () => {
         document: "529.982.247-25",
         phone: "44998764321",
         newCustomer: null,
+        // Cadastrado agora: o servidor não tem histórico para responder a
+        // primeira compra, então o pagamento pergunta.
+        registeredNow: true,
       },
     });
   });

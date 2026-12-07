@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LoyaltySaleOutcomeDto } from "@workspace/api-client-react";
@@ -65,9 +66,15 @@ function open(overrides: Partial<ClosedSale> = {}) {
     customer: null,
     loyalty: null,
     voucher: null,
+    clientReference: "ref-42",
     ...overrides,
   });
-  return render(<SaleClosingDialog onClosed={onClosed} onTypeAhead={onTypeAhead} />);
+  // O vale entregue e o perfil anotado releem as vendas do período (Desempenho).
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <SaleClosingDialog onClosed={onClosed} onTypeAhead={onTypeAhead} />
+    </QueryClientProvider>,
+  );
 }
 
 const maria = { id: 3, name: "MARIA APARECIDA", phone: "44999998888" };
@@ -332,5 +339,21 @@ describe("tela de encerramento da venda", () => {
     open();
 
     expect(screen.queryByRole("region", { name: "Vale de volta" })).toBeNull();
+  });
+
+  it('venda sem cliente: pergunta "Quem comprou?" para anotar de olho', () => {
+    open();
+
+    expect(screen.getByRole("region", { name: "Perfil de quem comprou" })).toBeTruthy();
+  });
+
+  it("venda com cliente usa o perfil do cadastro; a reedição já teve o seu encerramento", () => {
+    open({ customer: maria });
+    expect(screen.queryByRole("region", { name: "Perfil de quem comprou" })).toBeNull();
+  });
+
+  it("reedição não pergunta o perfil", () => {
+    open({ reedition: true });
+    expect(screen.queryByRole("region", { name: "Perfil de quem comprou" })).toBeNull();
   });
 });

@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PROMOTION_DISCOUNT_TYPE, PROMOTION_TYPE } from "@workspace/api-client-react";
 import type { LocalPromotion } from "@/offline";
-import { EMPTY_CONSUMER, FONT_SCALES, consumerFromSale, usePdvStore, type PdvItem } from "./use-pdv-store";
+import {
+  EMPTY_CONSUMER,
+  FONT_SCALES,
+  asksFirstPurchase,
+  consumerFromSale,
+  usePdvStore,
+  type PdvItem,
+} from "./use-pdv-store";
 
 /** Estado inicial de um carrinho vazio, usado entre os testes. */
 const EMPTY = {
@@ -242,6 +249,51 @@ describe("usePdvStore", () => {
       usePdvStore.getState().backToSelling();
 
       expect(usePdvStore.getState().status).toBe("SELLING");
+    });
+  });
+
+  describe("primeira compra (06/12/2026)", () => {
+    it("trocar o cliente mantém a resposta: a pergunta é sobre quem está no balcão", () => {
+      usePdvStore.getState().setFirstPurchase(true);
+      usePdvStore.getState().setConsumer({ customerId: null, name: "Ana", document: "" });
+
+      expect(usePdvStore.getState().consumer.firstPurchase).toBe(true);
+    });
+
+    it("guarda a resposta e a troca", () => {
+      usePdvStore.getState().setFirstPurchase(true);
+      usePdvStore.getState().setFirstPurchase(false);
+
+      expect(usePdvStore.getState().consumer.firstPurchase).toBe(false);
+    });
+
+    it("a venda seguinte começa sem resposta", () => {
+      usePdvStore.getState().addItem(product());
+      usePdvStore.getState().setFirstPurchase(true);
+
+      usePdvStore.getState().finishSale();
+
+      expect(usePdvStore.getState().consumer.firstPurchase ?? null).toBeNull();
+    });
+
+    it("esvaziar o carrinho pela lixeira apaga a resposta, e o cliente fica", () => {
+      // O cliente desiste no pagamento e o operador tira a última linha: o
+      // próximo da fila não pode chegar com "Primeira compra" já marcado.
+      usePdvStore.getState().setConsumer({ customerId: 7, name: "João", document: "" });
+      usePdvStore.getState().addItem(product());
+      usePdvStore.getState().setFirstPurchase(true);
+      const [line] = usePdvStore.getState().items;
+
+      usePdvStore.getState().removeItem(line.id);
+
+      expect(usePdvStore.getState().consumer).toMatchObject({ customerId: 7, firstPurchase: null });
+    });
+
+    it("pergunta na venda sem cliente e na do cliente cadastrado agora; não na reedição nem no cadastro antigo", () => {
+      expect(asksFirstPurchase(EMPTY_CONSUMER, false)).toBe(true);
+      expect(asksFirstPurchase({ ...EMPTY_CONSUMER, customerId: 31, registeredNow: true }, false)).toBe(true);
+      expect(asksFirstPurchase({ ...EMPTY_CONSUMER, customerId: 3 }, false)).toBe(false);
+      expect(asksFirstPurchase(EMPTY_CONSUMER, true)).toBe(false);
     });
   });
 

@@ -84,6 +84,11 @@ function toRequestBody(sale: PendingSale) {
     customerId: sale.customerId,
     customerDocument: sale.customerDocument,
     newCustomer: sale.newCustomer ?? null,
+    // Os três de 06/12/2026 sobem como foram guardados; ausentes nas vendas
+    // enfileiradas antes deles, e aí valem "não se sabe" e "não marcado".
+    firstPurchase: sale.firstPurchase ?? null,
+    observedGender: sale.observedGender ?? 0,
+    observedAgeRange: sale.observedAgeRange ?? 0,
     total: sale.total,
     discount: sale.discount,
     coupon: toCouponBody(sale),

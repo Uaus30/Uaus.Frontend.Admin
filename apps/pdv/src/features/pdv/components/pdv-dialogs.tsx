@@ -12,7 +12,7 @@ import { HeldSalesDialog } from "@/components/held-sales-dialog";
 import { StockWriteOffDialog } from "@/components/stock-write-off-dialog";
 import { OpenCashRegisterDialog, CloseCashRegisterDialog } from "@/components/cash-register-dialogs";
 import { PerformanceDialog } from "@/components/performance-dialog";
-import { usePdvStore } from "@/stores/use-pdv-store";
+import { asksFirstPurchase, usePdvStore } from "@/stores/use-pdv-store";
 import type { CheckoutState } from "@/hooks/use-checkout";
 import type { CashRegisterMode } from "@/lib/cash-register-mode";
 import { useCouponDialog } from "../hooks/use-coupon";
@@ -110,6 +110,8 @@ export function PdvDialogs({
   const globalDiscount = usePdvStore((state) => state.globalDiscount);
   const consumer = usePdvStore((state) => state.consumer);
   const setConsumer = usePdvStore((state) => state.setConsumer);
+  const setFirstPurchase = usePdvStore((state) => state.setFirstPurchase);
+  const editingSale = usePdvStore((state) => state.editingSaleId !== null);
   const backToSelling = usePdvStore((state) => state.backToSelling);
   const applyGlobalDiscount = usePdvStore((state) => state.applyGlobalDiscount);
   const applyItemDiscount = usePdvStore((state) => state.applyItemDiscount);
@@ -136,6 +138,8 @@ export function PdvDialogs({
         checkout={checkout}
         savingSale={savingSale}
         onConfirmPayment={onConfirmPayment}
+        asksFirstPurchase={asksFirstPurchase(consumer, editingSale)}
+        onFirstPurchaseChange={setFirstPurchase}
         compact={compact}
       />
 

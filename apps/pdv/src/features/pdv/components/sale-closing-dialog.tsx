@@ -10,6 +10,7 @@ import { useSaleClosing, type ClosedSale } from "../hooks/use-sale-closing";
 import { useTypeAhead } from "../hooks/use-type-ahead";
 import { greetingName, withLoyaltyBalance } from "../lib/sale-closing";
 import { SaleClosingLoyalty } from "./sale-closing-loyalty";
+import { SaleClosingProfile } from "./sale-closing-profile";
 import { SaleClosingVoucher } from "./sale-closing-voucher";
 
 type SaleClosingDialogProps = {
@@ -107,6 +108,7 @@ function SaleClosingContent({ sale, onNewSale }: { sale: ClosedSale; onNewSale: 
   const receipt = withBalance ? withLoyaltyBalance(sale.receipt, sale.loyalty) : sale.receipt;
   const name = sale.customer ? greetingName(sale.customer.name) : "";
   const customerId = sale.customer?.id ?? null;
+  const saleId = !sale.offline && typeof sale.receiptNumber === "number" ? sale.receiptNumber : null;
 
   return (
     <div className="space-y-4">
@@ -160,11 +162,12 @@ function SaleClosingContent({ sale, onNewSale }: { sale: ClosedSale; onNewSale: 
 
       {sale.loyalty && <SaleClosingLoyalty outcome={sale.loyalty} />}
 
-      {sale.voucher && (
-        <SaleClosingVoucher
-          voucher={sale.voucher}
-          saleId={!sale.offline && typeof sale.receiptNumber === "number" ? sale.receiptNumber : null}
-        />
+      {sale.voucher && <SaleClosingVoucher voucher={sale.voucher} saleId={saleId} />}
+
+      {/* Venda sem cliente: o perfil de olho. Com cliente, o perfil é o do
+          cadastro; na reedição, a venda já teve o seu encerramento. */}
+      {!sale.customer && !sale.reedition && (
+        <SaleClosingProfile saleId={saleId} clientReference={sale.clientReference} />
       )}
 
       <div className="space-y-2">

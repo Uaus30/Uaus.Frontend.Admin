@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
 import { Banknote, Check, Loader2 } from "lucide-react";
 import { clearPdvVoucherHandout, markPdvVoucherHandedOut } from "@workspace/api-client-react";
 import { formatCurrency } from "@workspace/core";
 import { Button, cn } from "@workspace/ui";
+import { invalidatePeriodSales } from "@/hooks/use-cash-register";
 import type { SaleVoucher } from "../lib/cart-reminders";
 
 const CONFETTI_COLORS = ["#f97316", "#facc15", "#22c55e", "#3b82f6", "#ec4899"];
@@ -56,6 +58,7 @@ interface SaleClosingVoucherProps {
  */
 export function SaleClosingVoucher({ voucher, saleId }: SaleClosingVoucherProps) {
   const reduceMotion = useReducedMotion() === true;
+  const queryClient = useQueryClient();
   const [handedOut, setHandedOut] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +75,8 @@ export function SaleClosingVoucher({ voucher, saleId }: SaleClosingVoucherProps)
       if (next) await markPdvVoucherHandedOut(saleId, voucher.campaignId);
       else await clearPdvVoucherHandout(saleId);
       setHandedOut(next);
+      // O Desempenho conta os vales entregues hoje: relê a lista com a marca nova.
+      void invalidatePeriodSales(queryClient);
     } catch {
       setError(
         next

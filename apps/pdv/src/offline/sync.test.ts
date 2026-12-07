@@ -372,6 +372,22 @@ describe("syncPendingSales", () => {
     expect(body.sales[0].promotionReferenceAt).toBeNull();
   });
 
+  it("sobe a primeira compra e o perfil anotado; a venda antiga da fila sobe sem nada marcado", async () => {
+    listSalesToSync.mockResolvedValue([
+      { ...pendingSale("ref-1"), firstPurchase: true, observedGender: 1, observedAgeRange: 3 },
+      pendingSale("ref-2", 2),
+    ]);
+    apiPost.mockResolvedValue({
+      data: { results: [result("ref-1", "Created"), result("ref-2", "Created")] },
+    });
+
+    await syncPendingSales();
+
+    const body = apiPost.mock.calls[0][1] as { sales: Array<Record<string, unknown>> };
+    expect(body.sales[0]).toMatchObject({ firstPurchase: true, observedGender: 1, observedAgeRange: 3 });
+    expect(body.sales[1]).toMatchObject({ firstPurchase: null, observedGender: 0, observedAgeRange: 0 });
+  });
+
   it("deve descartar a parcela de promoção sem promoção atribuída", async () => {
     const orfa = pendingSale("ref-1");
     orfa.items = [{ productId: 1, quantity: 1, unitPrice: 25, promotionDiscount: 5, productName: "Café" }];

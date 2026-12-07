@@ -127,7 +127,9 @@ describe("useSaleCheckout", () => {
       // Explícito: `setState` faz merge, e sem zerar aqui o cupom do teste
       // anterior vazaria para os demais casos.
       coupon: null,
-      consumer: { customerId: null, name: "", document: "" },
+      // Venda sem cliente pergunta a primeira compra; o cenário padrão já
+      // respondeu, para os casos que não são sobre a pergunta.
+      consumer: { customerId: null, name: "", document: "", firstPurchase: false },
       editingSaleId: null,
       saleClientReference: null,
     });
@@ -256,7 +258,9 @@ describe("useSaleCheckout", () => {
   });
 
   it("CPF na nota sem cadastro não é cliente do programa", async () => {
-    usePdvStore.setState({ consumer: { customerId: null, name: "", document: "12345678909" } });
+    usePdvStore.setState({
+      consumer: { customerId: null, name: "", document: "12345678909", firstPurchase: false },
+    });
 
     const { result } = render();
     await act(() => result.current.confirmPayment());
@@ -271,6 +275,7 @@ describe("useSaleCheckout", () => {
         name: "Maria Souza",
         document: "",
         newCustomer: { name: "Maria Souza", phone: "44988887777" } as never,
+        firstPurchase: true,
       },
     });
     registerSale.mockResolvedValue({
@@ -290,6 +295,54 @@ describe("useSaleCheckout", () => {
       offline: true,
       customer: { id: null, name: "Maria Souza", phone: "44988887777" },
       loyalty: null,
+    });
+  });
+
+  describe("primeira compra (06/12/2026)", () => {
+    it("sem resposta, não grava e pede a resposta", async () => {
+      usePdvStore.setState({ consumer: { customerId: null, name: "", document: "", firstPurchase: null } });
+      const { result } = render();
+
+      await act(() => result.current.confirmPayment());
+
+      expect(registerSale).not.toHaveBeenCalled();
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "É a primeira compra do cliente?" }),
+      );
+      expect(usePdvStore.getState().items).toHaveLength(1);
+    });
+
+    it("a resposta vai na venda, e a tela de encerramento leva a chave da fila", async () => {
+      usePdvStore.setState({ consumer: { customerId: null, name: "", document: "", firstPurchase: true } });
+      const { result } = render();
+
+      await act(() => result.current.confirmPayment());
+
+      expect(registerSale.mock.calls[0][0].firstPurchase).toBe(true);
+      expect(closing().sale?.clientReference).toBe("ref");
+    });
+
+    it("cliente de cadastro antigo: não pergunta e manda nulo — o servidor olha o histórico", async () => {
+      // A resposta dada antes de escolher o cliente não vale para ele.
+      usePdvStore.setState({
+        consumer: { customerId: 3, name: "Wagner", document: "", firstPurchase: true },
+      });
+      const { result } = render();
+
+      await act(() => result.current.confirmPayment());
+
+      expect(registerSale.mock.calls[0][0].firstPurchase).toBeNull();
+    });
+
+    it("cliente cadastrado agora no caixa: pergunta, mesmo com o ID", async () => {
+      usePdvStore.setState({
+        consumer: { customerId: 31, name: "Ana", document: "", registeredNow: true, firstPurchase: null },
+      });
+      const { result } = render();
+
+      await act(() => result.current.confirmPayment());
+
+      expect(registerSale).not.toHaveBeenCalled();
     });
   });
 

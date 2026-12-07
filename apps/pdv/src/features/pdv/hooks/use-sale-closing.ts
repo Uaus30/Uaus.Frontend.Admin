@@ -23,6 +23,11 @@ export interface ClosedSale {
   change: number;
   /** A venda ficou na fila local e sobe quando a conexão voltar. */
   offline: boolean;
+  /**
+   * A chave da venda na fila: o perfil marcado de olho numa venda que ficou sem
+   * internet vai no corpo dela, achada por aqui (06/12/2026). Nula na reedição.
+   */
+  clientReference: string | null;
   /** Reedição de uma venda antiga, e não uma venda nova. */
   reedition: boolean;
   /** Cliente do programa (cadastrado, ou cadastrado agora sem internet); nulo sem cliente. */

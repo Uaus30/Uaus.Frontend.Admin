@@ -6,7 +6,11 @@
  * `Uaus.Backend.Api/docs/pdv-offline.md`.
  */
 
-import type { CreateCustomerPayload } from "@workspace/api-client-react";
+import type {
+  CreateCustomerPayload,
+  CustomerGenderCode,
+  ObservedAgeRangeCode,
+} from "@workspace/api-client-react";
 
 /** Produto vendável, com o estoque local (que a venda offline vai debitando). */
 export interface LocalProduct {
@@ -379,6 +383,19 @@ export interface PendingSale {
    * campo não muda o esquema do IndexedDB.
    */
   newCustomer?: CreateCustomerPayload | null;
+  /**
+   * Resposta a "É sua primeira compra aqui?" (06/12/2026); nula quando o caixa
+   * não perguntou. Opcional pelo mesmo motivo do `newCustomer`: venda enfileirada
+   * antes do campo sobe sem ele, e campo novo não muda o esquema do IndexedDB.
+   */
+  firstPurchase?: boolean | null;
+  /**
+   * Perfil marcado de olho na tela de encerramento da venda sem cliente
+   * (06/12/2026). Chega DEPOIS de a venda entrar na fila — o operador marca com
+   * o cliente saindo —, por `saveQueuedSaleProfile`. Ausente = não marcado.
+   */
+  observedGender?: CustomerGenderCode;
+  observedAgeRange?: ObservedAgeRangeCode;
   total: number;
   discount: number;
   /**

@@ -148,6 +148,11 @@ export type RegisterSalePayload = {
    */
   newCustomer?: CreateCustomerPayload | null;
   /**
+   * Resposta a "É sua primeira compra aqui?" (06/12/2026). Nula quando o caixa
+   * não perguntou; com cliente, o servidor responde pelo histórico dele.
+   */
+  firstPurchase?: boolean | null;
+  /**
    * Desconto TOTAL aplicado sobre a venda. Quando há cupom, o abatimento dele
    * **já está incluído aqui**.
    */
@@ -280,6 +285,7 @@ function buildRequestBody(
     customerId: payload.customerId ?? null,
     customerDocument: payload.customerDocument?.trim() || null,
     newCustomer: payload.customerId ? null : (payload.newCustomer ?? null),
+    firstPurchase: payload.firstPurchase ?? null,
     total,
     discount: payload.discount,
     // `?? null` e não `undefined`: o backend declara `RegisterPdvSaleCouponRequest?
@@ -434,6 +440,7 @@ async function enqueueSale(
     customerId: payload.customerId ?? null,
     customerDocument: payload.customerDocument?.trim() || null,
     newCustomer: payload.customerId ? null : (payload.newCustomer ?? null),
+    firstPurchase: payload.firstPurchase ?? null,
     total,
     discount: payload.discount,
     // A fila guarda o cupom como ele foi aplicado no balcão: é o número que saiu

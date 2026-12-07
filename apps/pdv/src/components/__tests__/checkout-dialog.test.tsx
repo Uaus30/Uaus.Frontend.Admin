@@ -76,4 +76,50 @@ describe("CheckoutDialog", () => {
     expect(confirmar.parentElement!.className).not.toContain("sticky");
     expect(document.activeElement).toBe(screen.getByPlaceholderText("R$ 0,00"));
   });
+
+  describe("É sua primeira compra aqui?", () => {
+    function renderAsking(firstPurchase: boolean | null, onFirstPurchaseChange = vi.fn()) {
+      render(
+        <CheckoutDialog
+          open
+          onOpenChange={vi.fn()}
+          consumer={{ ...EMPTY_CONSUMER, firstPurchase }}
+          setConsumer={vi.fn()}
+          total={25}
+          checkout={makeCheckout()}
+          savingSale={false}
+          onConfirmPayment={vi.fn()}
+          asksFirstPurchase
+          onFirstPurchaseChange={onFirstPurchaseChange}
+        />,
+      );
+      return { onFirstPurchaseChange };
+    }
+
+    it("sem resposta, o confirmar espera e a dica diz por quê", () => {
+      const { onFirstPurchaseChange } = renderAsking(null);
+
+      expect(screen.getByRole("button", { name: /Confirmar Pagamento/ })).toHaveProperty("disabled", true);
+      expect(screen.getByText(/o pagamento espera a resposta/)).toBeTruthy();
+
+      fireEvent.click(screen.getByRole("button", { name: /Primeira compra/ }));
+      expect(onFirstPurchaseChange).toHaveBeenCalledWith(true);
+    });
+
+    it('"Já comprou aqui" também é resposta: o confirmar libera', () => {
+      renderAsking(false);
+
+      expect(screen.getByRole("button", { name: /Já comprou aqui/ }).getAttribute("aria-pressed")).toBe(
+        "true",
+      );
+      expect(screen.getByRole("button", { name: /Confirmar Pagamento/ })).toHaveProperty("disabled", false);
+      expect(screen.queryByText(/o pagamento espera a resposta/)).toBeNull();
+    });
+
+    it("onde o servidor responde sozinho, não pergunta", () => {
+      renderCheckout(false);
+
+      expect(screen.queryByText("É sua primeira compra aqui?")).toBeNull();
+    });
+  });
 });

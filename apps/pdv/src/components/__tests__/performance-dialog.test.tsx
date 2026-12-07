@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { render as renderBase, screen } from "@testing-library/react";
+import { render as renderBase, screen, within } from "@testing-library/react";
 import { TooltipProvider } from "@workspace/ui";
 import { describe, expect, it, vi } from "vitest";
 
@@ -36,19 +36,30 @@ mocks.useGetStorePerformance.mockReturnValue({
 });
 
 describe("Desempenho", () => {
-  it("mostra as vendas com cliente identificado, que saíram do carrinho", () => {
+  it("mostra o bloco verde de clientes do período", () => {
     render(
       <PerformanceDialog
         open
         onOpenChange={vi.fn()}
-        identifiedSales={{ identified: 4, total: 13 }}
+        identifiedSales={{
+          total: 13,
+          identified: 4,
+          anonymous: 9,
+          observed: 6,
+          firstPurchases: 1,
+          vouchersHandedOut: 3,
+        }}
         identifiedPeriodLabel="Neste turno"
       />,
     );
 
-    expect(screen.getByText(/vendas com cliente/).textContent).toBe(
-      "Neste turno: 4 de 13 vendas com cliente identificado",
-    );
+    const block = screen.getByRole("region", { name: "Clientes — Neste turno" });
+    expect(within(block).getByText("4 de 13")).toBeTruthy();
+    expect(within(block).getByText("vendas com cliente identificado")).toBeTruthy();
+    expect(within(block).getByText("6 de 9")).toBeTruthy();
+    // Singular e plural de acordo com o número.
+    expect(within(block).getByText("primeira compra na loja")).toBeTruthy();
+    expect(within(block).getByText("vales de volta entregues")).toBeTruthy();
   });
 
   it("mostra o faturamento de hoje por hora, até a hora atual", () => {
@@ -61,9 +72,22 @@ describe("Desempenho", () => {
     expect(screen.queryByText("Semana atual x anterior")).toBeNull();
   });
 
-  it("sem venda no período, não mostra o contador", () => {
-    render(<PerformanceDialog open onOpenChange={vi.fn()} identifiedSales={{ identified: 0, total: 0 }} />);
+  it("sem venda no período, não mostra o bloco de clientes", () => {
+    render(
+      <PerformanceDialog
+        open
+        onOpenChange={vi.fn()}
+        identifiedSales={{
+          total: 0,
+          identified: 0,
+          anonymous: 0,
+          observed: 0,
+          firstPurchases: 0,
+          vouchersHandedOut: 0,
+        }}
+      />,
+    );
 
-    expect(screen.queryByText(/vendas com cliente/)).toBeNull();
+    expect(screen.queryByRole("region", { name: /Clientes/ })).toBeNull();
   });
 });

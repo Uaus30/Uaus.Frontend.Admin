@@ -15,7 +15,7 @@ import { LocalStockError, newClientReference, registerSale, updateSale } from "@
 import { buildSalePayload } from "../lib/build-sale-payload";
 import { buildSaleReceipt } from "../lib/build-sale-receipt";
 import { voucherFor } from "../lib/cart-reminders";
-import { hasIdentifiedCustomer } from "@/stores/pdv-cart";
+import { asksFirstPurchase, hasIdentifiedCustomer } from "@/stores/pdv-cart";
 import { CUSTOMER_LOYALTY_QUERY_KEY } from "./use-loyalty";
 import { usePdvRemindersStore } from "./use-pdv-reminders";
 import { useSaleClosing } from "./use-sale-closing";
@@ -174,6 +174,18 @@ export function useSaleCheckout({
       toast({ title: "Base local indisponível", variant: "destructive" });
       return;
     }
+    // O botão já espera a resposta; esta é a rede para o atalho que confirmar
+    // sem passar por ele.
+    const asked = asksFirstPurchase(consumer, Boolean(editingSaleId));
+    const firstPurchase = asked ? (consumer.firstPurchase ?? null) : null;
+    if (asked && firstPurchase === null) {
+      toast({
+        title: "É a primeira compra do cliente?",
+        description: "Pergunte ao cliente e marque a resposta antes de confirmar.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     // Uma leitura só, reusada no payload e no cupom impresso: chamar duas vezes
     // abriria a janela para a promoção virar entre a gravação e a impressão, e o
@@ -193,6 +205,7 @@ export function useSaleCheckout({
       // e é contra ele — não contra o pagamento, que acontece minutos depois —
       // que o servidor confere se a promoção ainda valia.
       promotionReferenceAt: usePdvStore.getState().promotionInstant,
+      firstPurchase,
     });
 
     setSavingSale(true);
@@ -209,6 +222,7 @@ export function useSaleCheckout({
             customerDocument: sale.customerDocument ?? null,
             offline: false,
             loyalty: sale.loyalty ?? null,
+            clientReference: null,
           }))
         : await registerSale(payload, {
             offline: !online,
@@ -226,6 +240,7 @@ export function useSaleCheckout({
             customerDocument: null as string | null,
             offline: sale.offline,
             loyalty: sale.loyalty,
+            clientReference: sale.clientReference,
           }));
 
       // Uma venda que ficou na fila não mudou nada no servidor; recarregar o
@@ -264,6 +279,7 @@ export function useSaleCheckout({
         total: saved.total,
         change,
         offline: saved.offline,
+        clientReference: saved.clientReference ?? null,
         reedition: Boolean(editingSaleId),
         customer: identified
           ? {

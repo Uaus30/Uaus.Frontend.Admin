@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
   CURRENT_CASH_REGISTER_SESSION_QUERY_KEY,
   closeCashRegisterSession,
@@ -9,6 +9,21 @@ import {
 } from "@workspace/api-client-react";
 import { readCachedCashRegisterSession, writeCachedCashRegisterSession } from "@/offline";
 import { getSessionSales, getTodaySales } from "@/services/sales.service";
+
+/** Prefixo das vendas do turno; a chave completa acrescenta o ID da sessão. */
+export const PDV_SESSION_SALES_QUERY_KEY = "pdv-session-sales";
+/** As vendas do dia inteiro da loja. */
+export const PDV_TODAY_SALES_QUERY_KEY = "pdv-today-sales";
+
+/**
+ * Relê as vendas do turno e do dia, sem o resumo do caixa: é o que a tela de
+ * encerramento chama depois de gravar o perfil ou o vale entregue (06/12/2026),
+ * para o Desempenho contar a marca de agora. O prefixo pega a sessão que for.
+ */
+export async function invalidatePeriodSales(queryClient: QueryClient): Promise<void> {
+  await queryClient.invalidateQueries({ queryKey: [PDV_SESSION_SALES_QUERY_KEY] });
+  await queryClient.invalidateQueries({ queryKey: [PDV_TODAY_SALES_QUERY_KEY] });
+}
 
 /**
  * useCashRegister
@@ -91,7 +106,7 @@ export function useCashRegister(options: { enabled?: boolean } = {}) {
 
   /** Vendas do turno: é o que o relatório de caixa consolida. */
   const { data: sessionSales = [], isLoading: loadingSessionSales } = useQuery({
-    queryKey: ["pdv-session-sales", sessionId],
+    queryKey: [PDV_SESSION_SALES_QUERY_KEY, sessionId],
     queryFn: () => getSessionSales(sessionId as number),
     enabled: !!sessionId,
   });
@@ -109,7 +124,7 @@ export function useCashRegister(options: { enabled?: boolean } = {}) {
    * o autor — a decisão é da tela, a partir do `userId` que cada venda traz.
    */
   const { data: todaySales = [], isLoading: loadingTodaySales } = useQuery({
-    queryKey: ["pdv-today-sales"],
+    queryKey: [PDV_TODAY_SALES_QUERY_KEY],
     queryFn: () => getTodaySales(),
   });
 
@@ -122,8 +137,8 @@ export function useCashRegister(options: { enabled?: boolean } = {}) {
    * deixaria a venda recém-registrada fora do histórico até o próximo refetch.
    */
   const refreshSales = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: ["pdv-session-sales", sessionId] });
-    await queryClient.invalidateQueries({ queryKey: ["pdv-today-sales"] });
+    await queryClient.invalidateQueries({ queryKey: [PDV_SESSION_SALES_QUERY_KEY, sessionId] });
+    await queryClient.invalidateQueries({ queryKey: [PDV_TODAY_SALES_QUERY_KEY] });
     await queryClient.invalidateQueries({ queryKey: CURRENT_CASH_REGISTER_SESSION_QUERY_KEY });
   }, [queryClient, sessionId]);
 

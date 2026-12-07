@@ -9,6 +9,7 @@ import {
   removePendingSale,
   retryPendingSale,
   savePendingSale,
+  saveQueuedSaleProfile,
   tallyPendingSales,
 } from "./pending-sales";
 import type { PendingSale } from "./types";
@@ -204,5 +205,32 @@ describe("tallyPendingSales", () => {
   it("deve contar zero com a fila vazia", async () => {
     expect(await tallyPendingSales()).toEqual({ pending: 0, failed: 0 });
     expect(await countPendingSales()).toBe(0);
+  });
+});
+
+describe("saveQueuedSaleProfile", () => {
+  it("grava o perfil anotado na venda que ainda está na fila, sem mexer no resto", async () => {
+    await savePendingSale(pendingSale("checkout-1"));
+
+    expect(await saveQueuedSaleProfile("checkout-1", 1, 3)).toBe(true);
+
+    const queued = await findQueued("checkout-1");
+    expect(queued).toMatchObject({ observedGender: 1, observedAgeRange: 3, total: 50, status: "pending" });
+  });
+
+  it("remarcar substitui o perfil", async () => {
+    await savePendingSale(pendingSale("checkout-1"));
+    await saveQueuedSaleProfile("checkout-1", 1, 3);
+
+    await saveQueuedSaleProfile("checkout-1", 2, 1);
+
+    expect(await findQueued("checkout-1")).toMatchObject({ observedGender: 2, observedAgeRange: 1 });
+  });
+
+  it("a venda já subiu: devolve falso e não recria a linha", async () => {
+    // Recriar a linha faria a venda subir de novo — duplicada, se a chave não
+    // segurasse — só para levar uma anotação.
+    expect(await saveQueuedSaleProfile("checkout-que-subiu", 2, 2)).toBe(false);
+    expect(await findQueued("checkout-que-subiu")).toBeUndefined();
   });
 });

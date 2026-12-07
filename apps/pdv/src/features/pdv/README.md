@@ -157,14 +157,14 @@ Desde 01/10/2026 o cupom pode ter compra mínima. Abaixo dela o cupom **continua
 
 Desde 01/10/2026 (programa de fidelidade) o cliente se identifica **no carrinho**, pelo botão Cliente ou pelo F2 — não só no checkout, porque o programa precisa dele antes de fechar. O diálogo (`customer-dialog.tsx`) busca pelo número que o cliente disser: telefone até sem DDD, CPF com ou sem máscara, ou o nome. A regra é a do servidor (`parseCustomerSearch` no `@workspace/core`, `CustomerService.ApplySearch` no backend), e a busca sem internet (`filterCustomers`) segue a mesma. Quando o número aponta um cliente só, sem dúvida (telefone ou CPF exatos, ou o telefone que termina com o número dito sem DDD — `isUnambiguousMatch`), o diálogo escolhe sozinho e fecha.
 
-Não achou: o cadastro rápido nasce com o que foi digitado (`prefillFromSearch`). Pede o nome e o telefone ou o CPF; o perfil (sexo, faixa de idade, cidade, como conheceu, nascimento, observações) é opcional, e o que está preenchido fica verde. Confere com as mesmas regras do servidor (`checkCustomerIdentity`) antes de mandar.
+Não achou: o cadastro rápido nasce com o que foi digitado (`prefillFromSearch`). Desde 06/12/2026 são **quatro campos à vista**: nome, telefone, sexo e faixa de idade — nome, sexo e faixa obrigatórios, e o telefone pode dar lugar ao CPF. Sexo e faixa passaram a obrigatórios porque o relatório "Perfil dos clientes" compara quem se cadastra com quem só compra; o nascimento, quando informado, já dá a faixa. O resto (CPF, cidade, como conheceu, nascimento, observações) fica em **"Mais dados"**, recolhido — abre sozinho quando o CPF veio da busca ou quando um erro mora lá dentro. O que está preenchido fica verde. Confere com as mesmas regras do servidor (`checkCustomerIdentity`) antes de mandar.
 
 - **Com internet**, `POST /Customers` na hora e a venda sai com o ID. Telefone ou CPF que já é de outro cliente volta 409 com quem é, e o diálogo oferece "Usar este cliente".
 - **Sem internet** (ou servidor fora, 5xx), o cadastro vai **junto com a venda** (`newCustomer` no `PdvConsumer`, no payload e na fila). O servidor acha quem tem aquele telefone ou CPF, ou cria, quando a venda sobe. O operador não espera a rede para atender.
 
 A **reedição** de uma venda carrega o cliente DELA (`consumerFromSale`), e nunca o que estava no carrinho: com o botão Cliente funcionando de carrinho vazio, a Maria escolhida antes de abrir a reedição iria parar na venda do João.
 
-O checkout mostra o cliente escolhido (com Trocar e Tirar) ou o mesmo botão; o "CPF na nota" avulso continua lá, e não participa do programa. **No carrinho, o botão Cliente mora na engrenagem** ("CLIENTE (F2)", ou "TROCAR CLIENTE" depois de identificado; o F2 continua), e o cliente aparece numa linha só com o cartão fidelidade (regra 15). O contador "Neste turno: X de Y vendas com cliente identificado" (ou "Hoje", sem controle de caixa) fica no **Desempenho**, e não mais no carrinho (pedido do dono, 01/10/2026: a tela do caixa é HD); venda cancelada não conta.
+O checkout mostra o cliente escolhido (com Trocar e Tirar) ou o mesmo botão; o "CPF na nota" avulso continua lá, e não participa do programa. **No carrinho, o botão Cliente mora na engrenagem** ("CLIENTE (F2)", ou "TROCAR CLIENTE" depois de identificado; o F2 continua), e o cliente aparece numa linha só com o cartão fidelidade (regra 15). Os números de clientes ficam no **Desempenho**, e não no carrinho (pedido do dono, 01/10/2026: a tela do caixa é HD): desde 06/12/2026, um bloco verde "Clientes · Neste turno" (ou "Hoje", sem controle de caixa) com as primeiras compras, as vendas com cliente identificado, as vendas sem cadastro com perfil anotado e os vales de volta entregues (`countIdentifiedSales`, `customer-goals-card.tsx`). Venda cancelada não conta em nenhum deles. A marca de vale e o perfil anotado releem a lista do período (`invalidatePeriodSales`).
 
 ### 15. Cartão fidelidade no balcão (01/10/2026)
 
@@ -236,6 +236,15 @@ Pedido do dono: o operador esquecia de oferecer o cartão fidelidade e de entreg
 - **O mínimo do vale é lembrete, não trava:** abaixo dele a tela só não lembra, e o operador entrega se quiser. O carimbo conta a compra antes do prêmio (`loyaltyStampBase`); o vale, o total pago.
 - **Na tela de encerramento** (`sale-closing-voucher.tsx`): o cartão verde com confete, a nota de R$ 5 (só na tela — nunca no comprovante) e "Entreguei o vale", que grava a marca na venda (`PUT /Pdv/sales/{id}/voucher-handout`; um segundo toque desfaz com `DELETE`), para o relatório contar vales que saíram contra os que voltaram. Na venda que ficou na fila sem internet não há o que gravar: o cartão lembra igual e diz que a entrega não fica registrada.
 - Reedição de venda não lembra de nada nem ganha vale: a venda já aconteceu. O fim da campanha é conferido de novo no aparelho (`voucherFor`), porque o lembrete guardado sem internet pode ser de ontem.
+
+### 22. Primeira compra e perfil anotado (06/12/2026)
+
+A meta de dezembro é de **clientes novos**, e a venda sem cadastro — a maior parte — não dizia nada de quem comprou.
+
+- **"É sua primeira compra aqui?"** no pagamento (`first-purchase-question.tsx`): dois botões, "Primeira compra" e "Já comprou aqui", e o "Confirmar Pagamento" espera a resposta — pergunta opcional vira pergunta que ninguém faz. Só aparece onde o servidor não sabe responder (`asksFirstPurchase`): venda sem cliente e cliente cadastrado agora no caixa (`registeredNow`). No cliente de cadastro antigo o PDV manda nulo e o servidor olha o histórico (primeira venda não cancelada dele). Reedição não pergunta. Trocar o cliente no meio do caminho mantém a resposta: a pergunta é sobre quem está no balcão.
+- **"Quem comprou?"** na tela de encerramento da venda sem cliente (`sale-closing-profile.tsx`): o operador marca de olho sexo e idade aparente (até 17, 18–34, 35–59, 60+). Grava sozinho quando os dois estão marcados (`PUT /Pdv/sales/{id}/observed-profile`), e tocar noutro chip corrige. É opcional: "Nova venda" fecha a tela com ou sem a marca. Venda com cliente usa o perfil do cadastro; reedição não pergunta.
+- **Sem internet**, o perfil é gravado na venda que está na fila (`saveQueuedSaleProfile`) e sobe com ela. Se ela já subiu no meio do caminho, a tela diz que o perfil ficou de fora — não grava a linha de novo, que faria a venda subir duas vezes.
+- Se a API ainda não tiver a rota (o front publicado antes do back), o PUT falha e a tela diz "Não deu para gravar o perfil" — a venda já está gravada, e nada trava.
 
 ## Ponto de extensão: CRUD de Cupom
 

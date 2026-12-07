@@ -4,6 +4,7 @@ import { describeApiError, formatCurrency } from "@workspace/core";
 import { useGetStorePerformance } from "@workspace/api-client-react";
 import { describePreviousDay } from "@/lib/performance";
 import type { IdentifiedSalesCount } from "@/features/pdv/lib/identified-sales";
+import { CustomerGoalsCard } from "./customer-goals-card";
 import { HourlyRevenueChart } from "./hourly-revenue-chart";
 
 /**
@@ -21,9 +22,10 @@ export interface PerformanceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /**
-   * Vendas com cliente identificado no período (01/10/2026). Saiu do carrinho a
-   * pedido do dono, para poupar a altura da tela HD do caixa; é aqui que o
-   * operador confere a meta.
+   * Os números de clientes do período: identificado (01/10/2026, saiu do
+   * carrinho para poupar a altura da tela HD do caixa), primeira compra, perfil
+   * anotado e vales entregues (06/12/2026). É aqui que o operador confere as
+   * metas, no bloco verde.
    */
   identifiedSales?: IdentifiedSalesCount | null;
   /** "Neste turno" com controle de caixa, "Hoje" sem. */
@@ -156,16 +158,11 @@ export function PerformanceDialog({
                     <b className="text-foreground font-mono">{formatCurrency(data.today.averageTicket)}</b>
                   </span>
                 </div>
-
-                {identifiedSales && identifiedSales.total > 0 && (
-                  <p className="pt-1 text-xs text-muted-foreground">
-                    {identifiedPeriodLabel}:{" "}
-                    <b className="font-mono text-foreground">{identifiedSales.identified}</b> de{" "}
-                    <b className="font-mono text-foreground">{identifiedSales.total}</b> vendas com cliente
-                    identificado
-                  </p>
-                )}
               </div>
+
+              {identifiedSales && (
+                <CustomerGoalsCard counts={identifiedSales} periodLabel={identifiedPeriodLabel} />
+              )}
 
               {/* A hora atual vem do relógio do servidor, que é o da loja: o
                   relógio do computador do caixa pode estar adiantado. */}

@@ -12,7 +12,9 @@ import type {
   CouponLookupDto,
   CouponRedemptionChannelCode,
   CreateCustomerPayload,
+  CustomerGenderCode,
   EnumValue,
+  ObservedAgeRangeCode,
   PdvRemindersDto,
   QueryKey,
   SaleDto,
@@ -123,6 +125,19 @@ export async function markPdvVoucherHandedOut(saleId: number, campaignId: number
 /** Desfaz a marca de vale entregue (o toque foi por engano). Idempotente. */
 export async function clearPdvVoucherHandout(saleId: number): Promise<void> {
   await apiDelete<void>(`/Pdv/sales/${saleId}/voucher-handout`);
+}
+
+/**
+ * Grava o perfil marcado de olho na venda sem cliente — sexo e idade aparente —
+ * na tela de encerramento (06/12/2026). Marcar de novo substitui. Só para venda
+ * já gravada no servidor (id numérico); a da fila leva o perfil no próprio corpo.
+ */
+export async function savePdvObservedProfile(
+  saleId: number,
+  gender: CustomerGenderCode,
+  ageRange: ObservedAgeRangeCode,
+): Promise<void> {
+  await apiPut<void>(`/Pdv/sales/${saleId}/observed-profile`, { gender, ageRange });
 }
 
 /**
@@ -351,6 +366,20 @@ export interface RegisterPdvSalePayload {
    * venda fica com ele. Ignorado quando há `customerId`.
    */
   newCustomer?: CreateCustomerPayload | null;
+  /**
+   * Resposta a "É sua primeira compra aqui?" (06/12/2026). Nulo quando o caixa
+   * não perguntou — cliente de cadastro antigo, reedição —; aí, com cliente, o
+   * servidor responde pelo histórico dele.
+   */
+  firstPurchase?: boolean | null;
+  /**
+   * Sexo marcado de olho na venda sem cliente (`CUSTOMER_GENDER`). Só a venda
+   * que ficou na fila leva o perfil no corpo; a gravada na hora o recebe depois,
+   * por `savePdvObservedProfile`. Com cliente, o servidor descarta.
+   */
+  observedGender?: CustomerGenderCode;
+  /** Idade aparente na venda sem cliente (`OBSERVED_AGE_RANGE`). Mesma regra do sexo. */
+  observedAgeRange?: ObservedAgeRangeCode;
   /**
    * Total da venda: soma dos itens menos o desconto. O servidor refaz a conta e
    * recusa divergência. Pode ser zero quando o cupom cobre tudo — nunca

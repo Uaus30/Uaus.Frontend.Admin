@@ -95,6 +95,7 @@ export {
   removePendingSale,
   retryPendingSale,
   savePendingSale,
+  saveQueuedSaleProfile,
   tallyPendingSales,
   type PendingSalesTally,
 } from "./pending-sales";

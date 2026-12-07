@@ -1,5 +1,6 @@
 import { STORE, openLocalDatabase } from "./database";
-import { count, getAll, put, remove } from "./idb";
+import type { CustomerGenderCode, ObservedAgeRangeCode } from "@workspace/api-client-react";
+import { count, getAll, put, remove, updateMany } from "./idb";
 import type { PendingSale } from "./types";
 
 /**
@@ -102,4 +103,36 @@ export async function markPendingSaleAttempted(sale: PendingSale): Promise<void>
  */
 export async function retryPendingSale(sale: PendingSale): Promise<void> {
   await savePendingSale({ ...sale, status: "pending", lastError: null });
+}
+
+/**
+ * Acrescenta à venda da fila o perfil marcado de olho na tela de encerramento
+ * (06/12/2026): a venda sem internet não tem ID para o `PUT` do perfil, então o
+ * perfil sobe no corpo dela.
+ *
+ * Devolve `false` quando a venda já não está na fila — subiu no instante em que
+ * a internet voltou. Aí o perfil se perde: não há como achar a venda no servidor
+ * sem o ID, e a tela avisa o operador. Resta uma janela que a tela não vê: a
+ * sincronização que já leu a venda antes da marca sobe a cópia sem o perfil — e,
+ * se esse envio falhar, `markPendingSaleAttempted` regrava a cópia lida, também
+ * sem ele.
+ * São segundos, e a alternativa (guardar o perfil à parte e casar depois pela
+ * referência) é uma segunda fila para um dado que é anotação, não dinheiro.
+ */
+export async function saveQueuedSaleProfile(
+  clientReference: string,
+  gender: CustomerGenderCode,
+  ageRange: ObservedAgeRangeCode,
+): Promise<boolean> {
+  const db = await openLocalDatabase();
+  let found = false;
+  // Ler e gravar na mesma transação: com um `get` e um `put` separados, a venda
+  // que subisse entre os dois voltaria para a fila por causa do `put` — e
+  // subiria de novo só para levar uma anotação.
+  await updateMany<PendingSale>(db, STORE.pendingSales, [clientReference], (sale) => {
+    if (!sale) return null;
+    found = true;
+    return { ...sale, observedGender: gender, observedAgeRange: ageRange };
+  });
+  return found;
 }

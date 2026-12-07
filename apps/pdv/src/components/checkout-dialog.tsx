@@ -2,6 +2,7 @@ import { Banknote, CreditCard, Split, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@workspace/ui";
 import { Button, Input, Label } from "@workspace/ui";
 import { ConsumerPicker } from "@/components/consumer-picker";
+import { FirstPurchaseQuestion } from "@/components/first-purchase-question";
 import { formatCurrency } from "@workspace/core";
 import { type CheckoutState } from "@/hooks/use-checkout";
 import { type PdvConsumer } from "@/stores/use-pdv-store";
@@ -15,6 +16,12 @@ export interface CheckoutDialogProps {
   checkout: CheckoutState;
   savingSale: boolean;
   onConfirmPayment: () => void;
+  /**
+   * O caixa pergunta "É sua primeira compra aqui?" nesta venda (06/12/2026, ver
+   * `asksFirstPurchase`); sem resposta, o confirmar espera.
+   */
+  asksFirstPurchase?: boolean;
+  onFirstPurchaseChange?: (answer: boolean) => void;
   /** Celular (deitado ou em pé): ver "No celular" abaixo. */
   compact?: boolean;
 }
@@ -42,6 +49,8 @@ export function CheckoutDialog({
   checkout,
   savingSale,
   onConfirmPayment,
+  asksFirstPurchase = false,
+  onFirstPurchaseChange,
   compact = false,
 }: CheckoutDialogProps) {
   const {
@@ -62,8 +71,13 @@ export function CheckoutDialog({
     toggleSplitPayment,
   } = checkout;
 
+  const firstPurchase = consumer.firstPurchase ?? null;
   const confirmDisabled =
-    savingSale || payments.length === 0 || Math.abs(remainingAmount) > 0.01 || cashShortfall > 0.01;
+    savingSale ||
+    payments.length === 0 ||
+    Math.abs(remainingAmount) > 0.01 ||
+    cashShortfall > 0.01 ||
+    (asksFirstPurchase && firstPurchase === null);
 
   const confirmButton = (
     <Button
@@ -98,6 +112,10 @@ export function CheckoutDialog({
         <div className={`${compact ? "p-3 gap-3" : "p-6 gap-6"} grid grid-cols-1 md:grid-cols-2`}>
           <div className="space-y-4">
             <ConsumerPicker consumer={consumer} onChange={setConsumer} />
+
+            {asksFirstPurchase && onFirstPurchaseChange && (
+              <FirstPurchaseQuestion answer={firstPurchase} onAnswer={onFirstPurchaseChange} />
+            )}
 
             <div className="h-px bg-border/60" />
 

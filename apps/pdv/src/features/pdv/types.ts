@@ -30,6 +30,11 @@ export interface SavedSale {
   offline: boolean;
   /** O que a venda fez no cartão fidelidade; nulo sem cliente ou na fila. */
   loyalty?: LoyaltySaleOutcomeDto | null;
+  /**
+   * A chave da venda na fila (06/12/2026): é por ela que o perfil marcado na
+   * tela de encerramento acha a venda que ainda não subiu. Nula na reedição.
+   */
+  clientReference?: string | null;
 }
 
 /** Uma alternativa de resposta, como ela vira botão no balcão. */

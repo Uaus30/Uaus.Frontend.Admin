@@ -294,6 +294,28 @@ export const CUSTOMER_AGE_RANGE_LABEL: Record<number, string> = {
   6: "60+",
 };
 
+/**
+ * Idade aparente do cliente não identificado, marcada de olho pelo operador na
+ * tela de encerramento (06/12/2026). Quatro faixas largas, e não as seis do
+ * cadastro: de olho, ninguém distingue 24 de 26 anos. O relatório soma as do
+ * cadastro nestas para pôr os dois lado a lado.
+ */
+export const OBSERVED_AGE_RANGE = {
+  NotObserved: 0,
+  UpTo17: 1,
+  From18To34: 2,
+  From35To59: 3,
+  From60: 4,
+} as const;
+export type ObservedAgeRangeCode = (typeof OBSERVED_AGE_RANGE)[keyof typeof OBSERVED_AGE_RANGE];
+export const OBSERVED_AGE_RANGE_LABEL: Record<number, string> = {
+  0: "Não observada",
+  1: "Até 17",
+  2: "18–34",
+  3: "35–59",
+  4: "60+",
+};
+
 /** Como o cliente conheceu a loja: a lista que o dono escolheu. */
 export const CUSTOMER_ACQUISITION_CHANNEL = {
   NotInformed: 0,
@@ -997,6 +1019,23 @@ export interface SaleDto {
   /** Enum PaymentStatus — pode vir como número ou nome; use `enumCode`. */
   paymentStatus: EnumValue;
   notes: string | null;
+  /**
+   * "É sua primeira compra aqui?" (06/12/2026). Omitido quando não se sabe:
+   * vendas anteriores à pergunta, venda sem cliente que não respondeu, admin.
+   */
+  firstPurchase?: boolean | null;
+  /**
+   * Sexo marcado de olho na venda sem cliente (`CUSTOMER_GENDER`); zero ou
+   * "NotInformed" quando não marcado. Pode vir como número ou nome: use `enumCode`.
+   */
+  observedGender?: EnumValue;
+  /**
+   * Idade aparente na venda sem cliente (`OBSERVED_AGE_RANGE`); zero ou
+   * "NotObserved" quando não marcada. Pode vir como número ou nome: use `enumCode`.
+   */
+  observedAgeRange?: EnumValue;
+  /** Quando o operador marcou o vale de volta como entregue; omitido quando não marcou. */
+  voucherHandedOutAt?: string | null;
   /** Formas de pagamento da venda (uma venda pode ter N formas). */
   payments?: SalePaymentDto[];
   items?: SaleItemDto[];

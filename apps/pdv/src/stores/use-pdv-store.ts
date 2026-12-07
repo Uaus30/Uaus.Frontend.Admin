@@ -33,6 +33,7 @@ import {
 export {
   EMPTY_CONSUMER,
   consumerFromSale,
+  asksFirstPurchase,
   hasIdentifiedCustomer,
   isLoyaltyCoupon,
   computeCartTotals,
@@ -200,8 +201,13 @@ interface PdvState {
   applyCoupon: (coupon: AppliedCoupon) => void;
   /** Tira o cupom da venda. O abatimento some sozinho — ele nunca foi guardado. */
   removeCoupon: () => void;
-  /** Define o consumidor da venda em andamento. */
+  /**
+   * Define o consumidor da venda em andamento. A resposta da primeira compra
+   * fica: trocar ou tirar o cliente não muda quem está no balcão.
+   */
   setConsumer: (consumer: PdvConsumer) => void;
+  /** Guarda a resposta a "É sua primeira compra aqui?" (06/12/2026). */
+  setFirstPurchase: (answer: boolean | null) => void;
   /** Abre o checkout; ignorado com o carrinho vazio. */
   setCheckout: () => void;
   /** Fecha o checkout e volta para a venda em andamento. */
@@ -415,12 +421,15 @@ export const usePdvStore = create<PdvState>((set, get) => ({
       // limpar o mesmo tanto. A liberação do limite é o campo que mais dói
       // esquecer: o cliente desiste, o operador remove a linha, e o PRÓXIMO da
       // fila leva dez copos no preço do cartaz sem ninguém ter liberado nada.
+      // A resposta da primeira compra cai pelo mesmo motivo (o próximo chegaria
+      // com "Primeira compra" marcado); o cliente identificado fica, como antes.
       return {
         items,
         status: "IDLE" as const,
         promotionInstant: null,
         salePromotions: null,
         releasedPromotions: [],
+        consumer: { ...state.consumer, firstPurchase: null },
       };
     }),
 
@@ -473,7 +482,10 @@ export const usePdvStore = create<PdvState>((set, get) => ({
 
   removeCoupon: () => set(() => ({ coupon: null })),
 
-  setConsumer: (consumer) => set(() => ({ consumer })),
+  setConsumer: (consumer) =>
+    set((state) => ({ consumer: { ...consumer, firstPurchase: state.consumer.firstPurchase ?? null } })),
+
+  setFirstPurchase: (answer) => set((state) => ({ consumer: { ...state.consumer, firstPurchase: answer } })),
 
   setCheckout: () => set((state) => ({ status: state.items.length > 0 ? "CHECKOUT" : "IDLE" })),
 

@@ -3,8 +3,8 @@
   "geradoEm": "2026-12-06",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "5fa823885a669c131caf8093a04366a86d85f8eb",
-    "commitData": "2026-12-04T15:31:09-03:00",
+    "commit": "8049d6a3884d1d328689c3ec1e4fece35b960b60",
+    "commitData": "2026-12-06T22:31:08-03:00",
     "pastas": ["Uaus.Application/DTOs"],
     "arquivos": 121
   },
@@ -46,6 +46,7 @@
     "LoyaltyRewardStage",
     "LoyaltyRewardStatus",
     "LoyaltyStampKind",
+    "ObservedAgeRange",
     "PaymentMethod",
     "PaymentStatus",
     "PdvSaleSyncStatus",
@@ -27180,6 +27181,58 @@
           "linha": 89
         },
         {
+          "nome": "firstPurchase",
+          "nomeCSharp": "FirstPurchase",
+          "tipo": "bool?",
+          "tipoBase": "bool",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 95
+        },
+        {
+          "nome": "observedGender",
+          "nomeCSharp": "ObservedGender",
+          "tipo": "CustomerGender",
+          "tipoBase": "CustomerGender",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 98
+        },
+        {
+          "nome": "observedAgeRange",
+          "nomeCSharp": "ObservedAgeRange",
+          "tipo": "ObservedAgeRange",
+          "tipoBase": "ObservedAgeRange",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 101
+        },
+        {
+          "nome": "voucherHandedOutAt",
+          "nomeCSharp": "VoucherHandedOutAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 107
+        },
+        {
           "nome": "payments",
           "nomeCSharp": "Payments",
           "tipo": "List<SalePaymentDto>",
@@ -27190,7 +27243,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 90
+          "linha": 109
         },
         {
           "nome": "items",
@@ -27203,7 +27256,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 91
+          "linha": 110
         }
       ]
     },

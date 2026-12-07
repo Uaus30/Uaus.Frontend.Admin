@@ -1,4 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render as renderBase, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ mark: vi.fn(), clear: vi.fn() }));
@@ -10,6 +12,10 @@ vi.mock("@workspace/api-client-react", async (importOriginal) => ({
 }));
 
 const { SaleClosingVoucher } = await import("../sale-closing-voucher");
+
+/** A marca relê as vendas do período, para o Desempenho contar o vale. */
+const render = (ui: ReactElement) =>
+  renderBase(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
 const natal = { campaignId: 7, campaignName: "NATAL2026", value: 5 };
 const toggle = () => screen.getByRole("button", { name: /Entreguei o vale/ });

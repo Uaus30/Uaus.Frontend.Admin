@@ -126,6 +126,19 @@ export interface PdvConsumer {
    * na venda em espera antiga) em todo outro caso.
    */
   newCustomer?: CreateCustomerPayload | null;
+  /**
+   * Resposta a "É sua primeira compra aqui?" (06/12/2026): `true`, `false`, ou
+   * nula/ausente enquanto ninguém respondeu. Mora no consumidor para ir junto com
+   * a venda pausada e com a restaurada do recarregamento; trocar de cliente na
+   * mesma venda a mantém (`setConsumer`), porque quem está no balcão é o mesmo.
+   */
+  firstPurchase?: boolean | null;
+  /**
+   * O cliente foi cadastrado agora, nesta venda, com internet. Ele já tem ID, mas
+   * o caixa pergunta do mesmo jeito: cadastro novo não quer dizer cliente novo —
+   * quem compra aqui há anos sem cadastro não tem venda no nome dele.
+   */
+  registeredNow?: boolean;
 }
 
 /** Consumidor vazio: venda para consumidor não identificado. */
@@ -156,6 +169,17 @@ export function consumerFromSale(
     phone: "",
     newCustomer: null,
   };
+}
+
+/**
+ * O caixa pergunta "É sua primeira compra aqui?" (06/12/2026): na venda sem
+ * cliente (com ou sem CPF na nota), na do cliente cadastrado agora e na do
+ * cadastrado sem internet. Não pergunta ao cliente de cadastro antigo — o
+ * servidor responde pelo histórico dele — nem na reedição, que não é compra nova.
+ */
+export function asksFirstPurchase(consumer: PdvConsumer, editing: boolean): boolean {
+  if (editing) return false;
+  return consumer.customerId === null || consumer.registeredNow === true;
 }
 
 /** A venda tem cliente do programa: cadastrado, ou cadastrado agora sem internet. */

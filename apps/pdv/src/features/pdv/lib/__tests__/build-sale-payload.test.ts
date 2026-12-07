@@ -111,6 +111,12 @@ describe("buildSalePayload", () => {
     expect(payload.customerDocument).toBe(CONSUMER.document);
   });
 
+  it("leva a resposta da primeira compra; sem resposta, nulo", () => {
+    expect(build({ firstPurchase: true }).firstPurchase).toBe(true);
+    expect(build({ firstPurchase: false }).firstPurchase).toBe(false);
+    expect(build().firstPurchase).toBeNull();
+  });
+
   it("leva o cliente cadastrado sem internet só quando a venda não tem ID de cliente", () => {
     const newCustomer = {
       name: "Ana do salão",

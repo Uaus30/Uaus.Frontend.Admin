@@ -59,7 +59,8 @@ export function useRegisterCustomer() {
     }
 
     if (!created?.id) throw new Error("Não foi possível identificar o cliente cadastrado.");
-    return { kind: "registered", consumer: toConsumer(created) };
+    // "Cadastrado agora": o caixa ainda pergunta se é a primeira compra.
+    return { kind: "registered", consumer: { ...toConsumer(created), registeredNow: true } };
   }
 
   return { register, isRegistering: isPending };
