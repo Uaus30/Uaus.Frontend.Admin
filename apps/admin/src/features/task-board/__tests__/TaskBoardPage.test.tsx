@@ -501,6 +501,13 @@ describe("TaskBoardPage", () => {
     fireEvent.click(screen.getByText("Trocar a impressora do caixa"));
     fireEvent.click(await screen.findByText("Registrar como a demanda foi resolvida…"));
     const textbox = await screen.findByRole("textbox", { name: "Solução da tarefa" });
+    // O editor se foca sozinho, atrasado (o autofocus do Tiptap é um setTimeout e
+    // depois um requestAnimationFrame). Se o foco chegar com a paleta já aberta, o
+    // Radix lê o foco entrando no editor como "foco fora" e fecha a paleta — e o Esc
+    // seguinte é da edição, que cancela. Com a máquina carregada era assim, às vezes
+    // (07/12/2026; reproduzido atrasando o rAF). No navegador o foco chega num
+    // quadro, antes de qualquer clique possível: espere-o, como a pessoa esperaria.
+    await waitFor(() => expect(document.activeElement).toBe(textbox));
 
     fireEvent.click(screen.getByRole("button", { name: "Cor do texto" }));
     await screen.findByRole("button", { name: "Vermelho" });
