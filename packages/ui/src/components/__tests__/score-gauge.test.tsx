@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ScoreGauge } from "../score-gauge";
 
@@ -29,14 +29,16 @@ describe("ScoreGauge", () => {
 
     // O disparo é `setTimeout`, porque o navegador embutido do app não roda
     // `requestAnimationFrame` — com `rAF` o medidor ficaria em zero para sempre.
-    await new Promise((resolve) => setTimeout(resolve, 20));
-
+    // O teste espera o arco acender (até 1 s), e não um prazo fixo: com 20 ms
+    // fixos ele falhava no gate completo, com sete pacotes rodando juntos, e
+    // passava sozinho (07/12/2026). Se a animação nunca rodar, ainda reprova.
     const aceso = container.querySelectorAll("path")[1];
-    const total = Number(aceso.getAttribute("stroke-dasharray"));
-    const restante = Number(aceso.getAttribute("stroke-dashoffset"));
-
-    expect(total).toBeGreaterThan(0);
-    expect(1 - restante / total).toBeCloseTo(0.71, 2);
+    await waitFor(() => {
+      const total = Number(aceso.getAttribute("stroke-dasharray"));
+      const restante = Number(aceso.getAttribute("stroke-dashoffset"));
+      expect(total).toBeGreaterThan(0);
+      expect(1 - restante / total).toBeCloseTo(0.71, 2);
+    });
   });
 
   it("mostra a nota com uma casa e a palavra da faixa", () => {
