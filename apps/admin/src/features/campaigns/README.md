@@ -104,7 +104,11 @@ na tela de Cupons.
   balcão daria o prazo dele. Campanha nova não tem cupom ligado: o select abre na
   edição. O servidor recusa cupom de outra campanha, de porcentagem ou excluído;
   o escolhido que saiu da campanha aparece marcado no select, para o erro ter
-  explicação. Sem vale, o cupom não viaja.
+  explicação. Sem vale, o cupom não viaja. O cupom que o caixa vai ignorar —
+  inativo, vencido ou no limite de usos, o mesmo filtro do servidor — sai
+  marcado no select, e a prévia troca a frase por um aviso em âmbar ('O caixa vai
+  dizer só "Na próxima compra": o VOLTA5 está inativo. Ative-o em Cupons ou
+  escolha outro.'). Começar no futuro não conta: o VOLTA5 nasce assim.
 
 ## O que NÃO está aqui
 

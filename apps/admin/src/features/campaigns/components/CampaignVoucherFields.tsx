@@ -1,4 +1,4 @@
-import { Banknote } from "lucide-react";
+import { AlertTriangle, Banknote } from "lucide-react";
 import { Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import type { CampaignForm, CouponDto } from "../types";
 import { NO_VOUCHER_COUPON, previewVoucherCoupon, voucherCouponChoices } from "../hooks/voucherCouponRules";
@@ -25,7 +25,9 @@ interface CampaignVoucherFieldsProps {
  * cliente (decisão do dono, 06/12/2026).
  *
  * O cupom que resgata o vale (07/12/2026) é de onde o caixa tira o prazo e a
- * compra mínima que fala ao cliente; a prévia embaixo do select é essa frase.
+ * compra mínima que fala ao cliente; a prévia embaixo do select é essa frase —
+ * ou, com o cupom inativo, vencido ou esgotado, o aviso em âmbar de que o caixa
+ * vai dizer só "Na próxima compra".
  */
 export function CampaignVoucherFields({
   form,
@@ -86,7 +88,19 @@ export function CampaignVoucherFields({
           </SelectContent>
         </Select>
         {preview && hasVoucher ? (
-          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">No caixa: {preview}</p>
+          preview.tone === "ok" ? (
+            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              No caixa: {preview.text}
+            </p>
+          ) : (
+            <p
+              role="status"
+              className="flex items-start gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400"
+            >
+              <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+              {preview.text}
+            </p>
+          )
         ) : (
           <p className="text-xs text-muted-foreground">
             {isEditing
