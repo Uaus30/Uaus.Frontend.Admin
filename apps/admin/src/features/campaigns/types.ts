@@ -32,6 +32,8 @@ export interface CampaignForm {
   voucherValue: string;
   /** Compra que dispara o lembrete do vale, como digitada. Vazio = qualquer compra. */
   voucherMinimum: string;
+  /** O cupom que resgata o vale (o VOLTA5). `null` = nenhum: o caixa diz só "na próxima compra". */
+  voucherCouponId: number | null;
 }
 
 /**

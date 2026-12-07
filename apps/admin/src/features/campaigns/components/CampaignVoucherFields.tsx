@@ -1,10 +1,15 @@
 import { Banknote } from "lucide-react";
-import { Input, Label } from "@workspace/ui";
-import type { CampaignForm } from "../types";
+import { Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
+import type { CampaignForm, CouponDto } from "../types";
+import { NO_VOUCHER_COUPON, previewVoucherCoupon, voucherCouponChoices } from "../hooks/voucherCouponRules";
 
 interface CampaignVoucherFieldsProps {
   form: CampaignForm;
   onFormChange: (form: CampaignForm) => void;
+  /** Os cupons ligados à campanha em edição; vazio numa campanha nova. */
+  coupons: CouponDto[];
+  /** Campanha já gravada: só ela tem cupom ligado para escolher. */
+  isEditing: boolean;
 }
 
 /**
@@ -18,8 +23,20 @@ interface CampaignVoucherFieldsProps {
  *
  * O mínimo é lembrete, não trava: o operador pode entregar abaixo dele a um bom
  * cliente (decisão do dono, 06/12/2026).
+ *
+ * O cupom que resgata o vale (07/12/2026) é de onde o caixa tira o prazo e a
+ * compra mínima que fala ao cliente; a prévia embaixo do select é essa frase.
  */
-export function CampaignVoucherFields({ form, onFormChange }: CampaignVoucherFieldsProps) {
+export function CampaignVoucherFields({
+  form,
+  onFormChange,
+  coupons,
+  isEditing,
+}: CampaignVoucherFieldsProps) {
+  const hasVoucher = form.voucherValue.trim() !== "";
+  const choices = voucherCouponChoices(coupons, form.voucherCouponId);
+  const preview = previewVoucherCoupon(coupons, form.voucherCouponId);
+
   return (
     <fieldset className="space-y-3 rounded-lg border border-border p-4">
       <legend className="flex items-center gap-2 px-1 text-sm font-semibold">
@@ -47,10 +64,41 @@ export function CampaignVoucherFields({ form, onFormChange }: CampaignVoucherFie
           />
         </div>
       </div>
+      <div className="space-y-2">
+        <Label htmlFor="campaign-voucher-coupon">Cupom que resgata o vale</Label>
+        <Select
+          value={form.voucherCouponId != null ? String(form.voucherCouponId) : NO_VOUCHER_COUPON}
+          onValueChange={(value) =>
+            onFormChange({ ...form, voucherCouponId: value === NO_VOUCHER_COUPON ? null : Number(value) })
+          }
+          disabled={!hasVoucher || !isEditing}
+        >
+          <SelectTrigger id="campaign-voucher-coupon">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NO_VOUCHER_COUPON}>Nenhum — o caixa diz só "na próxima compra"</SelectItem>
+            {choices.map((choice) => (
+              <SelectItem key={choice.value} value={choice.value}>
+                {choice.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {preview && hasVoucher ? (
+          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">No caixa: {preview}</p>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            {isEditing
+              ? "O prazo e a compra mínima que o caixa fala ao cliente saem deste cupom. Ligue o cupom (ex.: VOLTA5, valor fixo) a esta campanha para ele aparecer aqui."
+              : "Salve a campanha e ligue a ela o cupom do vale (ex.: VOLTA5); depois, escolha-o aqui."}
+          </p>
+        )}
+      </div>
       <p className="text-xs text-muted-foreground">
         Em branco = a campanha não entrega vale. Com valor, o caixa lembra o operador de entregar o vale de
         papel nas compras a partir do mínimo, durante o período da campanha — é lembrete, o operador pode
-        entregar abaixo dele. O desconto do vale é de um cupom à parte (ex.: VOLTA5).
+        entregar abaixo dele.
       </p>
     </fieldset>
   );

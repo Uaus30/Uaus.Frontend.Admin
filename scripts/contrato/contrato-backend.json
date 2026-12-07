@@ -3,8 +3,8 @@
   "geradoEm": "2026-12-07",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "bedfd6877c8a90ba5d74e540afd79d92ea4fefc1",
-    "commitData": "2026-12-07T00:06:58-03:00",
+    "commit": "c9e6c5ce144f09e1a643ba0e1501b250adb48cc6",
+    "commitData": "2026-12-07T00:17:38-03:00",
     "pastas": ["Uaus.Application/DTOs"],
     "arquivos": 122
   },
@@ -1369,6 +1369,19 @@
           "linha": 39
         },
         {
+          "nome": "voucherCouponId",
+          "nomeCSharp": "VoucherCouponId",
+          "tipo": "long?",
+          "tipoBase": "long",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 42
+        },
+        {
           "nome": "createdAt",
           "nomeCSharp": "CreatedAt",
           "tipo": "DateTime",
@@ -1379,7 +1392,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 41
+          "linha": 44
         },
         {
           "nome": "updatedAt",
@@ -1392,7 +1405,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 43
+          "linha": 46
         },
         {
           "nome": "questions",
@@ -1405,7 +1418,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 53
+          "linha": 56
         }
       ]
     },
@@ -15964,6 +15977,45 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 38
+        },
+        {
+          "nome": "redeemFrom",
+          "nomeCSharp": "RedeemFrom",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 45
+        },
+        {
+          "nome": "redeemUntil",
+          "nomeCSharp": "RedeemUntil",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 48
+        },
+        {
+          "nome": "redeemMinimumPurchase",
+          "nomeCSharp": "RedeemMinimumPurchase",
+          "tipo": "decimal?",
+          "tipoBase": "decimal",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 54
         }
       ]
     },

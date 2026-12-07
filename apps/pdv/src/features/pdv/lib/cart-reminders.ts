@@ -1,11 +1,17 @@
 import type { PdvRemindersDto } from "@workspace/api-client-react";
-import { stampProgress } from "@workspace/core";
+import { describeVoucherRedemption, stampProgress } from "@workspace/core";
 
 /** O vale de volta que a venda ganha, como a tela de encerramento o mostra. */
 export interface SaleVoucher {
   campaignId: number;
   campaignName: string;
   value: number;
+  /** Desde quando o vale pode ser usado: o início do cupom que o resgata. Nulo sem cupom ligado à campanha. */
+  redeemFrom: string | null;
+  /** Até quando o vale pode ser usado (o fim do cupom). Nulo = sem prazo, ou sem cupom. */
+  redeemUntil: string | null;
+  /** A compra mínima para usar o vale (a do cupom). Nulo = sem mínimo, ou sem cupom. */
+  redeemMinimum: number | null;
 }
 
 /**
@@ -33,7 +39,29 @@ export function voucherFor(
   if (voucher.endsAt && voucher.endsAt < now) return null;
   if (!(total > 0) || total < voucher.minimumPurchase) return null;
 
-  return { campaignId: voucher.campaignId, campaignName: voucher.campaignName, value: voucher.value };
+  return {
+    campaignId: voucher.campaignId,
+    campaignName: voucher.campaignName,
+    value: voucher.value,
+    redeemFrom: voucher.redeemFrom ?? null,
+    redeemUntil: voucher.redeemUntil ?? null,
+    redeemMinimum: voucher.redeemMinimumPurchase ?? null,
+  };
+}
+
+/**
+ * Quando e com que compra o cliente usa o vale, nas palavras que o operador
+ * repete no balcão. O prazo e o mínimo são os do cupom que resgata o vale (o
+ * VOLTA5), e não os da campanha: a campanha diz quem GANHA o vale; o cupom,
+ * quando ele é aceito. A frase mora no core: o admin mostra a mesma ao escolher
+ * o cupom.
+ */
+export function describeVoucherUse(voucher: SaleVoucher): { period: string | null; condition: string } {
+  return describeVoucherRedemption({
+    from: voucher.redeemFrom,
+    until: voucher.redeemUntil,
+    minimum: voucher.redeemMinimum,
+  });
 }
 
 /**

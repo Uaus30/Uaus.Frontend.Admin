@@ -434,7 +434,7 @@ describe("useSaleCheckout", () => {
     // Sem cliente: o vale não pede cadastro.
     expect(closing().sale).toMatchObject({
       customer: null,
-      voucher: { campaignId: 7, campaignName: "NATAL2026", value: 5 },
+      voucher: { campaignId: 7, campaignName: "NATAL2026", value: 5, redeemFrom: null, redeemMinimum: null },
     });
   });
 

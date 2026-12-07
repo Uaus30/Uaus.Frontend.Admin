@@ -186,9 +186,10 @@ describe("useCampaigns", () => {
         startsAt: "2026-09-01T08:00:00",
         endsAt: "2026-09-30T23:59:59",
         isActive: true,
-        // Sem vale, os dois vão nulos: é o nulo que apaga um vale salvo antes.
+        // Sem vale, os três vão nulos: é o nulo que apaga um vale salvo antes.
         voucherValue: null,
         voucherMinimumPurchase: null,
+        voucherCouponId: null,
         questions: [
           {
             id: 7,

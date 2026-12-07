@@ -79,6 +79,16 @@ function open(overrides: Partial<ClosedSale> = {}) {
 
 const maria = { id: 3, name: "MARIA APARECIDA", phone: "44999998888" };
 
+/** O vale do Natal sem cupom ligado à campanha: o prazo fica em branco. */
+const NATAL_VOUCHER = {
+  campaignId: 7,
+  campaignName: "NATAL2026",
+  value: 5,
+  redeemFrom: null,
+  redeemUntil: null,
+  redeemMinimum: null,
+};
+
 describe("tela de encerramento da venda", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -318,7 +328,7 @@ describe("tela de encerramento da venda", () => {
   });
 
   it("venda que ganhou o vale de volta: o cartão verde com o botão de entregue", () => {
-    open({ voucher: { campaignId: 7, campaignName: "NATAL2026", value: 5 } });
+    open({ voucher: { ...NATAL_VOUCHER } });
 
     expect(screen.getByRole("region", { name: "Vale de volta" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Entreguei o vale/ })).toBeTruthy();
@@ -328,7 +338,7 @@ describe("tela de encerramento da venda", () => {
     open({
       offline: true,
       receiptNumber: "OFF-3",
-      voucher: { campaignId: 7, campaignName: "NATAL2026", value: 5 },
+      voucher: { ...NATAL_VOUCHER },
     });
 
     expect(screen.getByRole("region", { name: "Vale de volta" })).toBeTruthy();

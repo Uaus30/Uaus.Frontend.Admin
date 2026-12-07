@@ -71,6 +71,31 @@ describe("vale de volta da campanha", () => {
     });
   });
 
+  it("o cupom do vale viaja com o vale e cai sem ele", () => {
+    const withCoupon = { ...form("5,00", "30"), voucherCouponId: 42 };
+
+    expect(buildCampaignPayload(withCoupon, []).voucherCouponId).toBe(42);
+    // Tirar o vale solta o cupom junto: o caixa não fala prazo de vale que não há.
+    expect(buildCampaignPayload({ ...withCoupon, voucherValue: "" }, []).voucherCouponId).toBeNull();
+    expect(buildCampaignPayload(form("5,00"), []).voucherCouponId).toBeNull();
+  });
+
+  it("abrir a campanha gravada traz o cupom do vale; sem vale, não traz", () => {
+    const campaign: CampaignDto = {
+      id: 7,
+      createdAt: "2026-12-01T08:00:00",
+      name: "Natal 2026",
+      startsAt: "2026-12-01T00:00:00",
+      isActive: true,
+      voucherValue: 5,
+      voucherCouponId: 42,
+      questions: [],
+    };
+
+    expect(campaignFormFromDto(campaign).voucherCouponId).toBe(42);
+    expect(campaignFormFromDto({ ...campaign, voucherValue: null }).voucherCouponId).toBeNull();
+  });
+
   it("campanha antiga, sem os campos, abre sem vale", () => {
     const loaded = campaignFormFromDto({
       id: 1,
@@ -81,6 +106,6 @@ describe("vale de volta da campanha", () => {
       questions: [],
     });
 
-    expect(loaded).toMatchObject({ voucherValue: "", voucherMinimum: "" });
+    expect(loaded).toMatchObject({ voucherValue: "", voucherMinimum: "", voucherCouponId: null });
   });
 });

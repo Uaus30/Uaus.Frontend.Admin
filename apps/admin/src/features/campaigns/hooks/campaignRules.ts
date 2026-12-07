@@ -37,6 +37,7 @@ export function emptyCampaignForm(): CampaignForm {
     isActive: true,
     voucherValue: "",
     voucherMinimum: "",
+    voucherCouponId: null,
   };
 }
 
@@ -56,6 +57,7 @@ export function campaignFormFromDto(campaign: CampaignDto): CampaignForm {
       campaign.voucherValue != null && campaign.voucherMinimumPurchase != null
         ? formatAmountInput(campaign.voucherMinimumPurchase)
         : "",
+    voucherCouponId: campaign.voucherValue != null ? (campaign.voucherCouponId ?? null) : null,
   };
 }
 
@@ -252,8 +254,9 @@ export function buildCampaignPayload(
     endsAt: form.endsOnDate ? toEndInstant(form.endsOnDate, form.endsAtTime) : null,
     isActive: form.isActive,
     voucherValue: voucher.value,
-    // Sem vale, o mínimo não viaja: o servidor o descartaria, e o payload diria outra coisa.
+    // Sem vale, o mínimo e o cupom não viajam: o servidor os descartaria, e o payload diria outra coisa.
     voucherMinimumPurchase: voucher.value === null ? null : voucher.minimum,
+    voucherCouponId: voucher.value === null ? null : form.voucherCouponId,
     questions: questions.map((question, questionIndex) => ({
       id: question.id,
       label: question.label.trim(),

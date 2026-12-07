@@ -95,6 +95,16 @@ na tela de Cupons.
   qualquer compra. Sem valor do vale, o mínimo é descartado no payload — o campo
   não é desabilitado, porque um campo desabilitado com texto não dá para apagar.
 - Duas campanhas com vale no ar ao mesmo tempo: vale a que começou por último.
+- **O cupom que resgata o vale** (07/12/2026) é escolhido à mão no bloco, entre os
+  cupons de valor fixo ligados à campanha (`voucherCouponRules.ts`). É dele que o
+  caixa tira o prazo e a compra mínima que fala ao cliente ("Para usar de 01/01 a
+  28/02/2027 · Na próxima compra a partir de R$ 30,00"); a prévia embaixo do
+  select é a mesma frase (`describeVoucherRedemption`, do core). Escolher pelo
+  valor não serve: o cupom de rua da campanha (NATAL2026) também é de R$ 5, e o
+  balcão daria o prazo dele. Campanha nova não tem cupom ligado: o select abre na
+  edição. O servidor recusa cupom de outra campanha, de porcentagem ou excluído;
+  o escolhido que saiu da campanha aparece marcado no select, para o erro ter
+  explicação. Sem vale, o cupom não viaja.
 
 ## O que NÃO está aqui
 

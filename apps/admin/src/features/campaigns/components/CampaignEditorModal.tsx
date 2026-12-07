@@ -147,7 +147,12 @@ export function CampaignEditorModal({
             </span>
           </div>
 
-          <CampaignVoucherFields form={form} onFormChange={onFormChange} />
+          <CampaignVoucherFields
+            form={form}
+            onFormChange={onFormChange}
+            coupons={linkedCoupons}
+            isEditing={editingId != null}
+          />
 
           <CampaignQuestionsEditor
             questions={questions}

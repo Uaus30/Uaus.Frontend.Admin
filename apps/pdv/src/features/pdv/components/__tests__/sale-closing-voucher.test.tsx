@@ -17,7 +17,14 @@ const { SaleClosingVoucher } = await import("../sale-closing-voucher");
 const render = (ui: ReactElement) =>
   renderBase(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
-const natal = { campaignId: 7, campaignName: "NATAL2026", value: 5 };
+const natal = {
+  campaignId: 7,
+  campaignName: "NATAL2026",
+  value: 5,
+  redeemFrom: "2027-01-01T00:00:00",
+  redeemUntil: "2027-02-28T23:59:59",
+  redeemMinimum: 30,
+};
 const toggle = () => screen.getByRole("button", { name: /Entreguei o vale/ });
 
 describe("vale de volta na tela de encerramento", () => {
@@ -34,6 +41,21 @@ describe("vale de volta na tela de encerramento", () => {
     expect(screen.getByText(/NATAL2026/)).toBeTruthy();
     expect(container.querySelector("img")?.getAttribute("src")).toBe("/images/vale-5-reais.jpg");
     expect(toggle().getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("diz ao operador quando e com que compra o vale é aceito", () => {
+    render(<SaleClosingVoucher voucher={natal} saleId={42} />);
+
+    expect(screen.getByText("Para usar de 01/01 a 28/02/2027")).toBeTruthy();
+    expect(screen.getByText("Na próxima compra a partir de R$ 30,00")).toBeTruthy();
+  });
+
+  it("sem cupom do vale ligado à campanha: não promete prazo", () => {
+    const withoutCoupon = { ...natal, redeemFrom: null, redeemUntil: null, redeemMinimum: null };
+    render(<SaleClosingVoucher voucher={withoutCoupon} saleId={42} />);
+
+    expect(screen.getByText("Na próxima compra")).toBeTruthy();
+    expect(screen.queryByText(/Para usar/)).toBeNull();
   });
 
   it("vale de outro valor fica com o ícone — a nota é a de R$ 5", () => {

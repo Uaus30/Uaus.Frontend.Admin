@@ -2115,6 +2115,12 @@ export interface CampaignDto {
    */
   voucherMinimumPurchase?: number | null;
   /**
+   * O cupom que resgata o vale (o VOLTA5), escolhido no bloco "Vale de volta"
+   * (07/12/2026). É dele que o PDV tira o prazo e a compra mínima que o
+   * operador fala ao cliente. Nulo = o caixa diz só "na próxima compra".
+   */
+  voucherCouponId?: number | null;
+  /**
    * Questionário ordenado, sem as perguntas excluídas logicamente.
    *
    * Só vem preenchido na consulta por ID; a LISTAGEM devolve sempre `[]` porque
@@ -2428,6 +2434,11 @@ export interface SaveCampaignPayload {
   voucherValue?: number | null;
   /** Compra que dispara o lembrete do vale. Descartada pelo servidor sem `voucherValue`. */
   voucherMinimumPurchase?: number | null;
+  /**
+   * O cupom que resgata o vale. Tem de ser de valor fixo e ligado a ESTA
+   * campanha (o servidor recusa outro); descartado pelo servidor sem `voucherValue`.
+   */
+  voucherCouponId?: number | null;
 }
 
 /**
@@ -2456,6 +2467,15 @@ export interface PdvVoucherReminderDto {
   minimumPurchase: number;
   /** Até quando a campanha entrega vale (instante sem fuso). Nulo = em aberto. */
   endsAt?: string | null;
+  /**
+   * Desde quando o vale pode ser usado: o início do cupom que o resgata (07/12/2026).
+   * Ausente quando nenhum cupom do vale está ligado à campanha.
+   */
+  redeemFrom?: string | null;
+  /** Até quando o vale pode ser usado (o fim do cupom). Ausente = sem prazo ou sem cupom. */
+  redeemUntil?: string | null;
+  /** A compra mínima para USAR o vale (a do cupom); `minimumPurchase` é a que o ganha. Ausente = sem mínimo ou sem cupom. */
+  redeemMinimumPurchase?: number | null;
 }
 
 // ---------------------------------------------------------------------------

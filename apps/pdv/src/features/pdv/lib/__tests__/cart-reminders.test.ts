@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { PdvRemindersDto } from "@workspace/api-client-react";
-import { planCartReminder, voucherFor, type CartReminderInput } from "../cart-reminders";
+import {
+  describeVoucherUse,
+  planCartReminder,
+  voucherFor,
+  type CartReminderInput,
+  type SaleVoucher,
+} from "../cart-reminders";
 
 const NOW = "2026-12-10T15:00:00";
 
@@ -29,7 +35,14 @@ const input = (overrides: Partial<CartReminderInput> = {}): CartReminderInput =>
 
 describe("voucherFor", () => {
   it("compra a partir do mínimo ganha o vale da campanha", () => {
-    expect(voucherFor(natal, 30, NOW)).toEqual({ campaignId: 7, campaignName: "NATAL2026", value: 5 });
+    expect(voucherFor(natal, 30, NOW)).toEqual({
+      campaignId: 7,
+      campaignName: "NATAL2026",
+      value: 5,
+      redeemFrom: null,
+      redeemUntil: null,
+      redeemMinimum: null,
+    });
   });
 
   it("um centavo abaixo do mínimo não lembra — é lembrete, o operador entrega se quiser", () => {
@@ -63,7 +76,7 @@ describe("planCartReminder", () => {
   it("compra acima dos dois mínimos, sem cliente: o cartão com o vale", () => {
     expect(planCartReminder(input())).toEqual({
       offerCard: true,
-      voucher: { campaignId: 7, campaignName: "NATAL2026", value: 5 },
+      voucher: expect.objectContaining({ campaignId: 7, campaignName: "NATAL2026", value: 5 }),
       stage: "card+voucher",
     });
   });
@@ -97,5 +110,52 @@ describe("planCartReminder", () => {
     expect(planCartReminder(input({ hasItems: false }))).toBeNull();
     expect(planCartReminder(input({ editing: true }))).toBeNull();
     expect(planCartReminder(input({ reminders: null }))).toBeNull();
+  });
+});
+
+describe("o vale traz o prazo e o mínimo do cupom que o resgata (07/12/2026)", () => {
+  const withCoupon: PdvRemindersDto = {
+    ...natal,
+    voucher: {
+      ...natal.voucher!,
+      redeemFrom: "2027-01-01T00:00:00",
+      redeemUntil: "2027-02-28T23:59:59",
+      redeemMinimumPurchase: 30,
+    },
+  };
+
+  it("voucherFor repassa o prazo e o mínimo de uso", () => {
+    expect(voucherFor(withCoupon, 30, NOW)).toMatchObject({
+      redeemFrom: "2027-01-01T00:00:00",
+      redeemUntil: "2027-02-28T23:59:59",
+      redeemMinimum: 30,
+    });
+  });
+});
+
+describe("describeVoucherUse", () => {
+  // As variações da frase (ano repetido, sem fim, sem mínimo, fuso) são testadas
+  // no core (`voucher.test.ts`); aqui, só que o vale da venda chega lá inteiro.
+  const voucher = (overrides: Partial<SaleVoucher> = {}): SaleVoucher => ({
+    campaignId: 7,
+    campaignName: "NATAL2026",
+    value: 5,
+    redeemFrom: "2027-01-01T00:00:00",
+    redeemUntil: "2027-02-28T23:59:59",
+    redeemMinimum: 30,
+    ...overrides,
+  });
+
+  it("o Natal de 2026: de janeiro a fevereiro, em compras a partir de R$ 30", () => {
+    expect(describeVoucherUse(voucher())).toEqual({
+      period: "Para usar de 01/01 a 28/02/2027",
+      condition: "Na próxima compra a partir de R$\u00a030,00",
+    });
+  });
+
+  it("sem cupom ligado à campanha: não promete prazo nem valor", () => {
+    expect(describeVoucherUse(voucher({ redeemFrom: null, redeemUntil: null, redeemMinimum: null }))).toEqual(
+      { period: null, condition: "Na próxima compra" },
+    );
   });
 });

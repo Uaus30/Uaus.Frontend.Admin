@@ -1,6 +1,6 @@
 {
   "name": "uaus-frontend-office",
-  "version": "5.4.3",
+  "version": "5.4.4",
   "type": "module",
   "license": "MIT",
   "workspaces": [
