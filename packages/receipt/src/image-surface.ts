@@ -65,25 +65,71 @@ export function paintBackground(ctx: CanvasRenderingContext2D, width: number, he
   ctx.restore();
 }
 
-/** O cartão branco do comprovante, com sombra e a faixa laranja no alto. */
+/** Raio das mordidas do recorte serrilhado e o trecho reto entre duas delas. */
+export const BITE_RADIUS = 12;
+const BITE_GAP = 12;
+
+/**
+ * O centro (em x) de cada mordida do recorte numa borda de `x` a `x + w`.
+ *
+ * Cabem quantas deixarem pelo menos um trecho reto inteiro em cada ponta —
+ * mordida colada no canto deixaria uma ponta fina, com cara de rasgo — e a
+ * sobra se divide igual entre as duas pontas, para o recorte sair simétrico.
+ */
+export function scallopCenters(x: number, w: number, radius = BITE_RADIUS, gap = BITE_GAP): number[] {
+  const period = radius * 2 + gap;
+  const count = Math.max(0, Math.floor((w - gap) / period));
+  const margin = (w - count * radius * 2 - Math.max(0, count - 1) * gap) / 2;
+  return Array.from({ length: count }, (_, i) => x + margin + radius + i * period);
+}
+
+/**
+ * O contorno do papel (07/12/2026, pedido do dono): laterais retas e o alto e o
+ * pé serrilhados, como a bobina destacada da impressora. Cada mordida é meio
+ * círculo para dentro do papel — no alto a curva desce, no pé ela sobe.
+ */
+export function receiptPaperPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  const centers = scallopCenters(x, w);
+  const bottom = y + h;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  for (const cx of centers) {
+    ctx.lineTo(cx - BITE_RADIUS, y);
+    ctx.arc(cx, y, BITE_RADIUS, Math.PI, 0, true);
+  }
+  ctx.lineTo(x + w, y);
+  ctx.lineTo(x + w, bottom);
+  for (const cx of [...centers].reverse()) {
+    ctx.lineTo(cx + BITE_RADIUS, bottom);
+    ctx.arc(cx, bottom, BITE_RADIUS, 0, Math.PI, true);
+  }
+  ctx.lineTo(x, bottom);
+  ctx.closePath();
+}
+
+/**
+ * O papel branco do comprovante, com sombra (que acompanha o recorte e aparece
+ * dentro das mordidas) e a faixa laranja no alto, que segue o serrilhado.
+ */
 export function paintCard(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   ctx.save();
   ctx.shadowColor = "rgba(120, 53, 15, 0.18)";
   ctx.shadowBlur = 40;
   ctx.shadowOffsetY = 12;
   ctx.fillStyle = CARD;
-  roundRect(ctx, x, y, w, h, 44);
+  receiptPaperPath(ctx, x, y, w, h);
   ctx.fill();
   ctx.restore();
 
   ctx.save();
-  roundRect(ctx, x, y, w, h, 44);
+  receiptPaperPath(ctx, x, y, w, h);
   ctx.clip();
   const gradient = ctx.createLinearGradient(x, 0, x + w, 0);
   gradient.addColorStop(0, "#f97316");
   gradient.addColorStop(1, "#ea580c");
   ctx.fillStyle = gradient;
-  ctx.fillRect(x, y, w, 14);
+  // Fundo da mordida + 14: a faixa fica com 14 px embaixo de cada mordida.
+  ctx.fillRect(x, y, w, BITE_RADIUS + 14);
   ctx.restore();
 }
 

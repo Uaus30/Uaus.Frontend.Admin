@@ -223,6 +223,11 @@ de largura e devolve o PNG; quem compartilha é o PDV.
   já com o tamanho certo. Desenhar e depois cortar perderia a sombra do cartão.
 - **A textura é determinística** (sorteio com semente fixa): duas imagens da
   mesma venda saem iguais.
+- **O papel tem o alto e o pé serrilhados** (07/12/2026, pedido do dono), como
+  a bobina destacada da impressora: cantos retos e meios círculos mordendo o
+  papel (`receiptPaperPath`). As mordidas se centralizam na largura
+  (`scallopCenters`), para as duas pontas saírem iguais, e a faixa laranja do
+  alto acompanha o serrilhado.
 - A logo é opcional: se não carregar (sem internet e fora do cache), sai só o
   nome da loja.
 
