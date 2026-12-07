@@ -134,7 +134,7 @@ export function CustomerDialog() {
         <DialogDescription className="text-xs">
           {mode === "search"
             ? "Telefone (até sem DDD), CPF ou nome."
-            : "Nome e telefone ou CPF. O resto é opcional."}
+            : "Nome, telefone ou CPF, sexo e faixa de idade. O resto é opcional."}
         </DialogDescription>
 
         {duplicate && (
