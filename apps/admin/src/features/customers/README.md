@@ -8,7 +8,7 @@ Este módulo gerencia a listagem, busca debounced, paginação, cadastro, ediç�
 
 - `components/CustomersTable.tsx`: Tabela de apresentação da base de clientes com controles de paginação e botões de ação (editar e deletar). Exibe o consolidado de compras.
 - `components/CustomerLoyaltyDialog.tsx`: Extrato do cartão fidelidade, impressão e ajuste manual com motivo (`hooks/useCustomerLoyalty.ts`, `lib/loyalty-statement.ts`).
-- `components/CustomerEditorModal.tsx`: Modal contendo o formulário de cadastro/edição de clientes com auto-formatação do telefone onBlur.
+- `components/CustomerEditorModal.tsx`: Modal de cadastro/edição de clientes, enxuta como o cadastro rápido do PDV (07/12/2026): em cima, nome, telefone, sexo e faixa de idade; o resto em "Mais dados" (`CustomerMoreFields.tsx`), recolhido no cadastro novo e aberto na edição quando há o que mostrar. O telefone é formatado ao sair do campo.
 - `hooks/useCustomers.ts`: Centraliza a consulta paginada, a busca debounced e as mutations de persistência.
 - `types.ts`: Tipagens e contratos locais.
 
@@ -43,6 +43,7 @@ Custo medido, contando as requisições de rede no teste do hook:
 O cliente é a identidade do programa de fidelidade, e o cadastro é o mesmo do caixa (`apps/pdv`, regra 14 do README do PDV):
 
 - **Obrigatórios: o nome (apelido serve) e o telefone ou o CPF.** É por eles que o caixa acha o cliente.
+- **No cadastro novo, sexo e faixa de idade também são obrigatórios** (07/12/2026, como no PDV desde 06/12): o relatório "Perfil dos clientes" compara quem se cadastra com quem só compra, e cadastro sem perfil é o buraco dele. Na edição não, para não barrar corrigir o telefone de um cliente antigo até alguém adivinhar a idade dele.
 - **Telefone e CPF são gravados só com dígitos, e não se repetem.** O telefone sem DDD ganha o DDD padrão da loja (Configurações › Clientes, 44 de fábrica). O servidor normaliza e recusa o repetido com 409, cuja frase já diz de quem é o número; a modal confere antes com `checkCustomerIdentity` (`@workspace/core`), e o erro aparece no campo, não num toast.
 - **Perfil opcional**: sexo, faixa de idade (calculada pelo nascimento quando ele vem), cidade (o cadastro novo já vem com a da loja), como conheceu a loja, nascimento (dd/mm/aaaa, para o brinde do aniversário), observações, e ainda email e endereço, que só o admin pede.
 - **Duas colunas alinhadas, e o preenchido em verde** (`filledFieldClass` e `ChoiceChips`, do `@workspace/ui`): pedido do dono para ver de relance o que falta.
