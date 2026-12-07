@@ -63,3 +63,17 @@ export function toStatementReceipt(
     store,
   };
 }
+
+/**
+ * O que o ajuste pode tirar, em frase, quando há carimbo preso a prêmio
+ * trocado; `null` sem trava. A API anterior a 06/12/2026 não manda os campos:
+ * sem eles, nada é prometido e o servidor decide.
+ */
+export function removalLimit(statement?: LoyaltyStatementDto): string | null {
+  const locked = statement?.lockedStamps ?? 0;
+  if (locked <= 0) return null;
+  const removable = statement?.removableStamps ?? 0;
+  return removable > 0
+    ? `O prêmio do ${locked}º carimbo já foi trocado: dá para tirar até ${removable}.`
+    : `O prêmio do ${locked}º carimbo já foi trocado: nenhum carimbo deste cartão pode ser tirado.`;
+}

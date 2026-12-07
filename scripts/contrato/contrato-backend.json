@@ -1,10 +1,10 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-06",
+  "geradoEm": "2026-12-07",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "4be432ecd53ba7ee9f00cbd7666fbeea71121399",
-    "commitData": "2026-12-06T23:20:27-03:00",
+    "commit": "bedfd6877c8a90ba5d74e540afd79d92ea4fefc1",
+    "commitData": "2026-12-07T00:06:58-03:00",
     "pastas": ["Uaus.Application/DTOs"],
     "arquivos": 122
   },
@@ -13184,7 +13184,7 @@
     {
       "nome": "LoyaltySaleOutcomeDto",
       "arquivo": "Uaus.Application/DTOs/Loyalty/CustomerLoyaltyDto.cs",
-      "linha": 101,
+      "linha": 115,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -13200,7 +13200,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 103
+          "linha": 117
         },
         {
           "nome": "reason",
@@ -13213,7 +13213,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 106
+          "linha": 120
         },
         {
           "nome": "minimumPurchaseForStamp",
@@ -13226,7 +13226,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 108
+          "linha": 122
         },
         {
           "nome": "stampNumber",
@@ -13239,7 +13239,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 111
+          "linha": 125
         },
         {
           "nome": "cardCompleted",
@@ -13252,7 +13252,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 114
+          "linha": 128
         },
         {
           "nome": "card",
@@ -13265,7 +13265,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 117
+          "linha": 131
         },
         {
           "nome": "unlockedRewards",
@@ -13278,7 +13278,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 120
+          "linha": 134
         }
       ]
     },
@@ -13611,13 +13611,39 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 80
+        },
+        {
+          "nome": "lockedStamps",
+          "nomeCSharp": "LockedStamps",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 88
+        },
+        {
+          "nome": "removableStamps",
+          "nomeCSharp": "RemovableStamps",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 91
         }
       ]
     },
     {
       "nome": "LoyaltyStatementStampDto",
       "arquivo": "Uaus.Application/DTOs/Loyalty/CustomerLoyaltyDto.cs",
-      "linha": 84,
+      "linha": 95,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -13633,7 +13659,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 87
+          "linha": 98
         },
         {
           "nome": "points",
@@ -13646,7 +13672,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 88
+          "linha": 99
         },
         {
           "nome": "occurredAt",
@@ -13659,7 +13685,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 89
+          "linha": 100
         },
         {
           "nome": "kind",
@@ -13672,7 +13698,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 90
+          "linha": 101
         },
         {
           "nome": "saleId",
@@ -13685,7 +13711,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 91
+          "linha": 102
         },
         {
           "nome": "reason",
@@ -13698,7 +13724,20 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 94
+          "linha": 105
+        },
+        {
+          "nome": "userName",
+          "nomeCSharp": "UserName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 108
         }
       ]
     },

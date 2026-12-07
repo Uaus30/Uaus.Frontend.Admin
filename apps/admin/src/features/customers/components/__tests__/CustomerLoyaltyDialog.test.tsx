@@ -137,4 +137,79 @@ describe("CustomerLoyaltyDialog", () => {
     await waitFor(() => expect(onAdjust).toHaveBeenCalled());
     expect((screen.getByLabelText("Motivo do ajuste") as HTMLInputElement).value).toBe("Cartão de papel");
   });
+
+  it("o ajuste no extrato diz quem fez; a compra, não", () => {
+    render(
+      <CustomerLoyaltyDialog
+        customerName="Ana"
+        statement={{
+          ...statement,
+          stamps: [
+            { position: 1, points: 1, occurredAt: "2026-12-01T10:00:00", kind: "Purchase", saleId: 9 },
+            {
+              position: 3,
+              points: 2,
+              occurredAt: "2026-12-02T10:00:00",
+              kind: "Adjustment",
+              reason: "Cartão de papel",
+              userName: "Carla Souza",
+            },
+          ],
+        }}
+        isLoading={false}
+        onClose={vi.fn()}
+        onPrint={vi.fn()}
+        onAdjust={onAdjust}
+        isAdjusting={false}
+      />,
+    );
+
+    expect(screen.getByText(/Cartão de papel · por Carla Souza/)).not.toBeNull();
+    expect(screen.getAllByText(/por /)).toHaveLength(1);
+  });
+
+  describe("carimbo de prêmio já trocado", () => {
+    const locked = { ...statement, lockedStamps: 5, removableStamps: 2 } as LoyaltyStatementDto;
+    const renderLocked = (target: LoyaltyStatementDto) =>
+      render(
+        <CustomerLoyaltyDialog
+          customerName="Ana"
+          statement={target}
+          isLoading={false}
+          onClose={vi.fn()}
+          onPrint={vi.fn()}
+          onAdjust={onAdjust}
+          isAdjusting={false}
+        />,
+      );
+
+    it("avisa quanto dá para tirar e não envia mais que isso", () => {
+      renderLocked(locked);
+      expect(screen.getByText("O prêmio do 5º carimbo já foi trocado: dá para tirar até 2.")).not.toBeNull();
+
+      fill("-3", "Lançado em dobro");
+
+      expect(onAdjust).not.toHaveBeenCalled();
+      expect(screen.getAllByText(/dá para tirar até 2/)).toHaveLength(2);
+    });
+
+    it("tirar dentro do limite, e dar carimbo, seguem normais", async () => {
+      renderLocked(locked);
+
+      fill("-2", "Lançado em dobro");
+      await waitFor(() => expect(onAdjust).toHaveBeenCalledWith(-2, "Lançado em dobro"));
+
+      fill("3", "Cartão de papel");
+      await waitFor(() => expect(onAdjust).toHaveBeenCalledWith(3, "Cartão de papel"));
+    });
+
+    it("tudo preso ao prêmio: nenhum carimbo sai", () => {
+      renderLocked({ ...locked, removableStamps: 0 });
+
+      fill("-1", "Lançado em dobro");
+
+      expect(onAdjust).not.toHaveBeenCalled();
+      expect(screen.getAllByText(/nenhum carimbo deste cartão pode ser tirado/)).toHaveLength(2);
+    });
+  });
 });

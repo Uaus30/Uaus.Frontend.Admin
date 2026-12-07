@@ -12,7 +12,7 @@ import {
   filledFieldClass,
 } from "@workspace/ui";
 import { describeLoyaltyStamp, formatShortDate } from "@workspace/core";
-import { rewardLine, toStampLine } from "../lib/loyalty-statement";
+import { removalLimit, rewardLine, toStampLine } from "../lib/loyalty-statement";
 
 type CustomerLoyaltyDialogProps = {
   customerName: string | null;
@@ -28,7 +28,10 @@ type CustomerLoyaltyDialogProps = {
  * O cartão fidelidade do cliente no admin (entrega 5): o extrato — cada
  * carimbo com a data, e os prêmios —, a impressão e o ajuste manual. O ajuste
  * é para a venda esquecida ou o cartão de papel com mais carimbos que o
- * digital; o motivo é obrigatório e aparece no extrato.
+ * digital; o motivo é obrigatório e aparece no extrato, com quem o fez.
+ *
+ * Tirar carimbo só enquanto ele não virou prêmio trocado (decisão do dono,
+ * 06/12/2026): o aviso diz quanto dá para tirar antes de o operador tentar.
  */
 export function CustomerLoyaltyDialog({
   customerName,
@@ -49,6 +52,11 @@ export function CustomerLoyaltyDialog({
     const value = Number(points);
     if (!Number.isInteger(value) || value === 0 || Math.abs(value) > 10) {
       setError("Informe de 1 a 10 carimbos, com sinal de menos para tirar (ex.: -1).");
+      return;
+    }
+    const limit = removalLimit(statement);
+    if (value < 0 && limit && -value > (statement?.removableStamps ?? 0)) {
+      setError(limit);
       return;
     }
     if (!reason.trim()) {
@@ -99,6 +107,7 @@ export function CustomerLoyaltyDialog({
                   <li key={index} className="font-mono text-xs">
                     {describeLoyaltyStamp(toStampLine(stamp))} · {formatShortDate(stamp.occurredAt)}
                     {stamp.reason ? ` — ${stamp.reason}` : ""}
+                    {stamp.userName ? ` · por ${stamp.userName}` : ""}
                   </li>
                 ))}
               </ul>
@@ -123,6 +132,9 @@ export function CustomerLoyaltyDialog({
           <p className="text-xs text-muted-foreground">
             Venda lançada no cliente errado? Reedite a venda: o carimbo muda de cliente sozinho.
           </p>
+          {removalLimit(statement) && (
+            <p className="text-xs text-amber-700 dark:text-amber-400">{removalLimit(statement)}</p>
+          )}
           <div className="grid grid-cols-[6rem_1fr] gap-3">
             <Input
               aria-label="Carimbos"
@@ -134,7 +146,7 @@ export function CustomerLoyaltyDialog({
             />
             <Input
               aria-label="Motivo do ajuste"
-              placeholder="Motivo (ex.: venda de 12/11 sem cliente identificado)"
+              placeholder="Motivo ou justificativa (ex.: venda de 12/11 sem cliente identificado)"
               maxLength={200}
               value={reason}
               onChange={(event) => setReason(event.target.value)}

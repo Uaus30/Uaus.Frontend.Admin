@@ -3569,6 +3569,8 @@ export interface LoyaltyStatementStampDto {
   saleId?: number | null;
   /** Motivo do ajuste manual. */
   reason?: string | null;
+  /** Quem fez o ajuste manual (a auditoria do extrato, 06/12/2026); ausente nos demais. */
+  userName?: string | null;
 }
 
 /** A segunda via do cartão: cada carimbo com a data, e os prêmios. */
@@ -3579,6 +3581,14 @@ export interface LoyaltyStatementDto {
   card?: LoyaltyCardDto | null;
   stamps: LoyaltyStatementStampDto[];
   rewards: LoyaltyRewardDto[];
+  /**
+   * Carimbos do cartão aberto que já viraram prêmio trocado: o ajuste não os
+   * tira (06/12/2026). A API anterior a essa data não manda — quem lê trata
+   * a ausência como "sem trava conhecida" e deixa o servidor decidir.
+   */
+  lockedStamps: number;
+  /** Quantos carimbos o ajuste ainda pode tirar do cartão aberto. */
+  removableStamps: number;
 }
 
 /** O que a venda fez no cartão, para o caixa mostrar o cartão e pedir o carimbo no papel. */
