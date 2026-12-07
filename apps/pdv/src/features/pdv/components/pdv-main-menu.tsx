@@ -208,11 +208,12 @@ export function PdvMainMenu({
               )}
             </button>
 
-            {/* A baixa de estoque entra aqui, e não no checkout: a tela de
-                  finalização não pode ganhar mais nada, e baixa não tem relação
-                  com pagamento. Também não exige caixa aberto — quem resolve a
-                  sessão dela é o servidor. Com a conferência de estoque aberta
-                  ela fica pausada, como a venda (23/09/2026). */}
+            {/* A baixa de estoque com busca própria, para o que não passou
+                  pelo carrinho. A do produto já bipado sai pelo pagamento ("Não
+                  é venda?", 06/12/2026), que só troca de tela: o pagamento não
+                  ganhou campo. Não exige caixa aberto — quem resolve a sessão
+                  dela é o servidor. Com a conferência de estoque aberta ela fica
+                  pausada, como a venda (23/09/2026). */}
             <button
               onClick={run(onStockWriteOff)}
               disabled={stockFrozen}

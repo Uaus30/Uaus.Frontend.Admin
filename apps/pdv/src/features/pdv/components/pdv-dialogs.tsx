@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatCurrency } from "@workspace/core";
 import type {
@@ -20,6 +21,7 @@ import type { PdvDialogs as PdvDialogControls } from "../hooks/use-pdv-dialogs";
 import type { useSaleHistoryActions } from "../hooks/use-sale-history-actions";
 import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { ConfirmDiscardDialog } from "./confirm-discard-dialog";
+import { CartWriteOffDialog } from "./cart-write-off-dialog";
 import { CouponDialog } from "./coupon-dialog";
 import { CustomerDialog } from "./customer-dialog";
 import { LoyaltyStatementDialog } from "./loyalty-statement-dialog";
@@ -127,10 +129,17 @@ export function PdvDialogs({
   const couponDialogOpen = useCouponDialog((state) => state.open);
   const setCouponDialogOpen = useCouponDialog((state) => state.setOpen);
 
+  // A baixa pelo carrinho (06/12/2026) é um desvio do pagamento: troca a tela
+  // dele e some junto com ele. O ajuste no render, e não num efeito, evita um
+  // quadro com a tela da baixa aberta sobre um carrinho que já saiu do checkout.
+  const [writeOffMode, setWriteOffMode] = useState(false);
+  const inCheckout = status === "CHECKOUT";
+  if (writeOffMode && !inCheckout) setWriteOffMode(false);
+
   return (
     <>
       <CheckoutDialog
-        open={status === "CHECKOUT"}
+        open={inCheckout && !writeOffMode}
         onOpenChange={(open) => !open && backToSelling()}
         consumer={consumer}
         setConsumer={setConsumer}
@@ -140,7 +149,19 @@ export function PdvDialogs({
         onConfirmPayment={onConfirmPayment}
         asksFirstPurchase={asksFirstPurchase(consumer, editingSale)}
         onFirstPurchaseChange={setFirstPurchase}
+        // Reedição não vira baixa: a venda já existe, e cancelá-la é outro caminho.
+        onRegisterWriteOff={editingSale ? undefined : () => setWriteOffMode(true)}
         compact={compact}
+      />
+
+      <CartWriteOffDialog
+        open={inCheckout && writeOffMode}
+        onBack={() => setWriteOffMode(false)}
+        onClose={() => {
+          setWriteOffMode(false);
+          backToSelling();
+        }}
+        onDone={onClosingClosed}
       />
 
       {/* O comprovante no celular, pelo WhatsApp: aberto por `useReceiptPrinter`
@@ -208,7 +229,8 @@ export function PdvDialogs({
         onConfirm={() => void history.confirmCancelSale()}
       />
 
-      {/* BAIXA DE ESTOQUE — aberta pelo menu, nunca pelo checkout */}
+      {/* BAIXA DE ESTOQUE pelo menu, com busca própria. A do carrinho é a
+          `CartWriteOffDialog`, aberta pelo pagamento. */}
       <StockWriteOffDialog
         open={dialogs.stockWriteOff.open}
         onOpenChange={dialogs.stockWriteOff.setOpen}

@@ -1,12 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import {
-  STOCK_WRITE_OFF_REASON,
-  STOCK_WRITE_OFF_REASON_LABEL,
-  type ProductPdvSearchDto,
-} from "@workspace/api-client-react";
-import { describeApiError } from "@workspace/core";
+import { STOCK_WRITE_OFF_REASON, type ProductPdvSearchDto } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
-import { useOfflinePdv } from "@/hooks/use-offline-pdv";
 import {
   addDraftItem,
   findDraftShortages,
@@ -15,9 +9,9 @@ import {
   toWriteOffItems,
   type WriteOffDraftItem,
 } from "@/lib/write-off-draft";
-import { LocalStockError, newClientReference } from "@/services/sales.service";
-import { registerWriteOff } from "@/services/stock-write-off.service";
+import { newClientReference } from "@/services/sales.service";
 import { useProductSearch } from "./use-product-search";
+import { useWriteOffSubmit } from "./use-write-off-submit";
 
 export interface UseStockWriteOffDraftParams {
   /** O diálogo está aberto. Desliga a busca automática quando fechado. */
@@ -47,9 +41,8 @@ export interface UseStockWriteOffDraftParams {
  */
 export function useStockWriteOffDraft({ open, onOpenChange, onRegistered }: UseStockWriteOffDraftParams) {
   const { toast } = useToast();
-  // Sem sessão: a baixa não pertence a turno nenhum, e passar uma sessão aqui só
-  // acionaria o download de snapshot que é responsabilidade da tela principal.
-  const { online, hasLocalDatabase, refreshCounts } = useOfflinePdv(null);
+  // A gravação e os avisos são os mesmos da baixa pelo carrinho.
+  const { online, submit } = useWriteOffSubmit();
 
   const [reason, setReason] = useState<number>(STOCK_WRITE_OFF_REASON.Consumption);
   const [items, setItems] = useState<WriteOffDraftItem[]>([]);
@@ -135,82 +128,24 @@ export function useStockWriteOffDraft({ open, onOpenChange, onRegistered }: UseS
       return;
     }
 
-    if (!online && !hasLocalDatabase) {
-      toast({
-        title: "Base local indisponível",
-        description:
-          "O PDV nunca baixou a base local neste navegador e não pode registrar a baixa offline. Aguarde a conexão voltar.",
-        variant: "destructive",
-        duration: 8000,
-      });
-      return;
-    }
-
     setSaving(true);
     try {
       // A chave é do rascunho, não da tentativa: reutilizada num reenvio após
       // erro de gateway para o servidor reconhecer a baixa já gravada.
       writeOffReferenceRef.current ??= newClientReference();
 
-      const saved = await registerWriteOff(
-        { reason, items: toWriteOffItems(items), notes },
-        { offline: !online, clientReference: writeOffReferenceRef.current },
-      );
-
-      await refreshCounts();
-      // Uma baixa que ficou na fila não mudou nada no servidor; recarregar dali
-      // só geraria requisição condenada a falhar.
-      if (!saved.offline) await onRegistered?.();
-
-      toast({
-        title: saved.offline ? "Baixa registrada offline" : "Baixa registrada",
-        description: saved.offline
-          ? `${saved.totalQuantity} unidade(s) baixadas por ${STOCK_WRITE_OFF_REASON_LABEL[reason]}. Sobe para o servidor quando a conexão voltar.`
-          : `${saved.totalQuantity} unidade(s) baixadas por ${STOCK_WRITE_OFF_REASON_LABEL[reason]}.`,
-        duration: saved.offline ? 6000 : 3000,
-        className: saved.offline
-          ? "bg-amber-500 text-amber-950 border-none"
-          : "bg-emerald-500 text-white border-none",
+      const registered = await submit({
+        reason,
+        items: toWriteOffItems(items),
+        notes,
+        clientReference: writeOffReferenceRef.current,
+        onRegistered,
       });
-
-      handleOpenChange(false);
-    } catch (error) {
-      // A conferência da base local recusou. A mesma regra vale no servidor, e
-      // deixar passar só adiaria o "não" para a sincronização.
-      if (error instanceof LocalStockError) {
-        toast({
-          title: "Estoque insuficiente na base local",
-          description: error.shortages
-            .map((item) => `${item.productName}: pedido ${item.requested}, disponível ${item.available}`)
-            .join(" · "),
-          variant: "destructive",
-          duration: 8000,
-        });
-        return;
-      }
-
-      toast({
-        title: "Não foi possível registrar a baixa",
-        description: describeApiError(error),
-        error,
-        variant: "destructive",
-        duration: 6000,
-      });
+      if (registered) handleOpenChange(false);
     } finally {
       setSaving(false);
     }
-  }, [
-    handleOpenChange,
-    hasLocalDatabase,
-    items,
-    notes,
-    onRegistered,
-    online,
-    reason,
-    refreshCounts,
-    shortages,
-    toast,
-  ]);
+  }, [handleOpenChange, items, notes, onRegistered, reason, shortages, submit, toast]);
 
   return {
     online,

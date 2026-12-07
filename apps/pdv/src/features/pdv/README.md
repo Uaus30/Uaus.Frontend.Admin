@@ -19,7 +19,8 @@ A referência do modo offline (IndexedDB, fila, snapshot) é `apps/pdv/docs/offl
 - `hooks/use-sale-history-actions.ts`: cancelar, reimprimir e reabrir para edição uma venda já registrada.
 - `hooks/use-sales-report.ts`: relatório consolidado do turno.
 - `hooks/use-pdv-session-actions.ts`: abrir caixa, pedir o fechamento e sair do PDV.
-- `hooks/use-stock-write-off-draft.ts`: rascunho da baixa de estoque (motivo, itens, observação) e a gravação.
+- `hooks/use-stock-write-off-draft.ts`: rascunho da baixa de estoque do menu (motivo, itens, observação).
+- `hooks/use-cart-write-off.ts`: a baixa pelo carrinho (regra 23). As duas baixas gravam por `hooks/use-write-off-submit.ts`, com os mesmos avisos.
 - `hooks/use-offline-queue.ts`: as duas filas locais (vendas e baixas) e as ações do painel offline.
 - `hooks/use-pdv-dialogs.ts`, `hooks/use-receipt-printer.ts`: estado dos modais e impressão que não derruba a venda.
 - `hooks/use-receipt-share.ts`, `hooks/use-receipt-image.ts`, `hooks/use-receipt-share-actions.ts`: o comprovante compartilhado como imagem — o pedido, a imagem desenhada e o que cada botão faz (regra 18).
@@ -30,6 +31,7 @@ A referência do modo offline (IndexedDB, fila, snapshot) é `apps/pdv/docs/offl
 - `lib/build-sale-receipt.ts`: venda gravada + carrinho → `ReceiptData`.
 - `lib/format-queue-time.ts`: data curta do painel offline.
 - `lib/stock-correction.ts` e `lib/stock-correction-action.tsx`: o atalho "Corrigir estoque" — anotação dos produtos, disponibilidade e o botão dos avisos (seção 10.2).
+- `lib/cart-write-off.ts`: o carrinho agrupado por produto para a baixa, e o aviso do que fica de fora (regra 23).
 - `lib/receipt-image-share.ts`: as saídas da imagem do comprovante (folha de compartilhar, copiar, baixar) e a ordem dos botões por aparelho (regra 18).
 
 ### Componentes
@@ -245,6 +247,17 @@ A meta de dezembro é de **clientes novos**, e a venda sem cadastro — a maior 
 - **"Quem comprou?"** na tela de encerramento da venda sem cliente (`sale-closing-profile.tsx`): o operador marca de olho sexo e idade aparente (até 17, 18–34, 35–59, 60+). Grava sozinho quando os dois estão marcados (`PUT /Pdv/sales/{id}/observed-profile`), e tocar noutro chip corrige. É opcional: "Nova venda" fecha a tela com ou sem a marca. Venda com cliente usa o perfil do cadastro; reedição não pergunta.
 - **Sem internet**, o perfil é gravado na venda que está na fila (`saveQueuedSaleProfile`) e sobe com ela. Se ela já subiu no meio do caminho, a tela diz que o perfil ficou de fora — não grava a linha de novo, que faria a venda subir duas vezes.
 - Se a API ainda não tiver a rota (o front publicado antes do back), o PUT falha e a tela diz "Não deu para gravar o perfil" — a venda já está gravada, e nada trava.
+
+### 23. Baixa pelo carrinho (06/12/2026)
+
+O operador bipou o produto e só no pagamento lembra que não é venda — o copo que quebrou, o brinde, o produto para uso da loja. Antes ele cancelava a venda, abria a Baixa de Estoque no menu e bipava tudo de novo. Agora o pagamento tem o link discreto "Não é venda? Registrar como baixa", que **troca a tela** (`CartWriteOffDialog`): os itens do carrinho, o motivo, a observação e o "Confirmar baixa" em azul — cor que nenhum botão do pagamento usa (o laranja da marca e o âmbar ficariam perto demais), para ninguém confirmar uma achando que é a outra. O link fica no cabeçalho do pagamento: no fim das formas de pagamento, no caixa HD, ele só aparecia depois de rolar. O aviso fixo diz "não entra no caixa nem gera comprovante". Decisões do dono:
+
+- **Nenhum motivo vem marcado** (Consumo, Perda ou Doação) e o confirmar espera a escolha. Com Consumo pré-marcado, perda e doação acabariam gravadas como consumo.
+- **Só produto e quantidade** vão para a baixa, somados por produto (o backend recusa produto repetido; duas linhas que cabem sozinhas podem não caber juntas, e a tela acusa). Desconto, acréscimo, cupom e cliente somem com o carrinho — a tela diz quais havia. O prêmio do cartão não é gasto: ele só é consumido no resgate da venda, então continua com o cliente.
+- **Não aparece na reedição** de venda já registrada: desfazer venda é o cancelamento.
+- **Grava como a baixa do menu** (`useWriteOffSubmit`), inclusive sem internet, com a chave de idempotência da venda em andamento (`ensureSaleClientReference`): ela vive o mesmo tanto que o carrinho, então o reenvio depois de um 504 reconhece a baixa já gravada.
+- "Voltar ao pagamento" devolve a tela do pagamento com o carrinho intacto; fechar (X, Esc) volta ao carrinho, como o fechar do pagamento. Sair da tela esquece o motivo. Com a conferência de estoque aberta, o FINALIZAR já fica travado, e esta porta junto.
+- A Baixa de Estoque do menu continua, para o que não passou pelo carrinho.
 
 ## Ponto de extensão: CRUD de Cupom
 

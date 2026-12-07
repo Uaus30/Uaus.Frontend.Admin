@@ -122,4 +122,34 @@ describe("CheckoutDialog", () => {
       expect(screen.queryByText("É sua primeira compra aqui?")).toBeNull();
     });
   });
+
+  describe("baixa pelo carrinho (06/12/2026)", () => {
+    it('"Não é venda? Registrar como baixa" aparece só quando há para onde ir', () => {
+      renderCheckout(false);
+      expect(screen.queryByRole("button", { name: /Registrar como baixa/ })).toBeNull();
+    });
+
+    it("o link troca a tela sem confirmar nada", () => {
+      const onRegisterWriteOff = vi.fn();
+      const onConfirmPayment = vi.fn();
+      render(
+        <CheckoutDialog
+          open
+          onOpenChange={vi.fn()}
+          consumer={EMPTY_CONSUMER}
+          setConsumer={vi.fn()}
+          total={25}
+          checkout={makeCheckout()}
+          savingSale={false}
+          onConfirmPayment={onConfirmPayment}
+          onRegisterWriteOff={onRegisterWriteOff}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: /Não é venda\? Registrar como baixa/ }));
+
+      expect(onRegisterWriteOff).toHaveBeenCalledTimes(1);
+      expect(onConfirmPayment).not.toHaveBeenCalled();
+    });
+  });
 });

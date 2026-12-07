@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@workspac
 import { Button, Input, Label } from "@workspace/ui";
 import { ConsumerPicker } from "@/components/consumer-picker";
 import { FirstPurchaseQuestion } from "@/components/first-purchase-question";
+import { CartWriteOffLink } from "@/features/pdv/components/cart-write-off-dialog";
 import { formatCurrency } from "@workspace/core";
 import { type CheckoutState } from "@/hooks/use-checkout";
 import { type PdvConsumer } from "@/stores/use-pdv-store";
@@ -22,6 +23,8 @@ export interface CheckoutDialogProps {
    */
   asksFirstPurchase?: boolean;
   onFirstPurchaseChange?: (answer: boolean) => void;
+  /** "Não é venda? Registrar como baixa" (06/12/2026); ausente na reedição. */
+  onRegisterWriteOff?: () => void;
   /** Celular (deitado ou em pé): ver "No celular" abaixo. */
   compact?: boolean;
 }
@@ -51,6 +54,7 @@ export function CheckoutDialog({
   onConfirmPayment,
   asksFirstPurchase = false,
   onFirstPurchaseChange,
+  onRegisterWriteOff,
   compact = false,
 }: CheckoutDialogProps) {
   const {
@@ -107,6 +111,13 @@ export function CheckoutDialog({
           <DialogDescription className={compact ? "sr-only" : "text-muted-foreground"}>
             Selecione a forma de pagamento para finalizar a venda.
           </DialogDescription>
+          {/* No cabeçalho, e não no fim das formas de pagamento: lá, no caixa
+              HD, ele só aparecia depois de rolar a tela. */}
+          {onRegisterWriteOff && (
+            <div className={compact ? "mt-1" : "mt-2"}>
+              <CartWriteOffLink onClick={onRegisterWriteOff} />
+            </div>
+          )}
         </div>
 
         <div className={`${compact ? "p-3 gap-3" : "p-6 gap-6"} grid grid-cols-1 md:grid-cols-2`}>
