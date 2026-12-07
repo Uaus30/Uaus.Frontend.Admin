@@ -3,7 +3,9 @@ import {
   cardSlots,
   describeLoyaltyReward,
   describeLoyaltyStamp,
+  describeStatementEntry,
   formatLoyaltyPrize,
+  fullCardSlots,
   ordinal,
   stampProgress,
   stampsToNextReward,
@@ -129,5 +131,90 @@ describe("describeLoyaltyStamp", () => {
     expect(describeLoyaltyStamp({ position: 0, points: -3, adjustment: true })).toBe(
       "Tirou 3 (ajuste, fica com 0)",
     );
+  });
+});
+
+describe("fullCardSlots", () => {
+  it("o extrato mostra o cartão inteiro, com as duas casas de prêmio", () => {
+    const slots = fullCardSlots(5, 10, 5);
+
+    expect(slots).toHaveLength(10);
+    expect(slots.filter((slot) => slot.filled).map((slot) => slot.number)).toEqual([1, 2, 3, 4, 5]);
+    expect(slots.filter((slot) => slot.prize).map((slot) => slot.number)).toEqual([5, 10]);
+  });
+
+  it("sem prêmio do meio (ou fora do cartão), só a última casa é prêmio", () => {
+    expect(
+      fullCardSlots(3, 10, null)
+        .filter((slot) => slot.prize)
+        .map((slot) => slot.number),
+    ).toEqual([10]);
+    expect(
+      fullCardSlots(3, 10, 10)
+        .filter((slot) => slot.prize)
+        .map((slot) => slot.number),
+    ).toEqual([10]);
+    expect(
+      fullCardSlots(3, 10, 0)
+        .filter((slot) => slot.prize)
+        .map((slot) => slot.number),
+    ).toEqual([10]);
+  });
+
+  it("saldo acima do cartão ou negativo não desenha casa a mais nem a menos", () => {
+    expect(fullCardSlots(14, 10, 5).every((slot) => slot.filled)).toBe(true);
+    expect(fullCardSlots(-2, 10, 5).some((slot) => slot.filled)).toBe(false);
+    expect(fullCardSlots(0, 0)).toEqual([]);
+  });
+});
+
+describe("describeStatementEntry", () => {
+  it("carimbo de venda: +1, o número do papel e a venda (o nome do PDV: «Compra #» no admin é a de fornecedor)", () => {
+    expect(describeStatementEntry({ position: 4, saleId: 2585 })).toEqual({
+      badge: "+1",
+      tone: "stamp",
+      title: "4º",
+      detail: "Venda #2585",
+    });
+  });
+
+  it("ajuste que dá: +6, com o motivo e quem ajustou", () => {
+    expect(
+      describeStatementEntry({
+        position: 6,
+        points: 6,
+        adjustment: true,
+        reason: " Cartão de papel com 6 carimbos ",
+        userName: "Wagner Barbosa",
+      }),
+    ).toEqual({
+      badge: "+6",
+      tone: "adjust",
+      title: "1º a 6º (ajuste)",
+      detail: "Cartão de papel com 6 carimbos · por Wagner Barbosa",
+    });
+  });
+
+  it("ajuste que tira: o sinal de menos, para não parecer carimbo dado", () => {
+    const entry = describeStatementEntry({
+      position: 5,
+      points: -1,
+      adjustment: true,
+      reason: "Lançado em dobro",
+    });
+
+    expect(entry.badge).toBe("−1");
+    expect(entry.tone).toBe("remove");
+    expect(entry.title).toBe("Tirou 1 (ajuste, fica com 5)");
+  });
+
+  it("o extra do cartão novo e a linha sem nada a dizer embaixo", () => {
+    expect(describeStatementEntry({ position: 2, points: 2, bonus: true })).toEqual({
+      badge: "+2",
+      tone: "bonus",
+      title: "1º e 2º (extra)",
+      detail: null,
+    });
+    expect(describeStatementEntry({ position: 3, reason: "   " }).detail).toBeNull();
   });
 });

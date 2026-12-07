@@ -6,7 +6,16 @@ import { CustomerLoyaltyDialog } from "../CustomerLoyaltyDialog";
 const statement = {
   customerId: 7,
   customerName: "Ana",
-  card: { stamps: 2, stampsRequired: 10, middleStamp: 5, expiresAt: "2027-10-01T23:59:59" },
+  card: {
+    stamps: 3,
+    stampsRequired: 10,
+    middleStamp: 5,
+    expiresAt: "2099-10-01T23:59:59",
+    nextRewardAt: 5,
+    nextRewardType: "Amount",
+    nextRewardValue: 5,
+    status: "Open",
+  },
   stamps: [
     { position: 1, points: 1, occurredAt: "2026-10-01T10:00:00", kind: "Bonus" },
     {
@@ -69,12 +78,68 @@ describe("CustomerLoyaltyDialog", () => {
   it("mostra cada carimbo com a data, o ajuste com o que deu ou tirou e o motivo, e o prêmio trocado", () => {
     renderDialog();
 
-    expect(screen.getByText(/1º \(extra\) · 01\/10\/2026/)).not.toBeNull();
-    expect(screen.getByText(/2º a 4º \(ajuste\) · 02\/10\/2026 — Cartão de papel/)).not.toBeNull();
-    expect(
-      screen.getByText(/Tirou 1 \(ajuste, fica com 3\) · 03\/10\/2026 — Venda estornada/),
-    ).not.toBeNull();
+    expect(screen.getByText("1º (extra)")).not.toBeNull();
+    expect(screen.getByText("01/10/2026")).not.toBeNull();
+    expect(screen.getByText("2º a 4º (ajuste)")).not.toBeNull();
+    expect(screen.getByText("+3")).not.toBeNull();
+    expect(screen.getByText("Cartão de papel")).not.toBeNull();
+    expect(screen.getByText("Tirou 1 (ajuste, fica com 3)")).not.toBeNull();
+    // O sinal de menos tipográfico: o ajuste que tira não parece carimbo dado.
+    expect(screen.getByText("−1")).not.toBeNull();
+    expect(screen.getByText("Venda estornada")).not.toBeNull();
     expect(screen.getByText(/Prêmio do 5º carimbo .*trocado em 21\/12\/2026/)).not.toBeNull();
+  });
+
+  it("desenha o cartão em estrelas, com o que falta para o próximo prêmio", () => {
+    renderDialog();
+
+    expect(screen.getAllByLabelText(/carimbo: carimbado/)).toHaveLength(3);
+    expect(screen.getByLabelText("5º carimbo: prêmio")).not.toBeNull();
+    expect(screen.getByText(/Faltam 2 para o prêmio de R\$\s5,00/)).not.toBeNull();
+  });
+
+  it("cartão vencido não promete prêmio: diz que venceu", () => {
+    render(
+      <CustomerLoyaltyDialog
+        customerName="Ana"
+        statement={
+          {
+            ...statement,
+            card: { ...statement.card, status: "Expired", expiresAt: "2026-11-30T23:59:59" },
+          } as LoyaltyStatementDto
+        }
+        isLoading={false}
+        onClose={vi.fn()}
+        onPrint={vi.fn()}
+        onAdjust={onAdjust}
+        isAdjusting={false}
+      />,
+    );
+
+    expect(screen.getByText("Venceu em 30/11/2026")).not.toBeNull();
+    expect(screen.queryByText(/Faltam/)).toBeNull();
+  });
+
+  it("o prêmio do meio já trocado ganha o selo na casa dele", () => {
+    render(
+      <CustomerLoyaltyDialog
+        customerName="Ana"
+        statement={
+          {
+            ...statement,
+            card: { ...statement.card, stamps: 6, nextRewardAt: 10 },
+            lockedStamps: 5,
+          } as LoyaltyStatementDto
+        }
+        isLoading={false}
+        onClose={vi.fn()}
+        onPrint={vi.fn()}
+        onAdjust={onAdjust}
+        isAdjusting={false}
+      />,
+    );
+
+    expect(screen.getByLabelText("5º carimbo: carimbado, prêmio trocado")).not.toBeNull();
   });
 
   it("grava o ajuste com o motivo e limpa o formulário", async () => {

@@ -67,6 +67,27 @@ export function cardSlots(
   return slots;
 }
 
+/**
+ * O cartão inteiro, casa por casa, para o extrato (07/12/2026).
+ *
+ * O encerramento da venda mostra só o trecho até o próximo prêmio (`cardSlots`),
+ * para o cliente ver quanto falta. O extrato é a segunda via do cartão de papel:
+ * todas as casas, com as duas do prêmio marcadas — senão o carimbo do prêmio do
+ * meio, já trocado, sumiria da segunda via.
+ */
+export function fullCardSlots(stamps: number, required: number, middle?: number | null): CardSlot[] {
+  const filled = Math.max(0, Math.min(stamps, required));
+  const hasMiddle = !!middle && middle > 0 && middle < required;
+  return Array.from({ length: Math.max(0, required) }, (_, index) => {
+    const number = index + 1;
+    return {
+      number,
+      filled: number <= filled,
+      prize: number === required || (hasMiddle && number === middle),
+    };
+  });
+}
+
 /** Quantos carimbos faltam para o próximo prêmio (zero quando acabou de chegar nele). */
 export function stampsToNextReward(stamps: number, nextRewardAt: number): number {
   return Math.max(0, nextRewardAt - stamps);
@@ -144,4 +165,51 @@ export function describeLoyaltyStamp(line: LoyaltyStampLine): string {
         ? `${first}º e ${line.position}º`
         : `${first}º a ${line.position}º`;
   return `${range}${line.bonus ? " (extra)" : line.adjustment ? " (ajuste)" : ""}`;
+}
+
+/** Uma linha do extrato com o que a tela mostra embaixo do rótulo. */
+export interface StatementEntryLine extends LoyaltyStampLine {
+  /** O motivo do ajuste manual. */
+  reason?: string | null;
+  /** A venda que deu o carimbo. */
+  saleId?: number | null;
+  /** Quem fez o ajuste manual (a auditoria do extrato, 06/12/2026). */
+  userName?: string | null;
+}
+
+/** Como a linha se pinta: carimbo de venda, extra, ajuste que dá e ajuste que tira. */
+export type StatementEntryTone = "stamp" | "bonus" | "adjust" | "remove";
+
+export interface StatementEntry {
+  /** "+1", "+6", "−1" — o que a linha fez no saldo, lido antes do rótulo. */
+  badge: string;
+  tone: StatementEntryTone;
+  /** O rótulo do papel (`describeLoyaltyStamp`): a tela e a impressão dizem o mesmo. */
+  title: string;
+  /** Motivo, venda e quem ajustou, nessa ordem; nulo quando não há nada a dizer. */
+  detail: string | null;
+}
+
+/**
+ * A linha do extrato como a tela a desenha (07/12/2026): o sinal na frente, para
+ * o "tirou 1" não se confundir com um carimbo dado, e embaixo o porquê.
+ */
+export function describeStatementEntry(line: StatementEntryLine): StatementEntry {
+  const points = line.points ?? 1;
+  const tone: StatementEntryTone =
+    points < 0 ? "remove" : line.adjustment ? "adjust" : line.bonus ? "bonus" : "stamp";
+  const detail = [
+    line.reason?.trim() || null,
+    line.saleId ? `Venda #${line.saleId}` : null,
+    line.userName ? `por ${line.userName}` : null,
+  ]
+    .filter((part): part is string => part !== null)
+    .join(" · ");
+  return {
+    // O sinal de menos tipográfico (U+2212): o hífen fica curto ao lado do número.
+    badge: points < 0 ? `−${-points}` : `+${points}`,
+    tone,
+    title: describeLoyaltyStamp(line),
+    detail: detail || null,
+  };
 }

@@ -1,16 +1,29 @@
 import { Loader2, Printer, ScrollText } from "lucide-react";
 import { useGetLoyaltyStatement } from "@workspace/api-client-react";
 import { printLoyaltyStatement, resolveStoreInfo } from "@workspace/receipt";
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui";
-import { describeLoyaltyStamp, formatShortDate } from "@workspace/core";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  LoyaltyHistory,
+  LoyaltyRewardBadges,
+  LoyaltyStampSlots,
+} from "@workspace/ui";
+import { formatShortDate } from "@workspace/core";
 import { useCompanySettings } from "@/hooks/use-company-settings";
 import { useLoyaltyStore } from "../hooks/use-loyalty";
-import { describeReward, toStampLine } from "../lib/loyalty-text";
+import { toStampLine, toStatementView } from "../lib/loyalty-text";
 
 /**
- * O extrato do cartão (a segunda via): cada carimbo com a data, e os prêmios.
- * Resolve o cartão de papel perdido ou esquecido: o operador carimba um novo
- * conferindo por aqui, ou imprime na impressora do caixa.
+ * O extrato do cartão (a segunda via). Resolve o cartão de papel perdido ou
+ * esquecido: o operador carimba um novo conferindo por aqui, ou imprime na
+ * impressora do caixa.
+ *
+ * Desde 07/12/2026 é o mesmo extrato do admin (`@workspace/ui`): o cartão em
+ * estrelas no alto, aparecendo uma a uma, os prêmios em selo e o histórico com
+ * o que cada linha fez no saldo. O papel impresso não mudou.
  */
 export function LoyaltyStatementDialog() {
   const customerId = useLoyaltyStore((state) => state.statementCustomerId);
@@ -21,18 +34,16 @@ export function LoyaltyStatementDialog() {
   });
 
   const card = data?.card;
-  const rewardLines = (data?.rewards ?? []).map((reward) =>
-    describeReward(reward, card?.middleStamp, card?.stampsRequired),
-  );
+  const view = data ? toStatementView(data) : null;
 
   const print = () => {
-    if (!data) return;
+    if (!data || !view) return;
     void printLoyaltyStatement({
       customerName: data.customerName,
       stamps: data.stamps.map(toStampLine),
       stampsRequired: card?.stampsRequired ?? 0,
       expiresAt: card?.expiresAt,
-      rewardLines,
+      rewardLines: view.rewards.map((reward) => reward.text),
       printedAt: new Date(),
       store: resolveStoreInfo(settings),
     });
@@ -40,7 +51,7 @@ export function LoyaltyStatementDialog() {
 
   return (
     <Dialog open={customerId !== null} onOpenChange={(open) => !open && showStatement(null)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-border bg-card p-6 shadow-2xl sm:max-w-[440px]">
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-border bg-card p-6 shadow-2xl sm:max-w-[460px]">
         <DialogTitle className="flex items-center gap-2 text-xl font-bold">
           <ScrollText className="h-5 w-5 text-primary" /> Extrato do cartão
         </DialogTitle>
@@ -55,34 +66,33 @@ export function LoyaltyStatementDialog() {
           <p className="text-sm text-destructive">Não foi possível ler o extrato. Confira a internet.</p>
         )}
 
-        {data && (
-          <div className="space-y-3 text-sm">
-            {data.stamps.length === 0 ? (
-              <p className="text-muted-foreground">Nenhum carimbo ainda.</p>
-            ) : (
-              <ul className="space-y-1 font-mono">
-                {data.stamps.map((stamp, index) => (
-                  <li key={index}>
-                    {describeLoyaltyStamp(toStampLine(stamp))} · {formatShortDate(stamp.occurredAt)}
-                    {stamp.reason && (
-                      <span className="block pl-4 font-sans text-xs text-muted-foreground">
-                        {stamp.reason}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
+        {data && view && (
+          <div className="space-y-4 text-sm">
             {card && (
-              <p className="font-semibold">
-                {card.stamps} de {card.stampsRequired} carimbos
-              </p>
+              <div className="space-y-2 rounded-xl border border-amber-400/40 bg-amber-400/5 p-4 text-center">
+                <LoyaltyStampSlots slots={view.slots} animateIn />
+                <p className="font-semibold">
+                  {card.stamps} de {card.stampsRequired} carimbos
+                </p>
+                {view.progress && <p className="text-xs text-muted-foreground">{view.progress}</p>}
+                {view.cardNote && (
+                  <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">{view.cardNote}</p>
+                )}
+              </div>
             )}
-            {rewardLines.map((line) => (
-              <p key={line} className="text-muted-foreground">
-                {line}
+
+            <LoyaltyRewardBadges rewards={view.rewards} />
+
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Histórico
               </p>
-            ))}
+              {view.entries.length === 0 ? (
+                <p className="text-muted-foreground">Nenhum carimbo ainda.</p>
+              ) : (
+                <LoyaltyHistory entries={view.entries} />
+              )}
+            </div>
           </div>
         )}
 

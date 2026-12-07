@@ -23,6 +23,7 @@ export * from "./components/image-hover-zoom";
 export * from "./components/input";
 export * from "./components/item";
 export * from "./components/label";
+export * from "./components/loyalty-card";
 export * from "./components/not-found-screen";
 export * from "./components/pagination";
 export * from "./components/popover";

@@ -9,10 +9,13 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
+  LoyaltyHistory,
+  LoyaltyRewardBadges,
+  LoyaltyStampSlots,
   filledFieldClass,
 } from "@workspace/ui";
-import { describeLoyaltyStamp, formatShortDate } from "@workspace/core";
-import { removalLimit, rewardLine, toStampLine } from "../lib/loyalty-statement";
+import { formatShortDate } from "@workspace/core";
+import { removalLimit, toStatementView } from "../lib/loyalty-statement";
 
 type CustomerLoyaltyDialogProps = {
   customerName: string | null;
@@ -32,6 +35,9 @@ type CustomerLoyaltyDialogProps = {
  *
  * Tirar carimbo só enquanto ele não virou prêmio trocado (decisão do dono,
  * 06/12/2026): o aviso diz quanto dá para tirar antes de o operador tentar.
+ *
+ * O extrato é o mesmo do PDV desde 07/12/2026 (`@workspace/ui`): o cartão em
+ * estrelas, os prêmios em selo e o histórico com o selo +N/−N de cada linha.
  */
 export function CustomerLoyaltyDialog({
   customerName,
@@ -46,6 +52,7 @@ export function CustomerLoyaltyDialog({
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const card = statement?.card;
+  const view = statement ? toStatementView(statement) : null;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -100,25 +107,27 @@ export function CustomerLoyaltyDialog({
         {isLoading ? (
           <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />
         ) : (
-          <div className="space-y-3 text-sm">
-            {statement && statement.stamps.length > 0 ? (
-              <ul className="space-y-1">
-                {statement.stamps.map((stamp, index) => (
-                  <li key={index} className="font-mono text-xs">
-                    {describeLoyaltyStamp(toStampLine(stamp))} · {formatShortDate(stamp.occurredAt)}
-                    {stamp.reason ? ` — ${stamp.reason}` : ""}
-                    {stamp.userName ? ` · por ${stamp.userName}` : ""}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted-foreground">Nenhum carimbo ainda.</p>
+          <div className="space-y-4 text-sm">
+            {card && view && (
+              <div className="space-y-2 rounded-xl border border-amber-400/40 bg-amber-400/5 p-4 text-center">
+                <LoyaltyStampSlots slots={view.slots} animateIn />
+                {view.progress && <p className="text-xs text-muted-foreground">{view.progress}</p>}
+                {view.cardNote && (
+                  <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">{view.cardNote}</p>
+                )}
+              </div>
             )}
-            {statement?.rewards.map((reward) => (
-              <p key={reward.id} className="text-muted-foreground">
-                {rewardLine(reward, card?.middleStamp, card?.stampsRequired)}
+            {view && <LoyaltyRewardBadges rewards={view.rewards} />}
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Histórico
               </p>
-            ))}
+              {view && view.entries.length > 0 ? (
+                <LoyaltyHistory entries={view.entries} />
+              ) : (
+                <p className="text-muted-foreground">Nenhum carimbo ainda.</p>
+              )}
+            </div>
             <Button variant="outline" size="sm" className="gap-2" onClick={onPrint} disabled={!statement}>
               <Printer className="h-4 w-4" /> Imprimir extrato
             </Button>

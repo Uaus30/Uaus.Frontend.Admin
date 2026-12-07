@@ -2,11 +2,10 @@ import { useState } from "react";
 import { Check, Stamp } from "lucide-react";
 import type { LoyaltySaleOutcomeDto } from "@workspace/api-client-react";
 import { formatShortDate, ordinal, stampsToNextReward } from "@workspace/core";
-import { Button, cn } from "@workspace/ui";
+import { Button, LoyaltyStampSlots, cn } from "@workspace/ui";
 import { describeLoyaltyPrize } from "../hooks/use-loyalty";
 import { describeLoyaltyResult } from "../lib/loyalty-result";
 import { paperCardQuestion } from "../lib/sale-closing";
-import { LoyaltyCardSlots } from "./loyalty-card-slots";
 
 /**
  * A frase da compra que completa o cartão: o último carimbo dele e o extra do
@@ -21,9 +20,9 @@ const completedLine = (earned: number, closedAt: number) => {
 
 /**
  * O cartão digital na tela de encerramento (01/10/2026, levado para cá em
- * 06/12/2026): as casas do trecho atual, com a ganha agora na estrela dourada,
- * o que falta para o próximo prêmio, o prêmio liberado e a pergunta sobre o
- * cartão de papel.
+ * 06/12/2026): as casas do trecho atual em estrelas (07/12/2026, as mesmas do
+ * extrato), com a ganha agora brilhando, o que falta para o próximo prêmio, o
+ * prêmio liberado e a pergunta sobre o cartão de papel.
  *
  * A pergunta não grava nada: é lembrete. O "Carimbei" só fica verde, para o
  * operador ver que fez — o papel é espelho do digital, e o digital já está certo.
@@ -47,10 +46,9 @@ export function SaleClosingLoyalty({ outcome }: { outcome: LoyaltySaleOutcomeDto
       </p>
 
       {rows.map((row) => (
-        <LoyaltyCardSlots
+        <LoyaltyStampSlots
           key={row.label ?? "cartao"}
-          slots={row.slots}
-          earnedNow={row.earnedNow}
+          slots={row.slots.map((slot) => ({ ...slot, earnedNow: row.earnedNow.has(slot.number) }))}
           label={row.label}
         />
       ))}
