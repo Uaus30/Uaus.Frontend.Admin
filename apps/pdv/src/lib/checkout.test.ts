@@ -1,19 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { computeCashSettlement, parseAmount } from "./checkout";
+import { computeCashSettlement } from "./checkout";
 
-describe("parseAmount", () => {
-  it("lê o formato pt-BR com separador de milhar", () => {
-    expect(parseAmount("1.234,50")).toBe(1234.5);
-  });
-
-  it("lê valor simples com vírgula", () => {
-    expect(parseAmount("11,50")).toBe(11.5);
-  });
-
-  it("devolve NaN para texto sem número", () => {
-    expect(parseAmount("abc")).toBeNaN();
-  });
-});
+// O `parseAmount` que `./checkout` reexporta é o do `@workspace/core`, testado em
+// `packages/core/src/money.test.ts`.
 
 describe("computeCashSettlement", () => {
   it("aponta a falta quando o recebido não cobre a parte em dinheiro", () => {

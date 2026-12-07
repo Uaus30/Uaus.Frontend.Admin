@@ -7,6 +7,7 @@ import {
   formatVersion,
   versionNumber,
   toDateKey,
+  toLocalTimestamp,
 } from "./format";
 
 describe("formatShortDate", () => {
@@ -102,6 +103,54 @@ describe("formatBrasiliaDateTime com a data da API (Brasília, sem fuso declarad
     expect(formatBrasiliaDateTime("2026-10-06T00:30:00")).toBe("06/10/2026 às 00:30:00");
     // O .NET manda até sete casas de fração de segundo.
     expect(formatBrasiliaDateTime("2026-10-05T23:59:59.1234567")).toBe("05/10/2026 às 23:59:59");
+  });
+});
+
+describe("toLocalTimestamp", () => {
+  // A função subiu do PDV (`services/sales.service.ts`) em 05/10/2026; estes
+  // testes vieram de lá em 07/12/2026. Os que dependem do fuso o trocam de
+  // propósito, como o bloco acima: em UTC (o CI) o horário local e o de
+  // `toISOString()` coincidem, e o defeito que o teste existe para pegar passaria.
+  const originalTimeZone = process.env.TZ;
+  afterEach(() => {
+    if (originalTimeZone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalTimeZone;
+  });
+
+  /** Põe o processo em Brasília (UTC-3) e prova que a troca pegou. */
+  function inBrasilia() {
+    process.env.TZ = "America/Sao_Paulo";
+    expect(new Date(2026, 6, 25, 17, 34, 12).getTimezoneOffset()).toBe(180);
+  }
+
+  it("deve devolver o horário local sem indicador de fuso", () => {
+    // Regressão: `toISOString()` devolve UTC, e o backend grava a hora recebida
+    // como horário local — a venda das 17h34 entrava no painel como 20h34.
+    inBrasilia();
+    const timestamp = toLocalTimestamp(new Date(2026, 6, 25, 17, 34, 12));
+
+    expect(timestamp).toBe("2026-07-25T17:34:12");
+    expect(timestamp).not.toMatch(/[Zz]|[+-]\d{2}:\d{2}$/);
+  });
+
+  it("deve preencher com zero à esquerda", () => {
+    expect(toLocalTimestamp(new Date(2026, 0, 5, 9, 8, 7))).toBe("2026-01-05T09:08:07");
+  });
+
+  it("deve ser relido como o mesmo horário local", () => {
+    // A fila offline e o cupom releem esta string com `new Date()`.
+    inBrasilia();
+    const original = new Date(2026, 6, 25, 17, 34, 12);
+
+    expect(new Date(toLocalTimestamp(original)).getHours()).toBe(original.getHours());
+  });
+
+  it("deve ordenar lexicograficamente na ordem cronológica", () => {
+    // É como a fila offline ordena as vendas.
+    const earlier = toLocalTimestamp(new Date(2026, 6, 25, 9, 0, 0));
+    const later = toLocalTimestamp(new Date(2026, 6, 25, 17, 0, 0));
+
+    expect(earlier.localeCompare(later)).toBeLessThan(0);
   });
 });
 

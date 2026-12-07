@@ -51,7 +51,6 @@ const {
   restoreCancelledSaleStock,
   updateSale,
   getSessionSales,
-  toLocalTimestamp,
   LocalStockError,
 } = await import("./sales.service");
 
@@ -120,35 +119,8 @@ describe("computeSaleTotal", () => {
   });
 });
 
-describe("toLocalTimestamp", () => {
-  it("deve devolver o horário local sem indicador de fuso", () => {
-    // Regressão: `toISOString()` devolve UTC, e o backend grava a hora recebida
-    // como horário local — a venda das 17h34 entrava no painel como 20h34.
-    const timestamp = toLocalTimestamp(new Date(2026, 6, 25, 17, 34, 12));
-
-    expect(timestamp).toBe("2026-07-25T17:34:12");
-    expect(timestamp).not.toMatch(/[Zz]|[+-]\d{2}:\d{2}$/);
-  });
-
-  it("deve preencher com zero à esquerda", () => {
-    expect(toLocalTimestamp(new Date(2026, 0, 5, 9, 8, 7))).toBe("2026-01-05T09:08:07");
-  });
-
-  it("deve ser relido como o mesmo horário local", () => {
-    // A fila offline e o cupom releem esta string com `new Date()`.
-    const original = new Date(2026, 6, 25, 17, 34, 12);
-
-    expect(new Date(toLocalTimestamp(original)).getHours()).toBe(original.getHours());
-  });
-
-  it("deve ordenar lexicograficamente na ordem cronológica", () => {
-    // É como a fila offline ordena as vendas.
-    const earlier = toLocalTimestamp(new Date(2026, 6, 25, 9, 0, 0));
-    const later = toLocalTimestamp(new Date(2026, 6, 25, 17, 0, 0));
-
-    expect(earlier.localeCompare(later)).toBeLessThan(0);
-  });
-});
+// Os testes do `toLocalTimestamp` (que este serviço reexporta) moram com a função,
+// em `packages/core/src/format.test.ts`, desde 07/12/2026.
 
 describe("registerSale online", () => {
   beforeEach(() => {

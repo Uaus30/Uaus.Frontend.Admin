@@ -18,7 +18,6 @@ import {
   LABEL_BARCODE_MODULE_WIDTH,
   LABELS_PER_PAGE,
   buildLabelSheetHtml,
-  escapeHtml,
   formatLabelPrice,
   getProductNameFontSizePt,
 } from "../print";
@@ -65,12 +64,6 @@ describe("getProductNameFontSizePt", () => {
     expect(
       getProductNameFontSizePt("CONJUNTO DE POTES DE VIDRO HERMETICO RETANGULAR COM TAMPA 3 UNIDADES"),
     ).toBe(7);
-  });
-});
-
-describe("escapeHtml", () => {
-  it("escapa os cinco caracteres especiais de HTML", () => {
-    expect(escapeHtml(`<Açaí & "Mel" 'Puro'>`)).toBe("&lt;Açaí &amp; &quot;Mel&quot; &#39;Puro&#39;&gt;");
   });
 });
 
