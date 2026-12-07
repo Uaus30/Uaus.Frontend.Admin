@@ -95,6 +95,7 @@ const StockWriteOffs = lazy(() => import("@/pages/stock-write-offs"));
 const Inventory = lazy(() => import("@/pages/inventory"));
 const LowStock = lazy(() => import("@/pages/low-stock"));
 const ShoppingList = lazy(() => import("@/pages/shopping-list"));
+const CustomerProfile = lazy(() => import("@/pages/customer-profile"));
 const Images = lazy(() => import("@/pages/images"));
 const Customers = lazy(() => import("@/pages/customers"));
 const CompanySettings = lazy(() => import("@/pages/settings"));
@@ -298,6 +299,14 @@ export const ROUTES: AppRoute[] = [
     label: "Lista de Compras",
     group: "Relatórios",
     component: ShoppingList,
+  },
+  // Quem compra (06/12/2026): o perfil anotado no caixa somado ao cadastro, os
+  // clientes novos por dia, o preenchimento por operador e os vales de volta.
+  {
+    path: "/relatorios/perfil-dos-clientes",
+    label: "Perfil dos clientes",
+    group: "Relatórios",
+    component: CustomerProfile,
   },
 
   // O menu do grupo segue a ordem DESTA lista, e no BI ela é ALFABÉTICA. As

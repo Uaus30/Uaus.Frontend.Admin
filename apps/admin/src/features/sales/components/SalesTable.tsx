@@ -1,15 +1,13 @@
 import React from "react";
 import { Loader2 } from "lucide-react";
-import { Badge } from "@workspace/ui";
-import { formatDateInput, parseDateInput } from "@workspace/ui";
-import { type DateRange } from "@workspace/ui";
-import { TablePagination } from "@workspace/ui";
+import { Badge, TablePagination, formatDateInput, parseDateInput, type DateRange } from "@workspace/ui";
 import { formatCurrency, formatDate } from "@workspace/core";
 import { PAYMENT_STATUS, enumCode, type SaleDto, type UiPagedResult } from "@workspace/api-client-react";
 import { SALES_PAGE_SIZE } from "../hooks/useSales";
 import type { EnrichedSale } from "../types";
 import { SalesFilters } from "./SalesFilters";
 import { SaleRowActions } from "./SaleRowActions";
+import { SaleProfileBadges } from "./SaleProfileBadges";
 
 type SalesTableProps = {
   /** True if list of transactions is loading */
@@ -234,6 +232,7 @@ export function SalesTable({
                       ) : (
                         <span className="text-muted-foreground">Consumidor Final</span>
                       )}
+                      <SaleProfileBadges sale={sale} />
                       <div className="mt-1 flex flex-wrap gap-1 lg:hidden">
                         <PaymentBadges sale={sale} paymentMethodById={paymentMethodById} />
                       </div>

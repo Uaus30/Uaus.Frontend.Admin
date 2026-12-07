@@ -3912,3 +3912,92 @@ export interface ProductBarcodeSplitDto {
   /** A marca que o cadastro editado recebeu ("M1"). */
   previousBrand: string;
 }
+
+/**
+ * Relatório "Perfil dos clientes" (06/12/2026). Tudo conta VENDAS, não pessoas:
+ * a venda sem cliente não tem como ser deduplicada. Venda cancelada não entra.
+ */
+export interface CustomerProfileReportDto {
+  /** Primeiro dia do período (yyyy-MM-dd, data da loja). */
+  from: string;
+  /** Último dia, inclusivo. */
+  to: string;
+  totals: CustomerProfileTotalsDto;
+  /** Um ponto por dia, até o último dia ou hoje, o que vier antes. */
+  days: CustomerProfileDayDto[];
+  /** Por sexo (`CUSTOMER_GENDER`), todas as fatias, a de zero também. */
+  genders: CustomerProfileSliceDto[];
+  /** Pelas quatro faixas de olho (`OBSERVED_AGE_RANGE`); a do cadastro entra convertida. */
+  ageRanges: CustomerProfileSliceDto[];
+  operators: CustomerProfileOperatorDto[];
+  vouchers: CustomerProfileVoucherDto[];
+}
+
+export interface CustomerProfileTotalsDto {
+  sales: number;
+  revenue: number;
+  averageTicket: number;
+  salesWithCustomer: number;
+  salesWithoutCustomer: number;
+  /** Vendas sem cliente com sexo ou idade anotados. */
+  observedProfiles: number;
+  /** Vendas marcadas como primeira compra na loja. */
+  newCustomers: number;
+  /** Vendas em que a pergunta da primeira compra foi respondida. */
+  firstPurchaseAnswered: number;
+  vouchersHandedOut: number;
+}
+
+export interface CustomerProfileDayDto {
+  /** yyyy-MM-dd */
+  date: string;
+  sales: number;
+  newCustomers: number;
+  /** Das primeiras compras do dia, as que saíram com cliente cadastrado. */
+  newCustomersIdentified: number;
+}
+
+/** Uma fatia do perfil: o anotado no caixa e o cadastrado lado a lado. */
+export interface CustomerProfileSliceDto {
+  /** Código do enum; zero é "não informado / não anotado". */
+  code: number;
+  observedSales: number;
+  registeredSales: number;
+  /** Faturamento das duas fontes. */
+  revenue: number;
+  /** Valor médio da compra nas duas fontes; zero sem venda. */
+  averageTicket: number;
+}
+
+export interface CustomerProfileOperatorDto {
+  name: string;
+  sales: number;
+  salesWithoutCustomer: number;
+  /** Das vendas sem cliente, as que ganharam sexo ou idade anotados. */
+  observedProfiles: number;
+  newCustomers: number;
+  vouchersHandedOut: number;
+}
+
+export interface CustomerProfileVoucherDto {
+  campaignId: number;
+  campaignName: string;
+  /** Valor do vale configurado hoje; ausente se a campanha deixou de entregar vale. */
+  voucherValue?: number | null;
+  handedOut: number;
+  /**
+   * Todos os cupons da campanha usados no período: mistura o cupom de rua com o
+   * do vale. Para a volta do cliente, leia `coupons`.
+   */
+  redeemed: number;
+  redeemedDiscount: number;
+  /** Os usos abertos por código de cupom, o mais usado primeiro. */
+  coupons: CustomerProfileVoucherCouponDto[];
+}
+
+/** Os usos de um cupom da campanha no período (o código gravado no uso). */
+export interface CustomerProfileVoucherCouponDto {
+  code: string;
+  redeemed: number;
+  redeemedDiscount: number;
+}

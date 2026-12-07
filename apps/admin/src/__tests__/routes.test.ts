@@ -220,11 +220,13 @@ describe("buildMenu", () => {
     const menu = buildMenu();
 
     const relatorios = menu.find((item) => item.name === "Relatórios");
-    // A Lista de Compras (14/10/2026) vem logo depois do estoque baixo.
+    // A Lista de Compras (14/10/2026) vem logo depois do estoque baixo, e o
+    // Perfil dos clientes (06/12/2026) fecha o grupo.
     expect(relatorios?.items?.map((s) => s.href)).toEqual([
       "/estoque/inventario",
       "/relatorios/estoque-baixo",
       "/relatorios/lista-de-compras",
+      "/relatorios/perfil-dos-clientes",
     ]);
 
     const estoque = menu.find((item) => item.name === "Estoque");
