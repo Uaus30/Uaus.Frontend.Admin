@@ -6,13 +6,14 @@
  */
 
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
-import { ApiError, apiGet, apiGetOrThrow, apiPost, apiPut, extractCreatedId } from "../client";
+import { ApiError, apiDelete, apiGet, apiGetOrThrow, apiPost, apiPut, extractCreatedId } from "../client";
 import type {
   CouponDiscountTypeCode,
   CouponLookupDto,
   CouponRedemptionChannelCode,
   CreateCustomerPayload,
   EnumValue,
+  PdvRemindersDto,
   QueryKey,
   SaleDto,
   StorePerformanceDto,
@@ -96,6 +97,32 @@ export async function getPdvSessionSales(sessionId: number): Promise<SaleDto[]> 
  */
 export async function getPdvTodaySales(): Promise<SaleDto[]> {
   return (await apiGet<SaleDto[]>("/Pdv/sales/today")) ?? [];
+}
+
+/**
+ * O que o carrinho lembra ao operador: o cartão fidelidade e o vale de volta da
+ * campanha vigente (06/12/2026).
+ *
+ * Não é hook de query: o PDV guarda a resposta no aparelho e a relê de tempos
+ * em tempos (`usePdvReminders`), como as promoções — sem internet, vale a
+ * última cópia.
+ */
+export async function getPdvReminders(): Promise<PdvRemindersDto> {
+  return apiGetOrThrow<PdvRemindersDto>("/Pdv/reminders");
+}
+
+/**
+ * Marca que o vale de volta da campanha saiu com a venda — o "Entreguei o vale"
+ * da tela de encerramento. Idempotente: tocar de novo não muda a hora da
+ * primeira marca. Só para venda já gravada no servidor (id numérico).
+ */
+export async function markPdvVoucherHandedOut(saleId: number, campaignId: number): Promise<void> {
+  await apiPut<void>(`/Pdv/sales/${saleId}/voucher-handout`, { campaignId });
+}
+
+/** Desfaz a marca de vale entregue (o toque foi por engano). Idempotente. */
+export async function clearPdvVoucherHandout(saleId: number): Promise<void> {
+  await apiDelete<void>(`/Pdv/sales/${saleId}/voucher-handout`);
 }
 
 /**

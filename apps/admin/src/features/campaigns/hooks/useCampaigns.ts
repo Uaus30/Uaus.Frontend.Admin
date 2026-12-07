@@ -19,12 +19,11 @@ import {
 import type { CampaignForm, CampaignQuestionDraft } from "../types";
 import {
   buildCampaignPayload,
-  DEFAULT_END_TIME,
-  DEFAULT_START_TIME,
+  campaignFormFromDto,
   describeQuestionsProblem,
+  describeVoucherProblem,
   draftsFromDto,
-  instantToDate,
-  instantToTime,
+  emptyCampaignForm,
 } from "./campaignRules";
 
 /** Itens por página na tabela de campanhas. */
@@ -32,19 +31,6 @@ export const PAGE_SIZE = 10;
 
 /** Quantos cupons vinculados a modal lista antes de mandar o usuário à tela de cupons. */
 export const LINKED_COUPONS_PAGE_SIZE = 20;
-
-/** Formulário em branco: começa hoje, dia inteiro, campanha ativa. */
-function emptyForm(): CampaignForm {
-  return {
-    name: "",
-    description: "",
-    startsOnDate: new Date(),
-    startsAtTime: DEFAULT_START_TIME,
-    endsOnDate: undefined,
-    endsAtTime: DEFAULT_END_TIME,
-    isActive: true,
-  };
-}
 
 /**
  * useCampaigns
@@ -87,7 +73,7 @@ export function useCampaigns() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [form, setForm] = useState<CampaignForm>(emptyForm);
+  const [form, setForm] = useState<CampaignForm>(emptyCampaignForm);
   const [questions, setQuestions] = useState<CampaignQuestionDraft[]>([]);
 
   // A LISTAGEM devolve `questions: []` sempre; o questionário só vem na consulta
@@ -174,7 +160,7 @@ export function useCampaigns() {
   function handleOpenCreate() {
     hydratedIdRef.current = null;
     setEditingId(null);
-    setForm(emptyForm());
+    setForm(emptyCampaignForm());
     setQuestions([]);
     setModalOpen(true);
   }
@@ -183,15 +169,7 @@ export function useCampaigns() {
   function handleOpenEdit(campaign: CampaignDto) {
     hydratedIdRef.current = null;
     setEditingId(campaign.id);
-    setForm({
-      name: campaign.name,
-      description: campaign.description ?? "",
-      startsOnDate: instantToDate(campaign.startsAt),
-      startsAtTime: instantToTime(campaign.startsAt, DEFAULT_START_TIME),
-      endsOnDate: instantToDate(campaign.endsAt),
-      endsAtTime: instantToTime(campaign.endsAt, DEFAULT_END_TIME),
-      isActive: campaign.isActive,
-    });
+    setForm(campaignFormFromDto(campaign));
     setQuestions([]);
     setModalOpen(true);
   }
@@ -220,6 +198,12 @@ export function useCampaigns() {
         description: "O fim do período da campanha não pode ser anterior ao início!",
         variant: "destructive",
       });
+      return;
+    }
+
+    const voucherProblem = describeVoucherProblem(form);
+    if (voucherProblem) {
+      toast({ title: "Vale de volta", description: voucherProblem, variant: "destructive" });
       return;
     }
 

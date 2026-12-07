@@ -227,6 +227,16 @@ Pedido do dono: toda venda termina numa tela só (`sale-closing-dialog.tsx`, est
 - **O próximo cliente não espera.** O que o leitor bipa com a tela aberta fecha a tela e vai para a busca com o Enter do leitor (`useTypeAhead`); o produto entra no carrinho como sempre. Digitar um nome e parar (700 ms) também vai para a busca, sem disparar a busca na hora. Sem isso o primeiro bipe da venda seguinte caía no botão e se perdia.
 - O estado guarda a última venda depois de fechar, para a tela não ficar vazia na animação de saída; a chave `seq` remonta o conteúdo, para o "Carimbei" de uma venda não vazar para a seguinte.
 
+### 21. Lembretes do balcão: o cartão fidelidade e o vale de volta (06/12/2026)
+
+Pedido do dono: o operador esquecia de oferecer o cartão fidelidade e de entregar o vale de R$ 5 da campanha. Os lembretes vêm de `GET /Pdv/reminders` (`usePdvReminders`, relido a cada 5 min e guardado no `localStorage` para valer sem internet): o programa ligado e o mínimo do carimbo, e o vale da campanha que está valendo (valor e compra mínima, cadastrados no admin em Campanhas).
+
+- **No carrinho** (`pdv-cart-reminder.tsx`, só no balcão): um cartão pequeno no pé da coluna da busca — o carrinho não tem altura sobrando — que aparece quando a compra passa do mínimo do carimbo ("Ofereça o cartão fidelidade", com o botão do F2) e cresce quando passa do mínimo do vale ("+ vale de R$ 5,00 nesta compra"). Embaixo, e não por cima da lista, para não cobrir o último produto encontrado. Anima cerca de 1 s quando aparece e quando cresce, e fica parado; com "reduzir movimento" no sistema, não anima.
+- **O cartão sai com o cliente identificado** (a linha dourada do carrinho assume); **o vale fica**, porque ele não pede cadastro (decisão do dono, 06/12/2026).
+- **O mínimo do vale é lembrete, não trava:** abaixo dele a tela só não lembra, e o operador entrega se quiser. O carimbo conta a compra antes do prêmio (`loyaltyStampBase`); o vale, o total pago.
+- **Na tela de encerramento** (`sale-closing-voucher.tsx`): o cartão verde com confete, a nota de R$ 5 (só na tela — nunca no comprovante) e "Entreguei o vale", que grava a marca na venda (`PUT /Pdv/sales/{id}/voucher-handout`; um segundo toque desfaz com `DELETE`), para o relatório contar vales que saíram contra os que voltaram. Na venda que ficou na fila sem internet não há o que gravar: o cartão lembra igual e diz que a entrega não fica registrada.
+- Reedição de venda não lembra de nada nem ganha vale: a venda já aconteceu. O fim da campanha é conferido de novo no aparelho (`voucherFor`), porque o lembrete guardado sem internet pode ser de ontem.
+
 ## Ponto de extensão: CRUD de Cupom
 
 O cupom é montado por `lib/build-sale-receipt.ts` — função **pura**, que recebe a venda gravada (`SavedSale`) e o carrinho, e devolve o `ReceiptData` que vai para a impressora. Ela é chamada de um ponto único e explicitamente marcado em `use-sale-checkout.ts`, depois de a venda já existir.

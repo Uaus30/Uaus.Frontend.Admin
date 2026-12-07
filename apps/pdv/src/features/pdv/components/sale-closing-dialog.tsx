@@ -10,6 +10,7 @@ import { useSaleClosing, type ClosedSale } from "../hooks/use-sale-closing";
 import { useTypeAhead } from "../hooks/use-type-ahead";
 import { greetingName, withLoyaltyBalance } from "../lib/sale-closing";
 import { SaleClosingLoyalty } from "./sale-closing-loyalty";
+import { SaleClosingVoucher } from "./sale-closing-voucher";
 
 type SaleClosingDialogProps = {
   /** A tela fechou: o cursor volta para a busca (regra 7). */
@@ -158,6 +159,13 @@ function SaleClosingContent({ sale, onNewSale }: { sale: ClosedSale; onNewSale: 
       )}
 
       {sale.loyalty && <SaleClosingLoyalty outcome={sale.loyalty} />}
+
+      {sale.voucher && (
+        <SaleClosingVoucher
+          voucher={sale.voucher}
+          saleId={!sale.offline && typeof sale.receiptNumber === "number" ? sale.receiptNumber : null}
+        />
+      )}
 
       <div className="space-y-2">
         {card && (

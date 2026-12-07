@@ -28,6 +28,10 @@ export interface CampaignForm {
   /** Hora do fim, `"HH:mm"`. Ignorada enquanto não houver dia de fim. */
   endsAtTime: string;
   isActive: boolean;
+  /** Valor do vale de volta como digitado ("5,00"). Vazio = a campanha não entrega vale. */
+  voucherValue: string;
+  /** Compra que dispara o lembrete do vale, como digitada. Vazio = qualquer compra. */
+  voucherMinimum: string;
 }
 
 /**

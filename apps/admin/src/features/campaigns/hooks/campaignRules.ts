@@ -8,7 +8,7 @@
  * `features/products/hooks/editor/utils.ts`.
  */
 
-import { toDateKey } from "@workspace/core";
+import { formatAmountInput, parseAmountOrNull, toDateKey } from "@workspace/core";
 import type { CampaignDto, CampaignQuestionDto, SaveCampaignPayload } from "@workspace/api-client-react";
 import type { CampaignForm, CampaignQuestionDraft } from "../types";
 
@@ -21,6 +21,67 @@ export const MAX_OPTIONS = 8;
 export const DEFAULT_START_TIME = "00:00";
 /** Hora padrão do fim: o último minuto do dia, inclusivo. */
 export const DEFAULT_END_TIME = "23:59";
+
+/** Teto do vale de volta, o mesmo do `SaveCampaignRequest`: o "5,00" digitado "500" ainda passa; "5000", não. */
+export const MAX_VOUCHER_VALUE = 500;
+
+/** Formulário em branco: começa hoje, dia inteiro, campanha ativa, sem vale. */
+export function emptyCampaignForm(): CampaignForm {
+  return {
+    name: "",
+    description: "",
+    startsOnDate: new Date(),
+    startsAtTime: DEFAULT_START_TIME,
+    endsOnDate: undefined,
+    endsAtTime: DEFAULT_END_TIME,
+    isActive: true,
+    voucherValue: "",
+    voucherMinimum: "",
+  };
+}
+
+/** A campanha gravada como os controles da modal a mostram. */
+export function campaignFormFromDto(campaign: CampaignDto): CampaignForm {
+  return {
+    name: campaign.name,
+    description: campaign.description ?? "",
+    startsOnDate: instantToDate(campaign.startsAt),
+    startsAtTime: instantToTime(campaign.startsAt, DEFAULT_START_TIME),
+    endsOnDate: instantToDate(campaign.endsAt),
+    endsAtTime: instantToTime(campaign.endsAt, DEFAULT_END_TIME),
+    isActive: campaign.isActive,
+    // `formatAmountInput`, nunca `String()`: "5.5" voltaria como R$ 55,00.
+    voucherValue: campaign.voucherValue != null ? formatAmountInput(campaign.voucherValue) : "",
+    voucherMinimum:
+      campaign.voucherValue != null && campaign.voucherMinimumPurchase != null
+        ? formatAmountInput(campaign.voucherMinimumPurchase)
+        : "",
+  };
+}
+
+/**
+ * O vale de volta do formulário, já em número. Campo vazio é "sem vale" (ou
+ * "qualquer compra", no mínimo) — e não zero, que é o que `parseAmountOrNull`
+ * devolve para vazio.
+ */
+function voucherFromForm(form: CampaignForm) {
+  const value = form.voucherValue.trim() ? parseAmountOrNull(form.voucherValue) : null;
+  const minimum = form.voucherMinimum.trim() ? parseAmountOrNull(form.voucherMinimum) : null;
+  return { value, minimum };
+}
+
+/**
+ * O que está errado no vale de volta, em português, ou `null`. As mesmas regras
+ * do servidor, para o erro aparecer na modal e não como 400.
+ */
+export function describeVoucherProblem(form: CampaignForm): string | null {
+  const { value, minimum } = voucherFromForm(form);
+  if (form.voucherValue.trim() && (value === null || value <= 0 || value > MAX_VOUCHER_VALUE))
+    return "O valor do vale tem de ser maior que zero e até R$ 500,00. Use vírgula nos centavos (5,00).";
+  if (form.voucherMinimum.trim() && (minimum === null || minimum < 0))
+    return "A compra mínima do vale não pode ser negativa. Use vírgula nos centavos (30,00).";
+  return null;
+}
 
 /**
  * Compõe o instante `"yyyy-MM-ddTHH:mm:ss"` que o backend espera.
@@ -182,6 +243,7 @@ export function buildCampaignPayload(
   questions: CampaignQuestionDraft[],
 ): SaveCampaignPayload {
   const startsOn = form.startsOnDate ?? new Date();
+  const voucher = voucherFromForm(form);
 
   return {
     name: form.name.trim(),
@@ -189,6 +251,9 @@ export function buildCampaignPayload(
     startsAt: toStartInstant(startsOn, form.startsAtTime),
     endsAt: form.endsOnDate ? toEndInstant(form.endsOnDate, form.endsAtTime) : null,
     isActive: form.isActive,
+    voucherValue: voucher.value,
+    // Sem vale, o mínimo não viaja: o servidor o descartaria, e o payload diria outra coisa.
+    voucherMinimumPurchase: voucher.value === null ? null : voucher.minimum,
     questions: questions.map((question, questionIndex) => ({
       id: question.id,
       label: question.label.trim(),

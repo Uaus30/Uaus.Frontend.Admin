@@ -2065,6 +2065,17 @@ export interface CampaignDto {
    */
   isActive: boolean;
   /**
+   * Valor do vale de volta que o caixa entrega nesta campanha (06/12/2026).
+   * Nulo = a campanha não entrega vale. O vale é papel; o resgate é um cupom
+   * comum (o VOLTA5), que não sabe deste campo.
+   */
+  voucherValue?: number | null;
+  /**
+   * Compra a partir da qual o caixa é LEMBRADO do vale. Lembrete, não trava: o
+   * operador pode entregar abaixo dele. Nulo com vale = qualquer compra.
+   */
+  voucherMinimumPurchase?: number | null;
+  /**
    * Questionário ordenado, sem as perguntas excluídas logicamente.
    *
    * Só vem preenchido na consulta por ID; a LISTAGEM devolve sempre `[]` porque
@@ -2374,6 +2385,38 @@ export interface SaveCampaignPayload {
   endsAt?: string | null;
   isActive: boolean;
   questions: SaveCampaignQuestionPayload[];
+  /** Vale de volta (ver `CampaignDto.voucherValue`). Nulo/omitido = sem vale. De R$ 0,01 a R$ 500. */
+  voucherValue?: number | null;
+  /** Compra que dispara o lembrete do vale. Descartada pelo servidor sem `voucherValue`. */
+  voucherMinimumPurchase?: number | null;
+}
+
+/**
+ * O que o carrinho do PDV lembra antes do pagamento (`GET /Pdv/reminders`,
+ * 06/12/2026): o cartão fidelidade e o vale de volta da campanha vigente.
+ *
+ * O PDV guarda a resposta no aparelho e continua lembrando sem internet — o
+ * lembrete vale antes do pagamento, quando o carimbo ainda pode entrar.
+ */
+export interface PdvRemindersDto {
+  /** O programa de fidelidade está ligado. */
+  loyaltyActive: boolean;
+  /** A compra mínima para ganhar carimbo, a mesma regra do servidor. */
+  stampMinimum: number;
+  /** O vale da campanha vigente; nulo quando nenhuma entrega vale agora. */
+  voucher?: PdvVoucherReminderDto | null;
+}
+
+/** O vale de volta da campanha vigente, como o caixa o lembra e o registra. */
+export interface PdvVoucherReminderDto {
+  campaignId: number;
+  campaignName: string;
+  /** O valor do vale de papel. */
+  value: number;
+  /** Compra a partir da qual o caixa é lembrado. Zero = qualquer compra. */
+  minimumPurchase: number;
+  /** Até quando a campanha entrega vale (instante sem fuso). Nulo = em aberto. */
+  endsAt?: string | null;
 }
 
 // ---------------------------------------------------------------------------

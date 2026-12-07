@@ -28,6 +28,7 @@ O outro lado da mesma regra: o resgate continua sendo atribuído à campanha mes
 - `components/CampaignInstantField.tsx`: o par data + hora que compõe um instante.
 - `components/CampaignQuestionsEditor.tsx`: editor do questionário.
 - `components/CampaignCouponsCard.tsx`: cupons vinculados e o atalho para criar mais um já ligado à campanha.
+- `components/CampaignVoucherFields.tsx`: o vale de volta da campanha (regra 8).
 - `types.ts`: formulário e rascunhos do questionário; re-export dos DTOs do api-client.
 
 ## Regras de negócio
@@ -76,6 +77,24 @@ A confirmação mora na tabela porque é lá que está o nome da linha clicada. 
 ### 7. Cache
 
 Toda mutação invalida três prefixos: `["Campaigns"]`, `["CampaignDetails"]` e `["Coupons"]`. O terceiro não é excesso — a linha do cupom carrega `campaignName` já resolvido pelo servidor, então renomear a campanha aqui deixaria a outra tela exibindo o nome antigo até o cache expirar.
+
+### 8. Vale de volta (06/12/2026)
+
+A campanha pode ter um **vale de volta**: o papel de R$ 5 que o caixa entrega
+para a próxima compra (o NATAL2026 de dezembro). Aqui moram só o valor do vale
+e a compra a partir da qual o caixa é lembrado — o PDV lê os dois em
+`GET /Pdv/reminders` e lembra o operador no carrinho e na tela de encerramento
+(regra 21 do README do PDV). O resgate é um cupom comum (o VOLTA5), cadastrado
+na tela de Cupons.
+
+- **Valor em branco = a campanha não entrega vale.** O payload manda `null`, e é
+  esse nulo que apaga um vale salvo antes. Teto de R$ 500: é papel no balcão, e
+  um vale maior que isso só sai pelo "5,00" que virou "500".
+- **A compra mínima é lembrete, não trava** (decisão do dono, 06/12/2026): o
+  operador, sócio da loja, entrega abaixo dela para um bom cliente. Em branco =
+  qualquer compra. Sem valor do vale, o mínimo é descartado no payload — o campo
+  não é desabilitado, porque um campo desabilitado com texto não dá para apagar.
+- Duas campanhas com vale no ar ao mesmo tempo: vale a que começou por último.
 
 ## O que NÃO está aqui
 

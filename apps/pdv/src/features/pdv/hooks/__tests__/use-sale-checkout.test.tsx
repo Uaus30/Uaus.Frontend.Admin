@@ -28,6 +28,7 @@ vi.mock("@workspace/ui", () => ({
 
 const { useSaleCheckout } = await import("../use-sale-checkout");
 const { useSaleClosing } = await import("../use-sale-closing");
+const { usePdvRemindersStore } = await import("../use-pdv-reminders");
 const { usePdvStore } = await import("@/stores/use-pdv-store");
 // `computeSaleTotal` é a função DE VERDADE (o mock preserva o resto do módulo):
 // é a mesma conta que o servidor refaz para conferir a venda.
@@ -118,6 +119,7 @@ describe("useSaleCheckout", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useSaleClosing.setState({ sale: null, open: false });
+    usePdvRemindersStore.setState({ reminders: null });
     usePdvStore.setState({
       status: "CHECKOUT",
       items: [CART_ITEM],
@@ -367,6 +369,48 @@ describe("useSaleCheckout", () => {
 
     expect(registerSale).not.toHaveBeenCalled();
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Base local indisponível" }));
+  });
+
+  it("deve levar o vale de volta à tela de encerramento quando o total chega ao mínimo", async () => {
+    const voucher = { campaignId: 7, campaignName: "NATAL2026", value: 5, minimumPurchase: 16 };
+    usePdvRemindersStore.setState({ reminders: { loyaltyActive: true, stampMinimum: 10, voucher } });
+
+    const { result } = render();
+    await act(() => result.current.confirmPayment());
+
+    // Sem cliente: o vale não pede cadastro.
+    expect(closing().sale).toMatchObject({
+      customer: null,
+      voucher: { campaignId: 7, campaignName: "NATAL2026", value: 5 },
+    });
+  });
+
+  it("abaixo do mínimo, a tela não lembra do vale", async () => {
+    const voucher = { campaignId: 7, campaignName: "NATAL2026", value: 5, minimumPurchase: 30 };
+    usePdvRemindersStore.setState({ reminders: { loyaltyActive: true, stampMinimum: 10, voucher } });
+
+    const { result } = render();
+    await act(() => result.current.confirmPayment());
+
+    expect(closing().sale?.voucher).toBeNull();
+  });
+
+  it("reedição não entrega vale: a venda já aconteceu", async () => {
+    const voucher = { campaignId: 7, campaignName: "NATAL2026", value: 5, minimumPurchase: 0 };
+    usePdvRemindersStore.setState({ reminders: { loyaltyActive: true, stampMinimum: 10, voucher } });
+    usePdvStore.setState({ editingSaleId: 9 });
+    updateSale.mockResolvedValue({
+      id: 9,
+      createdAt: "2026-08-10T10:00:00",
+      total: 16,
+      notes: null,
+      customerDocument: null,
+    });
+
+    const { result } = render();
+    await act(() => result.current.confirmPayment());
+
+    expect(closing().sale).toMatchObject({ reedition: true, voucher: null });
   });
 
   it("deve regravar a mesma venda numa reedição", async () => {

@@ -186,6 +186,9 @@ describe("useCampaigns", () => {
         startsAt: "2026-09-01T08:00:00",
         endsAt: "2026-09-30T23:59:59",
         isActive: true,
+        // Sem vale, os dois vão nulos: é o nulo que apaga um vale salvo antes.
+        voucherValue: null,
+        voucherMinimumPurchase: null,
         questions: [
           {
             id: 7,
@@ -310,6 +313,36 @@ describe("useCampaigns", () => {
     expect(mocks.updateCampaign).not.toHaveBeenCalled();
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({ description: "A campanha aceita no máximo 6 perguntas!" }),
+    );
+  });
+
+  it("deve mandar o vale de volta digitado com vírgula", async () => {
+    const { result } = await renderEditando();
+
+    act(() => result.current.setForm({ ...result.current.form, voucherValue: "5,00", voucherMinimum: "30" }));
+    await act(async () => {
+      result.current.handleSubmit(submitEvent);
+    });
+
+    await waitFor(() =>
+      expect(mocks.updateCampaign).toHaveBeenCalledWith(
+        3,
+        expect.objectContaining({ voucherValue: 5, voucherMinimumPurchase: 30 }),
+      ),
+    );
+  });
+
+  it("deve barrar o vale acima do teto — o '5,00' que virou '500,01'", async () => {
+    const { result } = await renderEditando();
+
+    act(() => result.current.setForm({ ...result.current.form, voucherValue: "500,01" }));
+    await act(async () => {
+      result.current.handleSubmit(submitEvent);
+    });
+
+    expect(mocks.updateCampaign).not.toHaveBeenCalled();
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Vale de volta", variant: "destructive" }),
     );
   });
 

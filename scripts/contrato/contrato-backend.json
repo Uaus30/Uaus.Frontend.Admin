@@ -1,12 +1,12 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-04",
+  "geradoEm": "2026-12-06",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "c9582435df0b9f346cb3eff5d05306ba93766021",
-    "commitData": "2026-11-29T17:20:41-03:00",
+    "commit": "5fa823885a669c131caf8093a04366a86d85f8eb",
+    "commitData": "2026-12-04T15:31:09-03:00",
     "pastas": ["Uaus.Application/DTOs"],
-    "arquivos": 120
+    "arquivos": 121
   },
   "serializacao": {
     "ignoreCondition": "WhenWritingNull",
@@ -1342,6 +1342,32 @@
           "linha": 33
         },
         {
+          "nome": "voucherValue",
+          "nomeCSharp": "VoucherValue",
+          "tipo": "decimal?",
+          "tipoBase": "decimal",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 36
+        },
+        {
+          "nome": "voucherMinimumPurchase",
+          "nomeCSharp": "VoucherMinimumPurchase",
+          "tipo": "decimal?",
+          "tipoBase": "decimal",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 39
+        },
+        {
           "nome": "createdAt",
           "nomeCSharp": "CreatedAt",
           "tipo": "DateTime",
@@ -1352,7 +1378,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 35
+          "linha": 41
         },
         {
           "nome": "updatedAt",
@@ -1365,7 +1391,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 37
+          "linha": 43
         },
         {
           "nome": "questions",
@@ -1378,7 +1404,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 47
+          "linha": 53
         }
       ]
     },
@@ -14487,6 +14513,55 @@
       ]
     },
     {
+      "nome": "PdvRemindersDto",
+      "arquivo": "Uaus.Application/DTOs/Pdv/PdvRemindersDto.cs",
+      "linha": 12,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "loyaltyActive",
+          "nomeCSharp": "LoyaltyActive",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 15
+        },
+        {
+          "nome": "stampMinimum",
+          "nomeCSharp": "StampMinimum",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 18
+        },
+        {
+          "nome": "voucher",
+          "nomeCSharp": "Voucher",
+          "tipo": "PdvVoucherReminderDto?",
+          "tipoBase": "PdvVoucherReminderDto",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 21
+        }
+      ]
+    },
+    {
       "nome": "PdvSaleSyncResultDto",
       "arquivo": "Uaus.Application/DTOs/Pdv/PdvSyncSalesResultDto.cs",
       "linha": 34,
@@ -15158,6 +15233,81 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 30
+        }
+      ]
+    },
+    {
+      "nome": "PdvVoucherReminderDto",
+      "arquivo": "Uaus.Application/DTOs/Pdv/PdvRemindersDto.cs",
+      "linha": 25,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "campaignId",
+          "nomeCSharp": "CampaignId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 27
+        },
+        {
+          "nome": "campaignName",
+          "nomeCSharp": "CampaignName",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 29
+        },
+        {
+          "nome": "value",
+          "nomeCSharp": "Value",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 32
+        },
+        {
+          "nome": "minimumPurchase",
+          "nomeCSharp": "MinimumPurchase",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 35
+        },
+        {
+          "nome": "endsAt",
+          "nomeCSharp": "EndsAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 38
         }
       ]
     },

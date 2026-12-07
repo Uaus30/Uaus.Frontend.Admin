@@ -1,4 +1,4 @@
-import { useState, type RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ClipboardList, Loader2, Pencil, ScanBarcode, Search, X } from "lucide-react";
 import type { ProductPdvSearchDto } from "@workspace/api-client-react";
@@ -40,6 +40,12 @@ type PdvSearchPanelProps = {
    * (`compact`), onde não há leitor de mão — ver `useCameraScan`.
    */
   onScanCode?: (code: string) => Promise<ScanFeedback> | ScanFeedback;
+  /**
+   * O pé da coluna, abaixo dos resultados: o lembrete do balcão
+   * (`PdvCartReminder`). Embaixo, e não por cima da lista, para não cobrir o
+   * último produto encontrado.
+   */
+  footer?: ReactNode;
 };
 
 /**
@@ -97,6 +103,7 @@ export function PdvSearchPanel({
   onPickProduct,
   compact = false,
   onScanCode,
+  footer,
 }: PdvSearchPanelProps) {
   const [scannerOpen, setScannerOpen] = useState(false);
   const cameraAvailable = compact && onScanCode !== undefined && canUseCamera();
@@ -409,6 +416,7 @@ export function PdvSearchPanel({
           )}
         </AnimatePresence>
       </div>
+      {footer}
     </div>
   );
 }

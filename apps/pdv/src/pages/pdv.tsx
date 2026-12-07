@@ -27,6 +27,8 @@ import { useCameraScan } from "@/features/pdv/hooks/use-camera-scan";
 import { usePhoneCartView } from "@/features/pdv/hooks/use-phone-cart-view";
 import { useStaleLocalData } from "@/features/pdv/hooks/use-stale-local-data";
 import { usePromotions } from "@/features/pdv/hooks/use-promotions";
+import { usePdvReminders } from "@/features/pdv/hooks/use-pdv-reminders";
+import { PdvCartReminder } from "@/features/pdv/components/pdv-cart-reminder";
 import { useSaleCheckout } from "@/features/pdv/hooks/use-sale-checkout";
 import { useSaleHistoryActions } from "@/features/pdv/hooks/use-sale-history-actions";
 import { useSalesReport } from "@/features/pdv/hooks/use-sales-report";
@@ -91,6 +93,8 @@ export default function Pdv() {
   // As promoções que valem no balcão. Nada é lido de volta aqui: quem as consome
   // é o carrinho, dentro do store, a cada item bipado.
   usePromotions(online);
+  // Os lembretes do balcão: o cartão fidelidade e o vale de volta (regra 21).
+  usePdvReminders(online);
 
   /** Operador do caixa; sem sessão autenticada o hook redireciona para o login. */
   const { user, isLoading, operatorName, deveTrocarSenha } = usePdvOperator();
@@ -244,6 +248,9 @@ export default function Pdv() {
       onPickProduct={counter.addProductToCart}
       compact={phone}
       onScanCode={scanCode}
+      // Só no balcão: no celular a coluna não tem altura sobrando, e o vale
+      // aparece do mesmo jeito na tela de encerramento.
+      footer={phone ? undefined : <PdvCartReminder total={total} />}
     />
   );
 

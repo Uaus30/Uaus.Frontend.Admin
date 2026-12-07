@@ -17,6 +17,7 @@ import type { CampaignForm, CampaignQuestionDraft, CouponDto } from "../types";
 import { CampaignInstantField } from "./CampaignInstantField";
 import { CampaignQuestionsEditor } from "./CampaignQuestionsEditor";
 import { CampaignCouponsCard } from "./CampaignCouponsCard";
+import { CampaignVoucherFields } from "./CampaignVoucherFields";
 
 interface CampaignEditorModalProps {
   open: boolean;
@@ -145,6 +146,8 @@ export function CampaignEditorModal({
               Desativar só interrompe as perguntas — os cupons continuam descontando.
             </span>
           </div>
+
+          <CampaignVoucherFields form={form} onFormChange={onFormChange} />
 
           <CampaignQuestionsEditor
             questions={questions}

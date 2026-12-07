@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { LoyaltySaleOutcomeDto } from "@workspace/api-client-react";
 import type { ReceiptData } from "@workspace/receipt";
+import type { SaleVoucher } from "../lib/cart-reminders";
 
 /** O cliente da venda que acabou, como a tela de encerramento o trata. */
 export interface ClosedSaleCustomer {
@@ -28,6 +29,12 @@ export interface ClosedSale {
   customer: ClosedSaleCustomer | null;
   /** O que a venda fez no cartão fidelidade; nulo sem cliente, sem programa ou na fila. */
   loyalty: LoyaltySaleOutcomeDto | null;
+  /**
+   * O vale de volta que a venda ganhou (06/12/2026): a campanha que está
+   * valendo, com a compra a partir do mínimo dela. Nulo sem campanha com vale,
+   * abaixo do mínimo e na reedição.
+   */
+  voucher: SaleVoucher | null;
 }
 
 interface SaleClosingState {

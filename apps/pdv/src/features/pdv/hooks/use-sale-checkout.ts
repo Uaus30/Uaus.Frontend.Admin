@@ -6,7 +6,7 @@ import {
   type CompanySettingsDto,
   type PaymentMethodDto,
 } from "@workspace/api-client-react";
-import { describeApiError, round2 } from "@workspace/core";
+import { describeApiError, round2, toLocalTimestamp } from "@workspace/core";
 import { useToast } from "@workspace/ui";
 import { usePdvStore } from "@/stores/use-pdv-store";
 import type { CheckoutState } from "@/hooks/use-checkout";
@@ -14,8 +14,10 @@ import type { CashRegisterMode } from "@/lib/cash-register-mode";
 import { LocalStockError, newClientReference, registerSale, updateSale } from "@/services/sales.service";
 import { buildSalePayload } from "../lib/build-sale-payload";
 import { buildSaleReceipt } from "../lib/build-sale-receipt";
+import { voucherFor } from "../lib/cart-reminders";
 import { hasIdentifiedCustomer } from "@/stores/pdv-cart";
 import { CUSTOMER_LOYALTY_QUERY_KEY } from "./use-loyalty";
+import { usePdvRemindersStore } from "./use-pdv-reminders";
 import { useSaleClosing } from "./use-sale-closing";
 import type { SavedSale } from "../types";
 
@@ -271,6 +273,11 @@ export function useSaleCheckout({
             }
           : null,
         loyalty: identified ? (saved.loyalty ?? null) : null,
+        // O vale conta o total gravado, o que o cliente pagou; com ou sem
+        // cliente, porque o vale não pede cadastro. Reedição não entrega vale.
+        voucher: editingSaleId
+          ? null
+          : voucherFor(usePdvRemindersStore.getState().reminders, saved.total, toLocalTimestamp()),
       });
       // O cartão em cache sai, para a próxima identificação ler os carimbos de agora.
       queryClient.removeQueries({ queryKey: [CUSTOMER_LOYALTY_QUERY_KEY] });

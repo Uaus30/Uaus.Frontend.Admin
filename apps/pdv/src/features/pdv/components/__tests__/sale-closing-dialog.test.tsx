@@ -64,6 +64,7 @@ function open(overrides: Partial<ClosedSale> = {}) {
     reedition: false,
     customer: null,
     loyalty: null,
+    voucher: null,
     ...overrides,
   });
   return render(<SaleClosingDialog onClosed={onClosed} onTypeAhead={onTypeAhead} />);
@@ -302,9 +303,34 @@ describe("tela de encerramento da venda", () => {
         reedition: false,
         customer: maria,
         loyalty: stamped({ stampNumber: 2, card: { ...card, stamps: 2 } }),
+        voucher: null,
       });
     });
 
     expect(screen.getByRole("button", { name: /Carimbei/ })).toBeTruthy();
+  });
+
+  it("venda que ganhou o vale de volta: o cartão verde com o botão de entregue", () => {
+    open({ voucher: { campaignId: 7, campaignName: "NATAL2026", value: 5 } });
+
+    expect(screen.getByRole("region", { name: "Vale de volta" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Entreguei o vale/ })).toBeTruthy();
+  });
+
+  it("venda sem internet com vale: lembra, mas sem o botão — não há onde gravar", () => {
+    open({
+      offline: true,
+      receiptNumber: "OFF-3",
+      voucher: { campaignId: 7, campaignName: "NATAL2026", value: 5 },
+    });
+
+    expect(screen.getByRole("region", { name: "Vale de volta" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Entreguei o vale/ })).toBeNull();
+  });
+
+  it("venda sem vale não fala de vale", () => {
+    open();
+
+    expect(screen.queryByRole("region", { name: "Vale de volta" })).toBeNull();
   });
 });
