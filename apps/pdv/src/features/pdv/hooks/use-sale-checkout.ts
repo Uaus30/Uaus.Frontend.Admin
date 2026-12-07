@@ -6,7 +6,7 @@ import {
   type CompanySettingsDto,
   type PaymentMethodDto,
 } from "@workspace/api-client-react";
-import { describeApiError, formatCurrency, round2 } from "@workspace/core";
+import { describeApiError, round2 } from "@workspace/core";
 import { useToast } from "@workspace/ui";
 import { usePdvStore } from "@/stores/use-pdv-store";
 import type { CheckoutState } from "@/hooks/use-checkout";
@@ -14,9 +14,10 @@ import type { CashRegisterMode } from "@/lib/cash-register-mode";
 import { LocalStockError, newClientReference, registerSale, updateSale } from "@/services/sales.service";
 import { buildSalePayload } from "../lib/build-sale-payload";
 import { buildSaleReceipt } from "../lib/build-sale-receipt";
-import { CUSTOMER_LOYALTY_QUERY_KEY, useLoyaltyStore } from "./use-loyalty";
+import { hasIdentifiedCustomer } from "@/stores/pdv-cart";
+import { CUSTOMER_LOYALTY_QUERY_KEY } from "./use-loyalty";
+import { useSaleClosing } from "./use-sale-closing";
 import type { SavedSale } from "../types";
-import { useReceiptPrinter } from "./use-receipt-printer";
 
 /** O que a tela precisa entregar para o checkout conseguir gravar a venda. */
 export interface UseSaleCheckoutParams {
@@ -41,14 +42,13 @@ export interface UseSaleCheckoutParams {
   onSaleRecorded: () => Promise<void> | void;
   /** Venda encerrada: limpar a busca do balcão. */
   onSaleFinished: () => void;
-  /** Devolve o cursor à busca, depois que a impressão sai do caminho. */
-  focusSearch: () => void;
   /** Conferência de estoque em andamento: o servidor recusaria a venda (23/09/2026). */
   salesPaused?: boolean;
 }
 
 /**
- * Confirmação do pagamento: valida, grava a venda e emite o cupom.
+ * Confirmação do pagamento: valida, grava a venda, monta o cupom e abre a tela
+ * de encerramento.
  *
  * ## O caminho da venda
  *
@@ -79,12 +79,10 @@ export function useSaleCheckout({
   companySettings,
   onSaleRecorded,
   onSaleFinished,
-  focusSearch,
   salesPaused = false,
 }: UseSaleCheckoutParams) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { sendReceiptToPrinter } = useReceiptPrinter();
 
   const [savingSale, setSavingSale] = useState(false);
 
@@ -235,21 +233,6 @@ export function useSaleCheckout({
         await queryClient.invalidateQueries({ queryKey: ["pdv-products"] });
       }
 
-      toast({
-        title: saved.offline
-          ? "Venda registrada offline"
-          : editingSaleId
-            ? "Venda atualizada!"
-            : "Venda finalizada!",
-        description: saved.offline
-          ? `Cupom ${saved.receiptNumber} — ${formatCurrency(saved.total)}. Sobe para o servidor quando a conexão voltar.`
-          : `Venda #${saved.receiptNumber} — ${formatCurrency(saved.total)}`,
-        duration: saved.offline ? 6000 : 3000,
-        className: saved.offline
-          ? "bg-amber-500 text-amber-950 border-none"
-          : "bg-emerald-500 text-white border-none",
-      });
-
       // ─── Ponto de extensão: CRUD de Cupom ───────────────────────────────
       // A venda já existe daqui para baixo. O cupom é um artefato dela, e é
       // este objeto que o futuro CRUD vai gravar e reler.
@@ -268,44 +251,34 @@ export function useSaleCheckout({
         companySettings,
       });
 
-      // O cartão digital da venda com cliente. Antes do `finishSale`, que zera o
-      // cliente do carrinho; e o cartão em cache sai, para a próxima
-      // identificação ler os carimbos de agora.
-      const showsLoyaltyCard = Boolean(saved.loyalty) && consumer.customerId !== null;
-      if (saved.loyalty && consumer.customerId !== null) {
-        useLoyaltyStore.getState().setLastResult({
-          outcome: saved.loyalty,
-          customerId: consumer.customerId,
-          customerName: consumer.name,
-          customerPhone: consumer.phone ?? null,
-          receipt,
-        });
-      }
+      // A tela de encerramento (06/12/2026) substitui o aviso que sumia, a
+      // impressão automática e o cartão digital avulso: tudo o que a venda
+      // rendeu aparece nela, e o comprovante sai pelos botões dela. Lida antes
+      // do `finishSale`, que zera o cliente do carrinho.
+      const identified = hasIdentifiedCustomer(consumer);
+      useSaleClosing.getState().show({
+        receipt,
+        receiptNumber: saved.receiptNumber,
+        total: saved.total,
+        change,
+        offline: saved.offline,
+        reedition: Boolean(editingSaleId),
+        customer: identified
+          ? {
+              id: consumer.customerId,
+              name: consumer.newCustomer?.name ?? consumer.name,
+              phone: consumer.phone || consumer.newCustomer?.phone || null,
+            }
+          : null,
+        loyalty: identified ? (saved.loyalty ?? null) : null,
+      });
+      // O cartão em cache sai, para a próxima identificação ler os carimbos de agora.
       queryClient.removeQueries({ queryKey: [CUSTOMER_LOYALTY_QUERY_KEY] });
 
       finishSale();
       setPayments([]);
       setAmountReceived("");
       onSaleFinished();
-
-      // Com o cartão digital na tela, não imprime sozinho (pedido do dono,
-      // 01/10/2026): o cartão já oferece o comprovante, com ou sem o saldo, e a
-      // caixa de impressão do navegador abria por cima dele. O cursor volta para
-      // a busca quando o cartão fecha (`onLoyaltyClosed`).
-      if (showsLoyaltyCard) return;
-
-      // Sem await: a caixa de impressão é modal e não pode segurar o botão de
-      // finalizar, que já pode liberar para a próxima venda. O cursor volta para
-      // a busca quando a impressão sai do caminho.
-      //
-      // Sem o cartão, sempre imprime — a preferência "imprimir ao finalizar"
-      // saiu das Preferências em 01/09/2026. Ela duplicava a decisão: quem não
-      // quer o papel já fecha a caixa de diálogo do navegador, e o desligado
-      // deixava o operador achando que a impressora tinha falhado.
-      //
-      // No celular não há impressora: o mesmo pedido oferece o WhatsApp, com o
-      // telefone do cliente da venda (ver `useReceiptPrinter`).
-      void sendReceiptToPrinter(receipt, { customerPhone: consumer.phone ?? null }).then(focusSearch);
     } catch (error) {
       // A venda offline foi recusada pela conferência da base local. A mesma regra
       // vale no servidor, então deixar passar só adiaria o "não" para a
@@ -347,7 +320,6 @@ export function useSaleCheckout({
     editingSaleId,
     ensureSaleClientReference,
     finishSale,
-    focusSearch,
     getSaleLines,
     globalDiscount,
     hasLocalDatabase,
@@ -360,7 +332,6 @@ export function useSaleCheckout({
     paymentMethods,
     queryClient,
     salesPaused,
-    sendReceiptToPrinter,
     sessionId,
     setAmountReceived,
     setPayments,

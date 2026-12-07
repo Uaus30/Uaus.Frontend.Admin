@@ -27,7 +27,7 @@ vi.mock("@workspace/ui", () => ({
 }));
 
 const { useSaleCheckout } = await import("../use-sale-checkout");
-const { useLoyaltyStore } = await import("../use-loyalty");
+const { useSaleClosing } = await import("../use-sale-closing");
 const { usePdvStore } = await import("@/stores/use-pdv-store");
 // `computeSaleTotal` é a função DE VERDADE (o mock preserva o resto do módulo):
 // é a mesma conta que o servidor refaz para conferir a venda.
@@ -80,7 +80,9 @@ const checkout = {
 
 const onSaleRecorded = vi.fn();
 const onSaleFinished = vi.fn();
-const focusSearch = vi.fn();
+
+/** A venda que a tela de encerramento está mostrando. */
+const closing = () => useSaleClosing.getState();
 
 function createWrapper(client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   return ({ children }: { children: ReactNode }) => (
@@ -105,7 +107,6 @@ function render(overrides: Partial<Parameters<typeof useSaleCheckout>[0]> = {}, 
         companySettings: { usesCashRegister: true },
         onSaleRecorded,
         onSaleFinished,
-        focusSearch,
         ...overrides,
         ...props,
       }),
@@ -116,6 +117,7 @@ function render(overrides: Partial<Parameters<typeof useSaleCheckout>[0]> = {}, 
 describe("useSaleCheckout", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useSaleClosing.setState({ sale: null, open: false });
     usePdvStore.setState({
       status: "CHECKOUT",
       items: [CART_ITEM],
@@ -139,7 +141,7 @@ describe("useSaleCheckout", () => {
     printReceipt.mockResolvedValue(undefined);
   });
 
-  it("deve gravar a venda, zerar o carrinho e imprimir o cupom", async () => {
+  it("deve gravar a venda, zerar o carrinho e abrir a tela de encerramento", async () => {
     const { result } = render();
 
     await act(() => result.current.confirmPayment());
@@ -153,7 +155,17 @@ describe("useSaleCheckout", () => {
     expect(onSaleRecorded).toHaveBeenCalled();
     expect(usePdvStore.getState().items).toEqual([]);
     expect(onSaleFinished).toHaveBeenCalled();
-    expect(printReceipt).toHaveBeenCalledWith(expect.objectContaining({ saleId: 42, total: 16 }));
+    expect(closing().open).toBe(true);
+    expect(closing().sale).toMatchObject({
+      receiptNumber: 42,
+      total: 16,
+      change: 4,
+      offline: false,
+      reedition: false,
+      customer: null,
+      loyalty: null,
+      receipt: { saleId: 42, total: 16 },
+    });
   });
 
   it("deve levar o cupom aplicado para a venda e para o impresso", async () => {
@@ -189,27 +201,21 @@ describe("useSaleCheckout", () => {
     });
 
     // No papel o cupom sai discriminado, com o mesmo abatimento que foi gravado.
-    expect(printReceipt).toHaveBeenCalledWith(
-      expect.objectContaining({
-        coupon: expect.objectContaining({ code: "10OFFSET26", amount: payload.discount }),
-      }),
-    );
+    expect(closing().sale?.receipt.coupon).toMatchObject({ code: "10OFFSET26", amount: payload.discount });
   });
 
-  it("deve imprimir o cupom em toda venda, sem preferência para desligar", async () => {
-    // A preferência "imprimir ao finalizar" saiu das Preferências em 01/09/2026:
-    // ela duplicava a decisão que a própria caixa de impressão do navegador já
-    // oferece, e desligada fazia o operador achar que a impressora falhou.
+  it("não imprime sozinho: o comprovante sai pelos botões da tela de encerramento", async () => {
+    // Pedido do dono (06/12/2026): a caixa de impressão do navegador cobria a
+    // tela de encerramento e gastava bobina em quem não queria papel.
     const { result } = render();
     await act(() => result.current.confirmPayment());
 
-    expect(printReceipt).toHaveBeenCalledTimes(1);
-    expect(focusSearch).toHaveBeenCalled();
+    expect(printReceipt).not.toHaveBeenCalled();
+    expect(closing().open).toBe(true);
   });
 
-  it("com o cartão digital na tela, não imprime sozinho: o comprovante sai dele", async () => {
-    useLoyaltyStore.getState().setLastResult(null);
-    usePdvStore.setState({ consumer: { customerId: 3, name: "Wagner", document: "" } });
+  it("venda com cliente: a tela leva o nome, o telefone e o cartão fidelidade", async () => {
+    usePdvStore.setState({ consumer: { customerId: 3, name: "Wagner", document: "", phone: "44999998888" } });
     registerSale.mockResolvedValue({
       id: 42,
       receiptNumber: 42,
@@ -230,20 +236,59 @@ describe("useSaleCheckout", () => {
     const { result } = render();
     await act(() => result.current.confirmPayment());
 
-    expect(useLoyaltyStore.getState().lastResult).toMatchObject({ customerId: 3, customerName: "Wagner" });
-    expect(useLoyaltyStore.getState().lastResult?.receipt).toMatchObject({ saleId: 42 });
+    expect(closing().sale).toMatchObject({
+      customer: { id: 3, name: "Wagner", phone: "44999998888" },
+      loyalty: { stamped: true, stampNumber: 3 },
+      receipt: { saleId: 42 },
+    });
     expect(printReceipt).not.toHaveBeenCalled();
   });
 
-  it("venda com cliente mas sem cartão (programa desligado) continua imprimindo", async () => {
-    useLoyaltyStore.getState().setLastResult(null);
+  it("venda com cliente mas sem cartão (programa desligado): agradece, sem cartão", async () => {
     usePdvStore.setState({ consumer: { customerId: 3, name: "Wagner", document: "" } });
 
     const { result } = render();
     await act(() => result.current.confirmPayment());
 
-    expect(useLoyaltyStore.getState().lastResult).toBeNull();
-    expect(printReceipt).toHaveBeenCalledTimes(1);
+    expect(closing().sale).toMatchObject({ customer: { id: 3, name: "Wagner", phone: null }, loyalty: null });
+  });
+
+  it("CPF na nota sem cadastro não é cliente do programa", async () => {
+    usePdvStore.setState({ consumer: { customerId: null, name: "", document: "12345678909" } });
+
+    const { result } = render();
+    await act(() => result.current.confirmPayment());
+
+    expect(closing().sale?.customer).toBeNull();
+  });
+
+  it("cadastro feito sem internet: a tela agradece pelo nome do cadastro novo", async () => {
+    usePdvStore.setState({
+      consumer: {
+        customerId: null,
+        name: "Maria Souza",
+        document: "",
+        newCustomer: { name: "Maria Souza", phone: "44988887777" } as never,
+      },
+    });
+    registerSale.mockResolvedValue({
+      id: null,
+      receiptNumber: "OFF-4",
+      clientReference: "ref",
+      occurredAt: "2026-08-15T12:00:00",
+      total: 16,
+      notes: null,
+      offline: true,
+    });
+
+    const { result } = render({ online: false });
+    await act(() => result.current.confirmPayment());
+
+    expect(closing().sale).toMatchObject({
+      offline: true,
+      customer: { id: null, name: "Maria Souza", phone: "44988887777" },
+      loyalty: null,
+    });
   });
 
   it("não deve recarregar o histórico de uma venda que ficou na fila", async () => {
@@ -262,7 +307,7 @@ describe("useSaleCheckout", () => {
 
     expect(onSaleRecorded).not.toHaveBeenCalled();
     expect(registerSale).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ offline: true }));
-    expect(printReceipt).toHaveBeenCalledWith(expect.objectContaining({ offline: true, saleId: "OFF-3" }));
+    expect(closing().sale).toMatchObject({ offline: true, receipt: { offline: true, saleId: "OFF-3" } });
   });
 
   it("deve recusar a venda sem caixa aberto quando a loja usa controle de caixa", async () => {
@@ -340,7 +385,7 @@ describe("useSaleCheckout", () => {
     expect(updateSale).toHaveBeenCalledWith(9, expect.anything());
     expect(registerSale).not.toHaveBeenCalled();
     // Segunda via: o cupom da reedição sai carimbado.
-    expect(printReceipt).toHaveBeenCalledWith(expect.objectContaining({ reprint: true }));
+    expect(closing().sale).toMatchObject({ reedition: true, receipt: { reprint: true } });
   });
 
   it("deve explicar as faltas quando a base local recusa a venda", async () => {
@@ -359,6 +404,7 @@ describe("useSaleCheckout", () => {
     );
     // Nada foi zerado: a venda não aconteceu.
     expect(usePdvStore.getState().items).toHaveLength(1);
+    expect(closing().open).toBe(false);
     expect(result.current.savingSale).toBe(false);
   });
 

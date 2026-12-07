@@ -1,3 +1,5 @@
+import { buildReceiptText, type ReceiptData } from "@workspace/receipt";
+
 /**
  * O link que abre o WhatsApp com o comprovante escrito (07/10/2026).
  *
@@ -29,4 +31,13 @@ export function toWhatsappNumber(phone?: string | null): string | null {
   if (digits.length === 10 || digits.length === 11) return `55${digits}`;
   if ((digits.length === 12 || digits.length === 13) && digits.startsWith("55")) return digits;
   return null;
+}
+
+/**
+ * Abre o WhatsApp com o comprovante escrito, numa aba ou app à parte: o PDV
+ * continua aberto atrás, com a venda seguinte esperando. Com o telefone do
+ * cliente, a conversa abre direto com ele.
+ */
+export function openWhatsappReceipt(receipt: ReceiptData, phone?: string | null): void {
+  window.open(whatsappReceiptUrl(buildReceiptText(receipt), phone), "_blank", "noopener");
 }

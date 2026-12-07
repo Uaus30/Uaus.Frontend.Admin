@@ -157,7 +157,6 @@ export default function Pdv() {
     companySettings,
     onSaleRecorded: refreshSales,
     onSaleFinished: counter.search.clear,
-    focusSearch: counter.focusSearch,
     salesPaused,
   });
 
@@ -313,7 +312,14 @@ export default function Pdv() {
       </main>
 
       <PdvDialogs
-        onLoyaltyClosed={counter.focusSearch}
+        onClosingClosed={counter.focusSearch}
+        onTypeAhead={(text, submit) => {
+          // O bipe com a tela de encerramento aberta: o termo vai para a busca e,
+          // com o Enter do leitor, a busca roda na hora — o código exato entra
+          // no carrinho como no balcão.
+          counter.search.setQuery(text);
+          if (submit) void counter.search.search(text);
+        }}
         identifiedSales={identifiedSales}
         identifiedPeriodLabel={mode.requiresOpenSession ? "Neste turno" : "Hoje"}
         dialogs={dialogs}

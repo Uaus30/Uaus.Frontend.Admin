@@ -22,16 +22,18 @@ import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { ConfirmDiscardDialog } from "./confirm-discard-dialog";
 import { CouponDialog } from "./coupon-dialog";
 import { CustomerDialog } from "./customer-dialog";
-import { LoyaltyResultDialog } from "./loyalty-result-dialog";
 import { LoyaltyStatementDialog } from "./loyalty-statement-dialog";
 import { useLoyaltySync } from "../hooks/use-loyalty";
 import type { IdentifiedSalesCount } from "../lib/identified-sales";
 import { PreferencesDialog } from "./preferences-dialog";
 import { ReceiptShareDialog } from "./receipt-share-dialog";
+import { SaleClosingDialog } from "./sale-closing-dialog";
 
 type PdvDialogsProps = {
-  /** Devolve o cursor à busca de produto quando o cartão digital fecha. */
-  onLoyaltyClosed?: () => void;
+  /** Devolve o cursor à busca de produto quando a tela de encerramento fecha. */
+  onClosingClosed?: () => void;
+  /** O que foi bipado ou digitado com a tela de encerramento aberta vai para a busca. */
+  onTypeAhead: (text: string, submit: boolean) => void;
   /** Vendas com cliente identificado no período, para o Desempenho. */
   identifiedSales?: IdentifiedSalesCount | null;
   /** "Neste turno" ou "Hoje", conforme a loja controla caixa. */
@@ -86,7 +88,8 @@ type PdvDialogsProps = {
  * mudança de carrinho re-renderiza este bloco, e não a tela inteira.
  */
 export function PdvDialogs({
-  onLoyaltyClosed,
+  onClosingClosed,
+  onTypeAhead,
   identifiedSales = null,
   identifiedPeriodLabel = "Hoje",
   dialogs,
@@ -159,8 +162,9 @@ export function PdvDialogs({
       {/* Cliente da venda (F2, botão do carrinho e checkout). Lê os stores sozinho. */}
       <CustomerDialog />
 
-      {/* Cartão fidelidade: o cartão digital depois da venda e o extrato. */}
-      <LoyaltyResultDialog onClosed={onLoyaltyClosed} />
+      {/* Depois de toda venda: troco, agradecimento, cartão fidelidade e
+          comprovante pelos botões (06/12/2026). */}
+      <SaleClosingDialog onClosed={onClosingClosed} onTypeAhead={onTypeAhead} />
       <LoyaltyStatementDialog />
 
       <SalesHistoryDialog

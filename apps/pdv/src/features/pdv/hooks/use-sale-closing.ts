@@ -1,0 +1,60 @@
+import { create } from "zustand";
+import type { LoyaltySaleOutcomeDto } from "@workspace/api-client-react";
+import type { ReceiptData } from "@workspace/receipt";
+
+/** O cliente da venda que acabou, como a tela de encerramento o trata. */
+export interface ClosedSaleCustomer {
+  /** Nulo no cadastro feito sem internet: o ID só nasce quando a venda subir. */
+  id: number | null;
+  name: string;
+  /** Telefone do cadastro: o comprovante compartilhado abre a conversa com ele. */
+  phone: string | null;
+}
+
+/** A venda que acabou de ser gravada, com o que a tela de encerramento mostra. */
+export interface ClosedSale {
+  /** O comprovante, para imprimir ou compartilhar pela tela. */
+  receipt: ReceiptData;
+  /** O ID do banco, ou `OFF-n` na venda que ficou na fila. */
+  receiptNumber: number | string;
+  total: number;
+  /** Troco do dinheiro; zero quando não houve. */
+  change: number;
+  /** A venda ficou na fila local e sobe quando a conexão voltar. */
+  offline: boolean;
+  /** Reedição de uma venda antiga, e não uma venda nova. */
+  reedition: boolean;
+  /** Cliente do programa (cadastrado, ou cadastrado agora sem internet); nulo sem cliente. */
+  customer: ClosedSaleCustomer | null;
+  /** O que a venda fez no cartão fidelidade; nulo sem cliente, sem programa ou na fila. */
+  loyalty: LoyaltySaleOutcomeDto | null;
+}
+
+interface SaleClosingState {
+  /**
+   * A última venda encerrada. Continua aqui depois de a tela fechar, para o
+   * diálogo não esvaziar durante a animação de saída.
+   */
+  sale: ClosedSale | null;
+  /** A tela está aberta. */
+  open: boolean;
+  /** Conta as vendas mostradas: remonta o conteúdo a cada uma, mesmo na reedição repetida. */
+  seq: number;
+  show: (sale: ClosedSale) => void;
+  close: () => void;
+}
+
+/**
+ * A tela de encerramento da venda (pedido do dono, 06/12/2026).
+ *
+ * Store, como o cartão fidelidade e o comprovante do celular: quem a abre é o
+ * checkout (`useSaleCheckout`), e quem a mostra é um diálogo montado em
+ * `PdvDialogs`, que não se enxergam.
+ */
+export const useSaleClosing = create<SaleClosingState>((set) => ({
+  sale: null,
+  open: false,
+  seq: 0,
+  show: (sale) => set((state) => ({ sale, open: true, seq: state.seq + 1 })),
+  close: () => set({ open: false }),
+}));

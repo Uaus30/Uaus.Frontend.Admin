@@ -1,8 +1,8 @@
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { formatPhone } from "@workspace/core";
-import { buildReceiptText, formatReceiptCurrency } from "@workspace/receipt";
+import { formatReceiptCurrency } from "@workspace/receipt";
 import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui";
-import { toWhatsappNumber, whatsappReceiptUrl } from "@/lib/whatsapp";
+import { openWhatsappReceipt, toWhatsappNumber } from "@/lib/whatsapp";
 import { useOfflineStore } from "@/stores/use-offline-store";
 import { useReceiptShare } from "../hooks/use-receipt-share";
 
@@ -30,9 +30,8 @@ export function ReceiptShareDialog() {
 
   const send = () => {
     if (!receipt) return;
-    // Nova aba/app, e não navegação: o PDV continua aberto atrás, com a venda
-    // seguinte esperando. No app instalado, o sistema entrega ao WhatsApp.
-    window.open(whatsappReceiptUrl(buildReceiptText(receipt), phone), "_blank", "noopener");
+    // No app instalado, o sistema entrega ao WhatsApp.
+    openWhatsappReceipt(receipt, phone);
     close();
   };
 

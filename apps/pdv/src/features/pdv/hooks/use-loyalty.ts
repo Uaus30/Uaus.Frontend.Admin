@@ -9,30 +9,15 @@ import {
   type CouponDiscountTypeCode,
   type CustomerLoyaltyDto,
   type LoyaltyRewardDto,
-  type LoyaltySaleOutcomeDto,
 } from "@workspace/api-client-react";
 import { formatLoyaltyPrize } from "@workspace/core";
-import type { ReceiptData } from "@workspace/receipt";
 import { useOfflineStore } from "@/stores/use-offline-store";
 import { isLoyaltyCoupon, usePdvStore, type AppliedCoupon } from "@/stores/use-pdv-store";
 
-/** O cartão digital que aparece depois da venda, e o que ele precisa para reimprimir. */
-export interface LoyaltyResult {
-  outcome: LoyaltySaleOutcomeDto;
-  customerId: number;
-  customerName: string;
-  /**
-   * Telefone do cliente: no celular, o comprovante pedido pelo cartão digital
-   * vai pelo WhatsApp direto para ele (07/10/2026).
-   */
-  customerPhone?: string | null;
-  /** O comprovante da venda, para sair de novo com o saldo se o cliente pedir. */
-  receipt: ReceiptData;
-}
-
 /**
  * O programa de fidelidade no balcão (01/10/2026), num store como o do cupom:
- * o carrinho, o checkout e os diálogos não se enxergam.
+ * o carrinho, o checkout e os diálogos não se enxergam. O cartão digital depois
+ * da venda mora na tela de encerramento (`useSaleClosing`, 06/12/2026).
  */
 export const useLoyaltyStore = create<{
   /** Prêmios que o operador guardou para a próxima compra, nesta venda. */
@@ -40,9 +25,6 @@ export const useLoyaltyStore = create<{
   saveReward: (rewardId: number) => void;
   unsaveReward: (rewardId: number) => void;
   resetSaved: () => void;
-  /** O resultado da última venda com cliente: abre o cartão digital. */
-  lastResult: LoyaltyResult | null;
-  setLastResult: (result: LoyaltyResult | null) => void;
   /** O cliente do extrato aberto, ou nulo. */
   statementCustomerId: number | null;
   showStatement: (customerId: number | null) => void;
@@ -52,8 +34,6 @@ export const useLoyaltyStore = create<{
   unsaveReward: (rewardId) =>
     set((state) => ({ savedRewardIds: state.savedRewardIds.filter((id) => id !== rewardId) })),
   resetSaved: () => set(() => ({ savedRewardIds: [] })),
-  lastResult: null,
-  setLastResult: (lastResult) => set(() => ({ lastResult })),
   statementCustomerId: null,
   showStatement: (statementCustomerId) => set(() => ({ statementCustomerId })),
 }));
