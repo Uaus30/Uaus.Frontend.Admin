@@ -6,6 +6,7 @@ import { SpotlightPiece } from "../template/SpotlightPiece";
 import { SPOTLIGHT_SPECS } from "../template/spotlightGeometry";
 import type { PieceData, SpotlightData, SpotlightFormat } from "../types";
 import { loadCatalogFonts } from "./fonts";
+import { applyShadowImages, findShadows, paintShadow, type ShadowImages } from "./shadows";
 
 /**
  * O que desenhar: uma peça do catálogo (ou uma página do PDF), ou um banner de
@@ -89,18 +90,35 @@ export async function warmUp(): Promise<void> {
   await Promise.all([loadLibraries(), loadCatalogFonts()]);
 }
 
+/** O SVG do satori, com o tamanho da peça. */
+async function toSvg(drawing: Drawing) {
+  const { element, width, height } = prepare(drawing);
+  const [libraries, fonts] = await Promise.all([loadLibraries(), loadCatalogFonts()]);
+  const svg = await libraries.satori(element, { width, height, fonts });
+  return { svg, width, height, Resvg: libraries.Resvg };
+}
+
+const NO_SHADOWS: ShadowImages = new Map();
+
+/** A peça desenhada, e quantas sombras saíram do desfoque por ainda não estarem prontas. */
+export interface Rasterized {
+  pixels: RenderedPixels;
+  missingShadows: number;
+}
+
 /**
  * Desenha uma peça e devolve os pixels.
  *
  * Pixels, e não PNG: o arquivo final é JPEG, e pedir o PNG ao resvg para
  * decodificá-lo logo depois custava 1,6 s dos 3 s da geração (medido em
  * 03/10/2026, num banner de 9 produtos). Os pixels vão direto para o canvas.
+ *
+ * As sombras já pintadas (`shadows.ts`) entram como imagem; as outras, como
+ * desfoque. O resultado é o mesmo — só o tempo muda.
  */
-export async function rasterize(drawing: Drawing): Promise<RenderedPixels> {
-  const { element, width, height } = prepare(drawing);
-  const [{ satori, Resvg }, fonts] = await Promise.all([loadLibraries(), loadCatalogFonts()]);
-
-  const svg = await satori(element, { width, height, fonts });
+export async function rasterizeWithShadows(drawing: Drawing, shadows: ShadowImages): Promise<Rasterized> {
+  const { svg: drawn, width, height, Resvg } = await toSvg(drawing);
+  const { svg, missing } = applyShadowImages(drawn, findShadows(drawn, width, height), shadows);
 
   const resvg = new Resvg(svg, {
     fitTo: { mode: "width", value: width },
@@ -110,10 +128,50 @@ export async function rasterize(drawing: Drawing): Promise<RenderedPixels> {
   const image = resvg.render();
   try {
     // Cópia: os bytes originais moram na memória do WebAssembly, liberada abaixo.
-    return { data: new Uint8ClampedArray(image.pixels), width: image.width, height: image.height };
+    return {
+      pixels: { data: new Uint8ClampedArray(image.pixels), width: image.width, height: image.height },
+      missingShadows: missing.length,
+    };
   } finally {
     // Memória do WebAssembly não é coletada sozinha.
     image.free();
     resvg.free();
   }
+}
+
+/** Desenha sem sombra guardada: é o caminho da thread principal, que não guarda nenhuma. */
+export async function rasterize(drawing: Drawing): Promise<RenderedPixels> {
+  return (await rasterizeWithShadows(drawing, NO_SHADOWS)).pixels;
+}
+
+/** Devolve a vez ao laço de eventos: um pedido de peça que chegou passa na frente. */
+const yieldToEvents = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+/**
+ * Pinta as sombras desta peça que ainda não estão em `cache`, guarda cada uma
+ * lá assim que fica pronta e devolve as novas, como `[chave, PNG]`.
+ *
+ * Roda no worker. Uma sombra por vez, devolvendo a vez entre elas: a peça que a
+ * pessoa pediu espera no máximo a sombra que estiver no meio (a do painel, a
+ * maior, vai primeiro) e já sai com as que ficaram prontas.
+ */
+export async function prepareShadows(
+  drawing: Drawing,
+  cache: Map<string, string>,
+): Promise<Array<[string, string]>> {
+  const { svg, width, height, Resvg } = await toSvg(drawing);
+  const fragments = findShadows(svg, width, height)
+    .filter((fragment, index, all) => all.findIndex((other) => other.key === fragment.key) === index)
+    .sort((a, b) => b.box.width * b.box.height - a.box.width * a.box.height);
+
+  const painted: Array<[string, string]> = [];
+  for (const fragment of fragments) {
+    await yieldToEvents();
+    // Conferido depois da pausa: nela pode ter chegado a mesma sombra, pintada por outro worker.
+    if (cache.has(fragment.key)) continue;
+    const image = paintShadow(Resvg, fragment, width, height);
+    cache.set(fragment.key, image);
+    painted.push([fragment.key, image]);
+  }
+  return painted;
 }

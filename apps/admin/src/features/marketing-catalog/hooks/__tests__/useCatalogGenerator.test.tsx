@@ -163,6 +163,16 @@ describe("useCatalogGenerator", () => {
     expect(result.current.piece).toBeNull();
     expect(result.current.format.key).toBe("story");
     expect(mocks.preloadPiece).toHaveBeenCalledTimes(1);
+    expect(mocks.preloadPiece).toHaveBeenCalledWith(expect.objectContaining({ key: "story" }));
+  });
+
+  it("trocar de formato adianta o que é dele (workers do PDF, sombras do banner)", async () => {
+    const { result } = await renderGenerator();
+
+    act(() => result.current.selectFormat("pdf"));
+
+    expect(mocks.preloadPiece).toHaveBeenCalledTimes(2);
+    expect(mocks.preloadPiece).toHaveBeenLastCalledWith(expect.objectContaining({ key: "pdf" }));
   });
 
   it("trocar de tema troca o título sugerido e descarta o que foi digitado", async () => {
@@ -175,6 +185,28 @@ describe("useCatalogGenerator", () => {
 
     expect(result.current.theme?.label).toBe("Brinquedos");
     expect(result.current.title).toBe("Brinquedos");
+  });
+
+  it("Uaus+ (09/12/2026): sugere 'Super Novidades' e desenha com o cabeçalho dela, também ao mudar o título", async () => {
+    mocks.getCatalogThemes.mockResolvedValue([
+      ...THEMES,
+      { theme: "UausPlus", products: 26, productsWithLargePhoto: 20 },
+    ]);
+    const { result } = await renderGenerator();
+
+    await act(() => result.current.generate());
+    expect(lastBuildRequest().headerArt).toBe("standard");
+
+    act(() => result.current.selectTheme("11"));
+    expect(result.current.title).toBe("Super Novidades");
+
+    await act(() => result.current.generate());
+    expect(lastDrawRequest().theme).toBe(11);
+    expect(lastBuildRequest()).toMatchObject({ title: "Super Novidades", headerArt: "uausPlus" });
+
+    act(() => result.current.setTitle("Natal chegando"));
+    await act(() => result.current.applyTitle());
+    expect(lastBuildRequest()).toMatchObject({ title: "Natal chegando", headerArt: "uausPlus" });
   });
 
   it("falha ao carregar os temas é avisada, sem tema selecionado", async () => {
@@ -403,12 +435,12 @@ describe("useCatalogGenerator", () => {
     expect(result.current.titleChanged).toBe(false);
   });
 
-  it("mostra em que página o desenho está, e limpa ao terminar", async () => {
+  it("mostra quantas páginas já saíram, e limpa ao terminar", async () => {
     let finish!: (value: PieceResult) => void;
     mocks.buildPiece.mockImplementation(
       (request: PieceRequest) =>
         new Promise<PieceResult>((resolve) => {
-          request.onProgress?.({ page: 2, pages: 4 });
+          request.onProgress?.({ done: 2, pages: 4 });
           finish = () => resolve(buildFrom(request));
         }),
     );
@@ -419,7 +451,7 @@ describe("useCatalogGenerator", () => {
     act(() => {
       running = result.current.generate();
     });
-    await waitFor(() => expect(result.current.progress).toEqual({ page: 2, pages: 4 }));
+    await waitFor(() => expect(result.current.progress).toEqual({ done: 2, pages: 4 }));
 
     await act(async () => {
       finish(bannerOf([]));

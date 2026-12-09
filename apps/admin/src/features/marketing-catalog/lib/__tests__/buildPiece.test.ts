@@ -30,7 +30,7 @@ vi.mock("../renderer", () => ({
   preloadRenderer: mocks.preloadRenderer,
 }));
 
-const { buildPiece, clearPageCacheForTests } = await import("../buildPiece");
+const { buildPiece, clearPageCacheForTests, preloadPiece } = await import("../buildPiece");
 
 function product(id: number): CatalogProduct {
   return {
@@ -112,6 +112,37 @@ describe("buildPiece", () => {
     expect(rendered()[0].kind).toBe("feed");
     expect(rendered()[0].data.art.header).toContain("feed-header");
     expect(rendered()[0].data.art.footer).toContain("story-footer");
+  });
+
+  it("o tema Uaus+ (09/12/2026) leva o cabeçalho dela nas três peças; sem variante, o padrão", async () => {
+    for (const [format, kind] of [
+      [CATALOG_FORMATS.story, "story"],
+      [CATALOG_FORMATS.feed, "feed"],
+      [CATALOG_FORMATS.pdf, "page"],
+    ] as const) {
+      vi.clearAllMocks();
+      await buildPiece({
+        format,
+        title: "Super Novidades",
+        candidates: products(range(1, 6)),
+        count: 6,
+        date: DATE,
+        headerArt: "uausPlus",
+      });
+      expect(rendered()[0].data.art.header).toContain(`${kind}-header-uaus-mais`);
+      expect(rendered()[0].data.art.footer).toContain("story-footer");
+    }
+
+    vi.clearAllMocks();
+    await buildPiece({
+      format: CATALOG_FORMATS.story,
+      title: "Destaques",
+      candidates: products(range(1, 9)),
+      count: 9,
+      date: DATE,
+    });
+    expect(rendered()[0].data.art.header).toContain("story-header");
+    expect(rendered()[0].data.art.header).not.toContain("uaus-mais");
   });
 
   it("foto fora do ar cede a vaga à reserva, e a peça sai completa", async () => {
@@ -261,7 +292,7 @@ describe("buildPiece", () => {
     expect(pdf).toContain("/Rect [16 735 265 1040]");
   });
 
-  it("avisa em que página o desenho está, antes de cada uma", async () => {
+  it("avisa quantas páginas já saíram: nenhuma ao começar, e uma a mais a cada página pronta", async () => {
     const onProgress = vi.fn();
 
     await buildPiece({
@@ -274,10 +305,51 @@ describe("buildPiece", () => {
     });
 
     expect(onProgress.mock.calls.map(([progress]) => progress)).toEqual([
-      { page: 1, pages: 3 },
-      { page: 2, pages: 3 },
-      { page: 3, pages: 3 },
+      { done: 0, pages: 3 },
+      { done: 1, pages: 3 },
+      { done: 2, pages: 3 },
+      { done: 3, pages: 3 },
     ]);
+  });
+
+  it("pede todas as páginas de uma vez, e o PDF sai na ordem delas mesmo que terminem fora de ordem", async () => {
+    const finish: Array<() => void> = [];
+    mocks.renderPiece.mockImplementation(
+      (_kind: PieceKind, data: PieceData) =>
+        new Promise((resolve) => {
+          finish.push(() =>
+            resolve({
+              data: new Uint8ClampedArray(4),
+              width: 1,
+              height: 1,
+              label: data.cards.map((card) => card.productGroupId).join(","),
+            }),
+          );
+        }),
+    );
+    const onProgress = vi.fn();
+
+    const building = buildPiece({
+      format: CATALOG_FORMATS.pdf,
+      title: "Brinquedos",
+      candidates: products(range(1, 13)),
+      count: 13,
+      date: DATE,
+      onProgress,
+    });
+
+    // As três páginas já foram pedidas antes de qualquer uma ficar pronta.
+    await vi.waitFor(() => expect(mocks.renderPiece).toHaveBeenCalledTimes(3));
+    finish[2]();
+    await vi.waitFor(() => expect(onProgress).toHaveBeenLastCalledWith({ done: 1, pages: 3 }));
+    finish[0]();
+    finish[1]();
+    const result = await building;
+
+    const pages = await Promise.all(result.pages.map((page) => page.text()));
+    expect(pages).toEqual(["JPEG[1,2,3,4,5,6]", "JPEG[7,8,9,10,11,12]", "JPEG[13]"]);
+    const pdf = await asText(result.blob);
+    expect(pdf.indexOf("JPEG[1,2,3,4,5,6]")).toBeLessThan(pdf.indexOf("JPEG[13]"));
   });
 
   // -------------------------------------------------- páginas guardadas
@@ -316,6 +388,21 @@ describe("buildPiece", () => {
     expect(mocks.renderPiece).toHaveBeenCalledTimes(4);
   });
 
+  it("outro cabeçalho é outra página: a guardada com o padrão não serve à Uaus+", async () => {
+    const request = {
+      format: CATALOG_FORMATS.story,
+      title: "Destaques",
+      candidates: products([1, 2]),
+      count: 2,
+      date: DATE,
+    };
+    await buildPiece(request);
+    await buildPiece({ ...request, headerArt: "uausPlus" });
+
+    expect(mocks.renderPiece).toHaveBeenCalledTimes(2);
+    expect(rendered()[1].data.art.header).toContain("story-header-uaus-mais");
+  });
+
   it("preço que mudou entre um desenho e outro não reaproveita a página velha", async () => {
     const request = {
       format: CATALOG_FORMATS.story,
@@ -344,5 +431,34 @@ describe("buildPiece", () => {
     await expect(buildPiece(request)).resolves.toMatchObject({
       products: [{ productGroupId: 1 }, { productGroupId: 2 }],
     });
+  });
+});
+
+describe("preloadPiece", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.loadAssetAsDataUrl.mockResolvedValue("data:arte");
+  });
+
+  it("no banner, adianta as sombras de uma peça de amostra do formato, com a quantidade dele", () => {
+    preloadPiece(CATALOG_FORMATS.story);
+
+    const [options] = mocks.preloadRenderer.mock.calls[0];
+    expect(options.workers).toBe(1);
+    expect(options.shadowsFor).toMatchObject({ template: "catalog", piece: "story" });
+    expect(options.shadowsFor.data.cards).toHaveLength(9);
+  });
+
+  it("no PDF, sobe um worker por página e não pinta sombra (a página não tem)", () => {
+    preloadPiece(CATALOG_FORMATS.pdf);
+
+    expect(mocks.preloadRenderer).toHaveBeenCalledWith({ workers: 5, shadowsFor: undefined });
+  });
+
+  it("sem formato, só o renderizador e as artes, como antes", () => {
+    preloadPiece();
+
+    expect(mocks.preloadRenderer).toHaveBeenCalledWith({ workers: 1, shadowsFor: undefined });
+    expect(mocks.loadAssetAsDataUrl).toHaveBeenCalled();
   });
 });

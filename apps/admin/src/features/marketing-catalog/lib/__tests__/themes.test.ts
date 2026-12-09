@@ -105,6 +105,21 @@ describe("buildThemeOptions", () => {
       { key: "8", label: "Natal", title: "Natal", products: 0 },
     ]);
   });
+
+  it("Uaus+ (09/12/2026) tem rótulo próprio, e o título sugerido não repete o nome que está na arte", () => {
+    const options = buildThemeOptions([{ theme: "UausPlus", products: 24, productsWithLargePhoto: 20 }]);
+
+    expect(options).toEqual([
+      {
+        key: "11",
+        theme: 11,
+        label: "Uaus+",
+        title: "Super Novidades",
+        products: 24,
+        productsWithLargePhoto: 20,
+      },
+    ]);
+  });
 });
 
 describe("themeLabel", () => {
@@ -113,6 +128,7 @@ describe("themeLabel", () => {
     expect(themeLabel("Restock")).toBe("Reposição");
     expect(themeLabel("NewArrivals")).toBe("Novidades");
     expect(themeLabel("NewsAndOffers")).toBe("Novidades e promoções");
+    expect(themeLabel("UausPlus")).toBe("Uaus+");
   });
 });
 

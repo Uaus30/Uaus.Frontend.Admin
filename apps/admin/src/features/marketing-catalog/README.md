@@ -74,7 +74,7 @@ corte é de até 5% (regra do servidor, a mesma do site).
 
 ### 7. O tema sugere o título; a pessoa pode trocar
 
-Os sete temas fixos e um por departamento vêm de `GET /Catalogs/themes`, com
+Os oito temas fixos e um por departamento vêm de `GET /Catalogs/themes`, com
 quantos cadastros cada um tem para sortear. Tema sem produto continua na lista,
 desabilitado: sumir com "Novidades" num mês sem novidade pareceria defeito — e
 o Natal fica assim fora da época.
@@ -89,6 +89,14 @@ Há dois tipos de tema (05/11/2026), e a diferença é do servidor:
   promoção): só entra quem pertence, inclusive na troca de produto. A peça pode
   sair com menos produtos que o formato comporta — a grade se ajusta —, e a
   contagem ao lado do tema avisa antes.
+
+**Uaus+** (09/12/2026, pedido do dono) é recorte também: os cadastros com a
+etiqueta "Uaus+" — a linha acima de R$ 30. É o único tema que os sorteia: a API
+os tira de todos os outros, da contagem inclusive, porque uma peça com "Máximo
+30" no topo não pode mostrar produto de R$ 129,90. O Personalizado e o Destaque,
+escolhidos à mão, não são filtrados. A peça do tema leva o cabeçalho dela (ver
+"A arte do cabeçalho"), e o título sugerido é "Super Novidades": o nome já está
+na arte.
 
 O título do cabeçalho nasce do tema ("Cozinha") e é editável ("Utilidades de
 cozinha"), até 36 caracteres — o que cabe em uma linha na menor fonte.
@@ -238,6 +246,43 @@ menos de 0,1 s, e a tela mostra em que página está.
   desenho caía, calado, para a thread principal.
 - O worker recebe o **nome** da peça, e não as medidas: `PieceSpec` tem uma
   função, que não atravessa `postMessage`.
+
+### 16a. Mais rápido sem mudar um pixel (09/12/2026)
+
+Pedido do dono: gerar mais rápido **sem mudar os padrões**. Medido no navegador
+(computador, fotos reais da vitrine), só o desenho:
+
+| Peça                    | Antes  | Depois |
+| ----------------------- | ------ | ------ |
+| Banner 9:16, 9 produtos | 1,78 s | 0,64 s |
+| Banner 4:5, 6 produtos  | 1,24 s | 0,36 s |
+| PDF, 5 páginas          | 2,7 s  | 1,05 s |
+
+- **Sombra pintada uma vez** (`lib/shadows.ts`). ~75% do banner era o desfoque
+  da sombra do painel e dos cards — e ela não depende do que a peça mostra, só
+  de onde o painel e os cards ficam (formato + quantidade). O trecho da sombra
+  no SVG do satori é pintado sozinho, guardado como PNG e, nas peças seguintes,
+  entra como imagem. O teste `shadows.render.test.tsx` pinta as duas versões
+  pelo resvg de verdade e exige **zero** pixel diferente; o navegador também
+  deu zero. Trecho que o código não reconhece (satori atualizado, sombra de
+  outro tipo) fica com o desfoque: mais lento, nunca diferente.
+- **Quando a sombra é pintada.** Ao escolher o formato do banner, a tela pede
+  as sombras de uma peça de amostra dele (`samplePiece`) — ~1 s de trabalho de
+  fundo no worker, enquanto a pessoa escolhe o tema. Peça que sai com sombra
+  ainda não pintada (outra quantidade, Personalizado, Destaque) sai pelo
+  desfoque, como antes, e pede as dela para a próxima. A pintura devolve a vez
+  entre uma sombra e outra: a peça pedida espera no máximo a sombra do meio.
+- **Páginas do PDF em paralelo** (`lib/renderer.ts`). Com o primeiro worker
+  ocupado, a página seguinte sobe outro, até um a menos que os núcleos e no
+  máximo **3** (cada worker carrega o próprio WebAssembly; no celular a memória
+  conta). Escolher o PDF já sobe os workers. A tela conta as páginas **prontas**
+  ("Montando as páginas: 3 de 5 prontas…"), que chegam fora de ordem; o arquivo
+  sai na ordem das páginas.
+- **Um worker que quebra derruba todos**, e o desenho passa para a thread
+  principal, como já era com um worker só.
+- O que **não** mudou de tempo: o sorteio na API e as fotos. Na prévia local
+  (API local com o banco de dev remoto) o sorteio levou 2,9 a 3,8 s, mais que o
+  desenho inteiro; o de produção não foi medido.
 
 ### 17. Só a peça que SAIU vai para o histórico
 
@@ -410,8 +455,10 @@ WebAssembly (~950 KB comprimidos). Três cuidados, os três conferidos no build 
   isso cairiam no `vendor` comum, que todo mundo baixa no primeiro paint;
 - a lista de pacotes do `vite.config.ts` é o fecho de dependências do satori
   0.32. **Atualizou o satori? Refaça a lista e confira o tamanho do `vendor`**;
-- a tela chama `preloadPiece()` ao abrir: o worker sobe e baixa as bibliotecas
-  e as fontes enquanto a pessoa lê, e não com o botão "Gerar" já apertado.
+- a tela chama `preloadPiece(formato)` ao abrir e a cada formato escolhido: o
+  worker sobe e baixa as bibliotecas e as fontes enquanto a pessoa lê, e não com
+  o botão "Gerar" já apertado (e, desde 09/12/2026, adianta as sombras do banner
+  e os workers do PDF — ver a regra 16a).
 
 ### Conferir uma mudança de desenho sem abrir o navegador
 
@@ -446,6 +493,14 @@ centralizado, com o título embaixo; na página do PDF, compacto à esquerda, co
 título do outro lado, encostado à direita. As medidas de lá são as de `template/geometry.ts`: mudou a
 posição do logotipo num, mude no outro, senão o título passa por cima dele.
 
+O tema Uaus+ tem as três dele (`*-header-uaus-mais.jpg`, 09/12/2026): o ícone da
+sacola recortado da mesma arte e "Uaus+" em Arial Black branco com sombra, como no
+rascunho do dono. O ícone sai do tamanho do cabeçalho padrão e o conjunto fica
+na mesma faixa, então o título cai no mesmo lugar; na página do PDF o conjunto
+não passa dos 360 px do logotipo padrão. `lib/art.ts` escolhe a arte pelo tema
+(`headerVariantForTheme`), e a variante entra na chave da página guardada: sem
+isso, a mesma página desenhada com o cabeçalho padrão seria reaproveitada.
+
 ## O contato do rodapé é o do site
 
 `lib/storeContact.ts` repete o contato do site (`apps/loja/src/lib/site.ts`), e
@@ -467,8 +522,11 @@ os valores sobem para o `packages/core`.
 - `lib/catalogProducts.ts`: o item sorteado no formato do molde; papéis e selo.
 - `lib/themes.ts`: as opções do seletor de tema, com rótulo e título sugerido.
 - `lib/rasterize.ts`: satori + resvg, do molde aos pixels (roda nos dois lados).
-- `lib/render.worker.ts` e `lib/renderer.ts`: o worker e a porta dele, com a
-  rede de segurança na thread principal.
+- `lib/render.worker.ts` e `lib/renderer.ts`: os workers e a porta deles — a
+  divisão das páginas, o repasse das sombras pintadas e a rede de segurança na
+  thread principal.
+- `lib/shadows.ts`: a sombra esfumada achada no SVG, pintada sozinha e trocada
+  por imagem.
 - `lib/photos.ts`: fotos (com o tamanho original) e artes em data URL; pixels
   em JPEG.
 - `lib/fonts.ts`: os cinco pesos da Montserrat.

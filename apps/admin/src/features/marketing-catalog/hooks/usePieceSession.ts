@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getGetCatalogPiecesQueryKey, registerCatalogPiece } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
+import { headerVariantForTheme } from "../lib/art";
 import { buildPiece, type PieceProgress } from "../lib/buildPiece";
 import type { CatalogFormatOption } from "../lib/formats";
 import { newPieceKey, toPieceRecord } from "../lib/pieceRecord";
@@ -144,6 +145,7 @@ export function usePieceSession() {
         candidates: [...products, ...reserves],
         count: products.length,
         date,
+        headerArt: headerVariantForTheme(target.theme.theme),
         onProgress: report,
       });
 

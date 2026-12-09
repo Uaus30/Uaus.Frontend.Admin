@@ -1,7 +1,7 @@
 import { cardRects, PIECE_SPECS, type PieceKind } from "../template/geometry";
 import { formatStoreDate } from "../template/text";
 import type { CatalogCard, CatalogProduct, PieceData } from "../types";
-import { FOOTER_ART, HEADER_ART } from "./art";
+import { FOOTER_ART, HEADER_ART, headerArtFor, type HeaderArtVariant } from "./art";
 import type { CatalogFormatOption } from "./formats";
 import { productLink } from "./links";
 import { writePdf } from "./pdfWriter";
@@ -21,12 +21,15 @@ export interface PieceRequest {
   /** Quantos produtos a peça leva. */
   count: number;
   date: Date;
-  /** Avisa em que página o desenho está — o catálogo em PDF são várias. */
+  /** O cabeçalho da marca; sem valor, o padrão. O tema Uaus+ tem o dele (09/12/2026). */
+  headerArt?: HeaderArtVariant;
+  /** Avisa quantas páginas já saíram — o catálogo em PDF são várias, desenhadas ao mesmo tempo. */
   onProgress?: (progress: PieceProgress) => void;
 }
 
 export interface PieceProgress {
-  page: number;
+  /** Páginas prontas. */
+  done: number;
   pages: number;
 }
 
@@ -42,12 +45,48 @@ export interface PieceResult {
 /** Meio ponto por pixel: a página de 1080 px vira 540 pt, perto da largura de um celular. */
 const PDF_POINTS_PER_PIXEL = 0.5;
 
+/** PNG de 1x1: na peça de amostra, toda imagem é esta — a sombra não depende do que a peça mostra. */
+const PIXEL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+/**
+ * Uma peça de amostra do formato, com `count` produtos: o painel e os cards
+ * ficam onde ficariam na peça de verdade, e é só isso que a sombra usa.
+ */
+export function samplePiece(kind: PieceKind, count: number): PieceData {
+  return {
+    title: "",
+    cards: Array.from({ length: count }, (_, index) => ({
+      productGroupId: index + 1,
+      name: "",
+      price: 0,
+      hasPriceRange: false,
+      role: "regular" as const,
+      photo: PIXEL,
+    })),
+    store: CATALOG_STORE,
+    date: new Date(),
+    art: { header: PIXEL, footer: PIXEL },
+  };
+}
+
 /**
  * Adianta o que não depende do sorteio — renderizador, fontes e as artes — para
  * o primeiro toque em "Gerar" esperar só os produtos e as fotos.
+ *
+ * Com o formato escolhido, adianta também o que é dele: no PDF, os workers das
+ * páginas; no banner, a pintura das sombras (`shadows.ts`), que leva ~1 s e
+ * depois tira ~1 s de cada banner.
  */
-export function preloadPiece(): void {
-  preloadRenderer();
+export function preloadPiece(format?: CatalogFormatOption): void {
+  const spec = format && PIECE_SPECS[format.piece];
+  preloadRenderer({
+    workers: format && spec ? Math.ceil(format.count / spec.maxProducts) : 1,
+    shadowsFor:
+      format && spec?.softShadows
+        ? { template: "catalog", piece: format.piece, data: samplePiece(format.piece, format.count) }
+        : undefined,
+  });
   void Promise.all([FOOTER_ART, ...Object.values(HEADER_ART)].map(loadAssetAsDataUrl)).catch(() => undefined);
 }
 
@@ -88,7 +127,7 @@ const PAGE_CACHE_SIZE = 15;
 const pageCache = new Map<string, Promise<Blob>>();
 
 /** Tudo o que muda o desenho de uma página. Mudou qualquer coisa, é outra página. */
-function pageKey(kind: PieceKind, data: PieceData): string {
+function pageKey(kind: PieceKind, headerArt: HeaderArtVariant, data: PieceData): string {
   const cards = data.cards.map((card) =>
     [
       card.productGroupId,
@@ -99,11 +138,16 @@ function pageKey(kind: PieceKind, data: PieceData): string {
       card.badge ?? "",
     ].join(":"),
   );
-  return [kind, data.title, data.caption ?? "", formatStoreDate(data.date), ...cards].join("|");
+  return [kind, headerArt, data.title, data.caption ?? "", formatStoreDate(data.date), ...cards].join("|");
 }
 
-function renderPage(kind: PieceKind, data: PieceData, quality: number): Promise<Blob> {
-  const key = pageKey(kind, data);
+function renderPage(
+  kind: PieceKind,
+  headerArt: HeaderArtVariant,
+  data: PieceData,
+  quality: number,
+): Promise<Blob> {
+  const key = pageKey(kind, headerArt, data);
   const cached = pageCache.get(key);
   if (cached) return cached;
 
@@ -149,9 +193,10 @@ async function assemblePdf(request: PieceRequest, groups: LoadedCard[][], jpegs:
 export async function buildPiece(request: PieceRequest): Promise<PieceResult> {
   const { format } = request;
   const spec = PIECE_SPECS[format.piece];
+  const headerArt = request.headerArt ?? "standard";
 
   const [header, footer, loaded] = await Promise.all([
-    loadAssetAsDataUrl(HEADER_ART[format.piece]),
+    loadAssetAsDataUrl(headerArtFor(format.piece, headerArt)),
     loadAssetAsDataUrl(FOOTER_ART),
     loadCards(request.candidates, format.minPhotoSide),
   ]);
@@ -166,15 +211,17 @@ export async function buildPiece(request: PieceRequest): Promise<PieceResult> {
   }
 
   const groups = chunk(chosen, spec.maxProducts);
-  const jpegs: Blob[] = [];
 
-  // Uma página por vez: o worker é um só, e a ordem é a que a tela anuncia.
-  for (const [index, group] of groups.entries()) {
-    request.onProgress?.({ page: index + 1, pages: groups.length });
-
-    jpegs.push(
-      await renderPage(
+  // Todas as páginas de uma vez (09/12/2026): cada uma vai para um worker livre
+  // (`renderer.ts`), e a tela conta as que ficam prontas, em qualquer ordem. O
+  // arquivo sai na ordem das páginas, que é a do `Promise.all`.
+  let done = 0;
+  request.onProgress?.({ done, pages: groups.length });
+  const jpegs = await Promise.all(
+    groups.map(async (group, index) => {
+      const jpeg = await renderPage(
         format.piece,
+        headerArt,
         {
           title: request.title,
           caption: groups.length > 1 ? `Página ${index + 1} de ${groups.length}` : undefined,
@@ -184,9 +231,12 @@ export async function buildPiece(request: PieceRequest): Promise<PieceResult> {
           art: { header, footer },
         },
         format.jpegQuality,
-      ),
-    );
-  }
+      );
+      done += 1;
+      request.onProgress?.({ done, pages: groups.length });
+      return jpeg;
+    }),
+  );
 
   return {
     blob: format.extension === "pdf" ? await assemblePdf(request, groups, jpegs) : jpegs[0],
