@@ -222,6 +222,8 @@ describe("useCustomCatalog", () => {
     expect(request.count).toBe(3);
     expect(request.title).toBe("Dia das Crianças");
     expect(request.format.key).toBe("story");
+    // Escolhido à mão, o cabeçalho é o padrão — mesmo com produto da Uaus+ na lista.
+    expect(request.headerArt).toBe("standard");
     expect(request.candidates.map((product) => [product.productGroupId, product.name])).toEqual([
       [3, "PRODUTO 3"],
       [1, "Carrinho de controle"],

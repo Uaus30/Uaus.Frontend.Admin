@@ -26,6 +26,10 @@ export interface CatalogThemeOption {
  *
  * Natal, Reposição e Novidades (05/11/2026) são RECORTES: a peça só leva quem
  * pertence ao tema e pode sair com menos produtos que o formato comporta.
+ *
+ * Uaus+ (09/12/2026) também é recorte: os cadastros com a etiqueta "Uaus+". É o
+ * único tema que os sorteia — a API os tira de todos os outros, contagem
+ * inclusive.
  */
 const FIXED_THEMES: Record<number, { label: string; title: string }> = {
   // "Promoções e Novidades" desde 05/10/2026, a pedido do dono — é o título que
@@ -37,6 +41,9 @@ const FIXED_THEMES: Record<number, { label: string; title: string }> = {
   [CATALOG_THEME.Restock]: { label: "Reposição", title: "Reposição" },
   [CATALOG_THEME.BestSellers]: { label: "Mais vendidos", title: "Os mais vendidos" },
   [CATALOG_THEME.Finds]: { label: "Achados", title: "Achados" },
+  // O "Uaus+" já está na arte do cabeçalho dela (09/12/2026): o título sugerido
+  // é o que o dono pediu para ir embaixo, e não o nome de novo.
+  [CATALOG_THEME.UausPlus]: { label: "Uaus+", title: "Super Novidades" },
   [CATALOG_THEME.Christmas]: { label: "Natal", title: "Natal" },
 };
 

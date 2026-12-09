@@ -74,7 +74,7 @@ corte é de até 5% (regra do servidor, a mesma do site).
 
 ### 7. O tema sugere o título; a pessoa pode trocar
 
-Os sete temas fixos e um por departamento vêm de `GET /Catalogs/themes`, com
+Os oito temas fixos e um por departamento vêm de `GET /Catalogs/themes`, com
 quantos cadastros cada um tem para sortear. Tema sem produto continua na lista,
 desabilitado: sumir com "Novidades" num mês sem novidade pareceria defeito — e
 o Natal fica assim fora da época.
@@ -89,6 +89,14 @@ Há dois tipos de tema (05/11/2026), e a diferença é do servidor:
   promoção): só entra quem pertence, inclusive na troca de produto. A peça pode
   sair com menos produtos que o formato comporta — a grade se ajusta —, e a
   contagem ao lado do tema avisa antes.
+
+**Uaus+** (09/12/2026, pedido do dono) é recorte também: os cadastros com a
+etiqueta "Uaus+" — a linha acima de R$ 30. É o único tema que os sorteia: a API
+os tira de todos os outros, da contagem inclusive, porque uma peça com "Máximo
+30" no topo não pode mostrar produto de R$ 129,90. O Personalizado e o Destaque,
+escolhidos à mão, não são filtrados. A peça do tema leva o cabeçalho dela (ver
+"A arte do cabeçalho"), e o título sugerido é "Super Novidades": o nome já está
+na arte.
 
 O título do cabeçalho nasce do tema ("Cozinha") e é editável ("Utilidades de
 cozinha"), até 36 caracteres — o que cabe em uma linha na menor fonte.
@@ -445,6 +453,14 @@ o logotipo da arte da marca e estende a textura. No banner o logotipo fica
 centralizado, com o título embaixo; na página do PDF, compacto à esquerda, com o
 título do outro lado, encostado à direita. As medidas de lá são as de `template/geometry.ts`: mudou a
 posição do logotipo num, mude no outro, senão o título passa por cima dele.
+
+O tema Uaus+ tem as três dele (`*-header-uaus-mais.jpg`, 09/12/2026): o ícone da
+sacola recortado da mesma arte e "Uaus+" em Arial Black branco com sombra, como no
+rascunho do dono. O ícone sai do tamanho do cabeçalho padrão e o conjunto fica
+na mesma faixa, então o título cai no mesmo lugar; na página do PDF o conjunto
+não passa dos 360 px do logotipo padrão. `lib/art.ts` escolhe a arte pelo tema
+(`headerVariantForTheme`), e a variante entra na chave da página guardada: sem
+isso, a mesma página desenhada com o cabeçalho padrão seria reaproveitada.
 
 ## O contato do rodapé é o do site
 

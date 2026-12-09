@@ -177,6 +177,28 @@ describe("useCatalogGenerator", () => {
     expect(result.current.title).toBe("Brinquedos");
   });
 
+  it("Uaus+ (09/12/2026): sugere 'Super Novidades' e desenha com o cabeçalho dela, também ao mudar o título", async () => {
+    mocks.getCatalogThemes.mockResolvedValue([
+      ...THEMES,
+      { theme: "UausPlus", products: 26, productsWithLargePhoto: 20 },
+    ]);
+    const { result } = await renderGenerator();
+
+    await act(() => result.current.generate());
+    expect(lastBuildRequest().headerArt).toBe("standard");
+
+    act(() => result.current.selectTheme("11"));
+    expect(result.current.title).toBe("Super Novidades");
+
+    await act(() => result.current.generate());
+    expect(lastDrawRequest().theme).toBe(11);
+    expect(lastBuildRequest()).toMatchObject({ title: "Super Novidades", headerArt: "uausPlus" });
+
+    act(() => result.current.setTitle("Natal chegando"));
+    await act(() => result.current.applyTitle());
+    expect(lastBuildRequest()).toMatchObject({ title: "Natal chegando", headerArt: "uausPlus" });
+  });
+
   it("falha ao carregar os temas é avisada, sem tema selecionado", async () => {
     mocks.getCatalogThemes.mockRejectedValue(new Error("fora do ar"));
     const { result } = renderHook(() => useCatalogGenerator(), { wrapper: createWrapper() });

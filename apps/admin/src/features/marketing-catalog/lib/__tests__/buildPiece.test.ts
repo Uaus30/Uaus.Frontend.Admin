@@ -114,6 +114,37 @@ describe("buildPiece", () => {
     expect(rendered()[0].data.art.footer).toContain("story-footer");
   });
 
+  it("o tema Uaus+ (09/12/2026) leva o cabeçalho dela nas três peças; sem variante, o padrão", async () => {
+    for (const [format, kind] of [
+      [CATALOG_FORMATS.story, "story"],
+      [CATALOG_FORMATS.feed, "feed"],
+      [CATALOG_FORMATS.pdf, "page"],
+    ] as const) {
+      vi.clearAllMocks();
+      await buildPiece({
+        format,
+        title: "Super Novidades",
+        candidates: products(range(1, 6)),
+        count: 6,
+        date: DATE,
+        headerArt: "uausPlus",
+      });
+      expect(rendered()[0].data.art.header).toContain(`${kind}-header-uaus-mais`);
+      expect(rendered()[0].data.art.footer).toContain("story-footer");
+    }
+
+    vi.clearAllMocks();
+    await buildPiece({
+      format: CATALOG_FORMATS.story,
+      title: "Destaques",
+      candidates: products(range(1, 9)),
+      count: 9,
+      date: DATE,
+    });
+    expect(rendered()[0].data.art.header).toContain("story-header");
+    expect(rendered()[0].data.art.header).not.toContain("uaus-mais");
+  });
+
   it("foto fora do ar cede a vaga à reserva, e a peça sai completa", async () => {
     mocks.loadPhoto.mockImplementation(async (url: string) => {
       if (url.endsWith("/2.jpg")) throw new Error("404");
@@ -314,6 +345,21 @@ describe("buildPiece", () => {
     await buildPiece({ ...request, title: "Semana das crianças" });
 
     expect(mocks.renderPiece).toHaveBeenCalledTimes(4);
+  });
+
+  it("outro cabeçalho é outra página: a guardada com o padrão não serve à Uaus+", async () => {
+    const request = {
+      format: CATALOG_FORMATS.story,
+      title: "Destaques",
+      candidates: products([1, 2]),
+      count: 2,
+      date: DATE,
+    };
+    await buildPiece(request);
+    await buildPiece({ ...request, headerArt: "uausPlus" });
+
+    expect(mocks.renderPiece).toHaveBeenCalledTimes(2);
+    expect(rendered()[1].data.art.header).toContain("story-header-uaus-mais");
   });
 
   it("preço que mudou entre um desenho e outro não reaproveita a página velha", async () => {

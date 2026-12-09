@@ -1,7 +1,7 @@
 import { cardRects, PIECE_SPECS, type PieceKind } from "../template/geometry";
 import { formatStoreDate } from "../template/text";
 import type { CatalogCard, CatalogProduct, PieceData } from "../types";
-import { FOOTER_ART, HEADER_ART } from "./art";
+import { FOOTER_ART, HEADER_ART, headerArtFor, type HeaderArtVariant } from "./art";
 import type { CatalogFormatOption } from "./formats";
 import { productLink } from "./links";
 import { writePdf } from "./pdfWriter";
@@ -21,6 +21,8 @@ export interface PieceRequest {
   /** Quantos produtos a peça leva. */
   count: number;
   date: Date;
+  /** O cabeçalho da marca; sem valor, o padrão. O tema Uaus+ tem o dele (09/12/2026). */
+  headerArt?: HeaderArtVariant;
   /** Avisa em que página o desenho está — o catálogo em PDF são várias. */
   onProgress?: (progress: PieceProgress) => void;
 }
@@ -88,7 +90,7 @@ const PAGE_CACHE_SIZE = 15;
 const pageCache = new Map<string, Promise<Blob>>();
 
 /** Tudo o que muda o desenho de uma página. Mudou qualquer coisa, é outra página. */
-function pageKey(kind: PieceKind, data: PieceData): string {
+function pageKey(kind: PieceKind, headerArt: HeaderArtVariant, data: PieceData): string {
   const cards = data.cards.map((card) =>
     [
       card.productGroupId,
@@ -99,11 +101,16 @@ function pageKey(kind: PieceKind, data: PieceData): string {
       card.badge ?? "",
     ].join(":"),
   );
-  return [kind, data.title, data.caption ?? "", formatStoreDate(data.date), ...cards].join("|");
+  return [kind, headerArt, data.title, data.caption ?? "", formatStoreDate(data.date), ...cards].join("|");
 }
 
-function renderPage(kind: PieceKind, data: PieceData, quality: number): Promise<Blob> {
-  const key = pageKey(kind, data);
+function renderPage(
+  kind: PieceKind,
+  headerArt: HeaderArtVariant,
+  data: PieceData,
+  quality: number,
+): Promise<Blob> {
+  const key = pageKey(kind, headerArt, data);
   const cached = pageCache.get(key);
   if (cached) return cached;
 
@@ -149,9 +156,10 @@ async function assemblePdf(request: PieceRequest, groups: LoadedCard[][], jpegs:
 export async function buildPiece(request: PieceRequest): Promise<PieceResult> {
   const { format } = request;
   const spec = PIECE_SPECS[format.piece];
+  const headerArt = request.headerArt ?? "standard";
 
   const [header, footer, loaded] = await Promise.all([
-    loadAssetAsDataUrl(HEADER_ART[format.piece]),
+    loadAssetAsDataUrl(headerArtFor(format.piece, headerArt)),
     loadAssetAsDataUrl(FOOTER_ART),
     loadCards(request.candidates, format.minPhotoSide),
   ]);
@@ -175,6 +183,7 @@ export async function buildPiece(request: PieceRequest): Promise<PieceResult> {
     jpegs.push(
       await renderPage(
         format.piece,
+        headerArt,
         {
           title: request.title,
           caption: groups.length > 1 ? `Página ${index + 1} de ${groups.length}` : undefined,

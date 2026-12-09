@@ -3626,6 +3626,11 @@ export const CATALOG_THEME = {
   Restock: 9,
   /** Novidades (05/11/2026): só o que está na loja há até 30 dias, mesmo em promoção. */
   NewArrivals: 10,
+  /**
+   * Uaus+ (09/12/2026): só os cadastros com a etiqueta "Uaus+", na mistura geral.
+   * É o único tema em que eles saem: os outros sorteios os deixam de fora.
+   */
+  UausPlus: 11,
 } as const;
 
 /**
