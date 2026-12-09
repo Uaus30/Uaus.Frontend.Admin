@@ -89,7 +89,7 @@ export function CatalogPreview({
             <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden />
             <p className="text-sm font-medium" role="status">
               {progress && progress.pages > 1
-                ? `Montando a página ${progress.page} de ${progress.pages}…`
+                ? `Montando as páginas: ${progress.done} de ${progress.pages} prontas…`
                 : `Montando o ${busyNoun ?? format.noun}…`}
             </p>
           </div>

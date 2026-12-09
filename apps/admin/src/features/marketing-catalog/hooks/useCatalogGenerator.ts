@@ -48,9 +48,10 @@ export function useCatalogGenerator() {
   const swappedOutRef = useRef<number[]>([]);
 
   useEffect(() => {
-    // Renderizador, fontes e artes começam a baixar enquanto a pessoa lê a tela.
-    preloadPiece();
-  }, []);
+    // Renderizador, fontes e artes começam a baixar enquanto a pessoa lê a tela;
+    // e, a cada formato escolhido, o que é dele (os workers do PDF, as sombras do banner).
+    preloadPiece(format);
+  }, [format]);
 
   const selectTheme = useCallback((key: string) => {
     setThemeKey(key);
