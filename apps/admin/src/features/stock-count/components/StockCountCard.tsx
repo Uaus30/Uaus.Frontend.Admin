@@ -26,11 +26,11 @@ function ReasonBadge({ reason, band }: { reason?: string; band?: StockCountQueue
   const anomalia = band === "Anomaly";
   return (
     <span
-      className={`inline-flex w-max items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+      className={`inline-flex w-fit max-w-full items-start gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold leading-snug ${
         anomalia ? "bg-amber-500/15 text-amber-800 dark:text-amber-300" : "bg-muted text-muted-foreground"
       }`}
     >
-      {anomalia && <AlertTriangle className="h-3 w-3" aria-hidden />}
+      {anomalia && <AlertTriangle className="mt-px h-3 w-3 shrink-0" aria-hidden />}
       {reason}
     </span>
   );
