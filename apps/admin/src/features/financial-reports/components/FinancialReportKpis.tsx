@@ -1,5 +1,6 @@
 import {
   BadgePercent,
+  Flame,
   HandCoins,
   Package,
   PackageCheck,
@@ -53,8 +54,28 @@ function KpiCard({ label, value, icon: Icon, hint, className, valueClassName }: 
   );
 }
 
-/** Os doze cards, para o esqueleto ter o tamanho da grade que vem. */
-const KPI_COUNT = 12;
+/** Os treze cards, para o esqueleto ter o tamanho da grade que vem. */
+const KPI_COUNT = 13;
+
+/**
+ * A linha de apoio da queima de estoque: o custo inteiro, quanto rendeu e o lucro
+ * que ficou — "prejuízo" quando a queima foi abaixo do custo, que é a pergunta
+ * que o custo resgatado sozinho não responde.
+ */
+function stockClearanceHint(clearance: NonNullable<FinancialReportSummaryDto["stockClearance"]>) {
+  if (clearance.quantity === 0) {
+    return `Nenhum item vendido com margem abaixo de ${formatQuantity(clearance.marginThresholdPercent)}%`;
+  }
+  const resultado =
+    clearance.profit < 0
+      ? `prejuízo de ${formatCurrency(-clearance.profit)}`
+      : `lucro de ${formatCurrency(clearance.profit)}`;
+  return (
+    `Custo resgatado de ${formatQuantity(clearance.quantity)} un. vendidas com margem abaixo de ` +
+    `${formatQuantity(clearance.marginThresholdPercent)}% (custo ${formatCurrency(clearance.cost)}, ` +
+    `vendidas por ${formatCurrency(clearance.revenue)}) · ${resultado}`
+  );
+}
 
 /**
  * FinancialReportKpis
@@ -68,6 +89,10 @@ const KPI_COUNT = 12;
  * Os acertos de inventário (faltas e sobras achadas na contagem) têm card
  * próprio e ficam FORA do lucro: corrigem o número do estoque, e o erro de
  * contagem de meses atrás não é resultado do mês em que foi achado.
+ *
+ * A queima de estoque (10/12/2026) é informativa: o custo resgatado dos itens
+ * vendidos com margem abaixo de 10%, que já estão nas vendas e no lucro bruto.
+ * Sem o campo (API anterior), o card não aparece.
  *
  * O "Compras" antigo somava ENTRADAS de estoque pela data de entrada, inclusive
  * o ajuste manual: virou "Entradas de estoque", ao lado das "Compras pagas" — o
@@ -164,6 +189,14 @@ export function FinancialReportKpis({ summary, isLoading }: FinancialReportKpisP
         icon={HandCoins}
         hint="Entram no caixa, não no lucro"
       />
+      {summary.stockClearance && (
+        <KpiCard
+          label="Queima de estoque"
+          value={formatCurrency(summary.stockClearance.recoveredCost)}
+          icon={Flame}
+          hint={stockClearanceHint(summary.stockClearance)}
+        />
+      )}
     </div>
   );
 }

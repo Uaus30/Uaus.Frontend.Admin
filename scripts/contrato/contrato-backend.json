@@ -3,8 +3,8 @@
   "geradoEm": "2026-12-10",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "1752ec643273253905a1682688f08469c00c4860",
-    "commitData": "2026-12-10T10:26:13-03:00",
+    "commit": "2d2e89164f88571ede7392bf8906ab2f4b8e4f52",
+    "commitData": "2026-12-10T12:27:21-03:00",
     "pastas": ["Uaus.Application/DTOs"],
     "arquivos": 121
   },
@@ -10337,7 +10337,7 @@
     {
       "nome": "FinancialReportFixedCostItemDto",
       "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
-      "linha": 152,
+      "linha": 194,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -10353,7 +10353,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 154
+          "linha": 196
         },
         {
           "nome": "name",
@@ -10366,7 +10366,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 156
+          "linha": 198
         },
         {
           "nome": "monthlyAmount",
@@ -10379,7 +10379,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 158
+          "linha": 200
         },
         {
           "nome": "monthsCount",
@@ -10392,7 +10392,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 161
+          "linha": 203
         },
         {
           "nome": "total",
@@ -10405,14 +10405,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 164
+          "linha": 206
         }
       ]
     },
     {
       "nome": "FinancialReportFixedCostsDto",
       "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
-      "linha": 140,
+      "linha": 182,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -10428,7 +10428,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 142
+          "linha": 184
         },
         {
           "nome": "items",
@@ -10441,14 +10441,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 144
+          "linha": 186
         }
       ]
     },
     {
       "nome": "FinancialReportInventoryAdjustmentsDto",
       "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
-      "linha": 113,
+      "linha": 119,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -10464,7 +10464,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 116
+          "linha": 122
         },
         {
           "nome": "shortageQuantity",
@@ -10477,7 +10477,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 118
+          "linha": 124
         },
         {
           "nome": "surplusCost",
@@ -10490,7 +10490,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 121
+          "linha": 127
         },
         {
           "nome": "net",
@@ -10503,7 +10503,95 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 124
+          "linha": 130
+        }
+      ]
+    },
+    {
+      "nome": "FinancialReportStockClearanceDto",
+      "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
+      "linha": 145,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "cost",
+          "nomeCSharp": "Cost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 148
+        },
+        {
+          "nome": "recoveredCost",
+          "nomeCSharp": "RecoveredCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 154
+        },
+        {
+          "nome": "revenue",
+          "nomeCSharp": "Revenue",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 157
+        },
+        {
+          "nome": "profit",
+          "nomeCSharp": "Profit",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 160
+        },
+        {
+          "nome": "quantity",
+          "nomeCSharp": "Quantity",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 163
+        },
+        {
+          "nome": "marginThresholdPercent",
+          "nomeCSharp": "MarginThresholdPercent",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 166
         }
       ]
     },
@@ -10672,6 +10760,19 @@
           "linha": 70
         },
         {
+          "nome": "stockClearance",
+          "nomeCSharp": "StockClearance",
+          "tipo": "FinancialReportStockClearanceDto",
+          "tipoBase": "FinancialReportStockClearanceDto",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 76
+        },
+        {
           "nome": "contributionsTotal",
           "nomeCSharp": "ContributionsTotal",
           "tipo": "decimal",
@@ -10682,7 +10783,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 73
+          "linha": 79
         },
         {
           "nome": "fixedCosts",
@@ -10695,7 +10796,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 76
+          "linha": 82
         },
         {
           "nome": "grossProfit",
@@ -10708,7 +10809,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 79
+          "linha": 85
         },
         {
           "nome": "netProfit",
@@ -10721,7 +10822,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 86
+          "linha": 92
         },
         {
           "nome": "partnerDistribution",
@@ -10734,7 +10835,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 92
+          "linha": 98
         },
         {
           "nome": "warnings",
@@ -10747,14 +10848,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 95
+          "linha": 101
         }
       ]
     },
     {
       "nome": "FinancialReportWriteOffByReasonDto",
       "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
-      "linha": 128,
+      "linha": 170,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -10770,7 +10871,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 130
+          "linha": 172
         },
         {
           "nome": "reasonName",
@@ -10783,7 +10884,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 132
+          "linha": 174
         },
         {
           "nome": "totalCost",
@@ -10796,7 +10897,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 134
+          "linha": 176
         },
         {
           "nome": "totalQuantity",
@@ -10809,14 +10910,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 136
+          "linha": 178
         }
       ]
     },
     {
       "nome": "FinancialReportWriteOffsDto",
       "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
-      "linha": 99,
+      "linha": 105,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -10832,7 +10933,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 102
+          "linha": 108
         },
         {
           "nome": "totalQuantity",
@@ -10845,7 +10946,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 104
+          "linha": 110
         },
         {
           "nome": "byReason",
@@ -10858,7 +10959,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 106
+          "linha": 112
         }
       ]
     },
@@ -14985,7 +15086,7 @@
     {
       "nome": "PartnerDistributionItemDto",
       "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
-      "linha": 168,
+      "linha": 210,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -15001,7 +15102,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 170
+          "linha": 212
         },
         {
           "nome": "partnerName",
@@ -15014,7 +15115,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 172
+          "linha": 214
         },
         {
           "nome": "percentage",
@@ -15027,7 +15128,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 174
+          "linha": 216
         },
         {
           "nome": "amount",
@@ -15040,7 +15141,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 177
+          "linha": 219
         }
       ]
     },

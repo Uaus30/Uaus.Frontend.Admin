@@ -30,6 +30,14 @@ const summary: FinancialReportSummaryDto = {
   promotionDiscountsTotal: 181,
   couponDiscountsTotal: 0,
   inventoryAdjustments: { shortageCost: 38, shortageQuantity: 4, surplusCost: 60, net: 22 },
+  stockClearance: {
+    cost: 412.5,
+    recoveredCost: 371.9,
+    revenue: 398,
+    profit: -14.5,
+    quantity: 31,
+    marginThresholdPercent: 10,
+  },
   purchasesPaidTotal: 7612,
   contributionsTotal: 0,
   netProfit: 3855,
@@ -69,5 +77,23 @@ describe("FinancialReportKpis — a conta do fechamento no resumo", () => {
     expect(screen.getByText("Acertos de inventário")).toBeTruthy();
     expect(page()).toContain("R$ 22,00");
     expect(page()).toContain("Faltas R$ 38,00 · sobras R$ 60,00 — fora do lucro");
+  });
+
+  it("mostra a queima de estoque pelo custo resgatado, e o prejuízo quando foi abaixo do custo", () => {
+    render(<FinancialReportKpis summary={summary} isLoading={false} />);
+
+    // O número grande é o que voltou ao caixa (371,90), não o custo inteiro
+    // (412,50): abaixo do custo, só o preço volta.
+    const card = screen.getByText("Queima de estoque").closest("div.p-4")!;
+    expect(card.querySelector("p")!.textContent!.replace(/\u00a0/g, " ")).toBe("R$ 371,90");
+    expect(page()).toContain(
+      "Custo resgatado de 31 un. vendidas com margem abaixo de 10% (custo R$ 412,50, vendidas por R$ 398,00) · prejuízo de R$ 14,50",
+    );
+  });
+
+  it("sem a queima na resposta (API anterior), o card não aparece", () => {
+    render(<FinancialReportKpis summary={{ ...summary, stockClearance: undefined }} isLoading={false} />);
+
+    expect(screen.queryByText("Queima de estoque")).toBeNull();
   });
 });

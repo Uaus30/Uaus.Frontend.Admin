@@ -26,9 +26,11 @@ Prévia ao vivo do resultado financeiro de um período: vendas brutas, descontos
 - O lucro bruto continua **exatamente a conta do Dashboard** (fonte única no backend).
 - **Descontos por origem**: no item (com a promoção como parcela) e na venda (com o cupom como parcela). Parcela nunca se soma de novo: a promoção já está dentro do desconto no item, e o cupom, dentro do da venda.
 
-### 3. Baixas e sobras entram no lucro; compras são informativas
+### 3. Baixas entram no lucro; acertos, queima e compras são informativos
 
-- **Baixas** (perda, doação, consumo, inventário) descontam do lucro líquido pelo custo FIFO congelado; **sobras** (entradas de ajuste manual) somam. Até 23/11/2026 as baixas eram só informativas.
+- **Baixas** (perda, doação, consumo) descontam do lucro líquido pelo custo FIFO congelado. Até 23/11/2026 as baixas eram só informativas.
+- **Acertos de inventário** (versão 3, 10/12/2026): a falta (baixa de motivo Inventário) e a sobra (entrada de ajuste manual) achadas na contagem ficam **fora do lucro**, num card próprio — corrigem o número do estoque, e o erro de contagem de meses atrás não é resultado do mês em que foi achado.
+- **Queima de estoque** (10/12/2026): o custo resgatado dos itens vendidos com margem abaixo de 10% sobre o preço da linha — por linha, o menor entre o preço e o custo, porque abaixo do custo só o preço volta ao caixa —, com o custo inteiro, o que renderam e o lucro (ou prejuízo) que ficou. Informativo: esses itens já estão nas vendas e no lucro bruto. Sem o campo na resposta (API anterior), o card não aparece.
 - O antigo "Compras" somava ENTRADAS de estoque pela data de entrada, inclusive o ajuste manual: virou **"Entradas de estoque"**, ao lado das **"Compras pagas"** — o dinheiro que saiu, pela data da compra, que é o que a faixa de compras usa. Os dois são informativos: o custo do vendido já está no CMV.
 - Os **aportes** do período aparecem à parte: entram no caixa, não no lucro.
 

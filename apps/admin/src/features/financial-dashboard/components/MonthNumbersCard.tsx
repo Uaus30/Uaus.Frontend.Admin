@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { ChevronRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton } from "@workspace/ui";
-import { formatCurrency } from "@workspace/core";
+import { formatCurrency, formatQuantity } from "@workspace/core";
 import { PURCHASES_PATH } from "@/features/purchases/purchases-route";
 import { CAPITAL_CONTRIBUTIONS_PATH } from "@/features/capital-contributions/capital-contributions-route";
 import { FINANCIAL_CLOSINGS_PATH } from "@/features/financial-closings/financial-closings-route";
@@ -58,6 +58,10 @@ function NumberRow({ label, value, hint, href }: NumberRowProps) {
  * do lucro desde 10/12/2026). Cada linha leva à tela de origem do número — é o
  * caminho para conferir em vez de acreditar.
  *
+ * A queima de estoque (10/12/2026) é o custo resgatado dos itens vendidos com
+ * margem abaixo de 10% no mês — já está nas vendas; a linha é acompanhamento.
+ * Sem o campo (API anterior), a linha não aparece.
+ *
  * Promoção e cupom aparecem como PARCELAS dos descontos, nunca somadas a eles:
  * a promoção já está dentro do desconto no item, e o cupom, dentro do desconto
  * na venda.
@@ -77,6 +81,12 @@ export function MonthNumbersCard({ budget, summary, isLoadingSummary }: MonthNum
     ? `faltas ${formatCurrency(summary.inventoryAdjustments.shortageCost)} · sobras ${formatCurrency(summary.inventoryAdjustments.surplusCost)} — fora do lucro`
     : null;
   const openingHint = budget?.isProvisional ? "Fora da conta até o mês anterior ser fechado" : null;
+  const clearance = summary?.stockClearance;
+  const clearanceHint = clearance
+    ? clearance.quantity === 0
+      ? `nada vendido com margem abaixo de ${formatQuantity(clearance.marginThresholdPercent)}%`
+      : `custo resgatado de ${formatQuantity(clearance.quantity)} un. com margem abaixo de ${formatQuantity(clearance.marginThresholdPercent)}% (custo ${formatCurrency(clearance.cost)}) · ${clearance.profit < 0 ? `prejuízo de ${formatCurrency(-clearance.profit)}` : `lucro de ${formatCurrency(clearance.profit)}`}`
+    : null;
 
   return (
     <Card className="border-border/50">
@@ -124,6 +134,14 @@ export function MonthNumbersCard({ budget, summary, isLoadingSummary }: MonthNum
             hint={adjustmentsHint}
             href={STOCK_COUNT_PATH}
           />
+          {(isLoadingSummary || clearance) && (
+            <NumberRow
+              label="Queima de estoque"
+              value={fromSummary(clearance?.recoveredCost)}
+              hint={clearanceHint}
+              href="/financeiro/relatorios"
+            />
+          )}
         </ul>
       </CardContent>
     </Card>

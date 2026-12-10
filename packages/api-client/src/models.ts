@@ -1305,6 +1305,31 @@ export interface FinancialReportInventoryAdjustmentsDto {
 }
 
 /**
+ * Queima de estoque do período (pedido do dono, 10/12/2026): os itens vendidos
+ * com margem abaixo de `marginThresholdPercent` (10%) sobre o preço da linha —
+ * perto do custo ou abaixo dele. O número acompanhado é `recoveredCost`, o custo
+ * resgatado: o dinheiro parado na prateleira que voltou para o caixa.
+ *
+ * Informativo: esses itens já estão nas vendas, no CMV e no lucro bruto. O
+ * desconto da venda e o cupom não entram na margem da linha.
+ */
+export interface FinancialReportStockClearanceDto {
+  /** O custo FIFO dos itens queimados, inteiro. */
+  cost: number;
+  /**
+   * Custo resgatado: por linha, o menor entre o preço e o custo — vendido abaixo
+   * do custo, só o preço voltou ao caixa.
+   */
+  recoveredCost: number;
+  /** O que esses itens renderam (subtotal das linhas). */
+  revenue: number;
+  /** revenue − cost. Negativo: a queima foi abaixo do custo. */
+  profit: number;
+  quantity: number;
+  marginThresholdPercent: number;
+}
+
+/**
  * Relatório financeiro do período — PRÉVIA calculada ao vivo; o documento oficial é o fechamento.
  *
  * Usa a MESMA conta do resultado do fechamento (versão 3): sem isso, o resumo e
@@ -1336,6 +1361,11 @@ export interface FinancialReportSummaryDto {
   couponDiscountsTotal: number;
   /** Faltas e sobras achadas na contagem, a custo — fora do lucro (versão 3). */
   inventoryAdjustments: FinancialReportInventoryAdjustmentsDto;
+  /**
+   * Itens vendidos com margem abaixo de 10% (10/12/2026). Opcional por segurança
+   * de versão: ausente (API anterior), a tela não mostra a linha.
+   */
+  stockClearance?: FinancialReportStockClearanceDto;
   /** Compras pagas (K): compras A caminho e Lançado pela data da compra, mais entradas diretas. */
   purchasesPaidTotal: number;
   /** Aportes dos sócios com data no período. */

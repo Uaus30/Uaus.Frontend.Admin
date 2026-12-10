@@ -36,8 +36,8 @@ O financeiro do mês numa tela só (rota `/financeiro/painel`, primeiro item do 
 
 ### 2. O mês em números
 
-- Saldo inicial, aportes, vendas brutas, descontos (no item com a promoção como parcela, na venda com o cupom como parcela), vendas líquidas, custo das vendas, compras pagas (com as planejadas), custos fixos, baixas e sobras. **Cada linha leva à tela de origem**: conferir, em vez de acreditar.
-- S, A, V, C, K e F vêm da faixa; vendas brutas, descontos, baixas e sobras vêm do resumo do mês. No backend os dois saem do mesmo serviço de totais — "uma conta só" —, então o V e o K das duas respostas são o mesmo número.
+- Saldo inicial, aportes, vendas brutas, descontos (no item com a promoção como parcela, na venda com o cupom como parcela), vendas líquidas, custo das vendas, compras pagas (com as planejadas), custos fixos, baixas, os acertos de inventário (fora do lucro desde 10/12/2026) e a **queima de estoque** (10/12/2026: o custo resgatado dos itens vendidos no mês com margem abaixo de 10% — acompanhamento em tempo real, já dentro das vendas). **Cada linha leva à tela de origem**: conferir, em vez de acreditar.
+- S, A, V, C, K e F vêm da faixa; vendas brutas, descontos, baixas, acertos e queima vêm do resumo do mês. No backend os dois saem do mesmo serviço de totais — "uma conta só" —, então o V e o K das duas respostas são o mesmo número.
 
 ### 3. Aportes
 
