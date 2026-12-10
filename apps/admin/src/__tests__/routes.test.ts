@@ -94,7 +94,7 @@ describe("buildMenu", () => {
     expect(sistema?.items?.map((i) => i.name)).toEqual(["Tarefas", "Configurações", "Logs"]);
   });
 
-  it("o grupo Marketing tem as sete telas", () => {
+  it("o grupo Marketing tem as oito telas", () => {
     const menu = buildMenu();
     const marketing = menu.find((item) => item.name === "Marketing");
 
@@ -111,6 +111,9 @@ describe("buildMenu", () => {
       // trabalho com cupom nem com campanha. O histórico vem colado nele.
       "/marketing/catalogo",
       "/marketing/catalogo/historico",
+      // Pesquisas pelo celular (10/12/2026), no fim: o formulário de cada uma
+      // (`/marketing/pesquisas/:key`) chega pela lista e fica fora do menu.
+      "/marketing/pesquisas",
     ]);
   });
 

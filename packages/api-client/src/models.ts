@@ -4109,3 +4109,119 @@ export interface CustomerProfileVoucherCouponDto {
   redeemed: number;
   redeemedDiscount: number;
 }
+
+/*
+ * Pesquisas pelo celular (10/12/2026). As perguntas de cada pesquisa moram no
+ * catálogo da API (`SurveyCatalog`); o admin recebe a definição pronta em
+ * `GET /Surveys/{key}` e só desenha.
+ */
+
+/** Como a pergunta é respondida (`SurveyQuestionType`; a API manda o nome). */
+export const SURVEY_QUESTION_TYPE = { SingleChoice: 1, MultipleChoice: 2, Text: 3 } as const;
+export type SurveyQuestionTypeCode = (typeof SURVEY_QUESTION_TYPE)[keyof typeof SURVEY_QUESTION_TYPE];
+
+/** Uma alternativa de resposta. */
+export interface SurveyOptionDto {
+  key: string;
+  label: string;
+  /** Abre um campo de texto opcional para completar ("Outro: ..."). */
+  allowsText: boolean;
+  /** Recado ao entrevistador quando a opção é marcada (ex.: explicar onde a loja fica). */
+  hint?: string | null;
+}
+
+/** A pergunta ANTERIOR e as opções dela que fazem a pergunta aparecer. */
+export interface SurveyConditionDto {
+  questionKey: string;
+  optionKeys: string[];
+}
+
+export interface SurveyQuestionDto {
+  key: string;
+  /** O que o entrevistador lê em voz alta. */
+  label: string;
+  /** Dica para o entrevistador; não é lida para o entrevistado. */
+  hint?: string | null;
+  /** `SURVEY_QUESTION_TYPE`, lido com `enumCode`. */
+  type: EnumValue;
+  /** Visível e obrigatória barra o envio enquanto não respondida. */
+  required: boolean;
+  options: SurveyOptionDto[];
+  /** Omitida = sempre visível. */
+  showIf?: SurveyConditionDto | null;
+}
+
+/** A pesquisa como o formulário a desenha, com os contadores. */
+export interface SurveyDto {
+  key: string;
+  title: string;
+  description?: string | null;
+  /** Encerrada, o formulário não grava. */
+  isOpen: boolean;
+  /** Pede gênero e faixa etária aparentes, obrigatórios, depois das perguntas. */
+  collectsObservedProfile: boolean;
+  totalResponses: number;
+  /** Respostas de hoje, no horário da loja. */
+  todayResponses: number;
+  questions: SurveyQuestionDto[];
+}
+
+/** Uma pesquisa na lista, sem as perguntas. */
+export interface SurveySummaryDto {
+  key: string;
+  title: string;
+  description?: string | null;
+  isOpen: boolean;
+  totalResponses: number;
+  todayResponses: number;
+}
+
+/** Uma linha de resposta gravada, com o texto que o entrevistador leu. */
+export interface SurveyResponseAnswerDto {
+  questionKey: string;
+  /** Omitida na pergunta de texto livre. */
+  optionKey?: string | null;
+  textValue?: string | null;
+  questionLabel: string;
+  optionLabel?: string | null;
+}
+
+/** Uma entrevista gravada. */
+export interface SurveyResponseDto {
+  id: number;
+  surveyKey: string;
+  /** Posição entre as não excluídas, da primeira (1) à mais recente: o "nº 12" da tela. */
+  number: number;
+  /** Horário da loja, sem fuso (armadilha 8: exibir com `formatBrasiliaDateTime`). */
+  answeredAt: string;
+  createdBy?: string | null;
+  /** `CUSTOMER_GENDER`, lido com `enumCode`. */
+  observedGender: EnumValue;
+  /** `OBSERVED_AGE_RANGE`, lido com `enumCode`. */
+  observedAgeRange: EnumValue;
+  notes?: string | null;
+  /** Uma linha por opção marcada, na ordem das perguntas. */
+  answers: SurveyResponseAnswerDto[];
+}
+
+/** A resposta a uma pergunta. Só as perguntas visíveis e respondidas vão. */
+export interface SurveyAnswerPayload {
+  questionKey: string;
+  /** Uma na escolha única, uma ou mais na múltipla, nenhuma no texto livre. */
+  optionKeys: string[];
+  /** A pergunta aberta, ou o complemento da opção "Outro". */
+  text?: string | null;
+}
+
+export interface SaveSurveyResponsePayload {
+  /**
+   * Gerado a cada formulário novo e repetido no reenvio: se o 4G cair depois de
+   * gravar, o servidor devolve a resposta já gravada em vez de duplicar.
+   */
+  clientRequestId: string;
+  /** Zero quando a pesquisa não anota perfil. */
+  observedGender: CustomerGenderCode;
+  observedAgeRange: ObservedAgeRangeCode;
+  notes?: string | null;
+  answers: SurveyAnswerPayload[];
+}

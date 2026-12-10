@@ -24,6 +24,7 @@ import { FINANCIAL_DASHBOARD_PATH } from "@/features/financial-dashboard/financi
 import { CAPITAL_CONTRIBUTIONS_PATH } from "@/features/capital-contributions/capital-contributions-route";
 import { FINANCIAL_CLOSINGS_PATH } from "@/features/financial-closings/financial-closings-route";
 import { STOCK_COUNT_PATH } from "@/features/stock-count/stock-count-route";
+import { SURVEY_FORM_PATH, SURVEYS_PATH } from "@/features/surveys/surveys-route";
 
 /**
  * Fonte ÚNICA das rotas do admin.
@@ -111,6 +112,8 @@ const CampaignReport = lazy(() => import("@/pages/campaign-report"));
 const CampaignComparison = lazy(() => import("@/pages/campaign-comparison"));
 const MarketingCatalog = lazy(() => import("@/pages/marketing-catalog"));
 const MarketingCatalogHistory = lazy(() => import("@/pages/marketing-catalog-history"));
+const Surveys = lazy(() => import("@/pages/surveys"));
+const SurveyForm = lazy(() => import("@/pages/survey-form"));
 const SupplierPerformance = lazy(() => import("@/pages/supplier-performance"));
 const SupplierPerformanceDetail = lazy(() => import("@/pages/supplier-performance-detail"));
 const ProductAbc = lazy(() => import("@/pages/product-abc"));
@@ -291,6 +294,11 @@ export const ROUTES: AppRoute[] = [
     group: "Marketing",
     component: MarketingCatalogHistory,
   },
+  // Pesquisas pelo celular (10/12/2026): a primeira é a da entrega do cupom de
+  // Natal na rua. O formulário chega pela lista (ou pelo atalho salvo na tela
+  // do celular), não pelo menu.
+  { path: SURVEYS_PATH, label: "Pesquisas", group: "Marketing", component: Surveys },
+  { path: SURVEY_FORM_PATH, component: SurveyForm, hidden: true },
 
   { path: "/estoque/inventario", label: "Inventário", group: "Relatórios", component: Inventory },
   // Relatório, e não tela de Estoque: ele só LÊ o saldo. O alerta vermelho do
