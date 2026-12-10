@@ -139,7 +139,11 @@ const prize = (type: unknown, value: number) =>
     value,
   );
 
-/** A regra numa linha, como o dono a descreve: "R$ 5 no 5º e no 10º · mínimo R$ 10 · ...". */
+/**
+ * A regra numa linha, como o dono a descreve: "R$ 5 no 5º e no 10º · mínimo R$ 10 · ...".
+ * Sem carimbo extra no cartão novo (a loja desde 09/12/2026), o trecho sai: "+0
+ * no cartão novo" fazia parecer uma regra que não existe.
+ */
 export function describeRule(settings: LoyaltySettingsDto): string {
   const middle = settings.middleStamp
     ? `${prize(settings.middleDiscountType, settings.middleDiscountValue)} no ${settings.middleStamp}º e `
@@ -147,7 +151,9 @@ export function describeRule(settings: LoyaltySettingsDto): string {
   return [
     `${middle}${prize(settings.finalDiscountType, settings.finalDiscountValue)} no ${settings.stampsPerCard}º carimbo`,
     `mínimo de ${formatCurrency(settings.minimumPurchaseForStamp)} para carimbar`,
-    `+${settings.bonusStampsOnNewCard} no cartão novo`,
+    settings.bonusStampsOnNewCard > 0 ? `+${settings.bonusStampsOnNewCard} no cartão novo` : null,
     `${settings.cardValidityMonths} meses + ${settings.rewardGraceDays} dias para trocar`,
-  ].join(" · ");
+  ]
+    .filter((part) => part !== null)
+    .join(" · ");
 }

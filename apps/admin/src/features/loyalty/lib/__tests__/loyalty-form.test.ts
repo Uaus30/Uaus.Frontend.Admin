@@ -28,6 +28,12 @@ describe("describeRule", () => {
       /^R\$\s5,00 no 5º e R\$\s5,00 no 10º carimbo · mínimo de R\$\s10,00 para carimbar · \+1 no cartão novo · 12 meses \+ 30 dias para trocar$/,
     );
   });
+
+  it("sem carimbo extra no cartão novo, o trecho sai (a loja desde 09/12/2026)", () => {
+    expect(describeRule({ ...FACTORY, bonusStampsOnNewCard: 0 })).toMatch(
+      /^R\$\s5,00 no 5º e R\$\s5,00 no 10º carimbo · mínimo de R\$\s10,00 para carimbar · 12 meses \+ 30 dias para trocar$/,
+    );
+  });
 });
 
 describe("periodFor", () => {
