@@ -34,6 +34,8 @@ export const previewFixture: FinancialClosingPreviewDto = {
   promotionDiscountsTotal: 181,
   couponDiscountsTotal: 0,
   stockSurplusTotal: 244,
+  inventoryShortageTotal: 0,
+  inventorySurplusTotal: 0,
   purchasesPaidTotal: 7612,
   contributionsTotal: 0,
   withdrawalsTotal: 0,
@@ -59,6 +61,22 @@ export const closingFixture: FinancialClosingDto = {
   balanceNotes: "Taxa da maquininha",
   purchaseBand: "Yellow",
   isLatest: true,
+};
+
+/**
+ * Fechamento da conta de 10/12/2026 (versão 3, novembro/2026): as faltas e
+ * sobras da contagem ficam fora do lucro, e a sobra que somava é zero.
+ */
+export const currentClosingFixture: FinancialClosingDto = {
+  ...closingFixture,
+  id: 6,
+  periodStart: "2026-11-01T00:00:00",
+  periodEnd: "2026-11-30T00:00:00",
+  calculationVersion: 3,
+  stockSurplusTotal: 0,
+  inventoryShortageTotal: 38,
+  inventorySurplusTotal: 60,
+  netProfit: 3855,
 };
 
 /** Fechamento antigo (agosto/2026, conta antiga): sem os campos novos. */

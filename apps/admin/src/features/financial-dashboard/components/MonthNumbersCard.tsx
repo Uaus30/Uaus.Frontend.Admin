@@ -5,6 +5,7 @@ import { formatCurrency } from "@workspace/core";
 import { PURCHASES_PATH } from "@/features/purchases/purchases-route";
 import { CAPITAL_CONTRIBUTIONS_PATH } from "@/features/capital-contributions/capital-contributions-route";
 import { FINANCIAL_CLOSINGS_PATH } from "@/features/financial-closings/financial-closings-route";
+import { STOCK_COUNT_PATH } from "@/features/stock-count/stock-count-route";
 import type { FinancialReportSummaryDto, PurchaseBudgetDto } from "../types";
 
 interface MonthNumbersCardProps {
@@ -53,8 +54,9 @@ function NumberRow({ label, value, hint, href }: NumberRowProps) {
  *
  * "O mês em números" (seção 7.1): saldo inicial, aportes, vendas brutas,
  * descontos por origem, vendas líquidas, custo das vendas, compras pagas (com
- * as planejadas ao lado), custos fixos, baixas e sobras. Cada linha leva à
- * tela de origem do número — é o caminho para conferir em vez de acreditar.
+ * as planejadas ao lado), custos fixos, baixas e os acertos de inventário (fora
+ * do lucro desde 10/12/2026). Cada linha leva à tela de origem do número — é o
+ * caminho para conferir em vez de acreditar.
  *
  * Promoção e cupom aparecem como PARCELAS dos descontos, nunca somadas a eles:
  * a promoção já está dentro do desconto no item, e o cupom, dentro do desconto
@@ -71,6 +73,9 @@ export function MonthNumbersCard({ budget, summary, isLoadingSummary }: MonthNum
     budget && budget.purchasesPlanned > 0
       ? `${formatCurrency(budget.purchasesPlanned)} planejadas (pendentes)`
       : null;
+  const adjustmentsHint = summary
+    ? `faltas ${formatCurrency(summary.inventoryAdjustments.shortageCost)} · sobras ${formatCurrency(summary.inventoryAdjustments.surplusCost)} — fora do lucro`
+    : null;
   const openingHint = budget?.isProvisional ? "Fora da conta até o mês anterior ser fechado" : null;
 
   return (
@@ -114,10 +119,10 @@ export function MonthNumbersCard({ budget, summary, isLoadingSummary }: MonthNum
             href="/estoque/baixas"
           />
           <NumberRow
-            label="Sobras de estoque"
-            value={fromSummary(summary?.stockSurplusTotal)}
-            hint="Entradas de ajuste manual — somam no lucro"
-            href="/financeiro/relatorios"
+            label="Acertos de inventário"
+            value={fromSummary(summary?.inventoryAdjustments.net)}
+            hint={adjustmentsHint}
+            href={STOCK_COUNT_PATH}
           />
         </ul>
       </CardContent>

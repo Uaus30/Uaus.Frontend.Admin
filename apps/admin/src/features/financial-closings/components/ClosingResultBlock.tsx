@@ -1,6 +1,11 @@
 import { TrendingUp } from "lucide-react";
 import { formatCurrency } from "@workspace/core";
-import { LEGACY_CLOSING_NOTE, isLegacyClosing, newFieldText } from "../closing-statement";
+import {
+  LEGACY_CLOSING_NOTE,
+  isLegacyClosing,
+  newFieldText,
+  separatesInventoryAdjustments,
+} from "../closing-statement";
 import { StatementRow, StatementSection } from "./StatementRow";
 import type { ClosingNumbers, FinancialReportWriteOffByReasonDto } from "../types";
 
@@ -18,8 +23,14 @@ interface ClosingResultBlockProps {
  * ```
  *   Vendas brutas − descontos = vendas líquidas
  * − custo das vendas = lucro bruto
- * − baixas a custo + sobras − custos fixos − custos variáveis = lucro líquido
+ * − baixas a custo − custos fixos − custos variáveis = lucro líquido
  * ```
+ *
+ * Desde 10/12/2026 (versão 3), faltas e sobras achadas na contagem ficam numa
+ * linha À PARTE, depois do lucro: corrigem o número do estoque, mas o erro de
+ * contagem de meses atrás não é resultado do mês em que foi achado. Na versão 2
+ * (23/11 a 10/12/2026) a sobra somava e a baixa de inventário descontava — o
+ * documento é congelado, e a tela o mostra como foi fechado.
  *
  * Promoção e cupom aparecem como PARCELAS dos descontos, recuadas: a promoção
  * já está dentro do desconto no item, e o cupom, dentro do desconto na venda.
@@ -31,7 +42,12 @@ interface ClosingResultBlockProps {
  */
 export function ClosingResultBlock({ closing, writeOffsByReason }: ClosingResultBlockProps) {
   const legacy = isLegacyClosing(closing);
+  const adjustmentsApart = separatesInventoryAdjustments(closing);
   const money = formatCurrency;
+
+  let writeOffsHint = "Perda, doação, consumo e inventário";
+  if (legacy) writeOffsHint = "Informativo: na conta antiga, fora do lucro";
+  else if (adjustmentsApart) writeOffsHint = "Perda, doação e consumo";
 
   return (
     <StatementSection
@@ -70,7 +86,7 @@ export function ClosingResultBlock({ closing, writeOffsByReason }: ClosingResult
         sign={legacy ? undefined : "−"}
         label="Baixas a custo"
         value={money(closing.writeOffLossesTotal)}
-        hint={legacy ? "Informativo: na conta antiga, fora do lucro" : "Perda, doação, consumo e inventário"}
+        hint={writeOffsHint}
       />
       {(writeOffsByReason ?? []).map((reason) => (
         <StatementRow
@@ -80,12 +96,14 @@ export function ClosingResultBlock({ closing, writeOffsByReason }: ClosingResult
           value={money(reason.totalCost)}
         />
       ))}
-      <StatementRow
-        sign={legacy ? undefined : "+"}
-        label="Sobras de estoque"
-        value={newFieldText(legacy, closing.stockSurplusTotal)}
-        hint={legacy ? undefined : "Entradas de ajuste manual"}
-      />
+      {!adjustmentsApart && (
+        <StatementRow
+          sign={legacy ? undefined : "+"}
+          label="Sobras de estoque"
+          value={newFieldText(legacy, closing.stockSurplusTotal)}
+          hint={legacy ? undefined : "Entradas de ajuste manual"}
+        />
+      )}
       <StatementRow sign="−" label="Custos fixos" value={money(closing.fixedCostsTotal)} />
       <StatementRow sign="−" label="Custos variáveis" value={money(closing.variableCostsTotal)} />
       <StatementRow
@@ -96,6 +114,20 @@ export function ClosingResultBlock({ closing, writeOffsByReason }: ClosingResult
         tone={closing.netProfit < 0 ? "negative" : "positive"}
         hint="É ele que se divide entre os sócios"
       />
+      {adjustmentsApart && (
+        <div
+          data-testid="inventory-adjustments"
+          className="mt-2 border-t border-dashed border-border/60 pt-1.5"
+        >
+          <StatementRow
+            label="Acertos de inventário"
+            value={money(closing.inventorySurplusTotal - closing.inventoryShortageTotal)}
+            hint="Achados na contagem — corrigem o estoque, fora do lucro"
+          />
+          <StatementRow indent label="faltas" value={money(closing.inventoryShortageTotal)} />
+          <StatementRow indent label="sobras" value={money(closing.inventorySurplusTotal)} />
+        </div>
+      )}
     </StatementSection>
   );
 }

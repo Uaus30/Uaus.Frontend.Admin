@@ -3,7 +3,7 @@ import {
   HandCoins,
   Package,
   PackageCheck,
-  PackagePlus,
+  PackageSearch,
   PackageX,
   PiggyBank,
   Receipt,
@@ -59,11 +59,15 @@ const KPI_COUNT = 12;
 /**
  * FinancialReportKpis
  *
- * Os números do período na MESMA conta do resultado do fechamento (versão 2,
- * 23/11/2026): vendas brutas, descontos por origem, vendas líquidas, custo das
- * vendas, lucro bruto, baixas e sobras (agora dentro do lucro), custos fixos e
- * lucro líquido. Sem a mesma conta, o resumo e o fechamento do mesmo mês dariam
- * lucros diferentes.
+ * Os números do período na MESMA conta do resultado do fechamento (versão 3,
+ * 10/12/2026): vendas brutas, descontos por origem, vendas líquidas, custo das
+ * vendas, lucro bruto, baixas (dentro do lucro), custos fixos e lucro líquido.
+ * Sem a mesma conta, o resumo e o fechamento do mesmo mês dariam lucros
+ * diferentes.
+ *
+ * Os acertos de inventário (faltas e sobras achadas na contagem) têm card
+ * próprio e ficam FORA do lucro: corrigem o número do estoque, e o erro de
+ * contagem de meses atrás não é resultado do mês em que foi achado.
  *
  * O "Compras" antigo somava ENTRADAS de estoque pela data de entrada, inclusive
  * o ajuste manual: virou "Entradas de estoque", ao lado das "Compras pagas" — o
@@ -120,13 +124,13 @@ export function FinancialReportKpis({ summary, isLoading }: FinancialReportKpisP
         label="Baixas a custo"
         value={formatCurrency(writeOffs.totalCost)}
         icon={PackageX}
-        hint={`${formatQuantity(writeOffs.totalQuantity)} item(ns) — descontam do lucro líquido`}
+        hint={`${formatQuantity(writeOffs.totalQuantity)} item(ns) de perda, doação e consumo — descontam do lucro líquido`}
       />
       <KpiCard
-        label="Sobras de estoque"
-        value={formatCurrency(summary.stockSurplusTotal)}
-        icon={PackagePlus}
-        hint="Entradas de ajuste manual — somam no lucro"
+        label="Acertos de inventário"
+        value={formatCurrency(summary.inventoryAdjustments.net)}
+        icon={PackageSearch}
+        hint={`Faltas ${formatCurrency(summary.inventoryAdjustments.shortageCost)} · sobras ${formatCurrency(summary.inventoryAdjustments.surplusCost)} — fora do lucro`}
       />
       <KpiCard
         label="Custos Fixos"
@@ -138,7 +142,7 @@ export function FinancialReportKpis({ summary, isLoading }: FinancialReportKpisP
         label="Lucro Líquido"
         value={formatCurrency(summary.netProfit)}
         icon={PiggyBank}
-        hint="Lucro bruto − baixas + sobras − custos fixos"
+        hint="Lucro bruto − baixas − custos fixos"
         className="border-primary/40 bg-primary/5"
         valueClassName={summary.netProfit < 0 ? "text-destructive" : undefined}
       />

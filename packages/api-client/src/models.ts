@@ -1247,11 +1247,14 @@ export interface FinancialReportWriteOffByReasonDto {
 }
 
 /**
- * Baixas do período (perda, doação, consumo, inventário), a custo FIFO.
+ * Baixas do período (perda, doação, consumo), a custo FIFO.
  *
  * Desde a conta nova (23/11/2026, `calculationVersion` 2) elas ENTRAM no lucro
  * líquido, numa linha própria: é o produto que saiu da loja sem virar dinheiro.
  * Continuam fora do faturamento, do caixa e da faixa de compras.
+ *
+ * A baixa de motivo Inventário NÃO está aqui desde 10/12/2026 (versão 3): é a
+ * falta achada na contagem, e vai para `inventoryAdjustments`, fora do lucro.
  */
 export interface FinancialReportWriteOffsDto {
   totalCost: number;
@@ -1288,9 +1291,23 @@ export interface PartnerDistributionItemDto {
 }
 
 /**
+ * Acertos de inventário do período (10/12/2026): o que a contagem achou a menos
+ * (baixa de motivo Inventário, a custo FIFO) e a mais (entrada de ajuste manual,
+ * a custo). Informativo: corrige o número do estoque e NÃO entra no lucro — o
+ * erro de contagem de meses atrás não é resultado do mês em que foi achado.
+ */
+export interface FinancialReportInventoryAdjustmentsDto {
+  shortageCost: number;
+  shortageQuantity: number;
+  surplusCost: number;
+  /** Sobras − faltas: positivo, o estoque achado valia mais do que o sumido. */
+  net: number;
+}
+
+/**
  * Relatório financeiro do período — PRÉVIA calculada ao vivo; o documento oficial é o fechamento.
  *
- * Usa a MESMA conta do resultado do fechamento (versão 2): sem isso, o resumo e
+ * Usa a MESMA conta do resultado do fechamento (versão 3): sem isso, o resumo e
  * o fechamento do mesmo mês dariam lucros diferentes.
  */
 export interface FinancialReportSummaryDto {
@@ -1317,15 +1334,15 @@ export interface FinancialReportSummaryDto {
   promotionDiscountsTotal: number;
   /** Parcela do desconto na venda que veio de cupom. */
   couponDiscountsTotal: number;
-  /** Sobras de estoque (entradas de ajuste manual), a custo — somam no lucro. */
-  stockSurplusTotal: number;
+  /** Faltas e sobras achadas na contagem, a custo — fora do lucro (versão 3). */
+  inventoryAdjustments: FinancialReportInventoryAdjustmentsDto;
   /** Compras pagas (K): compras A caminho e Lançado pela data da compra, mais entradas diretas. */
   purchasesPaidTotal: number;
   /** Aportes dos sócios com data no período. */
   contributionsTotal: number;
   /**
-   * Conta da versão 2, sem os custos variáveis (que só existem no fechamento):
-   * grossProfit − baixas + sobras − fixedCosts.total.
+   * Conta da versão 3, sem os custos variáveis (que só existem no fechamento):
+   * grossProfit − baixas (sem as de inventário) − fixedCosts.total.
    */
   netProfit: number;
   /** Sócios ativos com os percentuais atuais; vazio se a distribuição não foi configurada. */
@@ -1375,7 +1392,11 @@ export interface FinancialClosingVariableCostDto {
  * campos novos em vez de ler os zeros que vierem, e diz por quê.
  */
 export interface FinancialClosingStatementDto {
-  /** 2 nos fechamentos do fluxo novo; 1 nos antigos (baixas fora do lucro e só o desconto da venda). */
+  /**
+   * Qual conta o documento usou: 1 nos antigos (baixas fora do lucro e só o
+   * desconto da venda), 2 de 23/11 a 10/12/2026 (sobras e baixas de inventário
+   * DENTRO do lucro), 3 nos novos (acertos de inventário fora do lucro).
+   */
   calculationVersion: number;
   /** Vendas líquidas + descontos concedidos (todos). */
   grossSales: number;
@@ -1387,8 +1408,12 @@ export interface FinancialClosingStatementDto {
   promotionDiscountsTotal: number;
   /** PARCELA do desconto na venda que veio de cupom — já está dentro dele. */
   couponDiscountsTotal: number;
-  /** Sobras de estoque (entradas de ajuste manual), a custo — somam no lucro. */
+  /** Sobras que somaram no lucro — só na versão 2; zero na 3, em que a sobra é `inventorySurplusTotal`. */
   stockSurplusTotal: number;
+  /** Versão 3: faltas achadas na contagem, a custo. Informativo, fora do lucro. */
+  inventoryShortageTotal: number;
+  /** Versão 3: sobras achadas na contagem, a custo. Informativo, fora do lucro. */
+  inventorySurplusTotal: number;
   /** Compras pagas (K) — o dinheiro que saiu, pela data da compra. */
   purchasesPaidTotal: number;
   /** Aportes dos sócios com data no mês. */

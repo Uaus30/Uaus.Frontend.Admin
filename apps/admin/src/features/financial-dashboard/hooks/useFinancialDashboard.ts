@@ -16,12 +16,12 @@ export const HISTORY_SIZE = 12;
  *
  * Hook controlador do Painel Financeiro (`/financeiro/painel`): o mês escolhido
  * e as cinco leituras que a tela junta — a faixa de compras, o resumo do mês
- * (descontos por origem, baixas e sobras), os aportes do mês, o acumulado por
+ * (descontos por origem, baixas e acertos de inventário), os aportes do mês, o acumulado por
  * sócio e o histórico dos meses fechados.
  *
  * A faixa e o resumo são consultas separadas de propósito: o `PurchaseBudget`
  * traz S, A, V, C, K e F, e o resumo traz o que a faixa não usa (vendas brutas,
- * descontos, baixas, sobras). No backend os dois saem do MESMO serviço de
+ * descontos, baixas, acertos de inventário). No backend os dois saem do MESMO serviço de
  * totais, então o V e o K das duas respostas são o mesmo número.
  *
  * Mês futuro não existe aqui: o teto do seletor é o mês corrente, lido uma vez

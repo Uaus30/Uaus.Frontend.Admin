@@ -29,10 +29,10 @@ const summary: FinancialReportSummaryDto = {
   itemDiscountsTotal: 236,
   promotionDiscountsTotal: 181,
   couponDiscountsTotal: 0,
-  stockSurplusTotal: 244,
+  inventoryAdjustments: { shortageCost: 38, shortageQuantity: 4, surplusCost: 60, net: 22 },
   purchasesPaidTotal: 7612,
   contributionsTotal: 0,
-  netProfit: 4099,
+  netProfit: 3855,
   partnerDistribution: [],
   warnings: [],
 };
@@ -59,11 +59,15 @@ describe("FinancialReportKpis — a conta do fechamento no resumo", () => {
     expect(page()).toContain("No item R$ 236,00 (promoção R$ 181,00) · na venda R$ 214,00 (cupom R$ 0,00)");
   });
 
-  it("põe baixas e sobras dentro do lucro líquido", () => {
+  it("põe as baixas dentro do lucro líquido e os acertos de inventário fora (versão 3)", () => {
     render(<FinancialReportKpis summary={summary} isLoading={false} />);
 
     expect(screen.getByText("Baixas a custo")).toBeTruthy();
-    expect(screen.getByText("Sobras de estoque")).toBeTruthy();
-    expect(screen.getByText("Lucro bruto − baixas + sobras − custos fixos")).toBeTruthy();
+    expect(screen.getByText("Lucro bruto − baixas − custos fixos")).toBeTruthy();
+    // A sobra que somava no lucro (versão 2) não existe mais.
+    expect(screen.queryByText("Sobras de estoque")).toBeNull();
+    expect(screen.getByText("Acertos de inventário")).toBeTruthy();
+    expect(page()).toContain("R$ 22,00");
+    expect(page()).toContain("Faltas R$ 38,00 · sobras R$ 60,00 — fora do lucro");
   });
 });

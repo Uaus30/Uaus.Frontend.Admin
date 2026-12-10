@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FinancialClosingDto } from "@workspace/api-client-react";
-import { closingFixture, legacyClosingFixture } from "../../__tests__/fixtures";
+import { closingFixture, currentClosingFixture, legacyClosingFixture } from "../../__tests__/fixtures";
 import { ClosingDetailsDialog } from "../ClosingDetailsDialog";
 
 function renderDetails(closing: FinancialClosingDto) {
@@ -44,6 +44,26 @@ describe("ClosingDetailsDialog", () => {
     expect(screen.getByText("Rateio e retiradas")).toBeTruthy();
     expect(screen.getByText("Saldo confirmado")).toBeTruthy();
     expect(screen.getByText("Taxa da maquininha")).toBeTruthy();
+  });
+
+  it("versão 2 (23/11 a 10/12/2026): a sobra soma no lucro, como foi fechado", () => {
+    renderDetails(closingFixture);
+
+    expect(screen.getByText("Sobras de estoque")).toBeTruthy();
+    expect(screen.getByText("Perda, doação, consumo e inventário")).toBeTruthy();
+    expect(screen.queryByTestId("inventory-adjustments")).toBeNull();
+  });
+
+  it("versão 3: faltas e sobras da contagem à parte, fora do lucro", () => {
+    renderDetails(currentClosingFixture);
+
+    expect(screen.queryByText("Sobras de estoque")).toBeNull();
+    expect(screen.getByText("Perda, doação e consumo")).toBeTruthy();
+    const acertos = (screen.getByTestId("inventory-adjustments").textContent ?? "").replace(/\u00a0/g, " ");
+    expect(acertos).toContain("Acertos de inventário");
+    expect(acertos).toContain("R$ 22,00");
+    expect(acertos).toContain("faltasR$ 38,00");
+    expect(acertos).toContain("sobrasR$ 60,00");
   });
 
   it("fechamento da conta antiga: a nota e '—' nos campos novos", () => {
