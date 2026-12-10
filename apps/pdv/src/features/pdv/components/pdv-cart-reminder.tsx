@@ -2,34 +2,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Banknote, Star } from "lucide-react";
 import { toLocalTimestamp } from "@workspace/core";
 import { Button, cn } from "@workspace/ui";
-import { hasIdentifiedCustomer } from "@/stores/pdv-cart";
-import { usePdvStore } from "@/stores/use-pdv-store";
+import { useCartReminder } from "../hooks/use-cart-reminder";
 import { useCustomerDialog } from "../hooks/use-customer-dialog";
-import { loyaltyStampBase } from "../hooks/use-loyalty";
-import { usePdvRemindersStore } from "../hooks/use-pdv-reminders";
-import { planCartReminder, voucherReminderText, type CartReminder } from "../lib/cart-reminders";
-
-/** O lembrete calculado do carrinho de agora (regra 21 do README do PDV). */
-function useCartReminder(total: number): CartReminder | null {
-  const reminders = usePdvRemindersStore((state) => state.reminders);
-  const hasItems = usePdvStore((state) => state.items.length > 0);
-  const editing = usePdvStore((state) => state.editingSaleId !== null);
-  const customerIdentified = usePdvStore((state) => hasIdentifiedCustomer(state.consumer));
-  const coupon = usePdvStore((state) => state.coupon);
-  const subtotal = usePdvStore((state) => state.getSubtotal());
-  const globalDiscount = usePdvStore((state) => state.globalDiscount);
-  const couponDiscount = usePdvStore((state) => state.getCouponDiscount());
-
-  return planCartReminder({
-    reminders,
-    hasItems,
-    editing,
-    customerIdentified,
-    stampBase: loyaltyStampBase(subtotal, globalDiscount, couponDiscount, coupon),
-    total,
-    now: toLocalTimestamp(),
-  });
-}
+import { voucherReminderText } from "../lib/cart-reminders";
 
 /**
  * O lembrete do balcão (pedido do dono, 06/12/2026): um cartão pequeno no pé da

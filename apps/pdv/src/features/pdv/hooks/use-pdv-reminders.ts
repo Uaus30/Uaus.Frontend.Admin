@@ -1,6 +1,11 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import { getPdvReminders, type PdvRemindersDto } from "@workspace/api-client-react";
+import {
+  COUPON_DISCOUNT_TYPE,
+  enumCode,
+  getPdvReminders,
+  type PdvRemindersDto,
+} from "@workspace/api-client-react";
 
 /** Chave no `localStorage`: o lembrete sobrevive ao F5 e à queda de internet. */
 const STORAGE_KEY = "pdv-reminders";
@@ -20,10 +25,10 @@ export function parseStoredReminders(raw: string | null): PdvRemindersDto | null
   try {
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== "object" || parsed === null) return null;
-    const { loyaltyActive, stampMinimum, voucher } = parsed as Record<string, unknown>;
+    const { loyaltyActive, stampMinimum, voucher, ...card } = parsed as Record<string, unknown>;
     if (typeof loyaltyActive !== "boolean" || !isNumber(stampMinimum)) return null;
 
-    const reminders: PdvRemindersDto = { loyaltyActive, stampMinimum };
+    const reminders: PdvRemindersDto = { loyaltyActive, stampMinimum, ...parseStoredCard(card) };
     if (voucher === null || voucher === undefined) return reminders;
     if (typeof voucher !== "object") return null;
 
@@ -39,6 +44,24 @@ export function parseStoredReminders(raw: string | null): PdvRemindersDto | null
   } catch {
     return null;
   }
+}
+
+/**
+ * O cartão e o primeiro prêmio (10/12/2026), que desenham a pergunta do
+ * FINALIZAR. Vêm juntos ou não vêm: um pedaço só desenharia o prêmio na casa
+ * errada. Ausentes ou estranhos, a pergunta aparece sem o cartão — e o resto
+ * dos lembretes continua valendo, porque a cópia de antes dessa data não os tem.
+ */
+function parseStoredCard(
+  card: Record<string, unknown>,
+): Pick<PdvRemindersDto, "stampsPerCard" | "firstRewardAt" | "firstRewardType" | "firstRewardValue"> {
+  const { stampsPerCard, firstRewardAt, firstRewardType, firstRewardValue } = card;
+  if (!isNumber(stampsPerCard) || !isNumber(firstRewardAt) || !isNumber(firstRewardValue)) return {};
+  if (typeof firstRewardType !== "string" && typeof firstRewardType !== "number") return {};
+  // A API manda o nome do enum ("Amount"); guardado, volta como veio.
+  const type = enumCode(firstRewardType, COUPON_DISCOUNT_TYPE);
+  if (type !== COUPON_DISCOUNT_TYPE.Percentage && type !== COUPON_DISCOUNT_TYPE.Amount) return {};
+  return { stampsPerCard, firstRewardAt, firstRewardType, firstRewardValue };
 }
 
 function readStoredReminders(): PdvRemindersDto | null {

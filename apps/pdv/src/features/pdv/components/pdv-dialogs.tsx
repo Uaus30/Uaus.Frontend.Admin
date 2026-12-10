@@ -24,6 +24,7 @@ import { ConfirmDiscardDialog } from "./confirm-discard-dialog";
 import { CartWriteOffDialog } from "./cart-write-off-dialog";
 import { CouponDialog } from "./coupon-dialog";
 import { CustomerDialog } from "./customer-dialog";
+import { LoyaltyOfferDialog } from "./loyalty-offer-dialog";
 import { LoyaltyStatementDialog } from "./loyalty-statement-dialog";
 import { useLoyaltySync } from "../hooks/use-loyalty";
 import type { IdentifiedSalesCount } from "../lib/identified-sales";
@@ -186,6 +187,8 @@ export function PdvDialogs({
 
       {/* Cliente da venda (F2, botão do carrinho e checkout). Lê os stores sozinho. */}
       <CustomerDialog />
+      {/* "Quer participar do cartão fidelidade?", no FINALIZAR (10/12/2026). */}
+      <LoyaltyOfferDialog />
 
       {/* Depois de toda venda: troco, agradecimento, cartão fidelidade e
           comprovante pelos botões (06/12/2026). */}

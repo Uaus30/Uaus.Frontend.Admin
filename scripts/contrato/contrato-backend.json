@@ -1,10 +1,10 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-07",
+  "geradoEm": "2026-12-10",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "c9e6c5ce144f09e1a643ba0e1501b250adb48cc6",
-    "commitData": "2026-12-07T00:17:38-03:00",
+    "commit": "1752ec643273253905a1682688f08469c00c4860",
+    "commitData": "2026-12-10T10:26:13-03:00",
     "pastas": ["Uaus.Application/DTOs"],
     "arquivos": 122
   },
@@ -15184,7 +15184,7 @@
     {
       "nome": "PdvRemindersDto",
       "arquivo": "Uaus.Application/DTOs/Pdv/PdvRemindersDto.cs",
-      "linha": 12,
+      "linha": 14,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -15200,7 +15200,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 15
+          "linha": 17
         },
         {
           "nome": "stampMinimum",
@@ -15213,7 +15213,59 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 18
+          "linha": 20
+        },
+        {
+          "nome": "stampsPerCard",
+          "nomeCSharp": "StampsPerCard",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 28
+        },
+        {
+          "nome": "firstRewardAt",
+          "nomeCSharp": "FirstRewardAt",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 34
+        },
+        {
+          "nome": "firstRewardType",
+          "nomeCSharp": "FirstRewardType",
+          "tipo": "CouponDiscountType",
+          "tipoBase": "CouponDiscountType",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 37
+        },
+        {
+          "nome": "firstRewardValue",
+          "nomeCSharp": "FirstRewardValue",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 40
         },
         {
           "nome": "voucher",
@@ -15226,7 +15278,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 21
+          "linha": 43
         }
       ]
     },
@@ -15908,7 +15960,7 @@
     {
       "nome": "PdvVoucherReminderDto",
       "arquivo": "Uaus.Application/DTOs/Pdv/PdvRemindersDto.cs",
-      "linha": 25,
+      "linha": 47,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -15924,7 +15976,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 27
+          "linha": 49
         },
         {
           "nome": "campaignName",
@@ -15937,7 +15989,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 29
+          "linha": 51
         },
         {
           "nome": "value",
@@ -15950,7 +16002,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 32
+          "linha": 54
         },
         {
           "nome": "minimumPurchase",
@@ -15963,7 +16015,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 35
+          "linha": 57
         },
         {
           "nome": "endsAt",
@@ -15976,7 +16028,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 38
+          "linha": 60
         },
         {
           "nome": "redeemFrom",
@@ -15989,7 +16041,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 45
+          "linha": 67
         },
         {
           "nome": "redeemUntil",
@@ -16002,7 +16054,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 48
+          "linha": 70
         },
         {
           "nome": "redeemMinimumPurchase",
@@ -16015,7 +16067,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 54
+          "linha": 76
         }
       ]
     },

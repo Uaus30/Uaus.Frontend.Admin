@@ -2453,6 +2453,18 @@ export interface PdvRemindersDto {
   loyaltyActive: boolean;
   /** A compra mínima para ganhar carimbo, a mesma regra do servidor. */
   stampMinimum: number;
+  /**
+   * Carimbos de um cartão (10/12/2026). Este e os três abaixo desenham a
+   * pergunta "Quer o cartão fidelidade?" do FINALIZAR. Opcionais porque a cópia
+   * guardada no aparelho antes dessa data não os tem: sem eles a pergunta
+   * aparece sem o cartão desenhado.
+   */
+  stampsPerCard?: number;
+  /** Em que carimbo cai o primeiro prêmio de um cartão novo: o do meio, ou o último. */
+  firstRewardAt?: number;
+  /** Valor fixo ou porcentagem, pela regra de agora. A API manda o nome ("Amount"); leia com `enumCode`. */
+  firstRewardType?: EnumValue;
+  firstRewardValue?: number;
   /** O vale da campanha vigente; nulo quando nenhuma entrega vale agora. */
   voucher?: PdvVoucherReminderDto | null;
 }

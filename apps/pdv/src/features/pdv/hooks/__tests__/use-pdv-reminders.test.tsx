@@ -38,6 +38,21 @@ describe("parseStoredReminders", () => {
     expect(parseStoredReminders(JSON.stringify(semFim))?.voucher?.endsAt).toBeNull();
   });
 
+  it("lê o cartão e o primeiro prêmio (10/12/2026); cartão estranho cai fora sem levar o resto", () => {
+    const card = { stampsPerCard: 10, firstRewardAt: 5, firstRewardType: "Amount", firstRewardValue: 5 };
+    expect(parseStoredReminders(JSON.stringify({ ...natal, ...card }))).toEqual({ ...natal, ...card });
+
+    for (const broken of [
+      { ...card, firstRewardType: "None" },
+      { ...card, firstRewardType: 0 },
+      { ...card, firstRewardType: null },
+      { ...card, firstRewardValue: "5" },
+      { stampsPerCard: 10, firstRewardAt: 5 },
+    ]) {
+      expect(parseStoredReminders(JSON.stringify({ ...natal, ...broken }))).toEqual(natal);
+    }
+  });
+
   it("valor corrompido ou de outro formato é descartado em silêncio", () => {
     expect(parseStoredReminders(null)).toBeNull();
     expect(parseStoredReminders("{quebrado")).toBeNull();

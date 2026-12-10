@@ -8,6 +8,7 @@ import { toLocalTimestamp } from "@/services/sales.service";
 import { describePromotions } from "@/lib/promotions";
 import { useCouponDialog } from "../hooks/use-coupon";
 import { useCustomerDialog } from "../hooks/use-customer-dialog";
+import { useRequestCheckout } from "../hooks/use-loyalty-offer";
 import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { PdvCartActionsCompact } from "./pdv-cart-actions";
 import { PdvCartCustomerCompact } from "./pdv-cart-customer-compact";
@@ -78,7 +79,8 @@ export function PdvCartPanel({
   const salePromotions = usePdvStore((state) => state.salePromotions);
   const promotionInstant = usePdvStore((state) => state.promotionInstant);
   const releasedPromotions = usePdvStore((state) => state.releasedPromotions);
-  const setCheckout = usePdvStore((state) => state.setCheckout);
+  // O FINALIZAR pergunta do cartão fidelidade quando o lembrete o oferece.
+  const requestCheckout = useRequestCheckout(total);
   const cancelSale = usePdvStore((state) => state.cancelSale);
   const showCouponDialog = useCouponDialog((state) => state.show);
   const showCustomerDialog = useCustomerDialog((state) => state.show);
@@ -111,7 +113,7 @@ export function PdvCartPanel({
     hasItems: items.length > 0,
     editingSaleId,
     checkoutBlocked,
-    onCheckout: setCheckout,
+    onCheckout: requestCheckout,
     onDiscount: onApplyGlobalDiscount,
     onCoupon: showCouponDialog,
     onHoldSale,
