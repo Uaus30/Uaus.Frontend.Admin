@@ -13,6 +13,7 @@ import {
 import { Skeleton } from "@workspace/ui";
 import { formatCurrency } from "@workspace/core";
 import type { DashboardMonthly } from "../types";
+import { buildMonthRhythm, rhythmLabelLayout } from "../rhythm";
 import { compactCurrency } from "../utils";
 import {
   AXIS_PROPS,
@@ -34,10 +35,30 @@ type MonthComparisonCardProps = {
 /** Id do gradiente; único na página, porque o SVG resolve `url(#id)` no documento todo. */
 const GRADIENT_ID = "month-comparison-current-fill";
 
+const PROJECTION_NAME = "Projeção no ritmo atual";
+
+const VALUE_LABEL = {
+  fill: "hsl(var(--foreground))",
+  fontSize: 12,
+  fontWeight: 600,
+} as const;
+
+/**
+ * Dica do gráfico. No dia de hoje a projeção e o mês corrente valem o mesmo — é
+ * dali que a reta sai —, e a linha repetida só faria a dica parecer dizer duas
+ * coisas. Nos dias seguintes o mês corrente some (é nulo) e a projeção aparece.
+ */
+function RhythmTooltip(props: React.ComponentProps<typeof ChartTooltip>) {
+  const hasCurrent = props.payload?.some((row) => row.dataKey === "current") ?? false;
+  const payload = hasCurrent ? props.payload?.filter((row) => row.dataKey !== "projection") : props.payload;
+  return <ChartTooltip {...props} payload={payload} />;
+}
+
 /**
  * MonthComparisonCard
  *
- * Mês corrente contra o anterior, pela curva acumulada dia a dia.
+ * Mês corrente contra o anterior, pela curva acumulada dia a dia, e a projeção
+ * do mês no ritmo atual.
  *
  * O acumulado é o que permite a leitura honesta: as duas linhas partem do mesmo
  * zero e a distância entre elas no dia de hoje é exatamente a diferença entre os
@@ -49,50 +70,45 @@ const GRADIENT_ID = "month-comparison-current-fill";
  * topo já comparam o mês pelos mesmos dias da semana, e um segundo número aqui,
  * pelo dia do mês, contradiria aquele no começo de todo mês.
  *
- * A linha do mês corrente para no dia de hoje — o backend marca os dias futuros
+ * A área do mês corrente para no dia de hoje — o backend marca os dias futuros
  * com `hasHappened: false` para que ela não despenque até zero no fim do mês.
+ * De hoje em diante segue a projeção, tracejada na mesma cor, até o valor de
+ * `projectedRevenue` no último dia (regra em `buildMonthRhythm`). Ela termina ao
+ * lado do fim da linha cinza: o mês corrente, se mantiver o ritmo, contra o
+ * anterior fechado.
  */
 export function MonthComparisonCard({ monthly, isLoading }: MonthComparisonCardProps) {
-  const chartData = useMemo(() => {
-    if (!monthly) return [];
+  const rhythm = useMemo(() => (monthly ? buildMonthRhythm(monthly) : null), [monthly]);
 
-    const previousByDay = new Map(monthly.previousMonth.days.map((day) => [day.day, day]));
-    const currentByDay = new Map(monthly.currentMonth.days.map((day) => [day.day, day]));
-    const totalDays = Math.max(monthly.currentMonth.daysInMonth, monthly.previousMonth.daysInMonth);
-
-    return Array.from({ length: totalDays }, (_, index) => {
-      const day = index + 1;
-      const current = currentByDay.get(day);
-      return {
-        day,
-        current: current?.hasHappened ? current.accumulatedRevenue : null,
-        previous: previousByDay.get(day)?.accumulatedRevenue ?? null,
-      };
-    });
-  }, [monthly]);
-
-  if (isLoading || !monthly) {
+  if (isLoading || !monthly || !rhythm) {
     return <Skeleton className="h-[440px] rounded-xl" />;
   }
 
-  const legend = [
-    { name: monthly.currentMonth.label, color: SERIES_COLORS[0] },
-    { name: monthly.previousMonth.label, color: MUTED_COLOR },
-  ];
+  const { points, today, projectionEnd } = rhythm;
+  const labels = rhythmLabelLayout(rhythm);
 
   const hasData = monthly.currentMonth.revenue > 0 || monthly.previousMonth.revenue > 0;
-  const lastPoint = [...chartData].reverse().find((point) => point.current !== null);
+
+  const projectionLegendName =
+    projectionEnd && !labels.projectionOnLine
+      ? `${PROJECTION_NAME}: ${formatCurrency(projectionEnd.value)}`
+      : PROJECTION_NAME;
+  const legend = [
+    { name: monthly.currentMonth.label, color: SERIES_COLORS[0] },
+    ...(projectionEnd ? [{ name: projectionLegendName, color: SERIES_COLORS[0], dashed: true }] : []),
+    { name: monthly.previousMonth.label, color: MUTED_COLOR, dashed: true },
+  ];
 
   return (
     <ChartCard
       title="Ritmo do mês"
-      description="Faturamento acumulado dia a dia, contra o mês anterior"
+      description="Faturamento acumulado dia a dia, contra o mês anterior, e a projeção no ritmo atual"
       action={<SeriesLegend items={legend} />}
     >
       {hasData ? (
         <div className="h-[340px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={chartData} margin={{ top: 24, right: 16, left: -12, bottom: 0 }}>
+            <ComposedChart data={points} margin={{ top: 24, right: 16, left: -12, bottom: 0 }}>
               <defs>
                 <linearGradient id={GRADIENT_ID} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={SERIES_COLORS[0]} stopOpacity={0.35} />
@@ -109,7 +125,7 @@ export function MonthComparisonCard({ monthly, isLoading }: MonthComparisonCardP
               <YAxis {...AXIS_PROPS} tickFormatter={compactCurrency} width={56} />
               <Tooltip
                 cursor={{ stroke: "hsl(var(--border))", strokeWidth: 1 }}
-                content={<ChartTooltip labelFormatter={(day) => `Dia ${day}`} />}
+                content={<RhythmTooltip labelFormatter={(day) => `Dia ${day}`} />}
               />
               <Line
                 type="monotone"
@@ -133,20 +149,46 @@ export function MonthComparisonCard({ monthly, isLoading }: MonthComparisonCardP
                 activeDot={{ r: 5, strokeWidth: 2, stroke: SURFACE_COLOR }}
                 connectNulls={false}
               />
-              {lastPoint && lastPoint.current !== null && (
+              {projectionEnd && (
+                <Line
+                  type="linear"
+                  dataKey="projection"
+                  name={PROJECTION_NAME}
+                  stroke={SERIES_COLORS[0]}
+                  strokeWidth={2}
+                  strokeDasharray="3 4"
+                  dot={false}
+                  activeDot={{ r: 4, strokeWidth: 2, stroke: SURFACE_COLOR }}
+                  connectNulls={false}
+                />
+              )}
+              {projectionEnd && (
                 <ReferenceDot
-                  x={lastPoint.day}
-                  y={lastPoint.current}
+                  x={projectionEnd.day}
+                  y={projectionEnd.value}
+                  r={4}
+                  fill={SURFACE_COLOR}
+                  stroke={SERIES_COLORS[0]}
+                  strokeWidth={2}
+                  label={
+                    labels.projectionOnLine
+                      ? { ...VALUE_LABEL, value: formatCurrency(projectionEnd.value), position: "left" }
+                      : undefined
+                  }
+                />
+              )}
+              {today && (
+                <ReferenceDot
+                  x={today.day}
+                  y={today.value}
                   r={5}
                   fill={SERIES_COLORS[0]}
                   stroke={SURFACE_COLOR}
                   strokeWidth={2}
                   label={{
-                    value: formatCurrency(lastPoint.current),
-                    position: "top",
-                    fill: "hsl(var(--foreground))",
-                    fontSize: 12,
-                    fontWeight: 600,
+                    ...VALUE_LABEL,
+                    value: formatCurrency(today.value),
+                    position: labels.todayPosition,
                   }}
                 />
               )}

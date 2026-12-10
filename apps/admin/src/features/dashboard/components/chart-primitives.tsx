@@ -149,15 +149,22 @@ export function ChartCard({ title, description, action, className, children }: C
  * Fica sempre presente a partir de duas séries: cor sozinha não é canal de
  * identidade confiável. Uma série só dispensa a legenda — o título já diz o que
  * está plotado.
+ *
+ * `dashed` desenha a amostra tracejada, para a série que o gráfico traceja: duas
+ * séries da mesma cor (o real e a projeção dele) só se separam pelo traço.
  */
-export function SeriesLegend({ items }: { items: Array<{ name: string; color: string }> }) {
+export function SeriesLegend({ items }: { items: Array<{ name: string; color: string; dashed?: boolean }> }) {
   if (items.length < 2) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-4">
       {items.map((item) => (
         <div key={item.name} className="flex items-center gap-2">
-          <span className="h-0.5 w-4 rounded-full" style={{ backgroundColor: item.color }} aria-hidden />
+          {item.dashed ? (
+            <span className="w-4 border-t-2 border-dashed" style={{ borderColor: item.color }} aria-hidden />
+          ) : (
+            <span className="h-0.5 w-4 rounded-full" style={{ backgroundColor: item.color }} aria-hidden />
+          )}
           <span className="text-xs text-muted-foreground">{item.name}</span>
         </div>
       ))}

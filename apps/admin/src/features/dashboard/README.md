@@ -22,7 +22,7 @@ não tem nenhum dado simulado: todos os números vêm de vendas reais.
 - `components/StatTile.tsx` / `components/DashboardKpis.tsx`: cards de faturamento, lucro, vendas e ticket médio.
 - `components/LiveTodayCard.tsx`: número em destaque do dia, comparativos e faturamento por hora.
 - `components/MonthHeatmap.tsx`: matriz de faturamento por dia do mês (calendário de segunda a sábado) com o total de cada semana.
-- `components/MonthComparisonCard.tsx`: "Ritmo do mês" — curva acumulada do mês atual contra o anterior.
+- `components/MonthComparisonCard.tsx`: "Ritmo do mês" — curva acumulada do mês atual contra o anterior, e a projeção no ritmo atual.
 - `components/DepartmentBreakdownCard.tsx`: faturamento por departamento, com variação contra a base e as categorias de cada um ao clicar.
 - `components/RevenueBreakdownCard.tsx`: quebra do faturamento por forma de pagamento.
 - `components/PurchaseBandCard.tsx` + `hooks/usePurchaseBandCard.ts`: o cartão pequeno da faixa de compras do mês, que abre o Painel Financeiro (regra 7).
@@ -37,6 +37,7 @@ não tem nenhum dado simulado: todos os números vêm de vendas reais.
 - `utils.ts`: resolução de períodos e da base de comparação, variação percentual e formatadores.
 - `breakdowns.ts`: linhas do card de departamentos (sete + "Demais") e leituras dos campeões (mudança de posição, duração do estoque).
 - `heatmap.ts`: regras da matriz — faixa de cor, seta de fora do normal e comparação semanal.
+- `rhythm.ts`: curvas do "Ritmo do mês" e a reta da projeção.
 
 ---
 
@@ -75,6 +76,8 @@ O card mostra só o rótulo curto ("vs 4 semanas antes"); as datas exatas e o po
 - **Coluna "Semana"**: total da semana e variação contra os mesmos dias da semana anterior (que podem estar no mês anterior). Substitui o antigo card "semana atual x anterior".
 
 A curva acumulada ("Ritmo do mês") não escreve percentual: compararia pelo dia do mês e contradiria os cards no começo de todo mês.
+
+**Projeção no "Ritmo do mês" (10/12/2026).** De hoje até o último dia do mês, uma reta tracejada na cor do mês corrente liga o acumulado de hoje ao `projectedRevenue` de `/Dashboard/monthly` — o mesmo número da "Projeção do mês" do card de Faturamento, que o gráfico não recalcula, para a tela nunca mostrar dois. O ritmo é o do backend: faturamento do mês até agora ÷ dia de hoje × dias do mês (hoje conta como dia inteiro, mesmo de manhã). A ponta da reta termina ao lado do fim da linha cinza: o mês, se mantiver o ritmo, contra o anterior fechado. O valor é escrito na ponta com pelo menos 4 dias faltando; com menos, cobriria o rótulo de hoje e vai para a legenda ("Projeção no ritmo atual: R$ …"). No último dia do mês, ou com o mês ainda sem venda, não há reta. Nos dois últimos dias do eixo, o rótulo de hoje fica à esquerda do ponto — centrado, saía cortado na borda ("R$ 9.321,").
 
 ### 3.3. Faturamento por departamento
 
