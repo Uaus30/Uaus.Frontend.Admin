@@ -100,7 +100,11 @@ export function CheckoutDialog({
       <DialogContent
         // `flex` no celular, e não o `grid` do kit: a barra do pé é `sticky`, e
         // item de grade só gruda dentro da própria linha — ela rolaria junto.
-        className={`sm:max-w-[680px] ${compact ? "flex max-h-[96dvh] flex-col gap-0" : "max-h-[92vh]"} p-0 overflow-y-auto bg-card border-border shadow-2xl`}
+        // Largura em `rem`, e não em px (pedido do dono, 09/12/2026): o texto
+        // cresce com a fonte do PDV (A+, até 120%) e a modal precisa crescer
+        // junto. Com 680px fixos e a fonte em 110%, "Primeira compra" quebrava
+        // em duas linhas. O `min` segura a margem em tela estreita.
+        className={`sm:max-w-[min(48rem,calc(100vw-2rem))] ${compact ? "flex max-h-[96dvh] flex-col gap-0" : "max-h-[92vh]"} p-0 overflow-y-auto bg-card border-border shadow-2xl`}
       >
         <div className={`bg-primary/10 ${compact ? "p-3 pr-12" : "p-6"} border-b border-border/50`}>
           <DialogTitle

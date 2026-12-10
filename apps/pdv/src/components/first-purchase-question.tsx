@@ -44,7 +44,7 @@ export function FirstPurchaseQuestion({ answer, onAnswer }: FirstPurchaseQuestio
               aria-pressed={selected}
               onClick={() => onAnswer(value)}
               className={cn(
-                "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-all",
+                "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-center text-sm font-semibold leading-tight transition-all",
                 selected
                   ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
                   : "border-border hover:bg-muted/40 text-foreground",
