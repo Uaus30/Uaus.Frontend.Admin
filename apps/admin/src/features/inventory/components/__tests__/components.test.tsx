@@ -201,6 +201,43 @@ describe("parados e conferência", () => {
 
     expect(screen.getByTestId("stock-count-health").textContent).toContain("13,3%");
     expect(screen.getByText(/Em dez\/26: 40 contagens, 75,0% bateram/)).toBeTruthy();
+    expect(screen.getByText(/Acertos do mês: falta de R\$\s*30,00 e sobra de R\$\s*4,00\./)).toBeTruthy();
     expect(screen.getByRole("link", { name: /Conferir/ }).getAttribute("href")).toBe("/estoque/conferencia");
+  });
+
+  it("uma contagem que bateu não aparece colada à sobra de outro ajuste", () => {
+    // Caso da dev em 10/12/2026: a contagem bateu, e a sobra veio de um ajuste
+    // manual do mês. Na mesma frase, lia-se "1 contagens, 100,0% bateram · sobra".
+    const resumo: StockCountSummaryDto = {
+      upToDateDays: 90,
+      totalGroups: 896,
+      upToDateGroups: 24,
+      pendingGroups: 872,
+      stockCost: 37442.57,
+      upToDateStockCost: 1463.57,
+      coveragePercent: 3.9,
+      countedTodayGroups: 1,
+      dailyGoal: 12,
+      months: [
+        {
+          month: "2026-12",
+          countedSkus: 1,
+          matchedSkus: 1,
+          accuracyPercent: 100,
+          shortageQuantity: 0,
+          shortageCost: 0,
+          surplusQuantity: 1,
+          surplusCost: 16,
+        },
+      ],
+    };
+    render(<StockCountHealth summary={resumo} />);
+
+    const texto = screen.getByTestId("stock-count-health").textContent ?? "";
+    expect(texto).toContain("Em dez/26: 1 contagem, 100,0% bateram.");
+    expect(texto).not.toContain("contagens");
+    expect(texto).not.toMatch(/bateram\s*·/);
+    expect(texto).toMatch(/Acertos do mês: sobra de R\$\s*16,00\./);
+    expect(texto).not.toContain("falta de");
   });
 });

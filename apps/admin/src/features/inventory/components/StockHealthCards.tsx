@@ -73,6 +73,13 @@ export function StockCountHealth({ summary }: { summary: StockCountSummaryDto | 
 
   const ultimoMes = summary.months.at(-1);
   const cobertura = Math.max(0, Math.min(100, summary.coveragePercent));
+  // Frase própria: a falta e a sobra do mês somam todo ajuste de inventário (as
+  // mesmas datas do financeiro), não só as contagens da frase de cima — juntas,
+  // "1 contagem, 100% bateram · sobra de R$ 16" parecia contradição.
+  const acertos = [
+    ultimoMes && ultimoMes.shortageCost > 0 && `falta de ${formatCurrency(ultimoMes.shortageCost)}`,
+    ultimoMes && ultimoMes.surplusCost > 0 && `sobra de ${formatCurrency(ultimoMes.surplusCost)}`,
+  ].filter((parte): parte is string => typeof parte === "string");
 
   return (
     <ChartCard
@@ -105,13 +112,16 @@ export function StockCountHealth({ summary }: { summary: StockCountSummaryDto | 
         </p>
         {ultimoMes && ultimoMes.countedSkus > 0 && (
           <p className="mt-3 text-sm">
-            Em {monthLabel(ultimoMes.month)}: {ultimoMes.countedSkus.toLocaleString("pt-BR")} contagens
+            Em {monthLabel(ultimoMes.month)}: {ultimoMes.countedSkus.toLocaleString("pt-BR")}{" "}
+            {ultimoMes.countedSkus === 1 ? "contagem" : "contagens"}
             {ultimoMes.accuracyPercent !== undefined && (
               <>, {formatPercent1(ultimoMes.accuracyPercent)} bateram</>
             )}
-            {ultimoMes.shortageCost > 0 && <> · falta de {formatCurrency(ultimoMes.shortageCost)}</>}
-            {ultimoMes.surplusCost > 0 && <> · sobra de {formatCurrency(ultimoMes.surplusCost)}</>}
+            .
           </p>
+        )}
+        {ultimoMes && acertos.length > 0 && (
+          <p className="mt-1 text-sm text-muted-foreground">Acertos do mês: {acertos.join(" e ")}.</p>
         )}
       </div>
     </ChartCard>
