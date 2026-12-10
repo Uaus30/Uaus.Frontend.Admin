@@ -67,38 +67,6 @@
       "count": 1
     }
   },
-  "apps/admin/src/features/inventory/components/CategorySummary.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "apps/admin/src/features/inventory/components/InventoryMetrics.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "apps/admin/src/features/inventory/components/InventoryTable.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "apps/admin/src/features/inventory/hooks/useInventory.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/admin/src/features/login/hooks/useLoginFeature.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -201,11 +169,6 @@
   "apps/admin/src/lib/__tests__/imageOptimizer.test.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
-    }
-  },
-  "apps/admin/src/pages/inventory.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "packages/core/src/money.test.ts": {

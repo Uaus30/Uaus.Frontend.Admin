@@ -6,7 +6,7 @@
     "commit": "1752ec643273253905a1682688f08469c00c4860",
     "commitData": "2026-12-10T10:26:13-03:00",
     "pastas": ["Uaus.Application/DTOs"],
-    "arquivos": 122
+    "arquivos": 121
   },
   "serializacao": {
     "ignoreCondition": "WhenWritingNull",
@@ -37,8 +37,6 @@
     "ExpenseCategory",
     "GradeType",
     "ImageType",
-    "InventoryCountStartMode",
-    "InventoryCountStatus",
     "LogType",
     "LowStockScope",
     "LowStockSort",
@@ -76,6 +74,8 @@
     "SiteDevice",
     "SiteEventType",
     "StockControlDisabledReason",
+    "StockCountOrigin",
+    "StockCountQueueBand",
     "StockForecastStatus",
     "StockWriteOffReason",
     "StockWriteOffStatus",
@@ -9370,6 +9370,32 @@
           "linha": 65
         },
         {
+          "nome": "inventoryShortageTotal",
+          "nomeCSharp": "InventoryShortageTotal",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 68
+        },
+        {
+          "nome": "inventorySurplusTotal",
+          "nomeCSharp": "InventorySurplusTotal",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 71
+        },
+        {
           "nome": "fixedCostsTotal",
           "nomeCSharp": "FixedCostsTotal",
           "tipo": "decimal",
@@ -9380,7 +9406,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 67
+          "linha": 73
         },
         {
           "nome": "variableCostsTotal",
@@ -9393,7 +9419,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 70
+          "linha": 76
         },
         {
           "nome": "netProfit",
@@ -9406,7 +9432,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 73
+          "linha": 79
         },
         {
           "nome": "contributionsTotal",
@@ -9419,7 +9445,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 76
+          "linha": 82
         },
         {
           "nome": "withdrawalsTotal",
@@ -9432,7 +9458,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 79
+          "linha": 85
         },
         {
           "nome": "monthCash",
@@ -9445,7 +9471,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 82
+          "linha": 88
         },
         {
           "nome": "openingBalance",
@@ -9458,7 +9484,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 85
+          "linha": 91
         },
         {
           "nome": "calculatedBalance",
@@ -9471,7 +9497,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 88
+          "linha": 94
         },
         {
           "nome": "closingBalance",
@@ -9484,7 +9510,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 91
+          "linha": 97
         },
         {
           "nome": "balanceDifference",
@@ -9497,7 +9523,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 94
+          "linha": 100
         },
         {
           "nome": "balanceNotes",
@@ -9510,7 +9536,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 97
+          "linha": 103
         },
         {
           "nome": "purchaseBand",
@@ -9523,7 +9549,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 100
+          "linha": 106
         },
         {
           "nome": "salesCount",
@@ -9536,7 +9562,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 102
+          "linha": 108
         },
         {
           "nome": "notes",
@@ -9549,7 +9575,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 104
+          "linha": 110
         },
         {
           "nome": "closedByUserId",
@@ -9562,7 +9588,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 106
+          "linha": 112
         },
         {
           "nome": "closedByUserName",
@@ -9575,7 +9601,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 108
+          "linha": 114
         },
         {
           "nome": "createdAt",
@@ -9588,7 +9614,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 111
+          "linha": 117
         },
         {
           "nome": "isLatest",
@@ -9601,7 +9627,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 118
+          "linha": 124
         },
         {
           "nome": "shares",
@@ -9614,7 +9640,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 121
+          "linha": 127
         },
         {
           "nome": "variableCosts",
@@ -9627,7 +9653,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 124
+          "linha": 130
         }
       ]
     },
@@ -9946,7 +9972,33 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 71
+          "linha": 74
+        },
+        {
+          "nome": "inventoryShortageTotal",
+          "nomeCSharp": "InventoryShortageTotal",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 77
+        },
+        {
+          "nome": "inventorySurplusTotal",
+          "nomeCSharp": "InventorySurplusTotal",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 80
         },
         {
           "nome": "fixedCostsTotal",
@@ -9959,7 +10011,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 73
+          "linha": 82
         },
         {
           "nome": "variableCostsTotal",
@@ -9972,7 +10024,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 76
+          "linha": 85
         },
         {
           "nome": "netProfit",
@@ -9985,7 +10037,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 79
+          "linha": 88
         },
         {
           "nome": "contributionsTotal",
@@ -9998,7 +10050,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 82
+          "linha": 91
         },
         {
           "nome": "withdrawalsTotal",
@@ -10011,7 +10063,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 85
+          "linha": 94
         },
         {
           "nome": "monthCash",
@@ -10024,7 +10076,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 88
+          "linha": 97
         },
         {
           "nome": "openingBalance",
@@ -10037,7 +10089,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 94
+          "linha": 103
         },
         {
           "nome": "calculatedBalance",
@@ -10050,7 +10102,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 97
+          "linha": 106
         },
         {
           "nome": "closingBalance",
@@ -10063,7 +10115,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 100
+          "linha": 109
         },
         {
           "nome": "balanceDifference",
@@ -10076,7 +10128,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 103
+          "linha": 112
         },
         {
           "nome": "balanceNotes",
@@ -10089,7 +10141,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 106
+          "linha": 115
         },
         {
           "nome": "purchaseBand",
@@ -10102,7 +10154,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 109
+          "linha": 118
         },
         {
           "nome": "salesCount",
@@ -10115,7 +10167,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 111
+          "linha": 120
         },
         {
           "nome": "fixedCosts",
@@ -10128,7 +10180,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 114
+          "linha": 123
         },
         {
           "nome": "variableCosts",
@@ -10141,7 +10193,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 121
+          "linha": 130
         },
         {
           "nome": "shares",
@@ -10154,7 +10206,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 127
+          "linha": 136
         },
         {
           "nome": "warnings",
@@ -10167,14 +10219,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 129
+          "linha": 138
         }
       ]
     },
     {
       "nome": "FinancialClosingShareDto",
       "arquivo": "Uaus.Application/DTOs/FinancialClosings/FinancialClosingDto.cs",
-      "linha": 140,
+      "linha": 146,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -10190,7 +10242,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 142
+          "linha": 148
         },
         {
           "nome": "partnerName",
@@ -10203,7 +10255,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 144
+          "linha": 150
         },
         {
           "nome": "percentage",
@@ -10216,7 +10268,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 146
+          "linha": 152
         },
         {
           "nome": "amount",
@@ -10229,7 +10281,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 149
+          "linha": 155
         },
         {
           "nome": "withdrawnAmount",
@@ -10242,14 +10294,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 152
+          "linha": 158
         }
       ]
     },
     {
       "nome": "FinancialClosingVariableCostDto",
       "arquivo": "Uaus.Application/DTOs/FinancialClosings/FinancialClosingDto.cs",
-      "linha": 131,
+      "linha": 137,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -10265,7 +10317,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 133
+          "linha": 139
         },
         {
           "nome": "amount",
@@ -10278,14 +10330,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 136
+          "linha": 142
         }
       ]
     },
     {
       "nome": "FinancialReportFixedCostItemDto",
       "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
-      "linha": 127,
+      "linha": 152,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -10301,7 +10353,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 129
+          "linha": 154
         },
         {
           "nome": "name",
@@ -10314,7 +10366,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 131
+          "linha": 156
         },
         {
           "nome": "monthlyAmount",
@@ -10327,7 +10379,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 133
+          "linha": 158
         },
         {
           "nome": "monthsCount",
@@ -10340,7 +10392,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 136
+          "linha": 161
         },
         {
           "nome": "total",
@@ -10353,14 +10405,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 139
+          "linha": 164
         }
       ]
     },
     {
       "nome": "FinancialReportFixedCostsDto",
       "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
-      "linha": 115,
+      "linha": 140,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -10376,7 +10428,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 117
+          "linha": 142
         },
         {
           "nome": "items",
@@ -10389,7 +10441,69 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 119
+          "linha": 144
+        }
+      ]
+    },
+    {
+      "nome": "FinancialReportInventoryAdjustmentsDto",
+      "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
+      "linha": 113,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "shortageCost",
+          "nomeCSharp": "ShortageCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 116
+        },
+        {
+          "nome": "shortageQuantity",
+          "nomeCSharp": "ShortageQuantity",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 118
+        },
+        {
+          "nome": "surplusCost",
+          "nomeCSharp": "SurplusCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 121
+        },
+        {
+          "nome": "net",
+          "nomeCSharp": "Net",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 124
         }
       ]
     },
@@ -10542,20 +10656,20 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 61
+          "linha": 64
         },
         {
-          "nome": "stockSurplusTotal",
-          "nomeCSharp": "StockSurplusTotal",
-          "tipo": "decimal",
-          "tipoBase": "decimal",
+          "nome": "inventoryAdjustments",
+          "nomeCSharp": "InventoryAdjustments",
+          "tipo": "FinancialReportInventoryAdjustmentsDto",
+          "tipoBase": "FinancialReportInventoryAdjustmentsDto",
           "anulavel": false,
           "colecao": false,
           "elemento": null,
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 64
+          "linha": 70
         },
         {
           "nome": "contributionsTotal",
@@ -10568,7 +10682,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 67
+          "linha": 73
         },
         {
           "nome": "fixedCosts",
@@ -10581,7 +10695,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 70
+          "linha": 76
         },
         {
           "nome": "grossProfit",
@@ -10594,7 +10708,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 73
+          "linha": 79
         },
         {
           "nome": "netProfit",
@@ -10607,7 +10721,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 79
+          "linha": 86
         },
         {
           "nome": "partnerDistribution",
@@ -10620,7 +10734,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 85
+          "linha": 92
         },
         {
           "nome": "warnings",
@@ -10633,14 +10747,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 88
+          "linha": 95
         }
       ]
     },
     {
       "nome": "FinancialReportWriteOffByReasonDto",
       "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
-      "linha": 103,
+      "linha": 128,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -10656,7 +10770,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 105
+          "linha": 130
         },
         {
           "nome": "reasonName",
@@ -10669,7 +10783,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 107
+          "linha": 132
         },
         {
           "nome": "totalCost",
@@ -10682,7 +10796,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 109
+          "linha": 134
         },
         {
           "nome": "totalQuantity",
@@ -10695,14 +10809,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 111
+          "linha": 136
         }
       ]
     },
     {
       "nome": "FinancialReportWriteOffsDto",
       "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
-      "linha": 92,
+      "linha": 99,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -10718,7 +10832,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 95
+          "linha": 102
         },
         {
           "nome": "totalQuantity",
@@ -10731,7 +10845,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 97
+          "linha": 104
         },
         {
           "nome": "byReason",
@@ -10744,7 +10858,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 99
+          "linha": 106
         }
       ]
     },
@@ -11026,18 +11140,220 @@
       ]
     },
     {
-      "nome": "InventoryCountDto",
-      "arquivo": "Uaus.Application/DTOs/Inventory/InventoryCountDto.cs",
+      "nome": "InventoryDashboardAgeBandDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/InventoryDashboardDtos.cs",
+      "linha": 110,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "band",
+          "nomeCSharp": "Band",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 113
+        },
+        {
+          "nome": "label",
+          "nomeCSharp": "Label",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 115
+        },
+        {
+          "nome": "stockCost",
+          "nomeCSharp": "StockCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 116
+        },
+        {
+          "nome": "stockUnits",
+          "nomeCSharp": "StockUnits",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 117
+        },
+        {
+          "nome": "sharePercent",
+          "nomeCSharp": "SharePercent",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 118
+        }
+      ]
+    },
+    {
+      "nome": "InventoryDashboardDepartmentDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/InventoryDashboardDtos.cs",
+      "linha": 90,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "departmentId",
+          "nomeCSharp": "DepartmentId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 92
+        },
+        {
+          "nome": "name",
+          "nomeCSharp": "Name",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 93
+        },
+        {
+          "nome": "stockCost",
+          "nomeCSharp": "StockCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 94
+        },
+        {
+          "nome": "stockSaleValue",
+          "nomeCSharp": "StockSaleValue",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 95
+        },
+        {
+          "nome": "stockUnits",
+          "nomeCSharp": "StockUnits",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 96
+        },
+        {
+          "nome": "groups",
+          "nomeCSharp": "Groups",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 97
+        },
+        {
+          "nome": "sharePercent",
+          "nomeCSharp": "SharePercent",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 100
+        },
+        {
+          "nome": "costOfSales90Days",
+          "nomeCSharp": "CostOfSales90Days",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 103
+        },
+        {
+          "nome": "stockDays",
+          "nomeCSharp": "StockDays",
+          "tipo": "int?",
+          "tipoBase": "int",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 106
+        }
+      ]
+    },
+    {
+      "nome": "InventoryDashboardDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/InventoryDashboardDtos.cs",
       "linha": 13,
       "herda": null,
       "abstrata": false,
       "generica": false,
       "campos": [
         {
-          "nome": "id",
-          "nomeCSharp": "Id",
-          "tipo": "long",
-          "tipoBase": "long",
+          "nome": "generatedAt",
+          "nomeCSharp": "GeneratedAt",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
           "anulavel": false,
           "colecao": false,
           "elemento": null,
@@ -11047,36 +11363,10 @@
           "linha": 15
         },
         {
-          "nome": "status",
-          "nomeCSharp": "Status",
-          "tipo": "InventoryCountStatus",
-          "tipoBase": "InventoryCountStatus",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 16
-        },
-        {
-          "nome": "statusName",
-          "nomeCSharp": "StatusName",
-          "tipo": "string",
-          "tipoBase": "string",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 17
-        },
-        {
-          "nome": "startedAt",
-          "nomeCSharp": "StartedAt",
-          "tipo": "DateTime",
-          "tipoBase": "DateTime",
+          "nome": "stockCost",
+          "nomeCSharp": "StockCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
           "anulavel": false,
           "colecao": false,
           "elemento": null,
@@ -11086,37 +11376,11 @@
           "linha": 18
         },
         {
-          "nome": "finishedAt",
-          "nomeCSharp": "FinishedAt",
-          "tipo": "DateTime?",
-          "tipoBase": "DateTime",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 19
-        },
-        {
-          "nome": "userId",
-          "nomeCSharp": "UserId",
-          "tipo": "long?",
-          "tipoBase": "long",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 20
-        },
-        {
-          "nome": "userName",
-          "nomeCSharp": "UserName",
-          "tipo": "string?",
-          "tipoBase": "string",
-          "anulavel": true,
+          "nome": "stockSaleValue",
+          "nomeCSharp": "StockSaleValue",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
           "colecao": false,
           "elemento": null,
           "dicionario": false,
@@ -11125,80 +11389,334 @@
           "linha": 21
         },
         {
-          "nome": "notes",
-          "nomeCSharp": "Notes",
-          "tipo": "string?",
+          "nome": "potentialProfit",
+          "nomeCSharp": "PotentialProfit",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 24
+        },
+        {
+          "nome": "potentialMarginPercent",
+          "nomeCSharp": "PotentialMarginPercent",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 27
+        },
+        {
+          "nome": "stockUnits",
+          "nomeCSharp": "StockUnits",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 29
+        },
+        {
+          "nome": "skus",
+          "nomeCSharp": "Skus",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 32
+        },
+        {
+          "nome": "groups",
+          "nomeCSharp": "Groups",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 35
+        },
+        {
+          "nome": "offCatalogStockCost",
+          "nomeCSharp": "OffCatalogStockCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 38
+        },
+        {
+          "nome": "offCatalogSkus",
+          "nomeCSharp": "OffCatalogSkus",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 40
+        },
+        {
+          "nome": "costOfSales90Days",
+          "nomeCSharp": "CostOfSales90Days",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 43
+        },
+        {
+          "nome": "months",
+          "nomeCSharp": "Months",
+          "tipo": "List<InventoryDashboardMonthDto>",
+          "tipoBase": "List<InventoryDashboardMonthDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "InventoryDashboardMonthDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 46
+        },
+        {
+          "nome": "stockHistory",
+          "nomeCSharp": "StockHistory",
+          "tipo": "List<InventoryDashboardStockPointDto>",
+          "tipoBase": "List<InventoryDashboardStockPointDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "InventoryDashboardStockPointDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 49
+        },
+        {
+          "nome": "departments",
+          "nomeCSharp": "Departments",
+          "tipo": "List<InventoryDashboardDepartmentDto>",
+          "tipoBase": "List<InventoryDashboardDepartmentDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "InventoryDashboardDepartmentDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 52
+        },
+        {
+          "nome": "ageBands",
+          "nomeCSharp": "AgeBands",
+          "tipo": "List<InventoryDashboardAgeBandDto>",
+          "tipoBase": "List<InventoryDashboardAgeBandDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "InventoryDashboardAgeBandDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 55
+        },
+        {
+          "nome": "stalled",
+          "nomeCSharp": "Stalled",
+          "tipo": "InventoryDashboardStalledDto",
+          "tipoBase": "InventoryDashboardStalledDto",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 57
+        }
+      ]
+    },
+    {
+      "nome": "InventoryDashboardMonthDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/InventoryDashboardDtos.cs",
+      "linha": 61,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "month",
+          "nomeCSharp": "Month",
+          "tipo": "string",
           "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 64
+        },
+        {
+          "nome": "isCurrentMonth",
+          "nomeCSharp": "IsCurrentMonth",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 66
+        },
+        {
+          "nome": "invested",
+          "nomeCSharp": "Invested",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 69
+        },
+        {
+          "nome": "costOfSales",
+          "nomeCSharp": "CostOfSales",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 72
+        },
+        {
+          "nome": "revenue",
+          "nomeCSharp": "Revenue",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 75
+        },
+        {
+          "nome": "stockCostAtEnd",
+          "nomeCSharp": "StockCostAtEnd",
+          "tipo": "decimal?",
+          "tipoBase": "decimal",
           "anulavel": true,
           "colecao": false,
           "elemento": null,
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 22
-        },
-        {
-          "nome": "totalItems",
-          "nomeCSharp": "TotalItems",
-          "tipo": "int",
-          "tipoBase": "int",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 25
-        },
-        {
-          "nome": "reviewedItems",
-          "nomeCSharp": "ReviewedItems",
-          "tipo": "int",
-          "tipoBase": "int",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 28
-        },
-        {
-          "nome": "pendingItems",
-          "nomeCSharp": "PendingItems",
-          "tipo": "int",
-          "tipoBase": "int",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 31
+          "linha": 78
         }
       ]
     },
     {
-      "nome": "InventoryCountItemDto",
-      "arquivo": "Uaus.Application/DTOs/Inventory/InventoryCountDto.cs",
-      "linha": 42,
+      "nome": "InventoryDashboardStalledDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/InventoryDashboardDtos.cs",
+      "linha": 125,
       "herda": null,
       "abstrata": false,
       "generica": false,
       "campos": [
         {
-          "nome": "id",
-          "nomeCSharp": "Id",
-          "tipo": "long",
-          "tipoBase": "long",
+          "nome": "groups",
+          "nomeCSharp": "Groups",
+          "tipo": "int",
+          "tipoBase": "int",
           "anulavel": false,
           "colecao": false,
           "elemento": null,
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 44
+          "linha": 127
         },
+        {
+          "nome": "stockCost",
+          "nomeCSharp": "StockCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 128
+        },
+        {
+          "nome": "sharePercent",
+          "nomeCSharp": "SharePercent",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 129
+        },
+        {
+          "nome": "items",
+          "nomeCSharp": "Items",
+          "tipo": "List<InventoryDashboardStalledItemDto>",
+          "tipoBase": "List<InventoryDashboardStalledItemDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "InventoryDashboardStalledItemDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 132
+        }
+      ]
+    },
+    {
+      "nome": "InventoryDashboardStalledItemDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/InventoryDashboardDtos.cs",
+      "linha": 135,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
         {
           "nome": "productGroupId",
           "nomeCSharp": "ProductGroupId",
@@ -11210,11 +11728,11 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 45
+          "linha": 137
         },
         {
-          "nome": "productGroupName",
-          "nomeCSharp": "ProductGroupName",
+          "nome": "name",
+          "nomeCSharp": "Name",
           "tipo": "string",
           "tipoBase": "string",
           "anulavel": false,
@@ -11223,46 +11741,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 48
-        },
-        {
-          "nome": "categoryName",
-          "nomeCSharp": "CategoryName",
-          "tipo": "string?",
-          "tipoBase": "string",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 50
-        },
-        {
-          "nome": "variationsCount",
-          "nomeCSharp": "VariationsCount",
-          "tipo": "int",
-          "tipoBase": "int",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 53
-        },
-        {
-          "nome": "hasImage",
-          "nomeCSharp": "HasImage",
-          "tipo": "bool",
-          "tipoBase": "bool",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 63
+          "linha": 138
         },
         {
           "nome": "imageUrl",
@@ -11275,7 +11754,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 66
+          "linha": 139
         },
         {
           "nome": "stock",
@@ -11288,24 +11767,11 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 69
+          "linha": 140
         },
         {
-          "nome": "stockAtSnapshot",
-          "nomeCSharp": "StockAtSnapshot",
-          "tipo": "int",
-          "tipoBase": "int",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 72
-        },
-        {
-          "nome": "price",
-          "nomeCSharp": "Price",
+          "nome": "stockCost",
+          "nomeCSharp": "StockCost",
           "tipo": "decimal",
           "tipoBase": "decimal",
           "anulavel": false,
@@ -11314,160 +11780,82 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 75
+          "linha": 141
         },
         {
-          "nome": "reviewed",
-          "nomeCSharp": "Reviewed",
-          "tipo": "bool",
-          "tipoBase": "bool",
+          "nome": "lastSaleAt",
+          "nomeCSharp": "LastSaleAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 144
+        },
+        {
+          "nome": "oldestEntryAt",
+          "nomeCSharp": "OldestEntryAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 147
+        }
+      ]
+    },
+    {
+      "nome": "InventoryDashboardStockPointDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/InventoryDashboardDtos.cs",
+      "linha": 82,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "date",
+          "nomeCSharp": "Date",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
           "anulavel": false,
           "colecao": false,
           "elemento": null,
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 77
+          "linha": 84
         },
         {
-          "nome": "reviewedAt",
-          "nomeCSharp": "ReviewedAt",
-          "tipo": "DateTime?",
-          "tipoBase": "DateTime",
-          "anulavel": true,
+          "nome": "stockCost",
+          "nomeCSharp": "StockCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
           "colecao": false,
           "elemento": null,
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 78
+          "linha": 85
         },
         {
-          "nome": "reviewedByUserName",
-          "nomeCSharp": "ReviewedByUserName",
-          "tipo": "string?",
-          "tipoBase": "string",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 79
-        },
-        {
-          "nome": "lastReviewedAt",
-          "nomeCSharp": "LastReviewedAt",
-          "tipo": "DateTime?",
-          "tipoBase": "DateTime",
-          "anulavel": true,
+          "nome": "stockUnits",
+          "nomeCSharp": "StockUnits",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
           "colecao": false,
           "elemento": null,
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 86
-        },
-        {
-          "nome": "stockAtReview",
-          "nomeCSharp": "StockAtReview",
-          "tipo": "int?",
-          "tipoBase": "int",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 89
-        },
-        {
-          "nome": "notes",
-          "nomeCSharp": "Notes",
-          "tipo": "string?",
-          "tipoBase": "string",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 91
-        }
-      ]
-    },
-    {
-      "nome": "InventoryCountProductStateDto",
-      "arquivo": "Uaus.Application/DTOs/Inventory/InventoryCountDto.cs",
-      "linha": 98,
-      "herda": null,
-      "abstrata": false,
-      "generica": false,
-      "campos": [
-        {
-          "nome": "itemId",
-          "nomeCSharp": "ItemId",
-          "tipo": "long?",
-          "tipoBase": "long",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 101
-        },
-        {
-          "nome": "inCount",
-          "nomeCSharp": "InCount",
-          "tipo": "bool",
-          "tipoBase": "bool",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 104
-        },
-        {
-          "nome": "reviewed",
-          "nomeCSharp": "Reviewed",
-          "tipo": "bool",
-          "tipoBase": "bool",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 106
-        },
-        {
-          "nome": "reviewedAt",
-          "nomeCSharp": "ReviewedAt",
-          "tipo": "DateTime?",
-          "tipoBase": "DateTime",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 107
-        },
-        {
-          "nome": "lastReviewedAt",
-          "nomeCSharp": "LastReviewedAt",
-          "tipo": "DateTime?",
-          "tipoBase": "DateTime",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 110
         }
       ]
     },
@@ -14597,7 +14985,7 @@
     {
       "nome": "PartnerDistributionItemDto",
       "arquivo": "Uaus.Application/DTOs/FinancialReports/FinancialReportSummaryDto.cs",
-      "linha": 143,
+      "linha": 168,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -14613,7 +15001,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 145
+          "linha": 170
         },
         {
           "nome": "partnerName",
@@ -14626,7 +15014,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 147
+          "linha": 172
         },
         {
           "nome": "percentage",
@@ -14639,7 +15027,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 149
+          "linha": 174
         },
         {
           "nome": "amount",
@@ -14652,7 +15040,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 152
+          "linha": 177
         }
       ]
     },
@@ -15830,55 +16218,6 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 100
-        }
-      ]
-    },
-    {
-      "nome": "PdvStatusDto",
-      "arquivo": "Uaus.Application/DTOs/Pdv/PdvStatusDto.cs",
-      "linha": 11,
-      "herda": null,
-      "abstrata": false,
-      "generica": false,
-      "campos": [
-        {
-          "nome": "salesPaused",
-          "nomeCSharp": "SalesPaused",
-          "tipo": "bool",
-          "tipoBase": "bool",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 14
-        },
-        {
-          "nome": "pausedReason",
-          "nomeCSharp": "PausedReason",
-          "tipo": "string?",
-          "tipoBase": "string",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 17
-        },
-        {
-          "nome": "pausedSince",
-          "nomeCSharp": "PausedSince",
-          "tipo": "DateTime?",
-          "tipoBase": "DateTime",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 20
         }
       ]
     },
@@ -21739,6 +22078,19 @@
           "linha": 177
         },
         {
+          "nome": "stockCountedAt",
+          "nomeCSharp": "StockCountedAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 185
+        },
+        {
           "nome": "variationCount",
           "nomeCSharp": "VariationCount",
           "tipo": "int",
@@ -21749,7 +22101,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 180
+          "linha": 188
         },
         {
           "nome": "variations",
@@ -21762,7 +22114,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 186
+          "linha": 194
         },
         {
           "nome": "tags",
@@ -21775,7 +22127,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 189
+          "linha": 197
         },
         {
           "nome": "images",
@@ -21788,7 +22140,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 195
+          "linha": 203
         }
       ]
     },
@@ -29405,9 +29757,602 @@
       ]
     },
     {
+      "nome": "StockCountDepartmentDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/StockCountDtos.cs",
+      "linha": 33,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "id",
+          "nomeCSharp": "Id",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 35
+        },
+        {
+          "nome": "name",
+          "nomeCSharp": "Name",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 36
+        },
+        {
+          "nome": "pending",
+          "nomeCSharp": "Pending",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 39
+        }
+      ]
+    },
+    {
+      "nome": "StockCountGroupDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/StockCountDtos.cs",
+      "linha": 83,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "productGroupId",
+          "nomeCSharp": "ProductGroupId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 85
+        },
+        {
+          "nome": "name",
+          "nomeCSharp": "Name",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 86
+        },
+        {
+          "nome": "imageUrl",
+          "nomeCSharp": "ImageUrl",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 87
+        },
+        {
+          "nome": "categoryName",
+          "nomeCSharp": "CategoryName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 88
+        },
+        {
+          "nome": "departmentName",
+          "nomeCSharp": "DepartmentName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 89
+        },
+        {
+          "nome": "upToDate",
+          "nomeCSharp": "UpToDate",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 92
+        },
+        {
+          "nome": "lastCountedAt",
+          "nomeCSharp": "LastCountedAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 99
+        },
+        {
+          "nome": "upToDateUntil",
+          "nomeCSharp": "UpToDateUntil",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 102
+        },
+        {
+          "nome": "variations",
+          "nomeCSharp": "Variations",
+          "tipo": "List<StockCountVariationDto>",
+          "tipoBase": "List<StockCountVariationDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "StockCountVariationDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 105
+        }
+      ]
+    },
+    {
+      "nome": "StockCountGroupResultDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/StockCountDtos.cs",
+      "linha": 141,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "productGroupId",
+          "nomeCSharp": "ProductGroupId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 143
+        },
+        {
+          "nome": "countedAt",
+          "nomeCSharp": "CountedAt",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 146
+        },
+        {
+          "nome": "items",
+          "nomeCSharp": "Items",
+          "tipo": "List<StockCountResultDto>",
+          "tipoBase": "List<StockCountResultDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "StockCountResultDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 149
+        },
+        {
+          "nome": "group",
+          "nomeCSharp": "Group",
+          "tipo": "StockCountGroupDto",
+          "tipoBase": "StockCountGroupDto",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 152
+        }
+      ]
+    },
+    {
+      "nome": "StockCountGroupSummaryDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/StockCountDtos.cs",
+      "linha": 43,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "productGroupId",
+          "nomeCSharp": "ProductGroupId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 45
+        },
+        {
+          "nome": "name",
+          "nomeCSharp": "Name",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 46
+        },
+        {
+          "nome": "imageUrl",
+          "nomeCSharp": "ImageUrl",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 47
+        },
+        {
+          "nome": "categoryName",
+          "nomeCSharp": "CategoryName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 48
+        },
+        {
+          "nome": "departmentName",
+          "nomeCSharp": "DepartmentName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 49
+        },
+        {
+          "nome": "stock",
+          "nomeCSharp": "Stock",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 52
+        },
+        {
+          "nome": "variationsWithStock",
+          "nomeCSharp": "VariationsWithStock",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 55
+        },
+        {
+          "nome": "stockCost",
+          "nomeCSharp": "StockCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 58
+        },
+        {
+          "nome": "band",
+          "nomeCSharp": "Band",
+          "tipo": "StockCountQueueBand?",
+          "tipoBase": "StockCountQueueBand",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 61
+        },
+        {
+          "nome": "reason",
+          "nomeCSharp": "Reason",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 64
+        },
+        {
+          "nome": "anomalyType",
+          "nomeCSharp": "AnomalyType",
+          "tipo": "ProductAnomalyType?",
+          "tipoBase": "ProductAnomalyType",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 67
+        },
+        {
+          "nome": "lastCountedAt",
+          "nomeCSharp": "LastCountedAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 73
+        },
+        {
+          "nome": "upToDate",
+          "nomeCSharp": "UpToDate",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 76
+        },
+        {
+          "nome": "oldestEntryAt",
+          "nomeCSharp": "OldestEntryAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 79
+        }
+      ]
+    },
+    {
+      "nome": "StockCountMonthDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/StockCountDtos.cs",
+      "linha": 230,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "month",
+          "nomeCSharp": "Month",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 233
+        },
+        {
+          "nome": "countedSkus",
+          "nomeCSharp": "CountedSkus",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 236
+        },
+        {
+          "nome": "matchedSkus",
+          "nomeCSharp": "MatchedSkus",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 239
+        },
+        {
+          "nome": "accuracyPercent",
+          "nomeCSharp": "AccuracyPercent",
+          "tipo": "decimal?",
+          "tipoBase": "decimal",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 242
+        },
+        {
+          "nome": "shortageQuantity",
+          "nomeCSharp": "ShortageQuantity",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 245
+        },
+        {
+          "nome": "shortageCost",
+          "nomeCSharp": "ShortageCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 246
+        },
+        {
+          "nome": "surplusQuantity",
+          "nomeCSharp": "SurplusQuantity",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 249
+        },
+        {
+          "nome": "surplusCost",
+          "nomeCSharp": "SurplusCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 250
+        }
+      ]
+    },
+    {
+      "nome": "StockCountQueueDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/StockCountDtos.cs",
+      "linha": 20,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "items",
+          "nomeCSharp": "Items",
+          "tipo": "List<StockCountGroupSummaryDto>",
+          "tipoBase": "List<StockCountGroupSummaryDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "StockCountGroupSummaryDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 23
+        },
+        {
+          "nome": "totalPending",
+          "nomeCSharp": "TotalPending",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 26
+        },
+        {
+          "nome": "departments",
+          "nomeCSharp": "Departments",
+          "tipo": "List<StockCountDepartmentDto>",
+          "tipoBase": "List<StockCountDepartmentDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "StockCountDepartmentDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 29
+        }
+      ]
+    },
+    {
       "nome": "StockCountResultDto",
-      "arquivo": "Uaus.Application/DTOs/Inventory/InventoryCountDto.cs",
-      "linha": 117,
+      "arquivo": "Uaus.Application/DTOs/Inventory/StockCountDtos.cs",
+      "linha": 159,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -29423,7 +30368,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 119
+          "linha": 161
         },
         {
           "nome": "productName",
@@ -29436,7 +30381,20 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 120
+          "linha": 162
+        },
+        {
+          "nome": "stockCountId",
+          "nomeCSharp": "StockCountId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 165
         },
         {
           "nome": "previousStock",
@@ -29449,7 +30407,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 123
+          "linha": 168
         },
         {
           "nome": "countedStock",
@@ -29462,7 +30420,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 126
+          "linha": 171
         },
         {
           "nome": "difference",
@@ -29475,7 +30433,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 129
+          "linha": 174
         },
         {
           "nome": "purchaseEntryId",
@@ -29488,7 +30446,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 132
+          "linha": 177
         },
         {
           "nome": "stockWriteOffId",
@@ -29501,7 +30459,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 135
+          "linha": 180
         },
         {
           "nome": "reactivatedProducts",
@@ -29514,7 +30472,300 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 141
+          "linha": 186
+        }
+      ]
+    },
+    {
+      "nome": "StockCountSummaryDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/StockCountDtos.cs",
+      "linha": 190,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "upToDateDays",
+          "nomeCSharp": "UpToDateDays",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 193
+        },
+        {
+          "nome": "totalGroups",
+          "nomeCSharp": "TotalGroups",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 196
+        },
+        {
+          "nome": "upToDateGroups",
+          "nomeCSharp": "UpToDateGroups",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 199
+        },
+        {
+          "nome": "pendingGroups",
+          "nomeCSharp": "PendingGroups",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 202
+        },
+        {
+          "nome": "stockCost",
+          "nomeCSharp": "StockCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 205
+        },
+        {
+          "nome": "upToDateStockCost",
+          "nomeCSharp": "UpToDateStockCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 208
+        },
+        {
+          "nome": "coveragePercent",
+          "nomeCSharp": "CoveragePercent",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 211
+        },
+        {
+          "nome": "countedTodayGroups",
+          "nomeCSharp": "CountedTodayGroups",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 214
+        },
+        {
+          "nome": "dailyGoal",
+          "nomeCSharp": "DailyGoal",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 220
+        },
+        {
+          "nome": "lastCountedAt",
+          "nomeCSharp": "LastCountedAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 223
+        },
+        {
+          "nome": "months",
+          "nomeCSharp": "Months",
+          "tipo": "List<StockCountMonthDto>",
+          "tipoBase": "List<StockCountMonthDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "StockCountMonthDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 226
+        }
+      ]
+    },
+    {
+      "nome": "StockCountVariationDto",
+      "arquivo": "Uaus.Application/DTOs/Inventory/StockCountDtos.cs",
+      "linha": 109,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "productId",
+          "nomeCSharp": "ProductId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 111
+        },
+        {
+          "nome": "name",
+          "nomeCSharp": "Name",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 114
+        },
+        {
+          "nome": "barcode",
+          "nomeCSharp": "Barcode",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 116
+        },
+        {
+          "nome": "stock",
+          "nomeCSharp": "Stock",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 122
+        },
+        {
+          "nome": "price",
+          "nomeCSharp": "Price",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 124
+        },
+        {
+          "nome": "status",
+          "nomeCSharp": "Status",
+          "tipo": "ProductStatus",
+          "tipoBase": "ProductStatus",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 125
+        },
+        {
+          "nome": "lastCountedAt",
+          "nomeCSharp": "LastCountedAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 128
+        },
+        {
+          "nome": "lastCountedByName",
+          "nomeCSharp": "LastCountedByName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 131
+        },
+        {
+          "nome": "lastDifference",
+          "nomeCSharp": "LastDifference",
+          "tipo": "int?",
+          "tipoBase": "int",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 134
+        },
+        {
+          "nome": "upToDate",
+          "nomeCSharp": "UpToDate",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 137
         }
       ]
     },
@@ -29616,55 +30867,6 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 18
-        }
-      ]
-    },
-    {
-      "nome": "StockFreezeDto",
-      "arquivo": "Uaus.Application/DTOs/Inventory/StockFreezeDto.cs",
-      "linha": 7,
-      "herda": null,
-      "abstrata": false,
-      "generica": false,
-      "campos": [
-        {
-          "nome": "inventoryCountId",
-          "nomeCSharp": "InventoryCountId",
-          "tipo": "long",
-          "tipoBase": "long",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 9
-        },
-        {
-          "nome": "startedAt",
-          "nomeCSharp": "StartedAt",
-          "tipo": "DateTime",
-          "tipoBase": "DateTime",
-          "anulavel": false,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 12
-        },
-        {
-          "nome": "notes",
-          "nomeCSharp": "Notes",
-          "tipo": "string?",
-          "tipoBase": "string",
-          "anulavel": true,
-          "colecao": false,
-          "elemento": null,
-          "dicionario": false,
-          "nuloPerdoado": false,
-          "somenteLeitura": false,
-          "linha": 15
         }
       ]
     },

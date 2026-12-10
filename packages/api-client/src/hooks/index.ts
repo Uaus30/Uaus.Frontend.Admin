@@ -25,6 +25,7 @@ export * from "./stock-write-offs";
 export * from "./financial";
 export * from "./financial-closings";
 export * from "./capital-contributions";
+export * from "./inventory-dashboard";
 export * from "./purchase-budget";
 export * from "./wallet";
 export * from "./cash-counts";
