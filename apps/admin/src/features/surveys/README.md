@@ -29,7 +29,7 @@ Correios" para quem não sabe onde a loja fica.
 `lib/survey-rules.ts` (`visibleQuestions`) percorre as perguntas na ordem e só
 enxerga o que foi marcado nas perguntas **visíveis** anteriores. É a mesma
 regra do servidor (`SurveyAnswerRules.cs`). Por isso, se a pessoa muda a
-primeira resposta de "Nunca comprei" para "Sim, várias vezes", somem o
+primeira resposta de "Nunca entrei na loja" para "Sim, várias vezes", somem o
 "conhece a loja?" **e** o "por que ainda não passou lá?", mesmo com respostas
 marcadas no rascunho.
 

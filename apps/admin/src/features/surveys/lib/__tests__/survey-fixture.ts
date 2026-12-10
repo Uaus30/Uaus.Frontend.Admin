@@ -22,7 +22,7 @@ export const natalSurvey: SurveyDto = {
       options: [
         { key: "many_times", label: "Sim, várias vezes", allowsText: false },
         { key: "once_or_twice", label: "Sim, uma ou duas vezes", allowsText: false },
-        { key: "never", label: "Nunca comprei", allowsText: false },
+        { key: "never", label: "Nunca entrei na loja", allowsText: false },
       ],
     },
     {

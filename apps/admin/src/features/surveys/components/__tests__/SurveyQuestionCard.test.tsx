@@ -20,7 +20,9 @@ describe("SurveyQuestionCard", () => {
     );
 
     expect(screen.getByRole("radiogroup", { name: "Você já comprou alguma vez na Máximo 30?" })).toBeTruthy();
-    expect(screen.getByRole("radio", { name: "Nunca comprei" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("radio", { name: "Nunca entrei na loja" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
     fireEvent.click(screen.getByRole("radio", { name: "Sim, várias vezes" }));
     expect(onToggle).toHaveBeenCalledWith("many_times");
   });

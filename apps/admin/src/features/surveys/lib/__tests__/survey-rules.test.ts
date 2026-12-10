@@ -192,11 +192,14 @@ describe("describeResponse", () => {
           questionKey: "bought_before",
           optionKey: "never",
           questionLabel: "Já comprou?",
-          optionLabel: "Nunca comprei",
+          optionLabel: "Nunca entrei na loja",
         },
       ],
     };
-    expect(describeResponse(response)).toEqual({ profile: "Feminino, 35–59", firstAnswer: "Nunca comprei" });
+    expect(describeResponse(response)).toEqual({
+      profile: "Feminino, 35–59",
+      firstAnswer: "Nunca entrei na loja",
+    });
     expect(describeResponse({ ...response, observedGender: 0, observedAgeRange: 0, answers: [] })).toEqual({
       profile: "",
       firstAnswer: "",
