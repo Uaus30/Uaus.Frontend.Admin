@@ -21,7 +21,8 @@ export const useLoyaltyOffer = create<{
   /**
    * "Não" nesta venda: o FINALIZAR não pergunta de novo. Sem isso, quem volta
    * do pagamento para tirar um item ouviria a pergunta outra vez, com o cliente
-   * que já disse não esperando. Zera quando o carrinho esvazia.
+   * que já disse não esperando. Zera quando o carrinho esvazia — inclusive
+   * quando a venda é pausada para retomar outra (`useLoyaltyOfferFlow`).
    */
   declined: boolean;
   ask: () => void;
@@ -79,13 +80,22 @@ export function useRequestCheckout(total: number): () => void {
  * FINALIZAR pergunta de novo.
  */
 export function useLoyaltyOfferFlow() {
-  const hasItems = usePdvStore((state) => state.items.length > 0);
   const customerDialogOpen = useCustomerDialog((state) => state.open);
   const awaitingCustomer = useLoyaltyOffer((state) => state.awaitingCustomer);
 
-  useEffect(() => {
-    if (!hasItems) useLoyaltyOffer.getState().reset();
-  }, [hasItems]);
+  // A venda acaba — paga, cancelada ou pausada — quando o carrinho esvazia, e o
+  // "Não" vai embora com ela. Pela assinatura do store, e não por um efeito do
+  // React: o "Pausar a atual e continuar" das vendas em espera esvazia e enche
+  // o carrinho na mesma jogada (`holdSale` e `resumeHeldSale`), sem render no
+  // meio. Um efeito nunca veria o carrinho vazio, e a venda retomada herdaria o
+  // "Não" do outro cliente.
+  useEffect(
+    () =>
+      usePdvStore.subscribe((state, previous) => {
+        if (state.items.length === 0 && previous.items.length > 0) useLoyaltyOffer.getState().reset();
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (!awaitingCustomer || customerDialogOpen) return;

@@ -47,7 +47,10 @@ export function LoyaltyOfferDialog() {
   const dismiss = useLoyaltyOffer((state) => state.dismiss);
   const card = describeLoyaltyOffer(usePdvRemindersStore((state) => state.reminders));
 
-  const yesRef = useRef<HTMLButtonElement>(null);
+  // O foco abre na própria pergunta, e não no "Sim": o leitor de código de
+  // barras termina cada bipe com um Enter, e um produto bipado com a modal
+  // aberta aceitaria a oferta sozinho. O Tab leva ao "Sim".
+  const contentRef = useRef<HTMLDivElement>(null);
   // Respondida, a modal não devolve o cursor ao FINALIZAR ao sair: ele já é da
   // busca de cliente ("Sim") ou do pagamento ("Não"), que abriram por cima — e a
   // devolução, que vem no fim da animação de saída, o roubaria deles.
@@ -60,11 +63,12 @@ export function LoyaltyOfferDialog() {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && dismiss()}>
       <DialogContent
-        className="gap-0 border-2 border-amber-400 p-0 sm:max-w-[28rem] sm:rounded-2xl"
+        ref={contentRef}
+        className="gap-0 border-2 border-amber-400 p-0 outline-none sm:max-w-[28rem] sm:rounded-2xl"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           answered.current = false;
-          yesRef.current?.focus();
+          contentRef.current?.focus();
         }}
         onCloseAutoFocus={(event) => {
           if (answered.current) event.preventDefault();
@@ -109,7 +113,6 @@ export function LoyaltyOfferDialog() {
 
           <div className="grid gap-2 pt-1">
             <Button
-              ref={yesRef}
               type="button"
               className="h-14 gap-2 bg-gradient-to-br from-amber-400 to-orange-500 text-lg font-bold text-amber-950 shadow-lg shadow-amber-500/30 hover:from-amber-300 hover:to-orange-400"
               onClick={answer(accept)}

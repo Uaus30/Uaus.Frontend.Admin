@@ -51,6 +51,7 @@ describe("pergunta do cartão fidelidade no FINALIZAR", () => {
       coupon: null,
       consumer: noCustomer,
       editingSaleId: null,
+      heldSales: [],
     });
     useCustomerDialog.setState({ open: false, mode: "search" });
     useLoyaltyOffer.getState().reset();
@@ -67,6 +68,16 @@ describe("pergunta do cartão fidelidade no FINALIZAR", () => {
     expect(screen.getByLabelText("1º carimbo: ganho agora")).toBeTruthy();
     expect(screen.getByLabelText("5º carimbo: prêmio")).toBeTruthy();
     expect(status()).toBe("SELLING");
+  });
+
+  it("abre com o foco na pergunta, e não no Sim: o Enter de um bipe não aceita a oferta", () => {
+    cartOf(15);
+    render(<Counter total={15} />);
+
+    finalize();
+
+    expect(document.activeElement).toBe(question());
+    expect(document.activeElement).not.toBe(screen.getByRole("button", { name: "Sim, quer participar" }));
   });
 
   it("Não: segue para o pagamento, e a mesma venda não pergunta de novo", () => {
@@ -164,6 +175,27 @@ describe("pergunta do cartão fidelidade no FINALIZAR", () => {
     expect(useLoyaltyOffer.getState().declined).toBe(false);
 
     act(() => cartOf(20));
+    finalize();
+    expect(question()).not.toBeNull();
+  });
+
+  it('o "Não" não passa para a venda retomada no "Pausar a atual e continuar"', () => {
+    cartOf(20);
+    const waiting = usePdvStore.getState().holdSale()!;
+    cartOf(15);
+    render(<Counter total={15} />);
+
+    finalize();
+    fireEvent.click(screen.getByRole("button", { name: "Não, seguir para o pagamento" }));
+    act(() => usePdvStore.getState().backToSelling());
+
+    // O que as vendas em espera fazem: pausa a atual e retoma a outra na mesma
+    // jogada, sem render no meio — o carrinho nunca aparece vazio na tela.
+    act(() => {
+      usePdvStore.getState().holdSale();
+      usePdvStore.getState().resumeHeldSale(waiting.id);
+    });
+
     finalize();
     expect(question()).not.toBeNull();
   });
