@@ -297,6 +297,7 @@ export function ProductTable({
                             <ProductStockCell
                               variant="text"
                               stock={product.stock}
+                              stockCountedAt={product.stockCountedAt}
                               atMinimumStock={product.atMinimumStock}
                               needsRestock={product.needsRestock}
                               purchaseInTransit={product.purchaseInTransit}
@@ -357,6 +358,7 @@ export function ProductTable({
                           <div className="flex flex-col">
                             <ProductStockCell
                               stock={product.stock}
+                              stockCountedAt={product.stockCountedAt}
                               atMinimumStock={product.atMinimumStock}
                               needsRestock={product.needsRestock}
                               purchaseInTransit={product.purchaseInTransit}

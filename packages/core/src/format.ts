@@ -55,6 +55,56 @@ export function toDateKey(date: Date): string {
 }
 
 /**
+ * O dia de calendário de uma data da API — `"2026-12-10T14:32:10"` vira
+ * `"2026-12-10"`.
+ *
+ * A API manda a hora de Brasília sem fuso declarado. Lida com `new Date()`, ela
+ * seria interpretada no fuso do APARELHO, e perto da meia-noite o dia mudaria
+ * (armadilha 8 do CLAUDE.md). O dia está escrito na string: basta lê-lo.
+ *
+ * @returns `null` quando a string não começa por uma data `yyyy-MM-dd`.
+ */
+export function apiDateKey(value: string | null | undefined): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
+  return match ? `${match[1]}-${match[2]}-${match[3]}` : null;
+}
+
+/** "dd/mm" de uma data da API, sem passar pelo fuso do aparelho. Vazio quando inválida. */
+export function formatApiDayMonth(value: string | null | undefined): string {
+  const key = apiDateKey(value);
+  return key ? `${key.slice(8, 10)}/${key.slice(5, 7)}` : "";
+}
+
+/**
+ * Dias de calendário desde uma data da API até hoje — 0 é hoje, 1 é ontem.
+ *
+ * Conta DIAS, não períodos de 24 h: a contagem das 18h de ontem tem "1 dia" às
+ * 9h de hoje, que é como a pessoa fala.
+ *
+ * @param today Hoje, no fuso do aparelho (`toDateKey`). Parâmetro para o teste.
+ * @returns `null` quando a data é inválida.
+ */
+export function daysSinceApiDate(value: string | null | undefined, today: Date = new Date()): number | null {
+  const key = apiDateKey(value);
+  if (!key) return null;
+  const toUtcDay = (dateKey: string) => {
+    const [year, month, day] = dateKey.split("-").map(Number);
+    return Date.UTC(year!, month! - 1, day!);
+  };
+  return Math.round((toUtcDay(toDateKey(today)) - toUtcDay(key)) / 86_400_000);
+}
+
+/**
+ * "hoje", "há 1 dia", "há 12 dias" — para o resultado de {@link daysSinceApiDate}.
+ * Vazio quando não há data; dia no futuro (relógio do aparelho atrasado) vira "hoje".
+ */
+export function formatDaysAgo(days: number | null): string {
+  if (days === null) return "";
+  if (days <= 0) return "hoje";
+  return `há ${days} ${days === 1 ? "dia" : "dias"}`;
+}
+
+/**
  * Data e hora no formato que a API espera: horário local da loja, **sem**
  * indicador de fuso — `2026-07-25T17:34:12`.
  *

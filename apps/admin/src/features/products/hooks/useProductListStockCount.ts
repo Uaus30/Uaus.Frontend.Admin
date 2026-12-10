@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { describeApiError } from "@workspace/core";
 import { getProductById } from "@/services/products.service";
 import { useAllSuppliers } from "@/hooks/use-catalog";
-import { useStockCount } from "@/features/inventory-count/hooks/useStockCount";
+import { useStockCount } from "./useStockCount";
 import type { ProductTableRow } from "../types";
 
 /** A linha tem um SKU que dá para contar? Grupo recém-criado, sem produto, não tem. */
@@ -58,7 +58,7 @@ export function useProductListStockCount() {
   const product = fresh ? productQuery.data : undefined;
 
   const currentStock = productId !== null && product ? product.stock : null;
-  const count = useStockCount(productId, currentStock);
+  const count = useStockCount(productId, currentStock, "ProductList");
 
   // Só com a modal aberta: a listagem abre com UMA requisição (README, seção 0),
   // e o catálogo de fornecedores só serve à sobra de quem está contando.

@@ -39,7 +39,7 @@ function formulario(): ReceiveForm {
   } as unknown as ReceiveForm;
 }
 
-function renderDialog(stockFrozen: boolean) {
+function renderDialog() {
   render(
     <PurchaseReceiveDialog
       purchase={compra()}
@@ -51,23 +51,13 @@ function renderDialog(stockFrozen: boolean) {
       onConfirm={vi.fn()}
       onEditPurchase={vi.fn()}
       isSaving={false}
-      stockFrozen={stockFrozen}
     />,
   );
 }
 
-describe("PurchaseReceiveDialog — conferência de estoque em andamento", () => {
-  it("avisa e trava o confirmar: o servidor recusaria a entrada", () => {
-    renderDialog(true);
-
-    expect(screen.getByText(/conferência de estoque em andamento/i)).toBeTruthy();
-    expect(
-      (screen.getByRole("button", { name: /confirmar recebimento/i }) as HTMLButtonElement).disabled,
-    ).toBe(true);
-  });
-
-  it("sem conferência, o confirmar segue liberado", () => {
-    renderDialog(false);
+describe("PurchaseReceiveDialog — sem trava de conferência (10/12/2026)", () => {
+  it("o confirmar segue liberado: a contagem contínua não trava o recebimento", () => {
+    renderDialog();
 
     expect(screen.queryByText(/conferência de estoque em andamento/i)).toBeNull();
     expect(

@@ -46,6 +46,5 @@ export async function syncPendingQueues(): Promise<QueueSyncOutcome> {
     sales,
     writeOffs,
     remaining: sales.remaining + writeOffs.remaining,
-    blockedByStockFreeze: Boolean(sales.blockedByStockFreeze || writeOffs.blockedByStockFreeze),
   };
 }

@@ -34,6 +34,9 @@ export function mapProductTableRow(row: ProductTableRowDto): ProductTableRow {
     purchaseInTransit: row.purchaseInTransit ?? false,
     // Ausente num backend anterior a 04/11/2026: o menu não oferece a reposição.
     isRecentRestock: row.isRecentRestock ?? false,
+    // Ausente quando o produto não está em dia na conferência — e num backend
+    // anterior a 10/12/2026: nenhuma linha ganha a marca verde.
+    stockCountedAt: row.stockCountedAt,
     variationCount: row.variationCount,
     variations: (row.variations ?? []).map((variation) => ({
       id: variation.id,

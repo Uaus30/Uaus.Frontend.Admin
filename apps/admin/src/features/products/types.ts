@@ -87,6 +87,11 @@ export type ProductTableRow = {
    * oferece o "Banner de reposição". A régua é do servidor, a mesma do banner.
    */
   isRecentRestock?: boolean;
+  /**
+   * Em dia na conferência contínua (10/12/2026): a contagem que vence primeiro
+   * entre as variações com saldo. Ausente quando o produto não está em dia.
+   */
+  stockCountedAt?: string;
   /** Produtos ativos do grupo. Grupo sem variações tem 1. */
   variationCount: number;
   /**

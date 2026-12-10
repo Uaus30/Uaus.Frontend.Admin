@@ -28,7 +28,6 @@ import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@workspace/
 import { Spinner } from "@workspace/ui";
 import { ROUTES, buildMenu } from "@/routes";
 import { pdvHomeUrl } from "@/lib/pdv-links";
-import { StockFreezeBanner } from "@/components/stock-freeze-banner";
 import { formatUpdatedAt, formatVersion } from "@workspace/core";
 
 /**
@@ -279,8 +278,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
               </Button>
             )}
           </header>
-          {/* Toda tela, logo abaixo do cabeçalho: a conferência aberta para a loja. */}
-          <StockFreezeBanner />
           {fullBleed ? (
             // Sem padding, sem largura máxima e com altura definida: a página
             // preenche a área útil e cuida da própria rolagem (ver `AppRoute.fullBleed`).

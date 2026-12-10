@@ -5,8 +5,8 @@ import { Button } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
 import type { SupplierDto } from "@workspace/api-client-react";
 import { getProductById } from "@/services/products.service";
-import { useStockCount } from "@/features/inventory-count/hooks/useStockCount";
-import { StockCountModal } from "@/features/inventory-count/components/StockCountModal";
+import { useStockCount } from "../../hooks/useStockCount";
+import { StockCountModal } from "../StockCountModal";
 
 type ProductStockCountButtonProps = {
   /** A variação aberta na aba — a contagem é do SKU, não do grupo. */
@@ -64,7 +64,7 @@ export function ProductStockCountButton({
   const currentStock = fresh ? (productQuery.data?.stock ?? null) : null;
   // Sem o saldo não há contagem: a saída é ler de novo, e não esperar para sempre.
   const loadFailed = productQuery.isError && !productQuery.isFetching;
-  const count = useStockCount(productId, currentStock);
+  const count = useStockCount(productId, currentStock, "ProductDetail");
 
   function open() {
     setOpenedAt(Date.now());

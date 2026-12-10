@@ -6,13 +6,6 @@ const mocks = vi.hoisted(() => ({
   validateProductForm: vi.fn(),
   aboveCoreLineItems: vi.fn(),
   onRequestClose: vi.fn(),
-  salesPaused: false,
-}));
-
-// O congelamento do estoque é a única consulta da própria tela.
-vi.mock("@workspace/api-client-react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@workspace/api-client-react")>()),
-  useGetStockFreezeStatus: () => ({ data: { salesPaused: mocks.salesPaused } }),
 }));
 
 // As abas e as modais não participam da decisão em teste — o que importa é o
@@ -47,9 +40,7 @@ vi.mock("../../ProductHistoryTimeline", () => ({
   ),
 }));
 // A tarja da conferência consulta o servidor; aqui ela não decide nada.
-vi.mock("@/features/inventory-count/components/ProductConferenceBanner", () => ({
-  ProductConferenceBanner: () => null,
-}));
+vi.mock("../ProductStockCountBanner", () => ({ ProductStockCountBanner: () => null }));
 
 // A validação tem teste próprio; aqui ela só precisa deixar o salvar seguir —
 // inclusive a pergunta da margem negativa (22/10/2026). A de preço acima de
@@ -100,7 +91,7 @@ const vindoDaCompra = {
   purchaseContext: { purchaseId: 7, supplierId: 1, quantity: 20, unitCost: 4.5, productName: "SACOLA" },
 };
 
-describe("ProductDetailScreen — cadastro da compra com o estoque congelado", () => {
+describe("ProductDetailScreen — cadastro vindo da compra", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.validateProductForm.mockReturnValue({ errors: {}, firstErrorElementId: null });
@@ -108,35 +99,12 @@ describe("ProductDetailScreen — cadastro da compra com o estoque congelado", (
     mocks.handleSubmit.mockResolvedValue(true);
   });
 
-  it("não cria o produto: a entrada seria recusada e a compra ficaria sem vínculo", async () => {
-    // Depois do encerramento, a compra ainda sem produto mandaria criar o
-    // cadastro DE NOVO — dois produtos iguais.
-    mocks.salesPaused = true;
-    renderScreen(vindoDaCompra);
-
-    fireEvent.click(screen.getAllByRole("button", { name: /salvar/i })[0]);
-
-    await waitFor(() => expect(mocks.validateProductForm).toHaveBeenCalled());
-    expect(mocks.handleSubmit).not.toHaveBeenCalled();
-    mocks.salesPaused = false;
-  });
-
-  it("com o estoque solto, o cadastro da compra salva normalmente", async () => {
+  it("o cadastro da compra salva normalmente (não há mais congelamento, 10/12/2026)", async () => {
     renderScreen(vindoDaCompra);
 
     fireEvent.click(screen.getAllByRole("button", { name: /salvar/i })[0]);
 
     await waitFor(() => expect(mocks.handleSubmit).toHaveBeenCalled());
-  });
-
-  it("editar um produto que já existe segue liberado com o estoque congelado", async () => {
-    mocks.salesPaused = true;
-    renderScreen();
-
-    fireEvent.click(screen.getAllByRole("button", { name: /salvar/i })[0]);
-
-    await waitFor(() => expect(mocks.handleSubmit).toHaveBeenCalled());
-    mocks.salesPaused = false;
   });
 });
 

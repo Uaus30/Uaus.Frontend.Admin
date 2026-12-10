@@ -80,11 +80,7 @@ export function usePdvSessionActions({
    * na maioria das vezes a fila sobe e o operador segue direto.
    */
   const requestCloseRegister = useCallback(async () => {
-    let esperaConferencia = false;
-    if (queuedCount > 0 && online) {
-      const outcome = await syncPendingQueues();
-      esperaConferencia = Boolean(outcome?.blockedByStockFreeze);
-    }
+    if (queuedCount > 0 && online) await syncPendingQueues();
 
     // Reconsulta o store: a sincronização acima pode ter esvaziado a fila. As
     // recusadas contam junto — elas também são movimento que o servidor não
@@ -99,10 +95,7 @@ export function usePdvSessionActions({
         description:
           check.reason !== "fila-pendente"
             ? "Não há sessão de caixa aberta para fechar."
-            : esperaConferencia
-              ? // Não há o que resolver na fila: ela sobe sozinha no encerramento.
-                `${pendentes} movimento(s) esperam a conferência de estoque ser encerrada no admin para subir. Feche o caixa depois do encerramento.`
-              : `${pendentes} movimento(s) ainda não subiram para o servidor. O fechamento contaria uma gaveta que o servidor não conhece — resolva a fila em "Operação offline" primeiro.`,
+            : `${pendentes} movimento(s) ainda não subiram para o servidor. O fechamento contaria uma gaveta que o servidor não conhece — resolva a fila em "Operação offline" primeiro.`,
         variant: "destructive",
         duration: 8000,
       });

@@ -1,14 +1,10 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   useProductStockEntries: vi.fn(),
-  useGetStockFreezeStatus: vi.fn((): { data?: { salesPaused: boolean }; isPending: boolean } => ({
-    data: { salesPaused: false },
-    isPending: false,
-  })),
   /** Guarda o `onValueChange` do seletor para disparar valores à mão. */
   aoTrocarVariacao: { atual: null as ((value: string) => void) | null },
 }));
@@ -22,11 +18,6 @@ vi.mock("@/features/stock-entries/hooks/useProductStockEntries", () => ({
 vi.mock("@/services/products.service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/products.service")>()),
   getProductById: vi.fn(async (id: number) => ({ id, stock: 4 })),
-}));
-
-vi.mock("@workspace/api-client-react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@workspace/api-client-react")>()),
-  useGetStockFreezeStatus: mocks.useGetStockFreezeStatus,
 }));
 
 // Só o seletor é dublado, e por um motivo: o Radix decide sozinho QUANDO avisar
@@ -211,53 +202,15 @@ describe("ProductStockTab — total do produto", () => {
   });
 });
 
-describe("ProductStockTab — conferência de estoque aberta", () => {
+describe("ProductStockTab — entrada vinda da compra", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.useProductStockEntries.mockReturnValue(
       stockEntries({ product: { id: 39, stock: 4, price: 10, costPrice: 5 } }),
     );
-    mocks.useGetStockFreezeStatus.mockReturnValue({ data: { salesPaused: true }, isPending: false });
   });
 
-  afterEach(() => {
-    mocks.useGetStockFreezeStatus.mockReturnValue({ data: { salesPaused: false }, isPending: false });
-  });
-
-  it("trava a entrada; a contagem física não mora mais na aba (é o Corrigir estoque da listagem)", () => {
-    renderTab(vi.fn());
-
-    expect(screen.getByRole("button", { name: /Registrar Entrada/i }).hasAttribute("disabled")).toBe(true);
-    expect(screen.queryByRole("button", { name: /Contagem Física/i })).toBeNull();
-  });
-
-  it("a entrada da compra espera o encerramento para abrir sozinha", () => {
-    // Aberta agora, ela seria recusada (423) ao salvar.
-    renderTab(vi.fn(), { entryPrefill: PREFILL });
-
-    expect(mocks.useProductStockEntries).toHaveBeenLastCalledWith(
-      39,
-      expect.objectContaining({ prefill: null }),
-    );
-    expect(screen.getByTestId("purchase-prefill-banner").textContent).toMatch(
-      /quando a conferência de estoque for encerrada/,
-    );
-  });
-
-  it("sem a resposta do congelamento, a entrada da compra ainda não abre", () => {
-    mocks.useGetStockFreezeStatus.mockReturnValue({ data: undefined, isPending: true });
-
-    renderTab(vi.fn(), { entryPrefill: PREFILL });
-
-    expect(mocks.useProductStockEntries).toHaveBeenLastCalledWith(
-      39,
-      expect.objectContaining({ prefill: null }),
-    );
-  });
-
-  it("com o estoque solto, a entrada da compra abre preenchida", () => {
-    mocks.useGetStockFreezeStatus.mockReturnValue({ data: { salesPaused: false }, isPending: false });
-
+  it("a entrada da compra abre preenchida, sem esperar conferência nenhuma (10/12/2026)", () => {
     renderTab(vi.fn(), { entryPrefill: PREFILL });
 
     expect(mocks.useProductStockEntries).toHaveBeenLastCalledWith(

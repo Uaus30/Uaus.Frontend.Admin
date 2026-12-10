@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  apiDateKey,
+  daysSinceApiDate,
+  formatApiDayMonth,
+  formatDaysAgo,
   formatBrasiliaDateTime,
   formatDate,
   formatShortDate,
@@ -195,5 +199,43 @@ describe("formatUpdatedAt", () => {
   it("devolve string vazia se timestamp for vazio ou inválido", () => {
     expect(formatUpdatedAt(undefined)).toBe("");
     expect(formatUpdatedAt("invalid")).toBe("");
+  });
+});
+
+describe("datas de calendário da API (Brasília, sem fuso)", () => {
+  const tzOriginal = process.env.TZ;
+  afterEach(() => {
+    process.env.TZ = tzOriginal;
+  });
+
+  it("lê o dia escrito na string, mesmo num aparelho em UTC perto da meia-noite", () => {
+    // Às 23h30 de Brasília, em UTC já é o dia seguinte: `new Date()` erraria o dia.
+    process.env.TZ = "UTC";
+    expect(apiDateKey("2026-12-10T23:30:00")).toBe("2026-12-10");
+    expect(formatApiDayMonth("2026-12-10T23:30:00")).toBe("10/12");
+  });
+
+  it("conta dias de calendário, não períodos de 24 horas", () => {
+    const hoje = new Date(2026, 11, 10, 9, 0, 0);
+    expect(daysSinceApiDate("2026-12-10T08:00:00", hoje)).toBe(0);
+    expect(daysSinceApiDate("2026-12-09T18:00:00", hoje)).toBe(1);
+    // Atravessa a virada do mês e o horário de verão não existe mais, mas a conta
+    // em UTC não depende disso.
+    expect(daysSinceApiDate("2026-09-11T10:00:00", hoje)).toBe(90);
+  });
+
+  it("devolve vazio para data inválida ou ausente", () => {
+    expect(apiDateKey(undefined)).toBeNull();
+    expect(apiDateKey("ontem")).toBeNull();
+    expect(formatApiDayMonth(null)).toBe("");
+    expect(daysSinceApiDate("")).toBeNull();
+  });
+
+  it("descreve os dias em texto, e o futuro vira hoje", () => {
+    expect(formatDaysAgo(null)).toBe("");
+    expect(formatDaysAgo(-1)).toBe("hoje");
+    expect(formatDaysAgo(0)).toBe("hoje");
+    expect(formatDaysAgo(1)).toBe("há 1 dia");
+    expect(formatDaysAgo(12)).toBe("há 12 dias");
   });
 });

@@ -172,7 +172,7 @@ describe("useProductListStockCount", () => {
     await waitFor(() => expect(mocks.registerStockCount).toHaveBeenCalled());
     expect(mocks.registerStockCount).toHaveBeenCalledWith(
       986,
-      expect.objectContaining({ countedQuantity: 4, notes: "vendido sem bipar" }),
+      expect.objectContaining({ countedQuantity: 4, notes: "vendido sem bipar", origin: "ProductList" }),
     );
   });
 });

@@ -39,11 +39,6 @@ type PurchaseReceiveDialogProps = {
   /** Leva ao formulário da compra — o caminho quando ela foi anotada sem custo. */
   onEditPurchase: (purchase: PurchaseDto) => void;
   isSaving: boolean;
-  /**
-   * Conferência de estoque aberta: o servidor recusaria a entrada. O diálogo
-   * avisa e trava o confirmar, em vez de o operador descobrir pela recusa.
-   */
-  stockFrozen?: boolean;
   /** O preço passou de R$ 30: a pergunta "é Uaus+?" está aberta (29/11/2026). */
   aboveCoreLineOpen?: boolean;
   onConfirmAboveCoreLine?: () => void;
@@ -102,7 +97,6 @@ export function PurchaseReceiveDialog({
   onConfirm,
   onEditPurchase,
   isSaving,
-  stockFrozen = false,
   aboveCoreLineOpen = false,
   onConfirmAboveCoreLine,
   onCancelAboveCoreLine,
@@ -319,12 +313,6 @@ export function PurchaseReceiveDialog({
               />
             </div>
 
-            {stockFrozen && (
-              <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200">
-                Há uma conferência de estoque em andamento: o recebimento fica pausado até ela ser encerrada.
-              </p>
-            )}
-
             <div
               className={cn(
                 "mt-2 flex items-center justify-end gap-2 border-t border-border/40 pt-4",
@@ -342,7 +330,7 @@ export function PurchaseReceiveDialog({
                 <Button
                   type="submit"
                   className="bg-emerald-600 text-white hover:bg-emerald-700"
-                  disabled={isSaving || !gradeFecha || stockFrozen || problemaDaMarca !== null}
+                  disabled={isSaving || !gradeFecha || problemaDaMarca !== null}
                 >
                   {isSaving ? "Lançando..." : "Confirmar recebimento"}
                 </Button>

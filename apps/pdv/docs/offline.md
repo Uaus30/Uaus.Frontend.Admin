@@ -301,25 +301,12 @@ Cada venda tem o seu próprio desfecho:
 A devolução de estoque na recusa é importante: aquela venda não existe, então o
 saldo local estava mentindo para baixo.
 
-**Com a conferência de estoque aberta, o lote inteiro é recusado** (423, antes
-de o servidor começar; 23/09/2026). O PDV trata como uma falha de rede: as vendas
-continuam **pendentes**, com `attempts` somado — nenhuma vira "Recusada" à espera
-do operador. A baixa offline, que sobe uma a uma, tem o mesmo desfecho: o 423 é
-transiente para `classifyWriteOffFailure`. Quando a consulta de status
-(`useStockFreeze`) vê a conferência encerrar, o PDV sincroniza a fila na hora —
-em duas rodadas, porque uma sincronização que já estava em voo voltou 423 e o
-`syncNow` devolveria a mesma promessa.
-
-O desfecho carrega `blockedByStockFreeze`: é o que faz o "Sincronizar" avisar em
-âmbar que a fila **espera a conferência** (e não "Fila sincronizada", em verde), e
-o pedido de fechamento de caixa dizer que os movimentos sobem no encerramento, em
-vez de mandar o operador resolver uma fila que não tem o que resolver.
-
-Com a conferência aberta, o balcão fica pausado — FINALIZAR e "Baixa de Estoque"
-travados — enquanto o PDV souber dela. As duas situações acima só acontecem com
-o que foi feito offline sem o PDV ter visto a conferência abrir: ela abriu com ele
-sem rede, ou a página foi recarregada sem rede (o estado conhecido vive na
-memória).
+**O lote inteiro recusado pela conferência de estoque (423) acabou em
+10/12/2026**, junto com o congelamento: a conferência passou a ser contínua, com
+a loja vendendo. O lote que falha inteiro continua tratado como falha de rede —
+as vendas ficam **pendentes**, com `attempts` somado. O 423 segue transiente para
+`classifyWriteOffFailure` (um recurso travado é espera, não recusa), mas o
+servidor não o devolve mais.
 
 Uma venda recusada **não** é retentada automaticamente. Repetir uma recusa
 determinística (produto excluído, estoque insuficiente) só geraria ruído a cada

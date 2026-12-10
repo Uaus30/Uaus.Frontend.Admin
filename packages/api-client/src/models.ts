@@ -831,6 +831,12 @@ export interface ProductTableRowDto {
    * versão: ausente (API anterior), o item não aparece.
    */
   isRecentRestock?: boolean;
+  /**
+   * Em dia na conferência contínua (10/12/2026): todas as variações com saldo
+   * contadas nos últimos 90 dias — a marca verde da listagem. É a contagem que
+   * vence primeiro. Ausente quando não está em dia ou não tem saldo.
+   */
+  stockCountedAt?: string;
   /** Produtos ativos do grupo. Grupo sem variações tem 1. */
   variationCount: number;
   tags: ProductTableTagDto[];

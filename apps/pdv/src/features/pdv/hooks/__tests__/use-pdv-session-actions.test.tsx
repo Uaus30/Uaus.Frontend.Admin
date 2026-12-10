@@ -19,17 +19,16 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 /** A rodada que o pedido de fechamento dispara, com duas vendas que não subiram. */
-function rodada(blockedByStockFreeze: boolean) {
+function rodada() {
   return {
     sales: { created: 0, duplicated: 0, rejected: 0, remaining: 2 },
     writeOffs: { sent: 0, rejected: 0, remaining: 0 },
     remaining: 2,
-    blockedByStockFreeze,
   };
 }
 
-function renderActions(blockedByStockFreeze: boolean) {
-  const syncPendingQueues = vi.fn().mockResolvedValue(rodada(blockedByStockFreeze));
+function renderActions() {
+  const syncPendingQueues = vi.fn().mockResolvedValue(rodada());
   return renderHook(
     () =>
       usePdvSessionActions({
@@ -49,21 +48,8 @@ describe("usePdvSessionActions — fechar o caixa com a fila parada", () => {
     useOfflineStore.setState({ pending: 2, failed: 0, pendingWriteOffs: 0, failedWriteOffs: 0 });
   });
 
-  it("com a conferência de estoque aberta, diz que a fila espera o encerramento", async () => {
-    // "Resolva a fila" mandaria o operador procurar um problema que não tem:
-    // a fila sobe sozinha quando a conferência for encerrada.
-    const { result } = renderActions(true);
-
-    await act(() => result.current.requestCloseRegister());
-
-    const aviso = mocks.toast.mock.calls.at(-1)?.[0];
-    expect(aviso.description).toMatch(/esperam a conferência de estoque ser encerrada/);
-    expect(aviso.description).not.toMatch(/resolva a fila/);
-    expect(result.current.isCloseRegisterOpen).toBe(false);
-  });
-
-  it("sem conferência, segue mandando resolver a fila", async () => {
-    const { result } = renderActions(false);
+  it("tenta subir a fila e, se ela não sobe, manda resolver antes de fechar", async () => {
+    const { result } = renderActions();
 
     await act(() => result.current.requestCloseRegister());
 

@@ -6,8 +6,6 @@ import { useCheckout } from "@/hooks/use-checkout";
 import { useCompanySettings } from "@/hooks/use-company-settings";
 import { useOfflinePdv } from "@/hooks/use-offline-pdv";
 import { usePdvScreen } from "@/hooks/use-pdv-screen";
-import { useStockFreeze } from "@/hooks/use-stock-freeze";
-import { StockFreezeBanner } from "@/features/pdv/components/stock-freeze-banner";
 import { StaleLocalDataBanner } from "@/features/pdv/components/stale-local-data-banner";
 import { useCalculatorStore } from "@/stores/use-calculator-store";
 import { usePdvStore } from "@/stores/use-pdv-store";
@@ -137,9 +135,6 @@ export default function Pdv() {
   /** O código lido pela câmera do celular vira item no carrinho. */
   const scanCode = useCameraScan({ online, addProductToCart: counter.addProductToCart });
 
-  // Conferência de estoque aberta: o balcão fica impedido de vender (23/09/2026).
-  const { salesPaused } = useStockFreeze();
-
   // Sem internet com o caixa ou a base de outro dia: o aviso vermelho do topo.
   // Só avisa, não bloqueia (decisão do dono, 07/10/2026).
   const staleSince = useStaleLocalData({ online, session, isSessionFromCache });
@@ -161,7 +156,6 @@ export default function Pdv() {
     companySettings,
     onSaleRecorded: refreshSales,
     onSaleFinished: counter.search.clear,
-    salesPaused,
   });
 
   /** Cancelar, reimprimir e reabrir para edição uma venda já registrada. */
@@ -238,7 +232,7 @@ export default function Pdv() {
   if (deveTrocarSenha) return <TrocaSenhaPrimeiroAcesso operatorName={operatorName} />;
 
   const phone = screen !== "desk";
-  const checkoutBlocked = (mode.saleRequiresSession && !sessionId) || salesPaused;
+  const checkoutBlocked = mode.saleRequiresSession && !sessionId;
 
   const searchPanel = (
     <PdvSearchPanel
@@ -268,7 +262,6 @@ export default function Pdv() {
 
   return (
     <div className="flex flex-col h-full bg-background overflow-hidden selection:bg-primary/30">
-      <StockFreezeBanner salesPaused={salesPaused} />
       <StaleLocalDataBanner since={staleSince} compact={screen === "phone-landscape"} />
       <PdvHeader
         session={session}
@@ -281,7 +274,6 @@ export default function Pdv() {
           <PdvMainMenu
             usesCashRegister={mode.requiresOpenSession}
             sessionId={sessionId}
-            stockFrozen={salesPaused}
             onCloseRegister={() => void requestCloseRegister()}
             onStockWriteOff={dialogs.stockWriteOff.show}
             onSalesHistory={dialogs.salesHistory.show}

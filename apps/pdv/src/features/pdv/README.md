@@ -86,24 +86,14 @@ Descartar um movimento recusado **não devolve estoque local**: a recusa já dev
 
 `resolveCashRegisterMode` (em `lib/cash-register-mode.ts`) traduz a configuração da empresa nas perguntas que a tela faz. Com controle de caixa, a tela fica bloqueada pelo diálogo de abertura e a venda exige `cashRegisterSessionId`. A **baixa de estoque nunca exige sessão**: é movimento de estoque, não de dinheiro — quem resolve o turno dela é o servidor.
 
-### 6.1. Conferência de estoque aberta, balcão pausado (23/09/2026)
+### 6.1. A conferência de estoque não pausa mais o balcão (10/12/2026)
 
-Decisão do dono: enquanto houver conferência de estoque aberta, o PDV fica
-**impedido de vender**. A contagem compara a prateleira com o saldo, e venda no
-meio dela dá a diferença errada. O servidor recusa a venda de qualquer jeito; o PDV
-avisa antes:
-
-- `useStockFreeze` consulta `GET /Pdv/status` a cada 30 s.
-- Com as vendas pausadas, aparece a faixa âmbar `StockFreezeBanner` no topo, e o
-  FINALIZAR fica travado (`checkoutBlocked`, que junta este motivo ao do caixa
-  fechado).
-- O `confirmPayment` recusa com "Vendas pausadas", para quem chega pelo atalho.
-- **Sem conexão, vale o último estado conhecido.** Quem viu a conferência abrir e
-  caiu da rede continua impedido. Quem nunca soube vende offline, e a sincronização
-  é recusada em lote — as vendas ficam pendentes e sobem depois do encerramento
-  (ver `docs/offline.md`).
-- A "Baixa de Estoque" do menu também fica travada, e uma venda recusada com 423
-  (o balcão ainda não sabia) reconsulta o status na hora.
+De 23/09 a 10/12/2026, a conferência de estoque aberta congelava o estoque e o
+PDV ficava impedido de vender. A conferência passou a ser contínua — um produto
+por vez, no admin, com a loja vendendo —, e o congelamento saiu: não há mais
+faixa, consulta de status nem FINALIZAR travado por ela. O "Corrigir estoque" do
+balcão continua abrindo a contagem da variação no admin, e essa contagem também
+deixa o produto em dia na conferência.
 
 ### 7. O cursor pertence ao campo de busca
 
@@ -257,7 +247,7 @@ O operador bipou o produto e só no pagamento lembra que não é venda — o cop
 - **Só produto e quantidade** vão para a baixa, somados por produto (o backend recusa produto repetido; duas linhas que cabem sozinhas podem não caber juntas, e a tela acusa). Desconto, acréscimo, cupom e cliente somem com o carrinho — a tela diz quais havia. O prêmio do cartão não é gasto: ele só é consumido no resgate da venda, então continua com o cliente.
 - **Não aparece na reedição** de venda já registrada: desfazer venda é o cancelamento.
 - **Grava como a baixa do menu** (`useWriteOffSubmit`), inclusive sem internet, com a chave de idempotência da venda em andamento (`ensureSaleClientReference`): ela vive o mesmo tanto que o carrinho, então o reenvio depois de um 504 reconhece a baixa já gravada.
-- "Voltar ao pagamento" devolve a tela do pagamento com o carrinho intacto; fechar (X, Esc) volta ao carrinho, como o fechar do pagamento. Sair da tela esquece o motivo. Com a conferência de estoque aberta, o FINALIZAR já fica travado, e esta porta junto.
+- "Voltar ao pagamento" devolve a tela do pagamento com o carrinho intacto; fechar (X, Esc) volta ao carrinho, como o fechar do pagamento. Sair da tela esquece o motivo.
 - A Baixa de Estoque do menu continua, para o que não passou pelo carrinho.
 
 ## Ponto de extensão: CRUD de Cupom

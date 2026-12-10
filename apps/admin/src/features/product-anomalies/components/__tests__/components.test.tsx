@@ -70,7 +70,7 @@ describe("AnomalyRow", () => {
     expect(screen.getByText("Sem foto")).toBeTruthy();
   });
 
-  it("o estoque fantasma e o custo zerado levam à aba Estoque da variação", () => {
+  it("o estoque fantasma leva ao cartão da conferência, e o custo zerado à aba Estoque da variação", () => {
     render(
       <ul>
         <AnomalyRow row={cumbuca} />
@@ -78,8 +78,9 @@ describe("AnomalyRow", () => {
       </ul>,
     );
 
-    const contar = screen.getByRole("link", { name: /Contar: abrir a aba Estoque/ });
-    expect(contar.getAttribute("href")).toMatch(/produtos\/851\/detalhes\?aba=estoque&variacao=1021$/);
+    // A conferência conta o produto inteiro (10/12/2026) e o deixa em dia.
+    const contar = screen.getByRole("link", { name: /Contar: abrir .* na conferência de estoque/ });
+    expect(contar.getAttribute("href")).toBe("/estoque/conferencia?produto=851");
 
     const custo = screen.getByRole("link", {
       name: /Corrigir custo: abrir a aba Estoque de BEXIGA \[AZUL\]/,

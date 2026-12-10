@@ -24,6 +24,7 @@ import { FirstPhotoSiteDialog } from "@/features/products/components/detail/Firs
 import type { ProductTableRow } from "@/features/products/types";
 import { LowStockAlert } from "@/features/low-stock/components/LowStockAlert";
 import { AnomaliesShortcut } from "@/features/product-anomalies/components/AnomaliesShortcut";
+import { StockCountShortcut } from "@/features/stock-count/components/StockCountShortcut";
 import { SpotlightDialog } from "@/features/marketing-catalog/components/SpotlightDialog";
 import { useSpotlightBanner } from "@/features/marketing-catalog/hooks/useSpotlightBanner";
 
@@ -161,6 +162,8 @@ export default function Products() {
             <LowStockAlert variant="compact" />
             {/* Atalho para BI › Anomalias: corrigir cadastro parte daqui. */}
             <AnomaliesShortcut />
+            {/* A conferência contínua (10/12/2026): contar o estoque aos poucos. */}
+            <StockCountShortcut />
             <Button
               onClick={() => abrirDetalhe()}
               className="bg-primary text-primary-foreground hover-elevate"

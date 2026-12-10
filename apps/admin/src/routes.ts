@@ -23,6 +23,7 @@ import { PRODUCT_ANOMALIES_PATH } from "@/features/product-anomalies/anomalies-r
 import { FINANCIAL_DASHBOARD_PATH } from "@/features/financial-dashboard/financial-dashboard-route";
 import { CAPITAL_CONTRIBUTIONS_PATH } from "@/features/capital-contributions/capital-contributions-route";
 import { FINANCIAL_CLOSINGS_PATH } from "@/features/financial-closings/financial-closings-route";
+import { STOCK_COUNT_PATH } from "@/features/stock-count/stock-count-route";
 
 /**
  * Fonte ÚNICA das rotas do admin.
@@ -93,6 +94,7 @@ const Suppliers = lazy(() => import("@/pages/suppliers"));
 const Purchases = lazy(() => import("@/pages/purchases"));
 const StockWriteOffs = lazy(() => import("@/pages/stock-write-offs"));
 const Inventory = lazy(() => import("@/pages/inventory"));
+const StockCount = lazy(() => import("@/pages/stock-count"));
 const LowStock = lazy(() => import("@/pages/low-stock"));
 const ShoppingList = lazy(() => import("@/pages/shopping-list"));
 const CustomerProfile = lazy(() => import("@/pages/customer-profile"));
@@ -200,6 +202,8 @@ export const ROUTES: AppRoute[] = [
   // respondia — "o que entrou na loja" — ficou sem tela propria, por decisao do
   // dono.
   { path: PURCHASES_PATH, label: "Compras", group: "Estoque", component: Purchases },
+  // A conferência contínua (10/12/2026): contar o estoque aos poucos, pelo celular.
+  { path: STOCK_COUNT_PATH, label: "Conferência", group: "Estoque", component: StockCount },
   { path: "/categorias", label: "Categorias", group: "Estoque", component: Categories },
   { path: "/departamentos", label: "Departamentos", group: "Estoque", component: Departments },
   { path: "/fornecedores", label: "Fornecedores", group: "Estoque", component: Suppliers },

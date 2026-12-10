@@ -8,6 +8,7 @@ import {
   type ProductAnomalyRowDto,
 } from "@workspace/api-client-react";
 import { productDetailPathname, productStockTabPathname } from "@/features/products/product-detail-route";
+import { stockCountPathname } from "@/features/stock-count/stock-count-route";
 import { adminNewTabProps } from "@/lib/installed-app";
 import { AnomalyTag } from "./AnomalyTag";
 import { anomalyMeta, describeAnomaly, variationLabel, zeroCostIsCorrectable } from "../lib/anomalies";
@@ -45,22 +46,33 @@ function NewTabLink({
 }
 
 /**
- * O atalho da etiqueta, quando a correção mora num lugar específico do cadastro:
- * a aba Estoque na variação certa (contagem física e custo da última entrada), ou
- * o outro cadastro de mesmo nome.
+ * O atalho da etiqueta, quando a correção mora num lugar específico: o cartão
+ * da conferência (estoque fantasma, desde 10/12/2026 — conta o produto inteiro
+ * e o deixa em dia), a aba Estoque na variação certa (custo da última entrada),
+ * ou o outro cadastro de mesmo nome.
  */
 function AnomalyAction({ anomaly, row }: { anomaly: ProductAnomalyDto; row: ProductAnomalyRowDto }) {
-  const corrigivelPelaTela =
-    anomaly.type === "PhantomStock" || (anomaly.type === "ZeroCost" && zeroCostIsCorrectable(anomaly));
-  if (corrigivelPelaTela && anomaly.productId != null) {
-    const acao = anomaly.type === "PhantomStock" ? "Contar" : "Corrigir custo";
+  if (anomaly.type === "PhantomStock") {
+    return (
+      <NewTabLink
+        href={stockCountPathname(row.productGroupId)}
+        label={`Contar: abrir ${row.name} na conferência de estoque, em nova aba`}
+        title="Abrir o cartão do produto na conferência de estoque"
+      >
+        <span className="text-[11.5px] font-medium underline-offset-2 hover:underline">Contar</span>
+        <ExternalLink className="h-3 w-3" />
+      </NewTabLink>
+    );
+  }
+
+  if (anomaly.type === "ZeroCost" && zeroCostIsCorrectable(anomaly) && anomaly.productId != null) {
     return (
       <NewTabLink
         href={productStockTabPathname(row.productGroupId, anomaly.productId)}
-        label={`${acao}: abrir a aba Estoque de ${anomaly.productName ?? row.name}, em nova aba`}
+        label={`Corrigir custo: abrir a aba Estoque de ${anomaly.productName ?? row.name}, em nova aba`}
         title="Abrir a aba Estoque do produto"
       >
-        <span className="text-[11.5px] font-medium underline-offset-2 hover:underline">{acao}</span>
+        <span className="text-[11.5px] font-medium underline-offset-2 hover:underline">Corrigir custo</span>
         <ExternalLink className="h-3 w-3" />
       </NewTabLink>
     );

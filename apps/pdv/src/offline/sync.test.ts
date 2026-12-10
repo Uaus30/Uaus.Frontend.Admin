@@ -213,7 +213,6 @@ describe("syncPendingSales", () => {
       duplicated: 0,
       rejected: 0,
       remaining: 0,
-      blockedByStockFreeze: false,
     });
     expect(apiPost).not.toHaveBeenCalled();
   });

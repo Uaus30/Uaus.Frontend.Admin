@@ -87,10 +87,10 @@ describe("classifyWriteOffFailure", () => {
     },
   );
 
-  it("deve tratar 423 (conferência de estoque em andamento) como espera, e não como recusa", () => {
-    // O servidor avaliou e disse "agora não" (23/09/2026). Marcada como Recusada,
-    // a baixa travaria o fechamento do caixa esperando alguém reenfileirá-la.
-    expect(classifyWriteOffFailure(new ApiError("Conferência de estoque em andamento", 423))).toBe("retry");
+  it("deve tratar 423 (recurso travado) como espera, e não como recusa", () => {
+    // Era a conferência congelada (até 10/12/2026). Marcada como Recusada, a
+    // baixa travaria o fechamento do caixa esperando alguém reenfileirá-la.
+    expect(classifyWriteOffFailure(new ApiError("Travado", 423))).toBe("retry");
   });
 
   it("deve tratar falha de rede como reenviável", () => {
@@ -135,7 +135,6 @@ describe("syncPendingWriteOffs", () => {
       sent: 0,
       rejected: 0,
       remaining: 0,
-      blockedByStockFreeze: false,
     });
     expect(registerStockWriteOff).not.toHaveBeenCalled();
   });

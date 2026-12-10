@@ -160,7 +160,7 @@ describe("buildMenu", () => {
     ]);
   });
 
-  it("Estoque segue a ordem: Produtos, Compras, Categorias, Departamentos, Fornecedores, Tags, Etiquetas", () => {
+  it("Estoque segue a ordem: Produtos, Compras, Conferência, Categorias, Departamentos, Fornecedores, Tags, Etiquetas", () => {
     // "Entradas" saiu em 13/09/2026, e a igualdade estrita abaixo é o que impede
     // a volta por descuido. A entrada é sempre de UM produto (regra de
     // 31/08/2026) e a aba Estoque do cadastro já lista as notas daquele produto,
@@ -171,6 +171,8 @@ describe("buildMenu", () => {
     expect(produtos?.items?.map((s) => s.name)).toEqual([
       "Produtos",
       "Compras",
+      // A conferência contínua (10/12/2026): contar o estoque aos poucos, pelo celular.
+      "Conferência",
       "Categorias",
       "Departamentos",
       "Fornecedores",
@@ -181,6 +183,7 @@ describe("buildMenu", () => {
     expect(produtos?.items?.map((s) => s.href)).toEqual([
       "/produtos",
       "/estoque/compras",
+      "/estoque/conferencia",
       "/categorias",
       "/departamentos",
       "/fornecedores",

@@ -27,7 +27,7 @@ function openDrawer() {
 }
 
 describe("PdvCartActionsCompact", () => {
-  it("trava o FINALIZAR com a venda bloqueada (caixa fechado ou conferência de estoque)", () => {
+  it("trava o FINALIZAR com a venda bloqueada (caixa fechado)", () => {
     const onCheckout = vi.fn();
     renderWithHints(<PdvCartActionsCompact {...props({ checkoutBlocked: true, onCheckout })} />);
 

@@ -14,7 +14,6 @@ import {
   receivePurchase,
   updatePurchaseStatus,
   useGetPurchases,
-  useGetStockFreezeStatus,
   type PurchaseDto,
   type PurchasesParams,
   getGetCapitalContributionsQueryKey,
@@ -211,8 +210,6 @@ export function usePurchases() {
   });
   useApiErrorToast(list.isError, list.error);
 
-  // O recebimento grava entrada: com a conferência de estoque aberta, fica pausado.
-  const stockFrozen = useGetStockFreezeStatus().data?.salesPaused === true;
   // Departamento e categoria saíram do cadastro de produto para a compra
   // (13/09/2026): o recebimento de produto novo gera o cadastro com os dois
   // preenchidos. O departamento não é gravado — ele filtra as categorias.
@@ -426,16 +423,6 @@ export function usePurchases() {
     const status = enumCode(purchase.status, PURCHASE_STATUS);
     if (status === PURCHASE_STATUS.Received || status === PURCHASE_STATUS.Pending) return;
 
-    if (stockFrozen) {
-      toast({
-        title: "Recebimento pausado",
-        description:
-          "Há uma conferência de estoque em andamento. Lance o recebimento depois que ela for encerrada.",
-        variant: "warning",
-      });
-      return;
-    }
-
     // Produto NOVO já com variações (fase 5) não vai ao cadastro: ele nasce na
     // própria conferência, com o código de cada variação.
     if (!purchaseHasProduct(purchase) && purchase.newVariationGradeType == null) {
@@ -604,7 +591,6 @@ export function usePurchases() {
     },
     cancelReceiveBelowCost: () => setBelowCostOpen(false),
     isReceiving: receiveMutation.isPending,
-    stockFrozen,
     // cancelamento do recebimento
     cancelReceipt,
     cancelReceiptOfOpenPurchase,

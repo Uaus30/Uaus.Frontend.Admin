@@ -22,8 +22,7 @@ type PdvCartPanelProps = {
   total: number;
   /**
    * O servidor recusaria a venda, então o finalizar não pode nem ser oferecido:
-   * caixa fechado numa loja com controle de caixa, ou conferência de estoque em
-   * andamento (23/09/2026).
+   * caixa fechado numa loja com controle de caixa.
    */
   checkoutBlocked: boolean;
   /** Abre o diálogo de desconto sobre o total da venda. */

@@ -3,7 +3,7 @@ import { ArrowLeft, MessageSquareWarning } from "lucide-react";
 import { Button, ConfirmDialog } from "@workspace/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui";
 import { useToast } from "@workspace/ui";
-import { PRODUCT_STATUS, useGetStockFreezeStatus } from "@workspace/api-client-react";
+import { PRODUCT_STATUS } from "@workspace/api-client-react";
 import type { useProductEditor } from "../../hooks/useProductEditor";
 import type { ProductGrade, VariationDraft } from "../../types";
 import { resolveBarcodeInput } from "@workspace/core";
@@ -24,7 +24,7 @@ import { ProductSalesTab } from "./ProductSalesTab";
 import { ProductWebImageSearch } from "./ProductWebImageSearch";
 import { ProductPerformanceTab } from "../performance/ProductPerformanceTab";
 import { ProductHistoryTimeline } from "../ProductHistoryTimeline";
-import { ProductConferenceBanner } from "@/features/inventory-count/components/ProductConferenceBanner";
+import { ProductStockCountBanner } from "./ProductStockCountBanner";
 
 type ProductDetailScreenProps = {
   editor: ReturnType<typeof useProductEditor>;
@@ -136,8 +136,6 @@ export function ProductDetailScreen({
   onRequestClose,
 }: ProductDetailScreenProps) {
   const { toast } = useToast();
-  // Só para o cadastro novo vindo de compra — ver `salvar`.
-  const stockFrozen = useGetStockFreezeStatus().data?.salesPaused === true;
   const {
     isDirty,
     form,
@@ -341,20 +339,6 @@ export function ProductDetailScreen({
       }
     }
 
-    // O cadastro novo que veio de uma compra só termina com a entrada, que o
-    // estoque congelado recusa. Salvo agora, o produto nasceria sem estoque e a
-    // compra, ainda sem vínculo, mandaria criar o cadastro DE NOVO depois do
-    // encerramento.
-    if (purchaseContext && !editingGroupId && stockFrozen) {
-      toast({
-        title: "Recebimento pausado",
-        description:
-          "Há uma conferência de estoque em andamento. Cadastre este produto pela compra depois que ela for encerrada.",
-        variant: "warning",
-      });
-      return false;
-    }
-
     return handleSubmit();
   }
 
@@ -480,9 +464,9 @@ export function ProductDetailScreen({
           </div>
         </div>
 
-        {/* Só aparece quando o cadastro está numa conferência ABERTA — é o que
-            permite conferir sem sair da tela em que a correção é feita. */}
-        <ProductConferenceBanner productGroupId={editingGroupId} />
+        {/* A última contagem do produto na conferência contínua, e o atalho
+            para contá-lo agora (10/12/2026). */}
+        <ProductStockCountBanner productGroupId={editingGroupId} />
 
         {/* O recado de quem comprou, para quem cadastra com a caixa na mão
             (22/10/2026) — o mesmo destaque do diálogo de recebimento. */}

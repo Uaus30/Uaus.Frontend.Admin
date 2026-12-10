@@ -1,6 +1,6 @@
 import { AlertTriangle } from "lucide-react";
 import { Button, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
-import { StockCountModal } from "@/features/inventory-count/components/StockCountModal";
+import { StockCountModal } from "./StockCountModal";
 import type { useProductListStockCount } from "../hooks/useProductListStockCount";
 
 type ProductListStockCountProps = {

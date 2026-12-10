@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  ApiError,
-  getGetStockFreezeStatusQueryKey,
-  type CompanySettingsDto,
-  type PaymentMethodDto,
-} from "@workspace/api-client-react";
+import { type CompanySettingsDto, type PaymentMethodDto } from "@workspace/api-client-react";
 import { describeApiError, round2, toLocalTimestamp } from "@workspace/core";
 import { useToast } from "@workspace/ui";
 import { usePdvStore } from "@/stores/use-pdv-store";
@@ -44,8 +39,6 @@ export interface UseSaleCheckoutParams {
   onSaleRecorded: () => Promise<void> | void;
   /** Venda encerrada: limpar a busca do balcão. */
   onSaleFinished: () => void;
-  /** Conferência de estoque em andamento: o servidor recusaria a venda (23/09/2026). */
-  salesPaused?: boolean;
 }
 
 /**
@@ -81,7 +74,6 @@ export function useSaleCheckout({
   companySettings,
   onSaleRecorded,
   onSaleFinished,
-  salesPaused = false,
 }: UseSaleCheckoutParams) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -153,15 +145,6 @@ export function useSaleCheckout({
       toast({
         title: "Caixa fechado",
         description: "Abra o caixa para registrar vendas.",
-        variant: "destructive",
-      });
-      return;
-    }
-    if (salesPaused) {
-      toast({
-        title: "Vendas pausadas",
-        description:
-          "Há uma conferência de estoque em andamento. A venda volta a ser possível quando ela for encerrada.",
         variant: "destructive",
       });
       return;
@@ -318,13 +301,6 @@ export function useSaleCheckout({
         return;
       }
 
-      // O servidor recusou pela conferência de estoque aberta (423): o balcão
-      // ainda não sabia — a consulta é a cada 30 segundos. Reconsultada agora,
-      // a faixa aparece e o FINALIZAR trava já para a próxima tentativa.
-      if (error instanceof ApiError && error.status === 423) {
-        void queryClient.invalidateQueries({ queryKey: getGetStockFreezeStatusQueryKey() });
-      }
-
       toast({
         title: "Não foi possível registrar a venda",
         description: describeApiError(error),
@@ -354,7 +330,6 @@ export function useSaleCheckout({
     paymentMethodNameById,
     paymentMethods,
     queryClient,
-    salesPaused,
     sessionId,
     setAmountReceived,
     setPayments,
