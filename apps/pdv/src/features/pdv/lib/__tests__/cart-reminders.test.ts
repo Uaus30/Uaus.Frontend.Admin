@@ -4,6 +4,7 @@ import {
   describeVoucherUse,
   planCartReminder,
   voucherFor,
+  voucherReminderText,
   type CartReminderInput,
   type SaleVoucher,
 } from "../cart-reminders";
@@ -156,6 +157,35 @@ describe("describeVoucherUse", () => {
   it("sem cupom ligado à campanha: não promete prazo nem valor", () => {
     expect(describeVoucherUse(voucher({ redeemFrom: null, redeemUntil: null, redeemMinimum: null }))).toEqual(
       { period: null, condition: "Na próxima compra" },
+    );
+  });
+});
+
+describe("voucherReminderText (a frase do balcão, 09/12/2026)", () => {
+  const voucher = (redeemFrom: string | null): SaleVoucher => ({
+    campaignId: 7,
+    campaignName: "NATAL2026",
+    value: 5,
+    redeemFrom,
+    redeemUntil: null,
+    redeemMinimum: null,
+  });
+
+  it("o vale do Natal, que começa a valer em janeiro: o desconto é para 2027", () => {
+    expect(voucherReminderText(voucher("2027-01-01T00:00:00"), NOW)).toBe(
+      "Esta compra dá R$ 5,00 de desconto para 2027",
+    );
+  });
+
+  it("cupom que começa no mesmo ano: não diz o ano", () => {
+    expect(voucherReminderText(voucher("2027-03-01T00:00:00"), "2027-02-10T10:00:00")).toBe(
+      "Esta compra dá R$ 5,00 de desconto para a próxima compra",
+    );
+  });
+
+  it("sem cupom ligado à campanha: para a próxima compra", () => {
+    expect(voucherReminderText(voucher(null), NOW)).toBe(
+      "Esta compra dá R$ 5,00 de desconto para a próxima compra",
     );
   });
 });

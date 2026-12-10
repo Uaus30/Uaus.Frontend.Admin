@@ -1,13 +1,13 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Banknote, Star } from "lucide-react";
-import { formatCurrency, toLocalTimestamp } from "@workspace/core";
+import { toLocalTimestamp } from "@workspace/core";
 import { Button, cn } from "@workspace/ui";
 import { hasIdentifiedCustomer } from "@/stores/pdv-cart";
 import { usePdvStore } from "@/stores/use-pdv-store";
 import { useCustomerDialog } from "../hooks/use-customer-dialog";
 import { loyaltyStampBase } from "../hooks/use-loyalty";
 import { usePdvRemindersStore } from "../hooks/use-pdv-reminders";
-import { planCartReminder, type CartReminder } from "../lib/cart-reminders";
+import { planCartReminder, voucherReminderText, type CartReminder } from "../lib/cart-reminders";
 
 /** O lembrete calculado do carrinho de agora (regra 21 do README do PDV). */
 function useCartReminder(total: number): CartReminder | null {
@@ -39,8 +39,9 @@ function useCartReminder(total: number): CartReminder | null {
  * - "Ofereça o cartão fidelidade", com o botão que abre a busca de cliente (o
  *   mesmo do F2). Some quando o cliente é identificado: a linha dourada do
  *   carrinho assume.
- * - "+ vale de R$ 5,00 nesta compra": o vale de volta da campanha. Fica com o
- *   cliente identificado, porque o vale não pede cadastro.
+ * - "Esta compra dá R$ 5,00 de desconto para 2027" (frase de 09/12/2026): o
+ *   vale de volta da campanha. Fica com o cliente identificado, porque o vale
+ *   não pede cadastro.
  *
  * Anima por cerca de 1 s quando aparece e quando cresce, e depois fica parado:
  * um cartão piscando o tempo todo vira paisagem, e o operador deixa de ler.
@@ -99,9 +100,7 @@ export function PdvCartReminder({ total }: { total: number }) {
                 )}
               >
                 <Banknote aria-hidden className="h-5 w-5 shrink-0" />
-                {plan.offerCard
-                  ? `+ vale de ${formatCurrency(plan.voucher.value)} nesta compra`
-                  : `Esta compra ganha o vale de ${formatCurrency(plan.voucher.value)}`}
+                {voucherReminderText(plan.voucher, toLocalTimestamp())}
               </p>
             )}
             {plan.voucher && !plan.offerCard && (

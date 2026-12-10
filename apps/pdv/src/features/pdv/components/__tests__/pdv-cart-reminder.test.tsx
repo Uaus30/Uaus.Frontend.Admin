@@ -53,7 +53,17 @@ describe("lembrete do balcão", () => {
     render(<PdvCartReminder total={45.9} />);
 
     expect(screen.getByText("Ofereça o cartão fidelidade")).toBeTruthy();
-    expect(screen.getByText("+ vale de R$ 5,00 nesta compra")).toBeTruthy();
+    expect(screen.getByText("Esta compra dá R$ 5,00 de desconto para a próxima compra")).toBeTruthy();
+  });
+
+  it("com o cupom do vale começando num ano à frente, a frase diz o ano", () => {
+    usePdvRemindersStore.setState({
+      reminders: { ...natal, voucher: { ...natal.voucher!, redeemFrom: "2099-01-01T00:00:00" } },
+    });
+    cartOf(45.9);
+    render(<PdvCartReminder total={45.9} />);
+
+    expect(screen.getByText("Esta compra dá R$ 5,00 de desconto para 2099")).toBeTruthy();
   });
 
   it("cliente identificado: o cartão sai, o vale fica", () => {
@@ -63,7 +73,7 @@ describe("lembrete do balcão", () => {
     act(() => usePdvStore.setState({ consumer: { customerId: 3, name: "MARIA", document: "" } }));
 
     expect(screen.queryByText("Ofereça o cartão fidelidade")).toBeNull();
-    expect(screen.getByText("Esta compra ganha o vale de R$ 5,00")).toBeTruthy();
+    expect(screen.getByText("Esta compra dá R$ 5,00 de desconto para a próxima compra")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
 

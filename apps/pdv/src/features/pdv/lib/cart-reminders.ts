@@ -1,5 +1,5 @@
 import type { PdvRemindersDto } from "@workspace/api-client-react";
-import { describeVoucherRedemption, stampProgress } from "@workspace/core";
+import { describeVoucherRedemption, formatCurrency, stampProgress } from "@workspace/core";
 
 /** O vale de volta que a venda ganha, como a tela de encerramento o mostra. */
 export interface SaleVoucher {
@@ -65,9 +65,27 @@ export function describeVoucherUse(voucher: SaleVoucher): { period: string | nul
 }
 
 /**
+ * A frase do vale no lembrete do balcão (pedido do dono, 09/12/2026): "Esta
+ * compra dá R$ 5,00 de desconto para 2027". Diz o que o cliente ganha, e não o
+ * nome do papel ("vale"), que o operador lia como um item da venda.
+ *
+ * O ano é o do início do cupom que resgata o vale, e só aparece quando é um ano
+ * à frente: o vale de fevereiro usado em março diria "para 2027" em pleno 2027.
+ * Sem cupom ligado à campanha, ou no mesmo ano, "para a próxima compra".
+ *
+ * @param now O instante local, `yyyy-MM-ddTHH:mm:ss`, no formato da API.
+ */
+export function voucherReminderText(voucher: SaleVoucher, now: string): string {
+  const value = formatCurrency(voucher.value);
+  const year = voucher.redeemFrom?.slice(0, 4);
+  const target = year && year > now.slice(0, 4) ? year : "a próxima compra";
+  return `Esta compra dá ${value} de desconto para ${target}`;
+}
+
+/**
  * O que o lembrete do balcão mostra. `stage` muda quando o cartão cresce
- * ("Ofereça o cartão fidelidade" → "+ vale de R$ 5"), e é a mudança dele que
- * anima o cartão de novo.
+ * ("Ofereça o cartão fidelidade" → "Esta compra dá R$ 5,00 de desconto para
+ * 2027"), e é a mudança dele que anima o cartão de novo.
  */
 export interface CartReminder {
   /** Oferecer o cartão fidelidade: a compra já ganha carimbo e não há cliente. */
