@@ -105,8 +105,21 @@ describe("usePromotions", () => {
     expect(result.current.page).toBe(1);
 
     act(() => result.current.setPage(3));
-    act(() => result.current.setOnlyActive(true));
+    act(() => result.current.setSituationFilter("todas"));
     expect(result.current.page).toBe(1);
+  });
+
+  it("abre só com as no ar e programadas, e Todas tira o filtro (10/12/2026)", () => {
+    const { result } = renderHook(() => usePromotions(), { wrapper });
+
+    expect(result.current.situationFilter).toBe("vigentes");
+    expect(mocks.useGetPromotions).toHaveBeenLastCalledWith(expect.objectContaining({ onlyCurrent: true }));
+
+    act(() => result.current.setSituationFilter("todas"));
+
+    expect(mocks.useGetPromotions).toHaveBeenLastCalledWith(
+      expect.objectContaining({ onlyCurrent: undefined }),
+    );
   });
 
   it("navega para o cadastro e volta DEVOLVENDO a entrada do histórico", async () => {

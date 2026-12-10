@@ -299,6 +299,27 @@ acabou só é descoberto no caixa).
   superior esquerdo**, e não centralizada — com um ou dois banners, eles saem
   no alto do papel e a sobra fica inteira embaixo.
 
+### 19. A listagem abre nas vigentes, e as ações moram num menu (10/12/2026)
+
+Pedidos do dono:
+
+- **Situação:** a listagem abre em "No ar e programadas" — a encerrada e a
+  inativa saem da vista, porque com o tempo eram a maior parte da lista. "Todas
+  as situações" as traz de volta, que é como se acha a promoção do sábado
+  passado para repetir. O filtro é do **servidor** (`onlyCurrent` em
+  `GET /Promotions`): a paginação é dele, e filtrar a página no front deixaria
+  página com duas linhas e total que não bate. O antigo "Só ativas" saiu — as
+  vigentes já são ativas.
+- **Menu ⋮ em toda largura:** "Gerar banner", "Repetir promoção", "Encerrar
+  agora" e, depois de uma linha, "Excluir". Os ícones soltos do computador só
+  se explicavam pelo `title`, e um quarto não caberia sem virar adivinhação.
+- **"Gerar banner"** abre o **banner de destaque** do catálogo de divulgação —
+  a mesma janela do menu de Produtos — já no tipo **promocional**, cujo título
+  padrão passou a ser **"SUPER PROMOÇÃO"**. Só aparece na promoção **no ar**: o
+  promocional imprime o preço de agora, e a programada ainda não mudou preço
+  nenhum (a janela recusaria). O banner impresso da gôndola (regra 18) continua
+  com "PROMOÇÃO".
+
 ## Estrutura
 
 - `promotion-route.ts`: os três caminhos numa entrada de rota só (`matchPath`),

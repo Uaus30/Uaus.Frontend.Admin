@@ -100,6 +100,14 @@ export interface PromotionArtwork {
  */
 export type PromotionSituation = "no-ar" | "programada" | "encerrada" | "inativa";
 
+/**
+ * O filtro de situação da listagem (pedido do dono, 10/12/2026): por padrão só
+ * as que ainda valem ou vão valer — no ar e programadas. Com o tempo, a
+ * encerrada e a inativa viravam a maior parte da lista; "Todas" as traz de
+ * volta, que é como se acha uma promoção antiga para repetir.
+ */
+export type PromotionListFilter = "vigentes" | "todas";
+
 /** O que a linha da tabela precisa, sem a tabela conhecer o DTO inteiro. */
 export interface PromotionRow extends PromotionDto {
   situation: PromotionSituation;

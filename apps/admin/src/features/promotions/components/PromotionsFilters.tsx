@@ -1,42 +1,39 @@
-import {
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-} from "@workspace/ui";
+import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import { PROMOTION_TYPE_LABEL } from "@workspace/api-client-react";
 import { Search } from "lucide-react";
 import { TODOS_OS_TIPOS } from "../hooks/usePromotions";
-import type { PromotionTypeCode } from "../types";
+import type { PromotionListFilter, PromotionTypeCode } from "../types";
+
+/** As opções do filtro de situação, na ordem do select. */
+const SITUACOES: { value: PromotionListFilter; label: string }[] = [
+  { value: "vigentes", label: "No ar e programadas" },
+  { value: "todas", label: "Todas as situações" },
+];
 
 interface PromotionsFiltersProps {
   searchInput: string;
   onSearchChange: (value: string) => void;
   typeFilter: PromotionTypeCode | null;
   onTypeFilterChange: (value: PromotionTypeCode | null) => void;
-  onlyActive: boolean;
-  onOnlyActiveChange: (value: boolean) => void;
+  situationFilter: PromotionListFilter;
+  onSituationFilterChange: (value: PromotionListFilter) => void;
   tipos: readonly PromotionTypeCode[];
 }
 
 /**
  * Filtros da listagem.
  *
- * "Só ativas" filtra o INDICADOR, não a vigência: a promoção encerrada continua
- * aparecendo, e é assim que ela é encontrada para ser repetida — que é a pergunta
- * que o dono faz depois do sábado.
+ * A situação abre em "No ar e programadas" (10/12/2026): a encerrada e a inativa
+ * saem da vista, e "Todas as situações" as traz de volta — é assim que a
+ * promoção do sábado passado é encontrada para ser repetida.
  */
 export function PromotionsFilters({
   searchInput,
   onSearchChange,
   typeFilter,
   onTypeFilterChange,
-  onlyActive,
-  onOnlyActiveChange,
+  situationFilter,
+  onSituationFilterChange,
   tipos,
 }: PromotionsFiltersProps) {
   return (
@@ -72,10 +69,23 @@ export function PromotionsFilters({
         </Select>
       </div>
 
-      <Label className="flex items-center gap-2 text-sm">
-        <Switch checked={onlyActive} onCheckedChange={onOnlyActiveChange} />
-        Só ativas
-      </Label>
+      <div className="w-full sm:w-56">
+        <Select
+          value={situationFilter}
+          onValueChange={(valor) => onSituationFilterChange(valor as PromotionListFilter)}
+        >
+          <SelectTrigger aria-label="Situação">
+            <SelectValue placeholder="Situação" />
+          </SelectTrigger>
+          <SelectContent>
+            {SITUACOES.map((situacao) => (
+              <SelectItem key={situacao.value} value={situacao.value}>
+                {situacao.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
     </div>
   );
 }

@@ -7,6 +7,8 @@ import { PromotionsTable } from "@/features/promotions/components/PromotionsTabl
 import { PromotionEditorScreen } from "@/features/promotions/components/PromotionEditorScreen";
 import { usePromotionBanner } from "@/features/promotions/hooks/usePromotionBanner";
 import { PromotionBannerDialog } from "@/features/promotions/components/PromotionBannerDialog";
+import { SpotlightDialog } from "@/features/marketing-catalog/components/SpotlightDialog";
+import { useSpotlightBanner } from "@/features/marketing-catalog/hooks/useSpotlightBanner";
 
 /**
  * Página de Promoções (rota `/marketing/promocoes`).
@@ -30,8 +32,8 @@ export default function PromotionsPage() {
     setSearchInput,
     typeFilter,
     setTypeFilter,
-    onlyActive,
-    setOnlyActive,
+    situationFilter,
+    setSituationFilter,
     abrirNova,
     abrirDetalhe,
     repetir,
@@ -45,6 +47,10 @@ export default function PromotionsPage() {
 
   // Antes do `return` da outra tela: hook é hook, e a modal só consulta aberta.
   const banner = usePromotionBanner();
+  // O banner de destaque, o mesmo do menu de Produtos — aqui sempre no tipo
+  // promocional (10/12/2026). A janela confere de novo no servidor se a promoção
+  // ainda vale.
+  const spotlight = useSpotlightBanner();
 
   usePageTitle("Promoções");
 
@@ -90,8 +96,8 @@ export default function PromotionsPage() {
         onSearchChange={setSearchInput}
         typeFilter={typeFilter}
         onTypeFilterChange={setTypeFilter}
-        onlyActive={onlyActive}
-        onOnlyActiveChange={setOnlyActive}
+        situationFilter={situationFilter}
+        onSituationFilterChange={setSituationFilter}
         tipos={tipos}
       />
 
@@ -101,6 +107,12 @@ export default function PromotionsPage() {
         isBusy={isBusy}
         onOpen={(promotion) => abrirDetalhe(promotion.id)}
         onRepeat={(promotion) => repetir(promotion.id)}
+        onBanner={(promotion) =>
+          spotlight.openFor(
+            { productGroupId: promotion.productGroupId, name: promotion.productGroupName },
+            "offer",
+          )
+        }
         onEnd={(promotion) => encerrar(promotion.id)}
         onDelete={(promotion) => excluir(promotion.id)}
       />
@@ -143,6 +155,8 @@ export default function PromotionsPage() {
         bannerCount={banner.bannerCount}
         onPrint={() => void banner.imprimir()}
       />
+
+      <SpotlightDialog state={spotlight} />
     </div>
   );
 }

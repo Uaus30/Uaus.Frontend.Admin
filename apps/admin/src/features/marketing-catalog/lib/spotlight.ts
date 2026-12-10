@@ -26,10 +26,12 @@ export interface SpotlightKindOption {
 
 /**
  * Os três tipos. Os títulos e o "REPOSIÇÃO" impresso são do dono (04/11/2026);
- * o selo de cada um é o do catálogo (`BADGE_LABEL`).
+ * o selo de cada um é o do catálogo (`BADGE_LABEL`). O do promocional virou
+ * "SUPER PROMOÇÃO" em 10/12/2026, também a pedido do dono — o cabeçalho sai em
+ * maiúsculas de qualquer jeito.
  */
 export const SPOTLIGHT_KINDS: Record<SpotlightKind, SpotlightKindOption> = {
-  offer: { key: "offer", label: "Promocional", title: "Promoção" },
+  offer: { key: "offer", label: "Promocional", title: "SUPER PROMOÇÃO" },
   new: { key: "new", label: "Novidade", title: "Chegou novidade!" },
   restock: { key: "restock", label: "Reposição", title: "Reposição" },
 };

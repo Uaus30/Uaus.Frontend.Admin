@@ -21,7 +21,7 @@ import {
   type PromotionScreen,
 } from "../promotion-route";
 import { promotionSituation } from "./promotionRules";
-import type { PromotionRow } from "../types";
+import type { PromotionListFilter, PromotionRow } from "../types";
 
 /** Itens por página na tabela de promoções. */
 export const PAGE_SIZE = 10;
@@ -55,14 +55,16 @@ export function usePromotions() {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
   const [typeFilter, setTypeFilter] = useState<PromotionTypeCode | null>(null);
-  const [onlyActive, setOnlyActive] = useState(false);
+  const [situationFilter, setSituationFilter] = useState<PromotionListFilter>("vigentes");
 
   const search = useDebounce(searchInput, 300);
 
   const { data, isLoading } = useGetPromotions({
     search: search || undefined,
     type: typeFilter ?? undefined,
-    onlyActive: onlyActive || undefined,
+    // A vigência é filtrada no SERVIDOR: a paginação é dele, e filtrar a página
+    // aqui deixaria página com 2 linhas e total que não bate.
+    onlyCurrent: situationFilter === "vigentes" || undefined,
     page,
     limit: PAGE_SIZE,
   });
@@ -179,8 +181,8 @@ export function usePromotions() {
     setSearchInput: comReset(setSearchInput),
     typeFilter,
     setTypeFilter: comReset(setTypeFilter),
-    onlyActive,
-    setOnlyActive: comReset(setOnlyActive),
+    situationFilter,
+    setSituationFilter: comReset(setSituationFilter),
     abrirNova,
     abrirDetalhe,
     repetir,

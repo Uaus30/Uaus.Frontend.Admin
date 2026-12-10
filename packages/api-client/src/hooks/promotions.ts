@@ -55,6 +55,11 @@ export interface PromotionFilters {
    * ela é encontrada para ser repetida. `false` (o padrão) não filtra nada.
    */
   onlyActive?: boolean;
+  /**
+   * Só as que ainda valem ou vão valer: ativas e sem fim no passado (no ar e
+   * programadas). É o padrão da listagem do admin desde 10/12/2026.
+   */
+  onlyCurrent?: boolean;
   page?: number;
   limit?: number;
 }
@@ -82,6 +87,7 @@ export function useGetPromotions(
         type: params?.type,
         productGroupId: params?.productGroupId,
         onlyActive: params?.onlyActive,
+        onlyCurrent: params?.onlyCurrent,
         page: params?.page ?? 1,
         size: params?.limit ?? 20,
       });

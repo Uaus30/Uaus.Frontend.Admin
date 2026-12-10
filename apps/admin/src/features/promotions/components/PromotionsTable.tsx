@@ -4,6 +4,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   ImageHoverZoom,
   Table,
@@ -21,7 +22,7 @@ import {
   enumCode,
 } from "@workspace/api-client-react";
 import { formatCurrency } from "@workspace/core";
-import { CopyPlus, Layers, MoreVertical, PowerOff, Tag, Trash2, Zap } from "lucide-react";
+import { BadgePercent, CopyPlus, Layers, MoreVertical, PowerOff, Tag, Trash2, Zap } from "lucide-react";
 import { useState } from "react";
 import { PromotionSituationBadge } from "./PromotionSituationBadge";
 import type { PromotionDto, PromotionRow } from "../types";
@@ -82,6 +83,8 @@ interface PromotionsTableProps {
   onOpen: (promotion: PromotionRow) => void;
   /** Abre o cadastro já preenchido com esta promoção, para a semana seguinte. */
   onRepeat: (promotion: PromotionRow) => void;
+  /** Abre o banner de destaque do tipo promocional para o produto da promoção. */
+  onBanner: (promotion: PromotionRow) => void;
   onEnd: (promotion: PromotionRow) => Promise<unknown>;
   onDelete: (promotion: PromotionRow) => Promise<unknown>;
 }
@@ -100,8 +103,14 @@ interface PromotionsTableProps {
  * **Celular e tablet (abaixo de `lg`, 06/10/2026):** ainda sobravam oito
  * colunas, e a tabela rolava de lado com a situação e as ações fora da tela. Lá
  * fica o produto, com tipo, desconto, preço, vigência e situação num resumo
- * embaixo do nome, e as ações num menu ⋮ com os nomes por extenso — os três
- * ícones só se distinguiam pelo desenho, porque o nome estava no `title`.
+ * embaixo do nome.
+ *
+ * **As ações moram num menu ⋮ em toda largura (10/12/2026):** os ícones soltos
+ * só se distinguiam pelo desenho, porque o nome estava no `title`, e o quarto
+ * — "Gerar banner" — não caberia sem virar adivinhação. O banner só aparece na
+ * promoção NO AR: o promocional imprime o preço de agora, e a programada ainda
+ * não mudou preço nenhum (a janela recusaria). "Excluir" vem por último, depois
+ * de uma linha, para não ficar colado a um toque comum.
  */
 export function PromotionsTable({
   items,
@@ -109,6 +118,7 @@ export function PromotionsTable({
   isBusy,
   onOpen,
   onRepeat,
+  onBanner,
   onEnd,
   onDelete,
 }: PromotionsTableProps) {
@@ -158,6 +168,7 @@ export function PromotionsTable({
               const isFlash = enumCode(item.type, PROMOTION_TYPE) === PROMOTION_TYPE.Flash;
               const isCombo = enumCode(item.type, PROMOTION_TYPE) === PROMOTION_TYPE.Combo;
               const podeEncerrar = item.situation === "no-ar" || item.situation === "programada";
+              const podeGerarBanner = item.situation === "no-ar";
 
               return (
                 <TableRow key={item.id} className="cursor-pointer hover-elevate" onClick={() => onOpen(item)}>
@@ -253,20 +264,29 @@ export function PromotionsTable({
                           size="icon"
                           disabled={isBusy}
                           aria-label={`Opções da promoção de ${item.productGroupName}`}
-                          className="h-10 w-10 lg:hidden"
+                          className="h-10 w-10"
                         >
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
+                        {podeGerarBanner && (
+                          <DropdownMenuItem onClick={() => onBanner(item)}>
+                            <BadgePercent className="mr-2 h-4 w-4" /> Gerar banner
+                          </DropdownMenuItem>
+                        )}
+                        {/* Repetir é o fluxo que o dono descreveu: a promoção de
+                            sábado que deu certo volta no sábado seguinte. Sem ele,
+                            repetir vira redigitar produto, desconto, limite e meta. */}
+                        <DropdownMenuItem onClick={() => onRepeat(item)}>
+                          <CopyPlus className="mr-2 h-4 w-4" /> Repetir promoção
+                        </DropdownMenuItem>
                         {podeEncerrar && (
                           <DropdownMenuItem onClick={() => setPendente({ acao: "encerrar", item })}>
                             <PowerOff className="mr-2 h-4 w-4" /> Encerrar agora
                           </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem onClick={() => onRepeat(item)}>
-                          <CopyPlus className="mr-2 h-4 w-4" /> Repetir promoção
-                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem
                           className="text-destructive focus:text-destructive"
                           onClick={() => setPendente({ acao: "excluir", item })}
@@ -275,43 +295,6 @@ export function PromotionsTable({
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-                    <div className="hidden justify-end gap-1 lg:flex">
-                      {podeEncerrar && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          disabled={isBusy}
-                          title="Encerrar agora"
-                          onClick={() => setPendente({ acao: "encerrar", item })}
-                        >
-                          <PowerOff className="h-4 w-4" />
-                        </Button>
-                      )}
-
-                      {/* Repetir é o fluxo que o dono descreveu: a promoção de
-                          sábado que deu certo volta no sábado seguinte. Sem ele, a
-                          decisão de repetir vira redigitação — produto, desconto,
-                          limite e meta, tudo de novo. */}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        disabled={isBusy}
-                        title="Repetir promoção"
-                        onClick={() => onRepeat(item)}
-                      >
-                        <CopyPlus className="h-4 w-4" />
-                      </Button>
-
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        disabled={isBusy}
-                        title="Excluir"
-                        onClick={() => setPendente({ acao: "excluir", item })}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </div>
                   </TableCell>
                 </TableRow>
               );

@@ -142,6 +142,16 @@ describe("useSpotlightBanner", () => {
     expect(result.current.kinds.offer.enabled).toBe(false);
   });
 
+  it("o promocional abre com o título SUPER PROMOÇÃO (pedido do dono, 10/12/2026)", async () => {
+    const { result } = renderSpotlight();
+
+    act(() => result.current.openFor(TARGET, "offer"));
+
+    expect(result.current.title).toBe("SUPER PROMOÇÃO");
+    expect(result.current.titlePlaceholder).toBe("SUPER PROMOÇÃO");
+    await waitFor(() => expect(result.current.status).toBe("error"));
+  });
+
   it("produto que não pode entrar diz o motivo em vez de gerar", async () => {
     mocks.getCatalogSpotlight.mockResolvedValue(spotlight({ unavailable: "NoPhoto", card: null }));
     const { result } = renderSpotlight();
