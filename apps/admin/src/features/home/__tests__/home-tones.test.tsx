@@ -25,12 +25,25 @@ function neighborPairs(columns: number): [number, number][] {
 }
 
 describe("cores dos atalhos", () => {
-  it("cada botão tem a sua cor, sem repetir", () => {
+  it("a cor só se repete entre telas do mesmo assunto", () => {
     // Duas telas com a mesma cor desfazem o ponto: "o azul" voltaria a exigir
-    // ler o rótulo.
-    const tones = HOME_SHORTCUTS.map((s) => s.tone);
+    // ler o rótulo. Com doze botões (11/12/2026) as dez cores permitidas
+    // acabaram, e a repetição ficou restrita a estes pares de assunto; que os
+    // dois do par não se toquem é o teste dos vizinhos, mais abaixo.
+    const allowedTwins = [
+      ["Catálogos", "Pesquisas"],
+      ["Compras", "Conferência"],
+    ].map((pair) => pair.join(" + "));
 
-    expect(new Set(tones).size).toBe(HOME_SHORTCUTS.length);
+    const byTone = new Map<ShortcutTone, string[]>();
+    for (const shortcut of HOME_SHORTCUTS) {
+      byTone.set(shortcut.tone, [...(byTone.get(shortcut.tone) ?? []), shortcut.label]);
+    }
+    const repeated = [...byTone.values()]
+      .filter((labels) => labels.length > 1)
+      .map((labels) => labels.join(" + "));
+
+    expect(repeated.sort()).toEqual(allowedTwins.sort());
   });
 
   it("nenhuma cor da paleta é cor de estado (verde, âmbar, vermelho, cinza) nem vizinha dela", () => {

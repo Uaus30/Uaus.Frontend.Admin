@@ -1,6 +1,8 @@
 import {
   BadgePercent,
   BookOpen,
+  ClipboardCheck,
+  ClipboardList,
   LayoutDashboard,
   Package,
   PackageMinus,
@@ -14,6 +16,8 @@ import { LOW_STOCK_REPORT_PATH } from "@/features/low-stock/low-stock-route";
 import { PURCHASES_PATH } from "@/features/purchases/purchases-route";
 import { PRODUCT_ANOMALIES_PATH } from "@/features/product-anomalies/anomalies-route";
 import { PROMOTIONS_PATH } from "@/features/promotions/promotion-route";
+import { STOCK_COUNT_PATH } from "@/features/stock-count/stock-count-route";
+import { SURVEYS_PATH } from "@/features/surveys/surveys-route";
 import type { HomeShortcut } from "./types";
 
 /**
@@ -27,8 +31,13 @@ import type { HomeShortcut } from "./types";
  * Cada botão tem a sua cor (24/10/2026), distribuída para que dois vizinhos —
  * lado a lado ou um embaixo do outro, nas duas e nas quatro colunas — nunca
  * tenham matizes vizinhos (azul ao lado de índigo, ciano em cima de céu).
- * Trocar a cor de um botão é trocar o `tone` aqui; o teste confere que nenhuma
- * se repete e que nenhum par de vizinhos se confunde.
+ * Trocar a cor de um botão é trocar o `tone` aqui; o teste confere que nenhum
+ * par de vizinhos se confunde.
+ *
+ * Com o 11º e o 12º botão (11/12/2026) as dez cores permitidas acabaram. A cor
+ * passou a poder repetir, mas só entre telas do MESMO assunto e nunca em botões
+ * que se tocam: Pesquisas é índigo como Catálogos (marketing), Conferência é
+ * rosa como Compras (reposição). O teste trava as duas condições.
  *
  * Os caminhos que já têm constante na feature dona vêm dela; os outros são
  * literais, e o teste da grade confere que cada um é uma rota visível do
@@ -114,5 +123,22 @@ export const HOME_SHORTCUTS: readonly HomeShortcut[] = [
     href: "/tarefas",
     icon: SquareKanban,
     tone: "teal",
+  },
+
+  // O celular em campo (11/12/2026): ouvir o cliente na rua e contar o estoque
+  // aos poucos — as duas telas feitas para o telefone.
+  {
+    label: "Pesquisas",
+    description: "Entrevistas de rua e resultados",
+    href: SURVEYS_PATH,
+    icon: ClipboardList,
+    tone: "indigo",
+  },
+  {
+    label: "Conferência",
+    description: "Contar o estoque pelo celular",
+    href: STOCK_COUNT_PATH,
+    icon: ClipboardCheck,
+    tone: "pink",
   },
 ];

@@ -33,6 +33,7 @@ Os botões andam em **pares de assunto**, um par por linha no celular — a orde
 | Reposição | Estoque (`/relatorios/estoque-baixo`) | Compras (`/estoque/compras`)                  |
 | Saída     | Vendas (`/vendas`)                    | Catálogos (`/marketing/catalogo` — o gerador) |
 | Rotina    | Promoções (`/marketing/promocoes`)    | Tarefas (`/tarefas`)                          |
+| Em campo  | Pesquisas (`/marketing/pesquisas`)    | Conferência (`/estoque/conferencia`)          |
 
 Por isso a grade só tem número **par** de colunas — duas, e quatro a partir do
 `lg`. Com três, os pares se separariam (Lucros numa linha, Dashboard na outra).
@@ -64,9 +65,15 @@ mexer aqui reprova o teste em vez de deixar um botão levando à 404.
   - Ela está em **ordem de matiz**, e dois botões que se tocam (lado a lado ou
     um embaixo do outro, nas duas e nas quatro colunas) nunca recebem cores
     vizinhas nela — azul ao lado de índigo se confunde de relance.
+  - Com o 11º e o 12º botão (Pesquisas e Conferência, 11/12/2026) as dez cores
+    permitidas acabaram. A cor passou a poder repetir, só entre telas do mesmo
+    assunto e nunca em botões que se tocam: Pesquisas é índigo como Catálogos
+    (marketing), Conferência é rosa como Compras (reposição). Botão novo sem par
+    de assunto pede outra solução (outro sinal no cartão, ou abrir mão de uma
+    cor de estado), não uma cor a mais.
   - Trocar a cor de um botão é trocar o `tone` em `shortcuts.ts`. O teste
-    (`home-tones.test.tsx`) reprova cor repetida, cor de estado e vizinhos
-    parecidos.
+    (`home-tones.test.tsx`) reprova repetição fora dos pares de assunto, cor de
+    estado e vizinhos parecidos.
 - **Polígonos atrás dos botões** (24/10/2026), a mesma malha da tela de entrada
   do Prisma (`components/PolygonBackground.tsx`), em laranja, violeta e
   azul-céu. Fica **fixa na janela**: presa à página, cobria só a altura dos
@@ -76,4 +83,4 @@ mexer aqui reprova o teste em vez de deixar um botão levando à 404.
   teto de 60 quadros por segundo (numa tela de 120 Hz o original desenhava o
   dobro) e, sem canvas ou sem `ResizeObserver`, desenha o que der em vez de
   derrubar a tela. Os cartões são translúcidos (`bg-card/80`) mas **sem
-  `backdrop-blur`**: o desfoque seria refeito a cada quadro, nos dez cartões.
+  `backdrop-blur`**: o desfoque seria refeito a cada quadro, nos doze cartões.

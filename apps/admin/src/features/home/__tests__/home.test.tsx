@@ -13,10 +13,11 @@ import { HomeShortcutGrid } from "../components/HomeShortcutGrid";
 afterEach(cleanup);
 
 describe("atalhos da tela inicial", () => {
-  it("são os dez pedidos pelo dono, em pares de assunto e com o destino de cada um", () => {
+  it("são os doze pedidos pelo dono, em pares de assunto e com o destino de cada um", () => {
     // Igualdade estrita de propósito: botão a mais, a menos ou trocado de lugar
     // é decisão do dono, não acidente. A ordem é a que ele pediu em 05/10/2026:
-    // dois por linha no celular, cada linha um assunto.
+    // dois por linha no celular, cada linha um assunto. Pesquisas e Conferência
+    // entraram em 11/12/2026, a pedido dele.
     expect(HOME_SHORTCUTS.map(({ label, href }) => [label, href])).toEqual([
       ["Dashboard", "/dashboard"],
       ["Lucros", "/bi/o-que-trouxe-lucro"],
@@ -34,6 +35,9 @@ describe("atalhos da tela inicial", () => {
 
       ["Promoções", "/marketing/promocoes"],
       ["Tarefas", "/tarefas"],
+
+      ["Pesquisas", "/marketing/pesquisas"],
+      ["Conferência", "/estoque/conferencia"],
     ]);
   });
 
