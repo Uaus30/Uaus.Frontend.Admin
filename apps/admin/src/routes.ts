@@ -24,7 +24,12 @@ import { FINANCIAL_DASHBOARD_PATH } from "@/features/financial-dashboard/financi
 import { CAPITAL_CONTRIBUTIONS_PATH } from "@/features/capital-contributions/capital-contributions-route";
 import { FINANCIAL_CLOSINGS_PATH } from "@/features/financial-closings/financial-closings-route";
 import { STOCK_COUNT_PATH } from "@/features/stock-count/stock-count-route";
-import { SURVEY_FORM_PATH, SURVEYS_PATH } from "@/features/surveys/surveys-route";
+import {
+  SURVEY_FORM_PATH,
+  SURVEY_RESPONSE_EDIT_PATH,
+  SURVEY_RESULTS_PATH,
+  SURVEYS_PATH,
+} from "@/features/surveys/surveys-route";
 
 /**
  * Fonte ÚNICA das rotas do admin.
@@ -114,6 +119,8 @@ const MarketingCatalog = lazy(() => import("@/pages/marketing-catalog"));
 const MarketingCatalogHistory = lazy(() => import("@/pages/marketing-catalog-history"));
 const Surveys = lazy(() => import("@/pages/surveys"));
 const SurveyForm = lazy(() => import("@/pages/survey-form"));
+const SurveyResults = lazy(() => import("@/pages/survey-results"));
+const SurveyResponseEdit = lazy(() => import("@/pages/survey-response-edit"));
 const SupplierPerformance = lazy(() => import("@/pages/supplier-performance"));
 const SupplierPerformanceDetail = lazy(() => import("@/pages/supplier-performance-detail"));
 const ProductAbc = lazy(() => import("@/pages/product-abc"));
@@ -299,6 +306,9 @@ export const ROUTES: AppRoute[] = [
   // do celular), não pelo menu.
   { path: SURVEYS_PATH, label: "Pesquisas", group: "Marketing", component: Surveys },
   { path: SURVEY_FORM_PATH, component: SurveyForm, hidden: true },
+  // Os resultados e a correção da última entrevista (11/12/2026).
+  { path: SURVEY_RESULTS_PATH, component: SurveyResults, hidden: true },
+  { path: SURVEY_RESPONSE_EDIT_PATH, component: SurveyResponseEdit, hidden: true },
 
   { path: "/estoque/inventario", label: "Inventário", group: "Relatórios", component: Inventory },
   // Relatório, e não tela de Estoque: ele só LÊ o saldo. O alerta vermelho do

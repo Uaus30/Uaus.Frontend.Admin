@@ -2,13 +2,16 @@ import { Loader2, Save } from "lucide-react";
 import { Button } from "@workspace/ui";
 
 interface SurveySubmitBarProps {
-  todayResponses: number;
-  totalResponses: number;
+  /** Os contadores do formulário; a correção (11/12/2026) não os mostra. */
+  todayResponses?: number;
+  totalResponses?: number;
   /** Quantos itens faltam; só aparece depois de um toque em "Salvar" que barrou. */
   gapCount: number;
   showGaps: boolean;
   isSaving: boolean;
   onSubmit: () => void;
+  /** O texto do botão: "Salvar resposta" na entrevista nova, "Salvar correção" na correção. */
+  submitLabel?: string;
 }
 
 /**
@@ -25,13 +28,18 @@ export function SurveySubmitBar({
   showGaps,
   isSaving,
   onSubmit,
+  submitLabel = "Salvar resposta",
 }: SurveySubmitBarProps) {
   return (
     <div className="sticky -bottom-3 z-20 -mx-3 -mb-3 border-t border-border/60 bg-background/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:-bottom-6 sm:-mb-6 sm:mx-0 sm:px-0 md:-bottom-8 md:-mb-8">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1 text-sm leading-tight">
-          <p className="font-semibold text-foreground">Hoje: {todayResponses}</p>
-          <p className="text-muted-foreground">Total: {totalResponses}</p>
+          {todayResponses !== undefined && totalResponses !== undefined && (
+            <>
+              <p className="font-semibold text-foreground">Hoje: {todayResponses}</p>
+              <p className="text-muted-foreground">Total: {totalResponses}</p>
+            </>
+          )}
         </div>
         {showGaps && gapCount > 0 && (
           <p className="text-sm font-semibold text-destructive" role="status">
@@ -50,7 +58,7 @@ export function SurveySubmitBar({
           ) : (
             <Save className="h-5 w-5" aria-hidden />
           )}
-          {isSaving ? "Salvando..." : "Salvar resposta"}
+          {isSaving ? "Salvando..." : submitLabel}
         </Button>
       </div>
     </div>

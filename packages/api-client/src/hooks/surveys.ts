@@ -1,23 +1,26 @@
 /**
  * Pesquisas pelo celular (10/12/2026). A API manda a definição pronta de cada
- * pesquisa; daqui saem a lista, a definição, as entrevistas gravadas e as
- * mutações de gravar e excluir.
+ * pesquisa; daqui saem a lista, a definição, as entrevistas gravadas, os
+ * resultados (11/12/2026) e as mutações de gravar, corrigir e excluir.
  *
- * Quem grava ou exclui invalida `getGetSurveysQueryKey` (os contadores da lista e
- * do formulário moram nas duas consultas de pesquisa) e
- * `getGetSurveyResponsesQueryKey`.
+ * Quem grava, corrige ou exclui invalida `getGetSurveysQueryKey` (os contadores
+ * da lista e do formulário moram nas duas consultas de pesquisa),
+ * `getGetSurveyResponsesQueryKey` (a lista e a entrevista aberta para correção)
+ * e `getGetSurveyResultsQueryKey`.
  */
 
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
-import { apiDelete, apiGetOrThrow, apiPost, ApiError, mapPagedResult } from "../client";
+import { apiDelete, apiGetOrThrow, apiPost, apiPut, ApiError, mapPagedResult } from "../client";
 import type {
   BackendPagedResult,
   QueryKey,
   SaveSurveyResponsePayload,
   SurveyDto,
   SurveyResponseDto,
+  SurveyResultsDto,
   SurveySummaryDto,
   UiPagedResult,
+  UpdateSurveyResponsePayload,
 } from "../models";
 
 type QueryOptions<T> = {
@@ -30,8 +33,11 @@ type QueryOptions<T> = {
  */
 export const getGetSurveysQueryKey = (): QueryKey => ["Surveys"];
 
-/** Prefixo das entrevistas gravadas. */
+/** Prefixo das entrevistas gravadas: a lista de cada pesquisa e a entrevista aberta para correção. */
 export const getGetSurveyResponsesQueryKey = (): QueryKey => ["SurveyResponses"];
+
+/** Prefixo dos resultados (os gráficos) de cada pesquisa. */
+export const getGetSurveyResultsQueryKey = (): QueryKey => ["SurveyResults"];
 
 /** As pesquisas do catálogo, com os contadores. */
 export function useGetSurveys(options?: QueryOptions<SurveySummaryDto[]>) {
@@ -72,6 +78,26 @@ export function useGetSurveyResponses(
   });
 }
 
+/** Uma entrevista, para a tela de correção. 404 quando não existe ou foi excluída. */
+export function useGetSurveyResponse(id: number, options?: QueryOptions<SurveyResponseDto>) {
+  return useQuery<SurveyResponseDto, ApiError, SurveyResponseDto, QueryKey>({
+    queryKey: [...getGetSurveyResponsesQueryKey(), "detail", id],
+    queryFn: () => apiGetOrThrow<SurveyResponseDto>(`/Surveys/responses/${id}`),
+    enabled: Number.isInteger(id) && id > 0,
+    ...options?.query,
+  });
+}
+
+/** Os resultados da pesquisa, por pergunta, para os gráficos. */
+export function useGetSurveyResults(key: string, options?: QueryOptions<SurveyResultsDto>) {
+  return useQuery<SurveyResultsDto, ApiError, SurveyResultsDto, QueryKey>({
+    queryKey: [...getGetSurveyResultsQueryKey(), key],
+    queryFn: () => apiGetOrThrow<SurveyResultsDto>(`/Surveys/${encodeURIComponent(key)}/results`),
+    enabled: key.length > 0,
+    ...options?.query,
+  });
+}
+
 /**
  * Grava uma entrevista. O reenvio com a mesma `clientRequestId` devolve a já
  * gravada, sem duplicar — por isso o formulário só troca a chave depois de um
@@ -83,6 +109,19 @@ export async function createSurveyResponse(
   payload: SaveSurveyResponsePayload,
 ): Promise<SurveyResponseDto | null> {
   const response = await apiPost<SurveyResponseDto>(`/Surveys/${encodeURIComponent(key)}/responses`, payload);
+  return response.data;
+}
+
+/**
+ * Corrige uma entrevista gravada: perfil, observações e respostas inteiros,
+ * conferidos contra a pesquisa como na gravação. O instante da entrevista não muda.
+ * @throws {ApiError} Pesquisa encerrada, resposta que não cabe na pesquisa, perfil não marcado ou 404.
+ */
+export async function updateSurveyResponse(
+  id: number,
+  payload: UpdateSurveyResponsePayload,
+): Promise<SurveyResponseDto | null> {
+  const response = await apiPut<SurveyResponseDto>(`/Surveys/responses/${id}`, payload);
   return response.data;
 }
 

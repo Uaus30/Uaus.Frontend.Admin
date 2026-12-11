@@ -4213,15 +4213,94 @@ export interface SurveyAnswerPayload {
   text?: string | null;
 }
 
-export interface SaveSurveyResponsePayload {
-  /**
-   * Gerado a cada formulário novo e repetido no reenvio: se o 4G cair depois de
-   * gravar, o servidor devolve a resposta já gravada em vez de duplicar.
-   */
-  clientRequestId: string;
+/** O conteúdo de uma entrevista: o mesmo na gravação e na correção. */
+export interface SurveyResponseContentPayload {
   /** Zero quando a pesquisa não anota perfil. */
   observedGender: CustomerGenderCode;
   observedAgeRange: ObservedAgeRangeCode;
   notes?: string | null;
   answers: SurveyAnswerPayload[];
+}
+
+/** A correção de uma entrevista gravada: o conteúdo inteiro de novo, sem a chave do aparelho. */
+export type UpdateSurveyResponsePayload = SurveyResponseContentPayload;
+
+/** Uma opção nos resultados. */
+export interface SurveyOptionResultDto {
+  key: string;
+  label: string;
+  count: number;
+}
+
+/** Um texto digitado (a pergunta aberta, ou o "qual?" do "Outro"). */
+export interface SurveyTextResultDto {
+  responseId: number;
+  /** A opção que abriu o texto ("Outro"); omitida na pergunta aberta. */
+  optionLabel?: string | null;
+  text: string;
+  /** Horário da loja, sem fuso (armadilha 8). */
+  answeredAt: string;
+}
+
+/** O resultado de uma pergunta. */
+export interface SurveyQuestionResultDto {
+  key: string;
+  /** A redação ATUAL da pergunta; as contas agrupam pela chave. */
+  label: string;
+  /** `SURVEY_QUESTION_TYPE`, lido com `enumCode`. */
+  type: EnumValue;
+  /** Quantas entrevistas responderam: a base da porcentagem. Na múltipla, a soma das opções passa dela. */
+  respondents: number;
+  /** Na ordem da pesquisa; vazio no texto livre. */
+  options: SurveyOptionResultDto[];
+  /** Da entrevista mais recente para a mais antiga, no máximo 100. */
+  texts: SurveyTextResultDto[];
+}
+
+export interface SurveyGenderCountDto {
+  /** `CUSTOMER_GENDER`, lido com `enumCode`. */
+  gender: EnumValue;
+  count: number;
+}
+
+export interface SurveyAgeRangeCountDto {
+  /** `OBSERVED_AGE_RANGE`, lido com `enumCode`. */
+  ageRange: EnumValue;
+  count: number;
+}
+
+export interface SurveyNoteDto {
+  responseId: number;
+  answeredAt: string;
+  notes: string;
+}
+
+/** Os resultados de uma pesquisa (11/12/2026). Só entrevistas não excluídas. */
+export interface SurveyResultsDto {
+  surveyKey: string;
+  title: string;
+  /** Encerrada, a correção também não grava: a tela esconde o "Editar". */
+  isOpen: boolean;
+  totalResponses: number;
+  todayResponses: number;
+  /** Omitida sem entrevista. */
+  firstAnsweredAt?: string | null;
+  /** Omitida sem entrevista. */
+  lastAnsweredAt?: string | null;
+  /** Na ordem da pesquisa. */
+  questions: SurveyQuestionResultDto[];
+  /** Feminino e masculino; vazio quando a pesquisa não anota perfil. */
+  genders: SurveyGenderCountDto[];
+  /** Da faixa mais nova à mais velha; vazio quando a pesquisa não anota perfil. */
+  ageRanges: SurveyAgeRangeCountDto[];
+  /** Da mais recente para a mais antiga, no máximo 100. */
+  notes: SurveyNoteDto[];
+}
+
+export interface SaveSurveyResponsePayload extends SurveyResponseContentPayload {
+  /**
+   * Gerado a cada formulário novo e repetido no reenvio: se o 4G cair depois de
+   * gravar, o servidor devolve a resposta já gravada em vez de duplicar.
+   */
+  clientRequestId: string;
 }

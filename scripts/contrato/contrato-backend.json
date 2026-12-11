@@ -1,12 +1,12 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-10",
+  "geradoEm": "2026-12-11",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "83702261946f7dccc473377d4072dea45e70c47b",
-    "commitData": "2026-12-10T13:00:15-03:00",
+    "commit": "956b094173080db03888611e8b6a21b4dbaf203f",
+    "commitData": "2026-12-10T14:56:04-03:00",
     "pastas": ["Uaus.Application/DTOs"],
-    "arquivos": 124
+    "arquivos": 125
   },
   "serializacao": {
     "ignoreCondition": "WhenWritingNull",
@@ -34089,6 +34089,42 @@
       ]
     },
     {
+      "nome": "SurveyAgeRangeCountDto",
+      "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
+      "linha": 99,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "ageRange",
+          "nomeCSharp": "AgeRange",
+          "tipo": "ObservedAgeRange",
+          "tipoBase": "ObservedAgeRange",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 101
+        },
+        {
+          "nome": "count",
+          "nomeCSharp": "Count",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 103
+        }
+      ]
+    },
+    {
       "nome": "SurveyConditionDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/SurveyDto.cs",
       "linha": 70,
@@ -34239,6 +34275,91 @@
       ]
     },
     {
+      "nome": "SurveyGenderCountDto",
+      "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
+      "linha": 92,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "gender",
+          "nomeCSharp": "Gender",
+          "tipo": "CustomerGender",
+          "tipoBase": "CustomerGender",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 94
+        },
+        {
+          "nome": "count",
+          "nomeCSharp": "Count",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 96
+        }
+      ]
+    },
+    {
+      "nome": "SurveyNoteDto",
+      "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
+      "linha": 106,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "responseId",
+          "nomeCSharp": "ResponseId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 108
+        },
+        {
+          "nome": "answeredAt",
+          "nomeCSharp": "AnsweredAt",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 110
+        },
+        {
+          "nome": "notes",
+          "nomeCSharp": "Notes",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 112
+        }
+      ]
+    },
+    {
       "nome": "SurveyOptionDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/SurveyDto.cs",
       "linha": 56,
@@ -34297,6 +34418,55 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 66
+        }
+      ]
+    },
+    {
+      "nome": "SurveyOptionResultDto",
+      "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
+      "linha": 71,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "key",
+          "nomeCSharp": "Key",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 73
+        },
+        {
+          "nome": "label",
+          "nomeCSharp": "Label",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 75
+        },
+        {
+          "nome": "count",
+          "nomeCSharp": "Count",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 77
         }
       ]
     },
@@ -34398,6 +34568,94 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 52
+        }
+      ]
+    },
+    {
+      "nome": "SurveyQuestionResultDto",
+      "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
+      "linha": 47,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "key",
+          "nomeCSharp": "Key",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 49
+        },
+        {
+          "nome": "label",
+          "nomeCSharp": "Label",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 51
+        },
+        {
+          "nome": "type",
+          "nomeCSharp": "Type",
+          "tipo": "SurveyQuestionType",
+          "tipoBase": "SurveyQuestionType",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 53
+        },
+        {
+          "nome": "respondents",
+          "nomeCSharp": "Respondents",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 59
+        },
+        {
+          "nome": "options",
+          "nomeCSharp": "Options",
+          "tipo": "List<SurveyOptionResultDto>",
+          "tipoBase": "List<SurveyOptionResultDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "SurveyOptionResultDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 62
+        },
+        {
+          "nome": "texts",
+          "nomeCSharp": "Texts",
+          "tipo": "List<SurveyTextResultDto>",
+          "tipoBase": "List<SurveyTextResultDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "SurveyTextResultDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 68
         }
       ]
     },
@@ -34604,6 +34862,159 @@
       ]
     },
     {
+      "nome": "SurveyResultsDto",
+      "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
+      "linha": 13,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "surveyKey",
+          "nomeCSharp": "SurveyKey",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 15
+        },
+        {
+          "nome": "title",
+          "nomeCSharp": "Title",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 17
+        },
+        {
+          "nome": "isOpen",
+          "nomeCSharp": "IsOpen",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 20
+        },
+        {
+          "nome": "totalResponses",
+          "nomeCSharp": "TotalResponses",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 22
+        },
+        {
+          "nome": "todayResponses",
+          "nomeCSharp": "TodayResponses",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 25
+        },
+        {
+          "nome": "firstAnsweredAt",
+          "nomeCSharp": "FirstAnsweredAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 28
+        },
+        {
+          "nome": "lastAnsweredAt",
+          "nomeCSharp": "LastAnsweredAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 31
+        },
+        {
+          "nome": "questions",
+          "nomeCSharp": "Questions",
+          "tipo": "List<SurveyQuestionResultDto>",
+          "tipoBase": "List<SurveyQuestionResultDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "SurveyQuestionResultDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 34
+        },
+        {
+          "nome": "genders",
+          "nomeCSharp": "Genders",
+          "tipo": "List<SurveyGenderCountDto>",
+          "tipoBase": "List<SurveyGenderCountDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "SurveyGenderCountDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 37
+        },
+        {
+          "nome": "ageRanges",
+          "nomeCSharp": "AgeRanges",
+          "tipo": "List<SurveyAgeRangeCountDto>",
+          "tipoBase": "List<SurveyAgeRangeCountDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "SurveyAgeRangeCountDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 40
+        },
+        {
+          "nome": "notes",
+          "nomeCSharp": "Notes",
+          "tipo": "List<SurveyNoteDto>",
+          "tipoBase": "List<SurveyNoteDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "SurveyNoteDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 43
+        }
+      ]
+    },
+    {
       "nome": "SurveySummaryDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/SurveySummaryDto.cs",
       "linha": 4,
@@ -34688,6 +35099,68 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 17
+        }
+      ]
+    },
+    {
+      "nome": "SurveyTextResultDto",
+      "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
+      "linha": 80,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "responseId",
+          "nomeCSharp": "ResponseId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 82
+        },
+        {
+          "nome": "optionLabel",
+          "nomeCSharp": "OptionLabel",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 85
+        },
+        {
+          "nome": "text",
+          "nomeCSharp": "Text",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 87
+        },
+        {
+          "nome": "answeredAt",
+          "nomeCSharp": "AnsweredAt",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 89
         }
       ]
     },

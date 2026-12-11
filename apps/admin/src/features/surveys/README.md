@@ -4,9 +4,12 @@ Entrevistas de pesquisa registradas pelo celular, uma pessoa atrás da outra
 (pedido do dono, 10/12/2026). A primeira é a da entrega do cupom NATAL2026 na
 rua; o formato serve a qualquer pesquisa.
 
-Rotas: `/marketing/pesquisas` (a lista, no menu) e `/marketing/pesquisas/<chave>`
-(o formulário — é o link que vale salvar na tela inicial do celular).
-Caminhos em `surveys-route.ts`.
+Rotas: `/marketing/pesquisas` (a lista, no menu), `/marketing/pesquisas/<chave>`
+(o formulário — é o link que vale salvar na tela inicial do celular),
+`/marketing/pesquisas/<chave>/resultados` (os gráficos, desde 11/12/2026) e
+`/marketing/pesquisas/<chave>/respostas/<id>` (a correção de uma entrevista).
+Caminhos em `surveys-route.ts`; o teste `__tests__/surveys-route.test.tsx`
+confere que o padrão do formulário não engole os outros dois.
 
 ## As perguntas vêm da API, não daqui
 
@@ -81,7 +84,45 @@ uma antiga renumera as seguintes.
 ### 7. Pesquisa encerrada
 
 Continua na lista com o selo "Encerrada"; o formulário abre para consulta, sem
-a barra de salvar.
+a barra de salvar. Os resultados continuam abertos, mas sem o "Editar": o
+servidor recusa a correção de pesquisa encerrada, como recusa a gravação.
+
+### 8. Resultados (11/12/2026)
+
+O botão "Resultados" fica no canto de cima do formulário, a pedido do dono —
+longe do "Salvar", para não ser tocado no meio de uma entrevista. A tela mostra
+os totais (entrevistas, hoje, o período), a **última entrevista** com o
+"Editar" e um cartão por pergunta, na ordem da pesquisa, com o perfil e as
+observações no fim. Os gráficos são **fixos por pergunta** por enquanto: quando
+vier outra pesquisa, o dono decide como organizar os painéis.
+
+- As contas são do servidor (`GET /Surveys/{key}/results`), sobre as
+  entrevistas não excluídas, agrupadas pela **chave** da pergunta e da opção e
+  com a redação **de hoje**: corrigir o texto de uma pergunta (aconteceu em
+  11/12/2026, com entrevistas gravadas) não parte o gráfico em dois.
+- A porcentagem é sobre **quem respondeu a pergunta**, e o cartão diz quantos
+  foram: a pergunta condicional ("O que faltou para comprar?") só aparece para
+  parte das pessoas, e a fatia sobre o total de entrevistas sairia pequena sem
+  motivo. Na múltipla escolha a soma passa de 100%, e o cartão avisa.
+- Escolha única fica na ordem da pesquisa (é uma escala: "várias vezes", "uma
+  ou duas", "nunca"); múltipla vai do mais citado ao menos citado
+  (`lib/survey-results.ts`).
+- As barras são HTML, com o número e a porcentagem escritos ao lado: no celular
+  não há "passar o mouse". Uma cor só (`--chart-1`), porque é uma série só.
+- O que foi digitado (a pergunta aberta e o "qual?" do "Outro") aparece embaixo
+  do cartão, do mais recente ao mais antigo: cinco à vista e o resto no "Ver
+  todos". O servidor manda no máximo 100 por pergunta.
+
+### 9. Correção da entrevista (11/12/2026)
+
+O "Editar" da última entrevista abre os **mesmos cartões** do formulário, já
+preenchidos (`draftFromResponse`), com a mesma regra de visibilidade e de
+falta (`hooks/useSurveyDraft.ts`, compartilhado pelas duas telas). O envio é a
+entrevista **inteira** (`PUT /Surveys/responses/{id}`), conferida contra a
+pesquisa como na gravação; mudar a primeira resposta tira do envio as
+perguntas que deixaram de se aplicar. O instante da entrevista não muda — o
+"hoje" do contador continua sendo o dia em que ela foi feita. Salvou, volta aos
+resultados com o aviso "Resposta nº N corrigida".
 
 ## Celular
 

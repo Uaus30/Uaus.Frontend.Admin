@@ -5,12 +5,15 @@ import {
   OBSERVED_AGE_RANGE_LABEL,
   SURVEY_QUESTION_TYPE,
   enumCode,
+  type CustomerGenderCode,
+  type ObservedAgeRangeCode,
   type SaveSurveyResponsePayload,
   type SurveyAnswerPayload,
   type SurveyDto,
   type SurveyOptionDto,
   type SurveyQuestionDto,
   type SurveyQuestionTypeCode,
+  type SurveyResponseContentPayload,
   type SurveyResponseDto,
 } from "@workspace/api-client-react";
 import type { DraftAnswer, DraftGaps, SurveyDraft } from "../types";
@@ -153,15 +156,12 @@ export function gapCount(gaps: DraftGaps): number {
 }
 
 /**
- * O corpo do POST: só as perguntas à vista e respondidas, opções na ordem da
- * pesquisa e texto só onde ele vale. Pergunta escondida depois de respondida
- * (a pessoa mudou a primeira resposta) fica de fora — o servidor a recusaria.
+ * O conteúdo da entrevista, igual na gravação e na correção: só as perguntas à
+ * vista e respondidas, opções na ordem da pesquisa e texto só onde ele vale.
+ * Pergunta escondida depois de respondida (a pessoa mudou a primeira resposta)
+ * fica de fora — o servidor a recusaria.
  */
-export function buildPayload(
-  survey: SurveyDto,
-  draft: SurveyDraft,
-  clientRequestId: string,
-): SaveSurveyResponsePayload {
+export function buildContent(survey: SurveyDto, draft: SurveyDraft): SurveyResponseContentPayload {
   const answers = visibleQuestions(survey, draft)
     .map((question): SurveyAnswerPayload | null => {
       const answer = answerOf(draft, question.key);
@@ -179,13 +179,50 @@ export function buildPayload(
   const profile = survey.collectsObservedProfile;
 
   return {
-    clientRequestId,
     observedGender: profile ? (draft.gender ?? CUSTOMER_GENDER.NotInformed) : CUSTOMER_GENDER.NotInformed,
     observedAgeRange: profile
       ? (draft.ageRange ?? OBSERVED_AGE_RANGE.NotObserved)
       : OBSERVED_AGE_RANGE.NotObserved,
     notes: notes.length > 0 ? notes : null,
     answers,
+  };
+}
+
+/** O corpo do POST: o conteúdo e a chave do aparelho, que o reenvio repete. */
+export function buildPayload(
+  survey: SurveyDto,
+  draft: SurveyDraft,
+  clientRequestId: string,
+): SaveSurveyResponsePayload {
+  return { ...buildContent(survey, draft), clientRequestId };
+}
+
+/**
+ * O formulário preenchido com uma entrevista gravada, para a correção
+ * (11/12/2026). As linhas da API são uma por opção marcada; o texto vem na
+ * linha da pergunta aberta ou na do "Outro". Opção ou pergunta que saiu da
+ * pesquisa entra no rascunho, mas não volta no envio: `buildContent` só manda o
+ * que a definição de hoje tem.
+ */
+export function draftFromResponse(response: SurveyResponseDto): SurveyDraft {
+  const answers: Record<string, DraftAnswer> = {};
+
+  for (const row of response.answers) {
+    const current = answers[row.questionKey] ?? EMPTY_ANSWER;
+    answers[row.questionKey] = {
+      optionKeys: row.optionKey ? [...current.optionKeys, row.optionKey] : current.optionKeys,
+      text: row.textValue ?? current.text,
+    };
+  }
+
+  const gender = enumCode(response.observedGender, CUSTOMER_GENDER) as CustomerGenderCode;
+  const ageRange = enumCode(response.observedAgeRange, OBSERVED_AGE_RANGE) as ObservedAgeRangeCode;
+
+  return {
+    answers,
+    gender: gender === CUSTOMER_GENDER.NotInformed ? null : gender,
+    ageRange: ageRange === OBSERVED_AGE_RANGE.NotObserved ? null : ageRange,
+    notes: response.notes ?? "",
   };
 }
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createSurveyResponse,
@@ -6,30 +6,19 @@ import {
   getGetSurveyResponsesQueryKey,
   getGetSurveysQueryKey,
   useGetSurvey,
+  getGetSurveyResultsQueryKey,
   useGetSurveyResponses,
-  type CustomerGenderCode,
-  type ObservedAgeRangeCode,
   type SurveyResponseDto,
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
-import {
-  PROFILE_ANCHOR,
-  answerOf,
-  buildPayload,
-  draftGaps,
-  emptyDraft,
-  questionAnchor,
-  toggleOption,
-  visibleQuestions,
-} from "../lib/survey-rules";
-import type { DraftAnswer, SurveyDraft } from "../types";
+import { buildPayload } from "../lib/survey-rules";
+import { useSurveyDraft, type SubmitAttempt } from "./useSurveyDraft";
+
+export type { SubmitAttempt } from "./useSurveyDraft";
 
 /** Quantas entrevistas recentes aparecem embaixo do formulário, para conferir e excluir. */
 export const RECENT_RESPONSES = 5;
-
-/** Resultado do toque em "Salvar": o que faltava, para a tela rolar até lá. */
-export type SubmitAttempt = { ok: true } | { ok: false; firstGap: string };
 
 export interface SurveyFormOptions {
   /**
@@ -62,29 +51,22 @@ export function useSurveyForm(surveyKey: string, options?: SurveyFormOptions) {
   const recentQuery = useGetSurveyResponses(surveyKey, { page: 1, limit: RECENT_RESPONSES });
   const survey = surveyQuery.data ?? null;
 
-  const [draft, setDraft] = useState<SurveyDraft>(emptyDraft);
+  const form = useSurveyDraft(survey);
   const [clientRequestId, setClientRequestId] = useState(() => crypto.randomUUID());
-  const [showGaps, setShowGaps] = useState(false);
-
-  const questions = useMemo(() => (survey ? visibleQuestions(survey, draft) : []), [survey, draft]);
-  const gaps = useMemo(
-    () => (survey ? draftGaps(survey, draft) : { questionKeys: [], gender: false, ageRange: false }),
-    [survey, draft],
-  );
 
   const invalidate = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: getGetSurveysQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getGetSurveyResponsesQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getGetSurveyResultsQueryKey() }),
     ]);
 
   const saveMutation = useMutation({
     mutationFn: (input: { payload: ReturnType<typeof buildPayload> }) =>
       createSurveyResponse(surveyKey, input.payload),
     onSuccess: (saved) => {
-      setDraft(emptyDraft());
+      form.reset();
       setClientRequestId(crypto.randomUUID());
-      setShowGaps(false);
       toast({
         title: saved ? `Resposta nº ${saved.number} salva.` : "Resposta salva.",
         description: "Formulário limpo para a próxima pessoa.",
@@ -121,30 +103,6 @@ export function useSurveyForm(surveyKey: string, options?: SurveyFormOptions) {
     },
   });
 
-  function updateAnswer(questionKey: string, update: (answer: DraftAnswer) => DraftAnswer) {
-    setDraft((current) => ({
-      ...current,
-      answers: { ...current.answers, [questionKey]: update(answerOf(current, questionKey)) },
-    }));
-  }
-
-  /** Marca ou desmarca uma opção da pergunta. */
-  function toggle(questionKey: string, optionKey: string) {
-    const question = survey?.questions.find((q) => q.key === questionKey);
-    if (!question) return;
-    updateAnswer(questionKey, (answer) => toggleOption(question, answer, optionKey));
-  }
-
-  /** O texto da pergunta aberta ou do "Outro". */
-  function setText(questionKey: string, text: string) {
-    updateAnswer(questionKey, (answer) => ({ ...answer, text }));
-  }
-
-  const setGender = (gender: CustomerGenderCode | null) => setDraft((current) => ({ ...current, gender }));
-  const setAgeRange = (ageRange: ObservedAgeRangeCode | null) =>
-    setDraft((current) => ({ ...current, ageRange }));
-  const setNotes = (notes: string) => setDraft((current) => ({ ...current, notes }));
-
   /**
    * Toque em "Salvar". Faltando algo, não envia: marca o que falta e devolve a
    * âncora do primeiro, para a tela rolar até ele.
@@ -152,13 +110,10 @@ export function useSurveyForm(surveyKey: string, options?: SurveyFormOptions) {
   function submit(): SubmitAttempt {
     if (!survey || saveMutation.isPending) return { ok: true };
 
-    if (gaps.questionKeys.length > 0 || gaps.gender || gaps.ageRange) {
-      setShowGaps(true);
-      const firstGap = gaps.questionKeys[0] ? questionAnchor(gaps.questionKeys[0]) : PROFILE_ANCHOR;
-      return { ok: false, firstGap };
-    }
+    const attempt = form.check();
+    if (!attempt.ok) return attempt;
 
-    saveMutation.mutate({ payload: buildPayload(survey, draft, clientRequestId) });
+    saveMutation.mutate({ payload: buildPayload(survey, form.draft, clientRequestId) });
     return { ok: true };
   }
 
@@ -168,9 +123,8 @@ export function useSurveyForm(surveyKey: string, options?: SurveyFormOptions) {
    * próxima entrevista com a mesma chave voltaria como "já gravada" — e sumiria.
    */
   function clear() {
-    setDraft(emptyDraft());
+    form.reset();
     setClientRequestId(crypto.randomUUID());
-    setShowGaps(false);
   }
 
   return {
@@ -178,15 +132,15 @@ export function useSurveyForm(surveyKey: string, options?: SurveyFormOptions) {
     isLoading: surveyQuery.isLoading,
     loadError: surveyQuery.error,
     reload: () => void surveyQuery.refetch(),
-    draft,
-    questions,
-    gaps,
-    showGaps,
-    toggle,
-    setText,
-    setGender,
-    setAgeRange,
-    setNotes,
+    draft: form.draft,
+    questions: form.questions,
+    gaps: form.gaps,
+    showGaps: form.showGaps,
+    toggle: form.toggle,
+    setText: form.setText,
+    setGender: form.setGender,
+    setAgeRange: form.setAgeRange,
+    setNotes: form.setNotes,
     submit,
     clear,
     isSaving: saveMutation.isPending,

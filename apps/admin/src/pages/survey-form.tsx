@@ -1,13 +1,12 @@
 import { useRef } from "react";
-import { ArrowLeft, Lock, RefreshCw, RotateCcw } from "lucide-react";
+import { ArrowLeft, BarChart3, Lock, RefreshCw, RotateCcw } from "lucide-react";
 import { Link, useParams } from "wouter";
 import { Button, Skeleton, usePageTitle } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
 import { useSurveyForm } from "@/features/surveys/hooks/useSurveyForm";
-import { answerOf, gapCount } from "@/features/surveys/lib/survey-rules";
-import { SURVEYS_PATH } from "@/features/surveys/surveys-route";
-import { SurveyQuestionCard } from "@/features/surveys/components/SurveyQuestionCard";
-import { SurveyProfileFields } from "@/features/surveys/components/SurveyProfileFields";
+import { gapCount } from "@/features/surveys/lib/survey-rules";
+import { SURVEYS_PATH, surveyResultsPath } from "@/features/surveys/surveys-route";
+import { SurveyFormFields } from "@/features/surveys/components/SurveyFormFields";
 import { SurveySubmitBar } from "@/features/surveys/components/SurveySubmitBar";
 import { SurveyRecentResponses } from "@/features/surveys/components/SurveyRecentResponses";
 
@@ -72,13 +71,23 @@ export default function SurveyFormPage() {
   return (
     <div ref={top} className="mx-auto flex w-full max-w-xl scroll-mt-4 flex-col gap-4">
       <div>
-        <Link
-          href={SURVEYS_PATH}
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          Pesquisas
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            href={SURVEYS_PATH}
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            Pesquisas
+          </Link>
+          {/* Os gráficos e a correção da última entrevista (11/12/2026). No canto de cima, a pedido do dono:
+              longe do "Salvar", para não ser tocado no meio de uma entrevista. */}
+          <Button asChild variant="outline" size="sm" className="h-10">
+            <Link href={surveyResultsPath(survey.key)}>
+              <BarChart3 className="h-4 w-4" aria-hidden />
+              Resultados
+            </Link>
+          </Button>
+        </div>
         <h1 className="mt-1 text-2xl font-display font-bold text-foreground sm:text-3xl">{survey.title}</h1>
         {survey.description && <p className="mt-1 text-sm text-muted-foreground">{survey.description}</p>}
       </div>
@@ -90,31 +99,19 @@ export default function SurveyFormPage() {
         </p>
       )}
 
-      <fieldset disabled={form.isSaving} className="flex min-w-0 flex-col gap-4">
-        {form.questions.map((question, index) => (
-          <SurveyQuestionCard
-            key={question.key}
-            number={index + 1}
-            question={question}
-            answer={answerOf(draft, question.key)}
-            missing={showGaps && gaps.questionKeys.includes(question.key)}
-            onToggle={(optionKey) => form.toggle(question.key, optionKey)}
-            onText={(text) => form.setText(question.key, text)}
-          />
-        ))}
-
-        <SurveyProfileFields
-          gender={draft.gender}
-          ageRange={draft.ageRange}
-          notes={draft.notes}
-          collectsProfile={survey.collectsObservedProfile}
-          missingGender={showGaps && gaps.gender}
-          missingAgeRange={showGaps && gaps.ageRange}
-          onGender={form.setGender}
-          onAgeRange={form.setAgeRange}
-          onNotes={form.setNotes}
-        />
-      </fieldset>
+      <SurveyFormFields
+        survey={survey}
+        draft={draft}
+        questions={form.questions}
+        gaps={gaps}
+        showGaps={showGaps}
+        disabled={form.isSaving}
+        onToggle={form.toggle}
+        onText={form.setText}
+        onGender={form.setGender}
+        onAgeRange={form.setAgeRange}
+        onNotes={form.setNotes}
+      />
 
       <Button
         type="button"
