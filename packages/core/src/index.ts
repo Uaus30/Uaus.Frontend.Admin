@@ -27,5 +27,6 @@ export * from "./pricing";
 export * from "./promotion";
 export * from "./purchase-band";
 export * from "./search";
+export * from "./survey";
 export * from "./text";
 export * from "./voucher";

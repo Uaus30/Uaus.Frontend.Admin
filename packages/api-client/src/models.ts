@@ -4158,6 +4158,8 @@ export interface SurveyDto {
   description?: string | null;
   /** Encerrada, o formulário não grava. */
   isOpen: boolean;
+  /** Respondida no site, pela própria pessoa, e não por um entrevistador. */
+  isPublic: boolean;
   /** Pede gênero e faixa etária aparentes, obrigatórios, depois das perguntas. */
   collectsObservedProfile: boolean;
   totalResponses: number;
@@ -4172,6 +4174,8 @@ export interface SurveySummaryDto {
   title: string;
   description?: string | null;
   isOpen: boolean;
+  /** Respondida no site, pela própria pessoa, e não por um entrevistador. */
+  isPublic: boolean;
   totalResponses: number;
   todayResponses: number;
 }
@@ -4281,6 +4285,8 @@ export interface SurveyResultsDto {
   title: string;
   /** Encerrada, a correção também não grava: a tela esconde o "Editar". */
   isOpen: boolean;
+  /** Respondida no site, pela própria pessoa, e não por um entrevistador. */
+  isPublic: boolean;
   totalResponses: number;
   todayResponses: number;
   /** Omitida sem entrevista. */
@@ -4295,6 +4301,36 @@ export interface SurveyResultsDto {
   ageRanges: SurveyAgeRangeCountDto[];
   /** Da mais recente para a mais antiga, no máximo 100. */
   notes: SurveyNoteDto[];
+}
+
+/**
+ * A pesquisa que o site mostra a quem não tem login (17/12/2026). Sem contador e
+ * sem a descrição interna.
+ */
+export interface PublicSurveyDto {
+  key: string;
+  /** Encerrada, não aceita resposta nova nem mudança. */
+  isOpen: boolean;
+  questions: SurveyQuestionDto[];
+}
+
+/** Uma linha do que este aparelho respondeu. */
+export interface PublicSurveyAnswerDto {
+  questionKey: string;
+  optionKey?: string | null;
+  textValue?: string | null;
+}
+
+/** O que este aparelho respondeu. */
+export interface PublicSurveyResponseDto {
+  answers: PublicSurveyAnswerDto[];
+}
+
+/** O envio do site. O mesmo código regrava a mesma resposta. */
+export interface SavePublicSurveyResponsePayload {
+  /** Código secreto do aparelho (UUID): é a única chave para reler e mudar a resposta. */
+  responseToken: string;
+  answers: SurveyAnswerPayload[];
 }
 
 export interface SaveSurveyResponsePayload extends SurveyResponseContentPayload {

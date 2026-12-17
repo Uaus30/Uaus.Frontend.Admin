@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { ArrowLeft, Lock, RefreshCw } from "lucide-react";
-import { Link, useLocation, useParams } from "wouter";
+import { Link, Redirect, useLocation, useParams } from "wouter";
 import { Button, Skeleton, usePageTitle } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
 import {
@@ -104,6 +104,9 @@ export default function SurveyResponseEditPage() {
       </div>
     );
   }
+
+  // Quem corrige a resposta do site é quem respondeu, pelo mesmo link.
+  if (survey?.isPublic) return <Redirect to={surveyResultsPath(key)} replace />;
 
   if (!survey || !response || page.isMismatch) {
     return (

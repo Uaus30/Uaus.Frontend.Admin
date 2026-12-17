@@ -4,8 +4,11 @@ import { Button, Skeleton, usePageTitle } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
 import { useSurveyResults } from "@/features/surveys/hooks/useSurveyResults";
 import { describePeriod } from "@/features/surveys/lib/survey-results";
-import { surveyFormPath, surveyResponseEditPath } from "@/features/surveys/surveys-route";
+import { surveySiteUrl } from "@/features/surveys/lib/survey-link";
+import { SURVEYS_PATH, surveyFormPath, surveyResponseEditPath } from "@/features/surveys/surveys-route";
 import { SurveyLastResponseCard } from "@/features/surveys/components/SurveyLastResponseCard";
+import { SurveyLinkCard } from "@/features/surveys/components/SurveyLinkCard";
+import { SurveyRecentResponses } from "@/features/surveys/components/SurveyRecentResponses";
 import { SurveyProfileResult } from "@/features/surveys/components/SurveyProfileResult";
 import { SurveyQuestionResult } from "@/features/surveys/components/SurveyQuestionResult";
 
@@ -23,7 +26,9 @@ function StatTile({ label, value }: { label: string; value: string }) {
  * Os resultados de uma pesquisa (11/12/2026), abertos pelo botão "Resultados"
  * do formulário: os totais, a última entrevista com o "Editar" e um cartão por
  * pergunta, na ordem da pesquisa. Os gráficos são fixos por pergunta, a pedido
- * do dono. Regras em `features/surveys/README.md`.
+ * do dono. Na pesquisa do site (17/12/2026), o link para mandar no grupo entra
+ * no lugar do "Editar", e as últimas respostas ganham a exclusão. Regras em
+ * `features/surveys/README.md`.
  */
 export default function SurveyResultsPage() {
   const { key = "" } = useParams<{ key: string }>();
@@ -33,11 +38,11 @@ export default function SurveyResultsPage() {
 
   const back = (
     <Link
-      href={surveyFormPath(key)}
+      href={results?.isPublic ? SURVEYS_PATH : surveyFormPath(key)}
       className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden />
-      Formulário
+      {results?.isPublic ? "Pesquisas" : "Formulário"}
     </Link>
   );
 
@@ -67,6 +72,7 @@ export default function SurveyResultsPage() {
   }
 
   const period = describePeriod(results);
+  const siteUrl = results.isPublic ? surveySiteUrl() : null;
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
@@ -80,18 +86,26 @@ export default function SurveyResultsPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <StatTile label="entrevistas" value={String(results.totalResponses)} />
+        <StatTile
+          label={results.isPublic ? "respostas" : "entrevistas"}
+          value={String(results.totalResponses)}
+        />
         <StatTile label="hoje" value={String(results.todayResponses)} />
       </div>
 
-      <SurveyLastResponseCard
-        response={page.last}
-        editHref={page.last && results.isOpen ? surveyResponseEditPath(key, page.last.id) : null}
-      />
+      {siteUrl && <SurveyLinkCard url={siteUrl} isOpen={results.isOpen} />}
+
+      {!results.isPublic && (
+        <SurveyLastResponseCard
+          response={page.last}
+          editHref={page.last && results.isOpen ? surveyResponseEditPath(key, page.last.id) : null}
+        />
+      )}
 
       {results.totalResponses === 0 ? (
         <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
-          Nenhuma entrevista gravada ainda. Os gráficos aparecem aqui a partir da primeira.
+          {results.isPublic ? "Ninguém respondeu ainda." : "Nenhuma entrevista gravada ainda."} Os gráficos
+          aparecem aqui a partir da primeira.
         </p>
       ) : (
         <>
@@ -99,6 +113,12 @@ export default function SurveyResultsPage() {
             <SurveyQuestionResult key={question.key} number={index + 1} question={question} />
           ))}
           <SurveyProfileResult results={results} />
+          <SurveyRecentResponses
+            items={page.recent}
+            isLoading={page.isLoadingLast}
+            isDeleting={page.isDeleting}
+            onDelete={page.deleteResponse}
+          />
         </>
       )}
     </div>

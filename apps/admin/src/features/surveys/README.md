@@ -132,3 +132,21 @@ resultados com o aviso "Resposta nº N corrigida".
   respiro do `<main>`, ver `SurveySubmitBar`), com "Hoje" e "Total" ao lado.
 - Hora das últimas respostas recortada da string da API (`formatAnsweredAt`),
   sem passar por `Date`: a API manda o horário da loja sem fuso.
+
+### 10. Pesquisa do site (17/12/2026)
+
+A pesquisa com `isPublic` é respondida pela própria pessoa, em
+`uaus.com.br/pesquisa` (feature `survey` de `apps/loja`). Aqui ela não tem
+formulário nem correção: o cartão da lista leva o selo "Online" e abre direto os
+resultados, e os endereços do formulário e da correção redirecionam para lá. Nos
+resultados entram:
+
+- **o link**, com "Copiar" e "Abrir", do site do MESMO ambiente
+  (`lib/survey-link.ts`): link fixo de produção faria o teste em dev gravar na
+  pesquisa de verdade;
+- **as últimas 10 respostas**, com a exclusão: o link é aberto, e a resposta de
+  brincadeira precisa sair da conta. Quem teve a resposta excluída pode responder
+  de novo.
+
+Quais perguntas aparecem, o que conta como resposta e o que vai no envio são
+regras de `packages/core/src/survey.ts`, as mesmas do formulário do site.

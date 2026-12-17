@@ -69,7 +69,7 @@ export function SurveyRecentResponses({
         itemName={
           pending ? `Resposta nº ${pending.number} · ${formatAnsweredAt(pending.answeredAt)}` : undefined
         }
-        description="Ela sai das contas da pesquisa. Use para a entrevista salva por engano."
+        description="Ela sai das contas da pesquisa. Use para a salva por engano ou de brincadeira."
         confirmLabel="Excluir"
         destructive
         loading={isDeleting}

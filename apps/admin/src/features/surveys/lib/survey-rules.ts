@@ -8,28 +8,32 @@ import {
   type CustomerGenderCode,
   type ObservedAgeRangeCode,
   type SaveSurveyResponsePayload,
-  type SurveyAnswerPayload,
   type SurveyDto,
-  type SurveyOptionDto,
   type SurveyQuestionDto,
   type SurveyQuestionTypeCode,
   type SurveyResponseContentPayload,
   type SurveyResponseDto,
 } from "@workspace/api-client-react";
+import {
+  buildSurveyAnswers,
+  isSurveyQuestionAnswered,
+  surveyAnswerOf,
+  surveyDraftFromRows,
+  visibleSurveyQuestions,
+} from "@workspace/core";
 import type { DraftAnswer, DraftGaps, SurveyDraft } from "../types";
 
 /**
- * Regras puras do formulário de pesquisa: quais perguntas aparecem, o que falta
- * e o que vai para a API. Sem React, para o teste cobrir a ramificação inteira.
- *
- * A visibilidade é a MESMA do servidor (`SurveyAnswerRules.cs`): uma passada na
- * ordem das perguntas, e a condição só enxerga o que foi marcado nas perguntas
- * visíveis anteriores — por isso ela encadeia. Se as duas divergirem, o servidor
- * recusa a entrevista na rua ("não se aplica"); daí o payload mandar só o que
- * está à vista.
+ * Regras do formulário da entrevista no admin: o perfil anotado de olho, o que
+ * falta e o corpo do envio. Quais perguntas aparecem e o que conta como resposta
+ * é regra do `@workspace/core` (`survey.ts`), a mesma do formulário do site.
  */
 
-const EMPTY_ANSWER: DraftAnswer = { optionKeys: [], text: "" };
+export {
+  isSurveyQuestionAnswered as isAnswered,
+  selectedSurveyTextOption as selectedTextOption,
+  toggleSurveyOption as toggleOption,
+} from "@workspace/core";
 
 /** Âncora do bloco do perfil, para a tela rolar até ele quando é o que falta. */
 export const PROFILE_ANCHOR = "survey-profile";
@@ -51,76 +55,12 @@ export function questionType(question: SurveyQuestionDto): SurveyQuestionTypeCod
 
 /** O que está marcado na pergunta; vazio quando nunca foi tocada. */
 export function answerOf(draft: SurveyDraft, questionKey: string): DraftAnswer {
-  return draft.answers[questionKey] ?? EMPTY_ANSWER;
-}
-
-/** A opção que pede texto ("Outro") está marcada nesta resposta. */
-function textOptionSelected(question: SurveyQuestionDto, answer: DraftAnswer): boolean {
-  return question.options.some((option) => option.allowsText && answer.optionKeys.includes(option.key));
-}
-
-/** O texto que conta: o da pergunta aberta, ou o do "Outro" marcado. Aparado; vazio = nenhum. */
-function effectiveText(question: SurveyQuestionDto, answer: DraftAnswer): string {
-  const isText = questionType(question) === SURVEY_QUESTION_TYPE.Text;
-  return isText || textOptionSelected(question, answer) ? answer.text.trim() : "";
-}
-
-/** Respondida: alguma opção marcada, ou texto na pergunta aberta. */
-export function isAnswered(question: SurveyQuestionDto, answer: DraftAnswer): boolean {
-  return questionType(question) === SURVEY_QUESTION_TYPE.Text
-    ? answer.text.trim().length > 0
-    : answer.optionKeys.length > 0;
+  return surveyAnswerOf(draft.answers, questionKey);
 }
 
 /** As perguntas à vista, na ordem da pesquisa. */
 export function visibleQuestions(survey: SurveyDto, draft: SurveyDraft): SurveyQuestionDto[] {
-  const chosen = new Map<string, string[]>();
-  const visible: SurveyQuestionDto[] = [];
-
-  for (const question of survey.questions) {
-    const condition = question.showIf;
-    const shown =
-      condition == null ||
-      (chosen.get(condition.questionKey) ?? []).some((key) => condition.optionKeys.includes(key));
-    if (!shown) continue;
-
-    visible.push(question);
-    const answer = answerOf(draft, question.key);
-    if (questionType(question) !== SURVEY_QUESTION_TYPE.Text && answer.optionKeys.length > 0) {
-      chosen.set(question.key, answer.optionKeys);
-    }
-  }
-
-  return visible;
-}
-
-/**
- * Marca ou desmarca uma opção.
- *
- * - Escolha única troca a marcada; tocar de novo na marcada desmarca (o toque
- *   errado se desfaz sem procurar outro botão).
- * - Múltipla acumula.
- * - Desmarcar o "Outro" apaga o texto dele: texto sem a opção não vai para a
- *   API, e ficar escondido na tela faria ele voltar sozinho num toque futuro.
- */
-export function toggleOption(
-  question: SurveyQuestionDto,
-  answer: DraftAnswer,
-  optionKey: string,
-): DraftAnswer {
-  const selected = answer.optionKeys.includes(optionKey);
-  let optionKeys: string[];
-
-  if (questionType(question) === SURVEY_QUESTION_TYPE.SingleChoice) {
-    optionKeys = selected ? [] : [optionKey];
-  } else {
-    optionKeys = selected
-      ? answer.optionKeys.filter((key) => key !== optionKey)
-      : [...answer.optionKeys, optionKey];
-  }
-
-  const next = { ...answer, optionKeys };
-  return textOptionSelected(question, next) ? next : { ...next, text: "" };
+  return visibleSurveyQuestions(survey.questions, draft.answers);
 }
 
 /** Os recados das opções marcadas (ex.: "Explique: Rua Paranaguá, 663..."). */
@@ -130,17 +70,12 @@ export function selectedHints(question: SurveyQuestionDto, answer: DraftAnswer):
     .map((option) => option.hint as string);
 }
 
-/** A opção que abre campo de texto, se estiver marcada. */
-export function selectedTextOption(question: SurveyQuestionDto, answer: DraftAnswer): SurveyOptionDto | null {
-  return (
-    question.options.find((option) => option.allowsText && answer.optionKeys.includes(option.key)) ?? null
-  );
-}
-
 /** O que falta: perguntas obrigatórias à vista sem resposta, e o perfil quando a pesquisa anota. */
 export function draftGaps(survey: SurveyDto, draft: SurveyDraft): DraftGaps {
   const questionKeys = visibleQuestions(survey, draft)
-    .filter((question) => question.required && !isAnswered(question, answerOf(draft, question.key)))
+    .filter(
+      (question) => question.required && !isSurveyQuestionAnswered(question, answerOf(draft, question.key)),
+    )
     .map((question) => question.key);
 
   return {
@@ -155,26 +90,8 @@ export function gapCount(gaps: DraftGaps): number {
   return gaps.questionKeys.length + (gaps.gender ? 1 : 0) + (gaps.ageRange ? 1 : 0);
 }
 
-/**
- * O conteúdo da entrevista, igual na gravação e na correção: só as perguntas à
- * vista e respondidas, opções na ordem da pesquisa e texto só onde ele vale.
- * Pergunta escondida depois de respondida (a pessoa mudou a primeira resposta)
- * fica de fora — o servidor a recusaria.
- */
+/** O conteúdo da entrevista, igual na gravação e na correção: o perfil, as observações e as respostas. */
 export function buildContent(survey: SurveyDto, draft: SurveyDraft): SurveyResponseContentPayload {
-  const answers = visibleQuestions(survey, draft)
-    .map((question): SurveyAnswerPayload | null => {
-      const answer = answerOf(draft, question.key);
-      if (!isAnswered(question, answer)) return null;
-
-      const optionKeys = question.options
-        .filter((option) => answer.optionKeys.includes(option.key))
-        .map((option) => option.key);
-      const text = effectiveText(question, answer);
-      return { questionKey: question.key, optionKeys, text: text.length > 0 ? text : null };
-    })
-    .filter((answer): answer is SurveyAnswerPayload => answer !== null);
-
   const notes = draft.notes.trim();
   const profile = survey.collectsObservedProfile;
 
@@ -184,7 +101,7 @@ export function buildContent(survey: SurveyDto, draft: SurveyDraft): SurveyRespo
       ? (draft.ageRange ?? OBSERVED_AGE_RANGE.NotObserved)
       : OBSERVED_AGE_RANGE.NotObserved,
     notes: notes.length > 0 ? notes : null,
-    answers,
+    answers: buildSurveyAnswers(survey.questions, draft.answers),
   };
 }
 
@@ -197,29 +114,13 @@ export function buildPayload(
   return { ...buildContent(survey, draft), clientRequestId };
 }
 
-/**
- * O formulário preenchido com uma entrevista gravada, para a correção
- * (11/12/2026). As linhas da API são uma por opção marcada; o texto vem na
- * linha da pergunta aberta ou na do "Outro". Opção ou pergunta que saiu da
- * pesquisa entra no rascunho, mas não volta no envio: `buildContent` só manda o
- * que a definição de hoje tem.
- */
+/** O formulário preenchido com uma entrevista gravada, para a correção (11/12/2026). */
 export function draftFromResponse(response: SurveyResponseDto): SurveyDraft {
-  const answers: Record<string, DraftAnswer> = {};
-
-  for (const row of response.answers) {
-    const current = answers[row.questionKey] ?? EMPTY_ANSWER;
-    answers[row.questionKey] = {
-      optionKeys: row.optionKey ? [...current.optionKeys, row.optionKey] : current.optionKeys,
-      text: row.textValue ?? current.text,
-    };
-  }
-
   const gender = enumCode(response.observedGender, CUSTOMER_GENDER) as CustomerGenderCode;
   const ageRange = enumCode(response.observedAgeRange, OBSERVED_AGE_RANGE) as ObservedAgeRangeCode;
 
   return {
-    answers,
+    answers: surveyDraftFromRows(response.answers),
     gender: gender === CUSTOMER_GENDER.NotInformed ? null : gender,
     ageRange: ageRange === OBSERVED_AGE_RANGE.NotObserved ? null : ageRange,
     notes: response.notes ?? "",

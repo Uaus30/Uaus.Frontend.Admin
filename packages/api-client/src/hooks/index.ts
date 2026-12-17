@@ -48,4 +48,5 @@ export * from "./task-cards";
 export * from "./loyalty";
 export * from "./customer-profile-report";
 export * from "./catalogs";
+export * from "./public-survey";
 export * from "./surveys";

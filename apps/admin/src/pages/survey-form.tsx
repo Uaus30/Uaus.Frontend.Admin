@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { ArrowLeft, BarChart3, Lock, RefreshCw, RotateCcw } from "lucide-react";
-import { Link, useParams } from "wouter";
+import { Link, Redirect, useParams } from "wouter";
 import { Button, Skeleton, usePageTitle } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
 import { useSurveyForm } from "@/features/surveys/hooks/useSurveyForm";
@@ -67,6 +67,9 @@ export default function SurveyFormPage() {
   }
 
   const { survey, draft, gaps, showGaps } = form;
+
+  // A pesquisa do site é respondida pela própria pessoa: aqui só há resultados.
+  if (survey.isPublic) return <Redirect to={surveyResultsPath(survey.key)} replace />;
 
   return (
     <div ref={top} className="mx-auto flex w-full max-w-xl scroll-mt-4 flex-col gap-4">

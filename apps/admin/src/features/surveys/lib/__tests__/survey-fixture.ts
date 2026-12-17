@@ -10,6 +10,7 @@ export const natalSurvey: SurveyDto = {
   title: "Entrega do cupom de Natal",
   description: "Cupom NATAL2026 de R$ 5 na rua · dezembro de 2026",
   isOpen: true,
+  isPublic: false,
   collectsObservedProfile: true,
   totalResponses: 11,
   todayResponses: 4,

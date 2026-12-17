@@ -19,6 +19,10 @@ site" no admin, detalhe com reserva via WhatsApp, e as páginas institucionais
   (rodapé/contato) são todos cadastros do admin. Conteúdo hardcoded aqui é
   fallback ou texto institucional (`src/lib/site.ts`).
 
+- **Uma exceção ao "só leitura": a pesquisa** (`/pesquisa`, 17/12/2026), que o
+  cliente do grupo de WhatsApp responde sem login. Fica fora do menu. Ver
+  `src/features/survey/README.md`.
+
 ## Arquitetura
 
 Estrutura de features do CLAUDE.md §4 (`hooks/` com testes, `components/`

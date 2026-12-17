@@ -18,7 +18,7 @@ export default function SurveysPage() {
       <div>
         <h1 className="text-2xl font-display font-bold text-foreground sm:text-3xl">Pesquisas</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Entrevistas feitas pelo celular, uma atrás da outra. Escolha a pesquisa.
+          As de rua abrem o formulário para entrevistar; as online abrem o link e os resultados.
         </p>
       </div>
 

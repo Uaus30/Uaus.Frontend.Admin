@@ -2,17 +2,16 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createSurveyResponse,
-  deleteSurveyResponse,
   getGetSurveyResponsesQueryKey,
   getGetSurveysQueryKey,
   useGetSurvey,
   getGetSurveyResultsQueryKey,
   useGetSurveyResponses,
-  type SurveyResponseDto,
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
 import { buildPayload } from "../lib/survey-rules";
+import { useDeleteSurveyResponse } from "./useDeleteSurveyResponse";
 import { useSurveyDraft, type SubmitAttempt } from "./useSurveyDraft";
 
 export type { SubmitAttempt } from "./useSurveyDraft";
@@ -87,21 +86,7 @@ export function useSurveyForm(surveyKey: string, options?: SurveyFormOptions) {
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (response: SurveyResponseDto) => deleteSurveyResponse(response.id),
-    onSuccess: async (_result, response) => {
-      toast({ title: `Resposta nº ${response.number} excluída.` });
-      await invalidate();
-    },
-    onError: (error: unknown) => {
-      toast({
-        title: "Erro ao excluir a resposta",
-        description: describeApiError(error),
-        error,
-        variant: "destructive",
-      });
-    },
-  });
+  const { deleteResponse, isDeleting } = useDeleteSurveyResponse();
 
   /**
    * Toque em "Salvar". Faltando algo, não envia: marca o que falta e devolve a
@@ -146,7 +131,7 @@ export function useSurveyForm(surveyKey: string, options?: SurveyFormOptions) {
     isSaving: saveMutation.isPending,
     recent: recentQuery.data?.data ?? [],
     isLoadingRecent: recentQuery.isLoading,
-    deleteResponse: (response: SurveyResponseDto) => deleteMutation.mutateAsync(response),
-    isDeleting: deleteMutation.isPending,
+    deleteResponse,
+    isDeleting,
   };
 }
