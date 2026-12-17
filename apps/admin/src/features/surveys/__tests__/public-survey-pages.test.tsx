@@ -30,7 +30,7 @@ vi.mock("@workspace/api-client-react", async (importOriginal) => ({
   ...mocks,
 }));
 
-vi.mock("../lib/survey-link", () => ({ surveySiteUrl: () => "https://uaus.com.br/pesquisa" }));
+vi.mock("../lib/survey-link", () => ({ surveySiteUrl: (path: string) => `https://uaus.com.br${path}` }));
 
 const KEY = "grupo-whatsapp-2026";
 const response = {
@@ -55,6 +55,7 @@ const results = (isPublic: boolean): SurveyResultsDto => ({
   title: "Grupo do WhatsApp",
   isOpen: true,
   isPublic,
+  ...(isPublic ? { sitePath: "/pesquisa" } : {}),
   totalResponses: 1,
   todayResponses: 1,
   questions: [],

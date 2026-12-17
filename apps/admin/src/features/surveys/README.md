@@ -141,7 +141,8 @@ formulário nem correção: o cartão da lista leva o selo "Online" e abre diret
 resultados, e os endereços do formulário e da correção redirecionam para lá. Nos
 resultados entram:
 
-- **o link**, com "Copiar" e "Abrir", do site do MESMO ambiente
+- **o link** dela (`sitePath`, da API: `/pesquisa` para a do grupo, `/pesquisa/uaus-mais`
+  para a da Uaus+), com "Copiar" e "Abrir", do site do MESMO ambiente
   (`lib/survey-link.ts`): link fixo de produção faria o teste em dev gravar na
   pesquisa de verdade;
 - **as últimas 10 respostas**, com a exclusão: o link é aberto, e a resposta de

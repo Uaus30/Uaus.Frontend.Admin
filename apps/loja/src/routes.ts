@@ -19,11 +19,16 @@ export interface SiteRoute {
 /** A pesquisa da loja. Fora do menu: só chega quem recebeu o link. */
 export const SURVEY_ROUTE = "/pesquisa";
 
+/** O endereço de uma pesquisa pela chave. A do momento responde também no endereço curto. */
+export function surveyPath(surveyKey: string): string {
+  return `${SURVEY_ROUTE}/${encodeURIComponent(surveyKey)}`;
+}
+
 export const ROUTES: SiteRoute[] = [
   { path: "/", label: "Início", component: lazy(() => import("@/pages/home")) },
   { path: "/produtos", label: "Produtos", component: lazy(() => import("@/pages/products")) },
   { path: "/contato", label: "Contato", component: lazy(() => import("@/pages/contact")) },
-  { path: SURVEY_ROUTE, component: lazy(() => import("@/pages/survey")), bare: true },
+  { path: `${SURVEY_ROUTE}/:key?`, component: lazy(() => import("@/pages/survey")), bare: true },
 ];
 
 /**
@@ -95,8 +100,11 @@ export const NOT_FOUND_COMPONENT = lazy(() => import("@/pages/not-found"));
 
 /** A rota pede a tela inteira para ela (sem cabeçalho nem rodapé do site). */
 export function isBareRoute(location: string): boolean {
-  const clean = location.length > 1 ? location.replace(/\/+$/, "") : location;
-  return ROUTES.some((route) => route.bare === true && route.path === clean);
+  return ROUTES.some((route) => {
+    // "/pesquisa/:key?" vale para "/pesquisa" e "/pesquisa/uaus-mais".
+    const base = route.path.replace(/\/:.*$/, "");
+    return route.bare === true && (location === base || location.startsWith(`${base}/`));
+  });
 }
 
 /** Links da navegação, na ordem de declaração das rotas. */

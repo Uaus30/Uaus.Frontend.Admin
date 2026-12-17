@@ -4149,6 +4149,10 @@ export interface SurveyQuestionDto {
   options: SurveyOptionDto[];
   /** Omitida = sempre visível. */
   showIf?: SurveyConditionDto | null;
+  /** Recado que o site mostra, numa tela própria, logo depois da resposta. */
+  notice?: string | null;
+  /** O site aproveita a resposta dada em outra pesquisa e só pergunta a quem não a respondeu. */
+  inherited: boolean;
 }
 
 /** A pesquisa como o formulário a desenha, com os contadores. */
@@ -4287,6 +4291,8 @@ export interface SurveyResultsDto {
   isOpen: boolean;
   /** Respondida no site, pela própria pessoa, e não por um entrevistador. */
   isPublic: boolean;
+  /** O caminho da pesquisa no site (ex.: `/pesquisa`); omitido na da rua. */
+  sitePath?: string | null;
   totalResponses: number;
   todayResponses: number;
   /** Omitida sem entrevista. */
@@ -4311,7 +4317,20 @@ export interface PublicSurveyDto {
   key: string;
   /** Encerrada, não aceita resposta nova nem mudança. */
   isOpen: boolean;
+  /** O recado acima da primeira pergunta. */
+  intro?: string | null;
+  /** A pesquisa de onde o aparelho aproveita as respostas das perguntas `inherited`. */
+  inheritsFrom?: string | null;
+  /** O convite para outra pesquisa; omitido quando não há, ou ela encerrou. */
+  followUp?: PublicSurveyFollowUpDto | null;
   questions: SurveyQuestionDto[];
+}
+
+/** O convite para outra pesquisa do site, na tela de agradecimento. */
+export interface PublicSurveyFollowUpDto {
+  surveyKey: string;
+  invite: string;
+  buttonLabel: string;
 }
 
 /** Uma linha do que este aparelho respondeu. */

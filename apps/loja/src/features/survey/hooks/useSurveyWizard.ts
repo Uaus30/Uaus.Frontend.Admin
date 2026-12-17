@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ApiError,
@@ -14,12 +14,12 @@ import {
   isSurveyQuestionAnswered,
   isTextSurveyQuestion,
   surveyAnswerOf,
-  surveyDraftFromRows,
   toggleSurveyOption,
   visibleSurveyQuestions,
   type SurveyDraftAnswers,
 } from "@workspace/core";
 import { createDeviceToken, saveDeviceToken } from "../lib/device-token";
+import { startSurvey } from "../lib/inherited-answers";
 
 /** Quanto a opção fica acesa antes de a próxima pergunta entrar. */
 export const ADVANCE_DELAY_MS = 260;
@@ -31,6 +31,8 @@ interface WizardOptions {
   survey: PublicSurveyDto;
   /** O que este aparelho já respondeu. */
   saved: PublicSurveyResponseDto | null;
+  /** O que respondeu na pesquisa de origem (`inheritsFrom`), para não perguntar de novo. */
+  source: PublicSurveyResponseDto | null;
   /** O código com que respondeu; `null` para quem ainda não respondeu. */
   token: string | null;
 }
@@ -54,16 +56,20 @@ function describeSaveError(error: unknown): string {
  *
  * Na escolha única o toque já leva adiante; sobra o "Continuar" para texto,
  * para o "Outro" e para quem voltou numa pergunta respondida.
+ *
+ * Pergunta com recado (`notice`) abre uma tela a mais depois da resposta, antes da
+ * seguinte. É passagem, não pergunta: não conta no andamento.
  */
-export function useSurveyWizard({ survey, saved, token }: WizardOptions) {
+export function useSurveyWizard({ survey, saved, source, token }: WizardOptions) {
   const queryClient = useQueryClient();
-  const [answers, setAnswers] = useState<SurveyDraftAnswers>(() =>
-    saved ? surveyDraftFromRows(saved.answers) : {},
-  );
+  const [start] = useState(() => startSurvey(survey, saved, source));
+  const [answers, setAnswers] = useState<SurveyDraftAnswers>(start.answers);
   const [stage, setStage] = useState<SurveyStage>(saved ? "answered" : "form");
   /** Está mudando uma resposta que já existe: o agradecimento diz "atualizadas". */
   const [isUpdate, setIsUpdate] = useState(saved !== null);
   const [currentKey, setCurrentKey] = useState(survey.questions[0]?.key ?? "");
+  /** Na tela do recado da pergunta atual. */
+  const [isNotice, setIsNotice] = useState(false);
   // O código da resposta: o que já existia, ou o criado no primeiro envio. Fica
   // num ref para a nova tentativa, depois de uma queda, regravar a mesma linha.
   const responseToken = useRef(token);
@@ -71,10 +77,14 @@ export function useSurveyWizard({ survey, saved, token }: WizardOptions) {
 
   useEffect(() => () => clearTimeout(advanceTimer.current), []);
 
-  const questions = useMemo(
-    () => visibleSurveyQuestions(survey.questions, answers),
-    [survey.questions, answers],
+  // Só as que se mostram. A visibilidade é calculada com todas, e o envio também:
+  // a resposta aproveitada conta como qualquer outra.
+  const listFor = useCallback(
+    (draft: SurveyDraftAnswers) =>
+      visibleSurveyQuestions(survey.questions, draft).filter((item) => !start.hiddenKeys.has(item.key)),
+    [survey.questions, start],
   );
+  const questions = useMemo(() => listFor(answers), [listFor, answers]);
   const index = Math.max(
     0,
     questions.findIndex((question) => question.key === currentKey),
@@ -106,9 +116,14 @@ export function useSurveyWizard({ survey, saved, token }: WizardOptions) {
     },
   });
 
-  /** A pergunta seguinte na lista que vale para estas respostas. */
-  function goNext(nextAnswers: SurveyDraftAnswers) {
-    const list = visibleSurveyQuestions(survey.questions, nextAnswers);
+  /** A pergunta seguinte na lista que vale para estas respostas, passando pelo recado. */
+  function goNext(nextAnswers: SurveyDraftAnswers, afterNotice = false) {
+    if (question.notice && !afterNotice) {
+      setIsNotice(true);
+      return;
+    }
+    setIsNotice(false);
+    const list = listFor(nextAnswers);
     const next = list[list.findIndex((item) => item.key === question.key) + 1];
     if (next) setCurrentKey(next.key);
   }
@@ -145,20 +160,23 @@ export function useSurveyWizard({ survey, saved, token }: WizardOptions) {
   function advance() {
     if (saveMutation.isPending || (question.required && !isAnswered)) return;
     clearTimeout(advanceTimer.current);
-    if (isLast) saveMutation.mutate();
-    else goNext(answers);
+    const skipsNotice = isNotice || !isAnswered;
+    if (isLast && (skipsNotice || !question.notice)) saveMutation.mutate();
+    else goNext(answers, skipsNotice);
   }
 
   function back() {
     if (saveMutation.isPending) return;
     clearTimeout(advanceTimer.current);
-    if (index > 0) setCurrentKey(questions[index - 1].key);
+    if (isNotice) setIsNotice(false);
+    else if (index > 0) setCurrentKey(questions[index - 1].key);
   }
 
   /** Reabre o formulário preenchido, na primeira pergunta. */
   function edit() {
     setIsUpdate(true);
     saveMutation.reset();
+    setIsNotice(false);
     setCurrentKey(survey.questions[0]?.key ?? "");
     setStage("form");
   }
@@ -170,7 +188,9 @@ export function useSurveyWizard({ survey, saved, token }: WizardOptions) {
     isText: isTextSurveyQuestion(question),
     isMultiple: isMultipleSurveyQuestion(question),
     isAnswered,
-    isFirst: index === 0,
+    /** O recado na tela, ou `null` quando é a pergunta que está. */
+    notice: isNotice ? (question.notice ?? null) : null,
+    isFirst: index === 0 && !isNotice,
     isLast,
     /** De 0 a 1, para a barra: cheia só depois do envio. */
     progress: index / questions.length,

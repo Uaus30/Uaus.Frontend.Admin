@@ -1,4 +1,5 @@
 import { CalendarX, RefreshCw } from "lucide-react";
+import { useParams } from "wouter";
 import { Spinner, usePageTitle } from "@workspace/ui";
 import { SurveyForm } from "@/features/survey/components/SurveyForm";
 import { SurveyFrame } from "@/features/survey/components/SurveyFrame";
@@ -7,11 +8,13 @@ import { useDeviceSurvey } from "@/features/survey/hooks/useDeviceSurvey";
 
 /**
  * A pesquisa da loja (`/pesquisa`), aberta pelo link do grupo de WhatsApp
- * (17/12/2026). Regras em `features/survey/README.md`.
+ * (17/12/2026), ou a da chave no endereço (`/pesquisa/uaus-mais`). Cada endereço
+ * mostra e muda só a própria pesquisa. Regras em `features/survey/README.md`.
  */
 export default function SurveyPage() {
   usePageTitle("Pesquisa | Uaus! Máximo 30");
-  const page = useDeviceSurvey();
+  const { key } = useParams<{ key?: string }>();
+  const page = useDeviceSurvey(key);
 
   if (page.isLoading) {
     return (
@@ -48,6 +51,7 @@ export default function SurveyPage() {
         <SurveyMessage
           icon={CalendarX}
           title={page.survey ? "A pesquisa já foi encerrada" : "Nenhuma pesquisa no momento"}
+          followUp={page.survey?.followUp}
         >
           <p>
             {page.saved
@@ -59,5 +63,13 @@ export default function SurveyPage() {
     );
   }
 
-  return <SurveyForm key={page.survey.key} survey={page.survey} saved={page.saved} token={page.token} />;
+  return (
+    <SurveyForm
+      key={page.survey.key}
+      survey={page.survey}
+      saved={page.saved}
+      source={page.source}
+      token={page.token}
+    />
+  );
 }

@@ -15,7 +15,8 @@ import type {
   SavePublicSurveyResponsePayload,
 } from "../models";
 
-const responsePath = (surveyKey: string) => `/Storefront/survey/${encodeURIComponent(surveyKey)}/response`;
+const surveyPath = (surveyKey: string) => `/Storefront/survey/${encodeURIComponent(surveyKey)}`;
+const responsePath = (surveyKey: string) => `${surveyPath(surveyKey)}/response`;
 
 /**
  * Sem sinal, a consulta FALHA em vez de pausar (o padrão do React Query). Pausada,
@@ -31,13 +32,16 @@ export const getGetPublicSurveyQueryKey = (): QueryKey => ["public-survey"];
 export const getGetPublicSurveyResponseQueryKey = (): QueryKey => ["public-survey-response"];
 
 /**
- * A pesquisa do momento, ou `null` (204) quando não há nenhuma. Sem `staleTime`
- * de catálogo: ela pode ter sido encerrada desde a última visita.
+ * A pesquisa da chave, ou a do momento sem chave; `null` (204) quando não há. Sem
+ * `staleTime` de catálogo: ela pode ter sido encerrada desde a última visita.
  */
-export function useGetPublicSurvey() {
+export function useGetPublicSurvey(surveyKey?: string) {
   return useQuery<PublicSurveyDto | null, ApiError>({
-    queryKey: [...getGetPublicSurveyQueryKey()],
-    queryFn: () => apiGet<PublicSurveyDto>("/Storefront/survey", undefined, { auth: false }),
+    queryKey: [...getGetPublicSurveyQueryKey(), surveyKey ?? null],
+    queryFn: () =>
+      apiGet<PublicSurveyDto>(surveyKey ? surveyPath(surveyKey) : "/Storefront/survey", undefined, {
+        auth: false,
+      }),
     staleTime: 0,
     ...FAIL_WHEN_OFFLINE,
   });

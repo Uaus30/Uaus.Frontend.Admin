@@ -20,6 +20,7 @@ export const natalSurvey: SurveyDto = {
       label: "Você já comprou alguma vez na Máximo 30?",
       type: "SingleChoice",
       required: true,
+      inherited: false,
       options: [
         { key: "many_times", label: "Sim, várias vezes", allowsText: false },
         { key: "once_or_twice", label: "Sim, uma ou duas vezes", allowsText: false },
@@ -31,6 +32,7 @@ export const natalSurvey: SurveyDto = {
       label: "Você conhece a loja? Sabe onde ela fica?",
       type: "SingleChoice",
       required: true,
+      inherited: false,
       options: [
         { key: "knows_location", label: "Conheço e sei onde fica", allowsText: false },
         {
@@ -48,6 +50,7 @@ export const natalSurvey: SurveyDto = {
       label: "E por que ainda não passou lá?",
       type: "SingleChoice",
       required: true,
+      inherited: false,
       options: [
         { key: "no_need", label: "Não precisei de nada", allowsText: false },
         { key: "other", label: "Outro motivo", allowsText: true },
@@ -60,6 +63,7 @@ export const natalSurvey: SurveyDto = {
       hint: "Deixe a pessoa falar primeiro.",
       type: "MultipleChoice",
       required: true,
+      inherited: false,
       options: [
         { key: "toys", label: "Brinquedos", allowsText: false },
         { key: "gifts", label: "Presentes", allowsText: false },
@@ -71,6 +75,7 @@ export const natalSurvey: SurveyDto = {
       label: "E a variedade? Você costuma achar o que procura?",
       type: "SingleChoice",
       required: true,
+      inherited: false,
       options: [
         { key: "usually", label: "Sim, quase sempre", allowsText: false },
         { key: "rarely", label: "Quase nunca", allowsText: false },
@@ -82,6 +87,7 @@ export const natalSurvey: SurveyDto = {
       label: "Quer dizer mais alguma coisa?",
       type: "Text",
       required: false,
+      inherited: false,
       options: [],
     },
   ],

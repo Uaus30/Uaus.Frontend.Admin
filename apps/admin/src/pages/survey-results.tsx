@@ -72,7 +72,7 @@ export default function SurveyResultsPage() {
   }
 
   const period = describePeriod(results);
-  const siteUrl = results.isPublic ? surveySiteUrl() : null;
+  const siteUrl = results.sitePath ? surveySiteUrl(results.sitePath) : null;
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4">

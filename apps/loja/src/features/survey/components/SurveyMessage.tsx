@@ -1,7 +1,10 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Heart, Pencil, Sparkles, type LucideIcon } from "lucide-react";
+import { Heart, MessageCircleHeart, Pencil, Sparkles, type LucideIcon } from "lucide-react";
 import { Link } from "wouter";
+import type { PublicSurveyFollowUpDto } from "@workspace/api-client-react";
+import { cn } from "@workspace/ui";
+import { surveyPath } from "@/routes";
 import { Confetti } from "./Confetti";
 
 interface SurveyMessageProps {
@@ -10,10 +13,21 @@ interface SurveyMessageProps {
   children: ReactNode;
   /** Ausente esconde o botão (pesquisa encerrada). */
   onEdit?: () => void;
+  /** O convite para outra pesquisa. É só um link: cada endereço muda apenas a própria resposta. */
+  followUp?: PublicSurveyFollowUpDto | null;
 }
 
-/** Uma tela de recado da pesquisa: título, texto e o caminho para as novidades da loja. */
-export function SurveyMessage({ icon: Icon, title, children, onEdit }: SurveyMessageProps) {
+const BUTTON =
+  "flex min-h-14 items-center justify-center gap-2 rounded-2xl px-6 font-bold transition-colors focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:outline-none";
+const PRIMARY = "bg-primary text-lg text-white shadow-lg shadow-primary/25 hover:bg-primary-strong";
+const SECONDARY = "border-2 border-border bg-white text-foreground hover:border-primary/50";
+
+/**
+ * Uma tela de recado da pesquisa: título, texto e os caminhos. Com convite, ele é o
+ * botão principal, os produtos passam a segundo e o "Mudar" vira um link menor: três
+ * botões iguais não dizem qual é o próximo passo.
+ */
+export function SurveyMessage({ icon: Icon, title, children, onEdit, followUp }: SurveyMessageProps) {
   const reduceMotion = useReducedMotion();
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -46,10 +60,16 @@ export function SurveyMessage({ icon: Icon, title, children, onEdit }: SurveyMes
       </h1>
       <div className="max-w-sm text-base text-muted-foreground">{children}</div>
       <div className="mt-2 flex w-full max-w-sm flex-col gap-3">
-        <Link
-          href="/produtos"
-          className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-lg font-bold text-white shadow-lg shadow-primary/25 transition-colors hover:bg-primary-strong focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:outline-none"
-        >
+        {followUp && (
+          <>
+            <p className="text-base font-semibold text-balance text-foreground">{followUp.invite}</p>
+            <Link href={surveyPath(followUp.surveyKey)} className={cn(BUTTON, PRIMARY)}>
+              <MessageCircleHeart className="h-5 w-5" aria-hidden />
+              {followUp.buttonLabel}
+            </Link>
+          </>
+        )}
+        <Link href="/produtos" className={cn(BUTTON, followUp ? SECONDARY : PRIMARY)}>
           <Sparkles className="h-5 w-5" aria-hidden />
           Ver os produtos da loja
         </Link>
@@ -57,7 +77,10 @@ export function SurveyMessage({ icon: Icon, title, children, onEdit }: SurveyMes
           <button
             type="button"
             onClick={onEdit}
-            className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-border bg-white px-6 font-bold text-foreground transition-colors hover:border-primary/50 focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:outline-none"
+            className={cn(
+              BUTTON,
+              followUp ? "min-h-12 text-muted-foreground underline hover:text-foreground" : SECONDARY,
+            )}
           >
             <Pencil className="h-4 w-4" aria-hidden />
             Mudar minhas respostas
@@ -69,7 +92,15 @@ export function SurveyMessage({ icon: Icon, title, children, onEdit }: SurveyMes
 }
 
 /** O agradecimento depois do envio, com confete. */
-export function SurveyThanks({ isUpdate, onEdit }: { isUpdate: boolean; onEdit: () => void }) {
+export function SurveyThanks({
+  isUpdate,
+  onEdit,
+  followUp,
+}: {
+  isUpdate: boolean;
+  onEdit: () => void;
+  followUp?: PublicSurveyFollowUpDto | null;
+}) {
   return (
     <>
       <Confetti />
@@ -77,6 +108,7 @@ export function SurveyThanks({ isUpdate, onEdit }: { isUpdate: boolean; onEdit: 
         icon={Heart}
         title={isUpdate ? "Respostas atualizadas!" : "Muito obrigado!"}
         onEdit={onEdit}
+        followUp={followUp}
       >
         <p>
           {isUpdate

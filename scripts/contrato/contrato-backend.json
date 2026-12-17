@@ -3,8 +3,8 @@
   "geradoEm": "2026-12-17",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "050cdaccae4db5f4aa4a0ea052752afb03df33c7",
-    "commitData": "2026-12-11T18:32:21-03:00",
+    "commit": "f743edf9ad9e60b2ea784541a0783c6ee92c7d8c",
+    "commitData": "2026-12-17T00:52:34-03:00",
     "pastas": ["Uaus.Application/DTOs"],
     "arquivos": 126
   },
@@ -25085,7 +25085,7 @@
     {
       "nome": "PublicSurveyAnswerDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/PublicSurveyDto.cs",
-      "linha": 24,
+      "linha": 43,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -25101,7 +25101,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 26
+          "linha": 45
         },
         {
           "nome": "optionKey",
@@ -25114,7 +25114,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 28
+          "linha": 47
         },
         {
           "nome": "textValue",
@@ -25127,7 +25127,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 30
+          "linha": 49
         }
       ]
     },
@@ -25166,6 +25166,45 @@
           "linha": 12
         },
         {
+          "nome": "intro",
+          "nomeCSharp": "Intro",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 15
+        },
+        {
+          "nome": "inheritsFrom",
+          "nomeCSharp": "InheritsFrom",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 18
+        },
+        {
+          "nome": "followUp",
+          "nomeCSharp": "FollowUp",
+          "tipo": "PublicSurveyFollowUpDto?",
+          "tipoBase": "PublicSurveyFollowUpDto",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 21
+        },
+        {
           "nome": "questions",
           "nomeCSharp": "Questions",
           "tipo": "List<SurveyQuestionDto>",
@@ -25176,14 +25215,63 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 14
+          "linha": 23
+        }
+      ]
+    },
+    {
+      "nome": "PublicSurveyFollowUpDto",
+      "arquivo": "Uaus.Application/DTOs/Surveys/PublicSurveyDto.cs",
+      "linha": 27,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "surveyKey",
+          "nomeCSharp": "SurveyKey",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 29
+        },
+        {
+          "nome": "invite",
+          "nomeCSharp": "Invite",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 31
+        },
+        {
+          "nome": "buttonLabel",
+          "nomeCSharp": "ButtonLabel",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 33
         }
       ]
     },
     {
       "nome": "PublicSurveyResponseDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/PublicSurveyDto.cs",
-      "linha": 18,
+      "linha": 37,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -25199,7 +25287,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 20
+          "linha": 39
         }
       ]
     },
@@ -34212,7 +34300,7 @@
     {
       "nome": "SurveyAgeRangeCountDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
-      "linha": 102,
+      "linha": 105,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -34228,7 +34316,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 104
+          "linha": 107
         },
         {
           "nome": "count",
@@ -34241,14 +34329,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 106
+          "linha": 109
         }
       ]
     },
     {
       "nome": "SurveyConditionDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/SurveyDto.cs",
-      "linha": 73,
+      "linha": 79,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -34264,7 +34352,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 75
+          "linha": 81
         },
         {
           "nome": "optionKeys",
@@ -34277,7 +34365,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 77
+          "linha": 83
         }
       ]
     },
@@ -34411,7 +34499,7 @@
     {
       "nome": "SurveyGenderCountDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
-      "linha": 95,
+      "linha": 98,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -34427,7 +34515,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 97
+          "linha": 100
         },
         {
           "nome": "count",
@@ -34440,14 +34528,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 99
+          "linha": 102
         }
       ]
     },
     {
       "nome": "SurveyNoteDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
-      "linha": 109,
+      "linha": 112,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -34463,7 +34551,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 111
+          "linha": 114
         },
         {
           "nome": "answeredAt",
@@ -34476,7 +34564,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 113
+          "linha": 116
         },
         {
           "nome": "notes",
@@ -34489,14 +34577,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 115
+          "linha": 118
         }
       ]
     },
     {
       "nome": "SurveyOptionDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/SurveyDto.cs",
-      "linha": 59,
+      "linha": 65,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -34512,7 +34600,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 61
+          "linha": 67
         },
         {
           "nome": "label",
@@ -34525,7 +34613,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 63
+          "linha": 69
         },
         {
           "nome": "allowsText",
@@ -34538,7 +34626,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 66
+          "linha": 72
         },
         {
           "nome": "hint",
@@ -34551,14 +34639,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 69
+          "linha": 75
         }
       ]
     },
     {
       "nome": "SurveyOptionResultDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
-      "linha": 74,
+      "linha": 77,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -34574,7 +34662,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 76
+          "linha": 79
         },
         {
           "nome": "label",
@@ -34587,7 +34675,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 78
+          "linha": 81
         },
         {
           "nome": "count",
@@ -34600,7 +34688,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 80
+          "linha": 83
         }
       ]
     },
@@ -34702,13 +34790,39 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 55
+        },
+        {
+          "nome": "notice",
+          "nomeCSharp": "Notice",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 58
+        },
+        {
+          "nome": "inherited",
+          "nomeCSharp": "Inherited",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 61
         }
       ]
     },
     {
       "nome": "SurveyQuestionResultDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
-      "linha": 50,
+      "linha": 53,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -34724,7 +34838,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 52
+          "linha": 55
         },
         {
           "nome": "label",
@@ -34737,7 +34851,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 54
+          "linha": 57
         },
         {
           "nome": "type",
@@ -34750,7 +34864,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 56
+          "linha": 59
         },
         {
           "nome": "respondents",
@@ -34763,7 +34877,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 62
+          "linha": 65
         },
         {
           "nome": "options",
@@ -34776,7 +34890,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 65
+          "linha": 68
         },
         {
           "nome": "texts",
@@ -34789,7 +34903,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 71
+          "linha": 74
         }
       ]
     },
@@ -35056,6 +35170,19 @@
           "linha": 23
         },
         {
+          "nome": "sitePath",
+          "nomeCSharp": "SitePath",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 26
+        },
+        {
           "nome": "totalResponses",
           "nomeCSharp": "TotalResponses",
           "tipo": "int",
@@ -35066,7 +35193,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 25
+          "linha": 28
         },
         {
           "nome": "todayResponses",
@@ -35079,7 +35206,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 28
+          "linha": 31
         },
         {
           "nome": "firstAnsweredAt",
@@ -35092,7 +35219,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 31
+          "linha": 34
         },
         {
           "nome": "lastAnsweredAt",
@@ -35105,7 +35232,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 34
+          "linha": 37
         },
         {
           "nome": "questions",
@@ -35118,7 +35245,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 37
+          "linha": 40
         },
         {
           "nome": "genders",
@@ -35131,7 +35258,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 40
+          "linha": 43
         },
         {
           "nome": "ageRanges",
@@ -35144,7 +35271,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 43
+          "linha": 46
         },
         {
           "nome": "notes",
@@ -35157,7 +35284,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 46
+          "linha": 49
         }
       ]
     },
@@ -35265,7 +35392,7 @@
     {
       "nome": "SurveyTextResultDto",
       "arquivo": "Uaus.Application/DTOs/Surveys/SurveyResultsDto.cs",
-      "linha": 83,
+      "linha": 86,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -35281,7 +35408,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 85
+          "linha": 88
         },
         {
           "nome": "optionLabel",
@@ -35294,7 +35421,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 88
+          "linha": 91
         },
         {
           "nome": "text",
@@ -35307,7 +35434,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 90
+          "linha": 93
         },
         {
           "nome": "answeredAt",
@@ -35320,7 +35447,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 92
+          "linha": 95
         }
       ]
     },

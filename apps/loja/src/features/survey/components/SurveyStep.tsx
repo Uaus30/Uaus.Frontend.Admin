@@ -13,7 +13,10 @@ const FIELD_CLASS =
 type SurveyStepProps = Pick<
   SurveyWizard,
   "question" | "answer" | "isText" | "isMultiple" | "isFirst" | "choose" | "setText"
->;
+> & {
+  /** O recado da pesquisa, acima da primeira pergunta. */
+  intro?: string | null;
+};
 
 /**
  * Uma pergunta na tela. Quem usa leitor de tela ouve a pergunta nova porque o
@@ -28,10 +31,13 @@ export function SurveyStep({
   isFirst,
   choose,
   setText,
+  intro,
 }: SurveyStepProps) {
   const reduceMotion = useReducedMotion();
   const title = useRef<HTMLHeadingElement>(null);
-  const isArrival = useRef(true);
+  // Só a primeira pergunta é chegada: a que vem depois de um recado também monta do
+  // zero, e precisa do foco.
+  const isArrival = useRef(isFirst);
 
   useEffect(() => {
     if (isArrival.current) {
@@ -53,11 +59,7 @@ export function SurveyStep({
       transition={{ duration: 0.25, ease: "easeOut" }}
       className="flex flex-col gap-5"
     >
-      {isFirst && (
-        <p className="text-base text-muted-foreground">
-          Queremos deixar a loja do seu jeito. Leva 1 minuto e não pedimos nome nem telefone.
-        </p>
-      )}
+      {isFirst && intro && <p className="text-base text-muted-foreground">{intro}</p>}
       <div>
         <h1
           id={titleId}
