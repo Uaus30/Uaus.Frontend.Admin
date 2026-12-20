@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, MessageSquareWarning } from "lucide-react";
+import { useLocation } from "wouter";
 import { Button, ConfirmDialog } from "@workspace/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui";
 import { useToast } from "@workspace/ui";
 import { PRODUCT_STATUS } from "@workspace/api-client-react";
 import type { useProductEditor } from "../../hooks/useProductEditor";
-import type { ProductGrade, VariationDraft } from "../../types";
+import type { ProductGrade, SpotlightBannerKind, VariationDraft } from "../../types";
 import { resolveBarcodeInput } from "@workspace/core";
 import { nomeExibidoDaVariacao, opcoesDeVariacao } from "../../lib/variationNames";
 import { collectPastedImageFiles, optimizePastedImages } from "../../lib/pasteProductImages";
@@ -25,6 +26,13 @@ import { ProductWebImageSearch } from "./ProductWebImageSearch";
 import { ProductPerformanceTab } from "../performance/ProductPerformanceTab";
 import { ProductHistoryTimeline } from "../ProductHistoryTimeline";
 import { ProductStockCountBanner } from "./ProductStockCountBanner";
+import { ProductDetailMenu } from "./ProductDetailMenu";
+import { ProductPromotionBadge } from "./ProductPromotionBadge";
+import { useProductGroupPromotion } from "../../hooks/useProductGroupPromotion";
+import {
+  promotionCreateForProductPathname,
+  promotionDetailPathname,
+} from "@/features/promotions/promotion-route";
 
 type ProductDetailScreenProps = {
   editor: ReturnType<typeof useProductEditor>;
@@ -45,6 +53,10 @@ type ProductDetailScreenProps = {
   initialStockCount?: boolean;
   /** Pediu para sair (voltar, cancelar) — a página decide se confirma antes. */
   onRequestClose: () => void;
+  /** O produto foi excluído pelo menu de ações: a página fecha o detalhe, sem perguntar. */
+  onDeleted: () => void;
+  /** Abre o banner de destaque do produto (menu de ações). Ausente, os banners não aparecem. */
+  onSpotlight?: (productGroupId: number, productName: string, kind: SpotlightBannerKind) => void;
 };
 
 /**
@@ -134,8 +146,11 @@ export function ProductDetailScreen({
   initialStockProductId,
   initialStockCount = false,
   onRequestClose,
+  onDeleted,
+  onSpotlight,
 }: ProductDetailScreenProps) {
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const {
     isDirty,
     form,
@@ -395,7 +410,41 @@ export function ProductDetailScreen({
   const perguntaAcimaDe30 = aboveCoreLineQuestion(acimaDe30?.maiorPreco ?? null);
 
   const cadastroNovo = editingGroupId === null;
+  // A promoção que vale agora: o menu diz "Editar" ou "Cadastrar", e a etiqueta do cabeçalho a mostra.
+  const activePromotion = useProductGroupPromotion(editingGroupId);
   const proximaAba = ROTULO_DA_ABA[PROXIMA_ABA[activeTab] ?? "dados"];
+
+  /** "Corrigir estoque" do menu: a mesma contagem da aba Estoque, aberta de uma vez. */
+  function corrigirEstoque() {
+    setPendingStockCount(true);
+    setActiveTab("estoque");
+  }
+
+  /**
+   * "Cadastrar/Editar promoção" do menu: sai para a tela de Promoções. Com
+   * alterações por salvar, recusa — sair levaria o que foi digitado junto.
+   */
+  function irParaPromocao() {
+    if (editingGroupId === null) return;
+    if (isDirty) {
+      toast({
+        title: "Há alterações não salvas",
+        description: "Salve (ou cancele) antes de abrir a promoção, para não perdê-las.",
+        variant: "warning",
+      });
+      return;
+    }
+    navigate(
+      activePromotion
+        ? promotionDetailPathname(activePromotion.id)
+        : promotionCreateForProductPathname(editingGroupId, form.productGroupName),
+    );
+  }
+
+  async function excluirProduto() {
+    if (editingGroupId === null) return;
+    if (await editor.handleDeleteProductGroup(editingGroupId)) onDeleted();
+  }
 
   async function handlePaste(event: React.ClipboardEvent<HTMLFormElement>) {
     const files = collectPastedImageFiles(event.clipboardData?.items);
@@ -440,8 +489,13 @@ export function ProductDetailScreen({
               <h1 className="line-clamp-2 break-words font-display text-xl font-bold text-foreground sm:line-clamp-1 sm:text-3xl">
                 {form.productGroupName || "Novo Produto"}
               </h1>
-              <p className="text-sm text-muted-foreground">
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                 {editingGroupId ? `ID #${editingGroupId}` : "Cadastro novo"}
+                {/* O preço de tabela no produto simples; no grupo com variações cada uma tem o seu. */}
+                <ProductPromotionBadge
+                  productGroupId={editingGroupId}
+                  price={form.hasVariations ? null : (productEditor.price ?? null)}
+                />
                 {purchaseContext && (
                   <span className="ml-2 rounded bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                     A partir da compra #{purchaseContext.purchaseId} — salve e avance para lançar a entrada
@@ -449,6 +503,23 @@ export function ProductDetailScreen({
                 )}
               </p>
             </div>
+            {/* O mesmo menu da listagem (20/12/2026). Cadastro novo não tem o que
+                corrigir, excluir nem promover. */}
+            {!cadastroNovo && (
+              <ProductDetailMenu
+                productName={form.productGroupName}
+                activePromotionId={activePromotion?.id ?? null}
+                onStockCount={corrigirEstoque}
+                onHistory={() => setActiveTab("historico")}
+                onPromotion={irParaPromocao}
+                onSpotlight={
+                  onSpotlight && editingGroupId !== null
+                    ? (kind) => onSpotlight(editingGroupId, form.productGroupName, kind)
+                    : undefined
+                }
+                onDelete={excluirProduto}
+              />
+            )}
           </div>
 
           {/* No celular os botões ficam só na barra presa ao pé da tela (abaixo).

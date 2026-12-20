@@ -375,3 +375,7 @@ Pedidos do dono:
 - **Editor:** o Salvar sai do topo (onde espremia o título em ~170px) e fica
   numa barra presa ao pé da tela. Na prévia de preço, o preço de antes vai para
   baixo do nome da variação, para a Margem — a decisão — ficar na vista.
+
+## Cadastro novo com o produto escolhido (20/12/2026)
+
+`/marketing/promocoes/nova?produto=<id>&nome=<nome>` abre o cadastro com o produto já selecionado — é o "Cadastrar promoção" do menu de ações do produto (`promotionCreateForProductPathname` / `promotionProductFromSearch`, em `promotion-route.ts`). Lido uma vez no `useState` do `usePromotionEditor`, só no cadastro novo; sem o nome na URL, o seletor se completa com o nome da prévia. Com promoção valendo, o menu abre o detalhe dela em vez disso.

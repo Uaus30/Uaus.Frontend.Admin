@@ -138,7 +138,8 @@ export function useProductForm({
     setActiveVariationKey(null);
   }
 
-  async function handleDeleteProductGroup(productGroupId: number) {
+  /** @returns `true` quando o produto foi removido — o detalhe aberto se fecha só então. */
+  async function handleDeleteProductGroup(productGroupId: number): Promise<boolean> {
     try {
       await deleteProductGroup(productGroupId);
       await Promise.all([
@@ -151,6 +152,7 @@ export function useProductForm({
         queryClient.invalidateQueries({ queryKey: ["product-group-history", productGroupId] }),
       ]);
       toast({ title: "Produto removido com sucesso." });
+      return true;
     } catch (error) {
       toast({
         title: "Erro ao remover produto",
@@ -158,6 +160,7 @@ export function useProductForm({
         error,
         variant: "destructive",
       });
+      return false;
     }
   }
 

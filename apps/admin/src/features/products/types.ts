@@ -70,6 +70,11 @@ export type ProductTableRow = {
    * TABELA: é ele que a edição rápida grava.
    */
   shelf?: ShelfPrice;
+  /**
+   * A promoção que vale agora para o grupo (20/12/2026): com ela o menu da linha
+   * diz "Editar promoção" e abre a dela; sem, "Cadastrar promoção".
+   */
+  activePromotionId?: number | null;
   costPrice: number;
   stock: number;
   minStock: number;

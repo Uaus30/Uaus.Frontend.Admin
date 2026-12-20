@@ -1,5 +1,4 @@
 import type { ComponentType } from "react";
-import { BadgePercent, PackageCheck, Sparkles, type LucideIcon } from "lucide-react";
 import {
   ContextMenuItem,
   ContextMenuSeparator,
@@ -7,13 +6,8 @@ import {
   DropdownMenuSeparator,
 } from "@workspace/ui";
 import { spotlightBannerOptions } from "../lib/spotlightBannerOptions";
+import { SPOTLIGHT_ICON } from "../lib/spotlightIcons";
 import type { ProductTableRow, SpotlightBannerKind } from "../types";
-
-const ICON: Record<SpotlightBannerKind, LucideIcon> = {
-  new: Sparkles,
-  offer: BadgePercent,
-  restock: PackageCheck,
-};
 
 interface SpotlightMenuItemsProps {
   product: ProductTableRow;
@@ -35,7 +29,7 @@ function SpotlightItems({ product, onSpotlight, Item, Separator }: SpotlightMenu
     <>
       <Separator />
       {spotlightBannerOptions(product).map((option) => {
-        const Icon = ICON[option.kind];
+        const Icon = SPOTLIGHT_ICON[option.kind];
         return (
           <Item
             key={option.kind}

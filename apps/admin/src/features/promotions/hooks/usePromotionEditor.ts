@@ -22,7 +22,7 @@ import {
   repeatFormFromPromotion,
 } from "./promotionRules";
 import { usePromotionArtwork, uploadPendingArtwork } from "./usePromotionArtwork";
-import { promotionRepeatSourceFromSearch } from "../promotion-route";
+import { promotionProductFromSearch, promotionRepeatSourceFromSearch } from "../promotion-route";
 import type { PromotionPromptInput } from "./promotionPrompt";
 import type { PromotionForm } from "../types";
 
@@ -36,7 +36,15 @@ export function usePromotionEditor(promotionId: number | undefined, onSaved: () 
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const [form, setForm] = useState<PromotionForm>(() => emptyPromotionForm());
+  const [form, setForm] = useState<PromotionForm>(() => {
+    // O "Cadastrar promoção" do menu do produto (20/12/2026) abre o cadastro novo
+    // com o produto já escolhido (`?produto=`). Só no cadastro NOVO: no detalhe, a
+    // promoção que chega da API manda no formulário.
+    const product = promotionId ? undefined : promotionProductFromSearch(window.location.search);
+    return product
+      ? { ...emptyPromotionForm(), productGroupId: product.id, productGroupName: product.name }
+      : emptyPromotionForm();
+  });
   const [loadedId, setLoadedId] = useState<number | null>(null);
   const [confirmingBelowCost, setConfirmingBelowCost] = useState(false);
 
@@ -104,6 +112,13 @@ export function usePromotionEditor(promotionId: number | undefined, onSaved: () 
     // campo inválido é cobrado no submit.
     targetQuantity: normalizeTargetForPreview(targetQuantity),
   });
+
+  // O nome do produto vem da prévia quando a URL só trouxe o id: o seletor nunca
+  // fica vazio com o produto já escolhido. Ajuste em render, pelo mesmo motivo dos
+  // de cima (estado derivado, e não efeito).
+  if (preview?.productGroupName && form.productGroupId && !form.productGroupName.trim()) {
+    setForm((atual) => ({ ...atual, productGroupName: preview.productGroupName }));
+  }
 
   // `isNew` muda UMA recusa: a relâmpago cujo horário de hoje já passou. Cadastro
   // novo com a janela vencida nasceria "Encerrada"; a mesma promoção EDITADA é

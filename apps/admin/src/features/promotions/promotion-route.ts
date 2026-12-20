@@ -56,6 +56,35 @@ export function promotionRepeatPathname(id: number): string {
 }
 
 /**
+ * Caminho do cadastro novo já com o produto escolhido (20/12/2026): o "Cadastrar
+ * promoção" do menu de ações do produto, na listagem e no detalhe.
+ *
+ * O produto viaja na URL, e não em estado de tela, pelo mesmo motivo do "repetir":
+ * o cadastro é uma TELA, e um F5 no meio do preenchimento não pode devolver o
+ * formulário sem o produto. O nome vai junto só para a tela já nascer escrevendo
+ * "Pote Redondo" no seletor — quem manda de verdade é o id, e o nome é conferido
+ * pela prévia do servidor.
+ */
+export function promotionCreateForProductPathname(productGroupId: number, productName?: string): string {
+  const query = new URLSearchParams({ produto: String(productGroupId) });
+  if (productName?.trim()) query.set("nome", productName.trim());
+  return `${promotionCreatePathname()}?${query.toString()}`;
+}
+
+/**
+ * O produto que o cadastro novo já nasce escolhido, ou `undefined`.
+ *
+ * Pura e separada para ter teste, como a do "repetir": um id inválido na barra de
+ * endereços não pode deixar o formulário esperando por um produto que não existe.
+ */
+export function promotionProductFromSearch(search: string): { id: number; name: string } | undefined {
+  const params = new URLSearchParams(search);
+  const id = Number(params.get("produto"));
+  if (!Number.isInteger(id) || id <= 0) return undefined;
+  return { id, name: params.get("nome") ?? "" };
+}
+
+/**
  * A promoção que o cadastro novo deve copiar, ou `undefined`.
  *
  * Pura e separada para ter teste: é o que decide se o formulário abre em branco

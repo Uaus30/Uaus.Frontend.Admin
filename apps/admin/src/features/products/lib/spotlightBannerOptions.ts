@@ -20,14 +20,25 @@ export interface SpotlightBannerOption {
  * listagem e o toque.
  */
 export function spotlightBannerOptions(product: ProductTableRow): SpotlightBannerOption[] {
+  return spotlightOptionsFor({
+    hasPromotion: Boolean(product.shelf && product.shelf.kind !== "regular"),
+    isRecentRestock: Boolean(product.isRecentRestock),
+  });
+}
+
+/**
+ * A mesma regra para quem não tem a linha da listagem — o menu do detalhe do
+ * produto (20/12/2026), que sabe da promoção mas não da compra recente: sem
+ * `isRecentRestock` o banner de reposição só aparece pela listagem.
+ */
+export function spotlightOptionsFor(flags: {
+  hasPromotion: boolean;
+  isRecentRestock?: boolean;
+}): SpotlightBannerOption[] {
   const options: SpotlightBannerOption[] = [{ kind: "new", label: "Banner de novidade" }];
 
-  if (product.shelf && product.shelf.kind !== "regular") {
-    options.push({ kind: "offer", label: "Banner promocional" });
-  }
-  if (product.isRecentRestock) {
-    options.push({ kind: "restock", label: "Banner de reposição" });
-  }
+  if (flags.hasPromotion) options.push({ kind: "offer", label: "Banner promocional" });
+  if (flags.isRecentRestock) options.push({ kind: "restock", label: "Banner de reposição" });
 
   return options;
 }

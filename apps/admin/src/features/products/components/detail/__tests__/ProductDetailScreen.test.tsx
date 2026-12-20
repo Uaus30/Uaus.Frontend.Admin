@@ -6,6 +6,19 @@ const mocks = vi.hoisted(() => ({
   validateProductForm: vi.fn(),
   aboveCoreLineItems: vi.fn(),
   onRequestClose: vi.fn(),
+  onDeleted: vi.fn(),
+  navigate: vi.fn(),
+  activePromotion: { current: null as null | { id: number; kind: string } },
+}));
+
+// A rota é o que o "Cadastrar/Editar promoção" do menu muda; o roteador em si não participa.
+vi.mock("wouter", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("wouter")>()),
+  useLocation: () => ["/produtos/7/detalhes", mocks.navigate],
+}));
+// A promoção que vale agora (a resolução tem teste próprio): controlada por teste.
+vi.mock("../../../hooks/useProductGroupPromotion", () => ({
+  useProductGroupPromotion: () => mocks.activePromotion.current,
 }));
 
 // As abas e as modais não participam da decisão em teste — o que importa é o
@@ -82,7 +95,13 @@ function fakeEditor(extras: Record<string, unknown> = {}) {
 }
 
 function renderScreen(extras: Record<string, unknown> = {}) {
-  return render(<ProductDetailScreen editor={fakeEditor(extras)} onRequestClose={mocks.onRequestClose} />);
+  return render(
+    <ProductDetailScreen
+      editor={fakeEditor(extras)}
+      onRequestClose={mocks.onRequestClose}
+      onDeleted={mocks.onDeleted}
+    />,
+  );
 }
 
 /** O cadastro NOVO que veio do "Lançar recebimento" de uma compra. */
@@ -235,6 +254,7 @@ describe("ProductDetailScreen — o Enter do leitor de código de barras", () =>
         editor={fakeEditor()}
         initialTab="estoque"
         onRequestClose={mocks.onRequestClose}
+        onDeleted={mocks.onDeleted}
       />,
     );
 
@@ -251,5 +271,88 @@ describe("ProductDetailScreen — botões do topo", () => {
     const embrulho = screen.getByTestId("product-detail-top-actions");
     expect(embrulho.className).toContain("shrink-0");
     expect(embrulho.className).toContain("hidden");
+  });
+});
+
+describe("ProductDetailScreen — o menu de ações (20/12/2026)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.activePromotion.current = null;
+    mocks.validateProductForm.mockReturnValue({ errors: {}, firstErrorElementId: null });
+    mocks.aboveCoreLineItems.mockReturnValue({ itens: [], maiorPreco: null });
+  });
+
+  function abrirMenu() {
+    fireEvent.pointerDown(
+      screen.getByLabelText("Ações do produto"),
+      new PointerEvent("pointerdown", { ctrlKey: false, button: 0 }),
+    );
+  }
+
+  it("'Cadastrar promoção' leva à tela de promoções com o produto escolhido", async () => {
+    renderScreen({ isDirty: false });
+    abrirMenu();
+
+    fireEvent.click(await screen.findByRole("menuitem", { name: /cadastrar promoção/i }));
+
+    expect(mocks.navigate).toHaveBeenCalledWith("/marketing/promocoes/nova?produto=7&nome=CANECA");
+  });
+
+  it("com promoção valendo, 'Editar promoção' abre o detalhe dela", async () => {
+    mocks.activePromotion.current = { id: 31, kind: "daily" };
+    renderScreen({ isDirty: false });
+    abrirMenu();
+
+    fireEvent.click(await screen.findByRole("menuitem", { name: /editar promoção/i }));
+
+    expect(mocks.navigate).toHaveBeenCalledWith("/marketing/promocoes/31");
+  });
+
+  it("com alterações por salvar, não sai: sairia levando o que foi digitado", async () => {
+    renderScreen({ isDirty: true });
+    abrirMenu();
+
+    fireEvent.click(await screen.findByRole("menuitem", { name: /cadastrar promoção/i }));
+
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
+  it("'Histórico' troca para a aba de histórico", async () => {
+    renderScreen({ isDirty: false });
+    abrirMenu();
+
+    fireEvent.click(await screen.findByRole("menuitem", { name: /histórico/i }));
+
+    expect(await screen.findByText("histórico do grupo 7")).toBeTruthy();
+  });
+
+  it("cadastro novo não tem o menu — não há o que corrigir, excluir nem promover", () => {
+    renderScreen({ editingGroupId: null });
+
+    expect(screen.queryByLabelText("Ações do produto")).toBeNull();
+  });
+
+  it("excluído pelo menu, avisa a página para fechar o detalhe", async () => {
+    const handleDeleteProductGroup = vi.fn().mockResolvedValue(true);
+    renderScreen({ isDirty: false, handleDeleteProductGroup });
+    abrirMenu();
+
+    fireEvent.click(await screen.findByRole("menuitem", { name: /excluir/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^excluir$/i }));
+
+    await waitFor(() => expect(mocks.onDeleted).toHaveBeenCalledTimes(1));
+    expect(handleDeleteProductGroup).toHaveBeenCalledWith(7);
+  });
+
+  it("exclusão que falha mantém o detalhe aberto", async () => {
+    const handleDeleteProductGroup = vi.fn().mockResolvedValue(false);
+    renderScreen({ isDirty: false, handleDeleteProductGroup });
+    abrirMenu();
+
+    fireEvent.click(await screen.findByRole("menuitem", { name: /excluir/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^excluir$/i }));
+
+    await waitFor(() => expect(handleDeleteProductGroup).toHaveBeenCalled());
+    expect(mocks.onDeleted).not.toHaveBeenCalled();
   });
 });

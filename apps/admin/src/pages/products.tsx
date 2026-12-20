@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { Loader2, Plus } from "lucide-react";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { Button, ConfirmDialog } from "@workspace/ui";
@@ -27,6 +28,10 @@ import { AnomaliesShortcut } from "@/features/product-anomalies/components/Anoma
 import { StockCountShortcut } from "@/features/stock-count/components/StockCountShortcut";
 import { SpotlightDialog } from "@/features/marketing-catalog/components/SpotlightDialog";
 import { useSpotlightBanner } from "@/features/marketing-catalog/hooks/useSpotlightBanner";
+import {
+  promotionCreateForProductPathname,
+  promotionDetailPathname,
+} from "@/features/promotions/promotion-route";
 
 /**
  * Página de Produtos: a listagem e, no lugar dela, o detalhe do produto.
@@ -49,6 +54,7 @@ import { useSpotlightBanner } from "@/features/marketing-catalog/hooks/useSpotli
  * alterações não salvas antes de sair (`isDirty` do editor).
  */
 export default function Products() {
+  const [, navigate] = useLocation();
   const table = useProductTable();
   // Contagem de estoque pela linha (pedido do dono, 23/09/2026).
   const stockCount = useProductListStockCount();
@@ -140,7 +146,11 @@ export default function Products() {
           initialStockProductId={detailStockProductId}
           initialStockCount={detailOpenStockCount && detailInitialTab === "estoque"}
           onRequestClose={pedirParaFechar}
+          onDeleted={fecharDetalhe}
+          onSpotlight={(productGroupId, name, kind) => spotlight.openFor({ productGroupId, name }, kind)}
         />
+        {/* O menu de ações do detalhe também abre os banners de destaque. */}
+        <SpotlightDialog state={spotlight} />
         <ProductDetailDiscardDialog
           open={pendingClose !== null}
           onCancel={() => setPendingClose(null)}
@@ -207,6 +217,15 @@ export default function Products() {
           updatingPriceId={table.updatingPriceId}
           onSearchInternetImage={setSearchImageProduct}
           onStockCount={stockCount.openFor}
+          // "Cadastrar promoção" leva à tela de Promoções com o produto já escolhido;
+          // com uma promoção valendo, abre a edição dela (20/12/2026).
+          onPromotion={(product, activePromotionId) =>
+            navigate(
+              activePromotionId
+                ? promotionDetailPathname(activePromotionId)
+                : promotionCreateForProductPathname(product.productGroupId, product.name),
+            )
+          }
           onSpotlight={(product, kind) =>
             spotlight.openFor({ productGroupId: product.productGroupId, name: product.name }, kind)
           }

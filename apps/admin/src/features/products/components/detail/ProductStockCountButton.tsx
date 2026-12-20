@@ -73,11 +73,17 @@ export function ProductStockCountButton({
     count.openCount(null, null);
   }
 
-  // Uma vez só: fechar a modal e trocar de variação não a reabre (quem pediu
-  // também desliga o pedido, para valer depois de trocar de aba e voltar).
+  // Uma abertura por PEDIDO: fechar a modal e trocar de variação não a reabre
+  // (quem pediu também desliga o pedido). Pedido desligado rearma a guarda, para
+  // um novo pedido — o "Corrigir estoque" do menu do detalhe, 20/12/2026 — abrir
+  // de novo sem precisar trocar de aba.
   const autoOpened = useRef(false);
   useEffect(() => {
-    if (!autoOpen || autoOpened.current) return;
+    if (!autoOpen) {
+      autoOpened.current = false;
+      return;
+    }
+    if (autoOpened.current) return;
     autoOpened.current = true;
     open();
     onAutoOpened?.();

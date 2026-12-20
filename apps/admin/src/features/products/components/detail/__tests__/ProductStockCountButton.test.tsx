@@ -81,6 +81,33 @@ describe("ProductStockCountButton — o Corrigir estoque da aba Estoque", () => 
     expect(onAutoOpened).toHaveBeenCalledTimes(1);
   });
 
+  it("um segundo pedido (o do menu do detalhe) abre de novo, sem trocar de aba (20/12/2026)", async () => {
+    mocks.getProductById.mockResolvedValue({ id: 20, stock: 4 });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const pedir = (autoOpen: boolean) => (
+      <QueryClientProvider client={client}>
+        <ProductStockCountButton
+          productId={20}
+          productName="BALDE [12L, ORIGINAL]"
+          barcode="7891234567890"
+          suppliers={[]}
+          autoOpen={autoOpen}
+        />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(pedir(true));
+    await waitFor(() => expect(campoDaContagem()?.disabled).toBe(false));
+
+    // A pessoa fecha a modal; o pai já tinha desligado o pedido.
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    rerender(pedir(false));
+    await waitFor(() => expect(campoDaContagem()).toBeNull());
+
+    rerender(pedir(true));
+
+    await waitFor(() => expect(campoDaContagem()?.disabled).toBe(false));
+  });
+
   it("leitura que falhou mostra a mensagem e o Tentar de novo relê", async () => {
     mocks.getProductById.mockRejectedValueOnce(new Error("rede fora"));
     renderButton();

@@ -375,3 +375,40 @@ describe("ProductTable — preço no resumo do celular (06/10/2026)", () => {
     expect(screen.queryByLabelText("Preço de venda")).toBeNull();
   });
 });
+
+describe("ProductTable — promoção no menu da linha (20/12/2026)", () => {
+  afterEach(cleanup);
+
+  function abrirMenu() {
+    fireEvent.contextMenu(screen.getByRole("link", { name: "COPO INFANTIL PLÁSTICO COM ESTAMPA" }));
+  }
+
+  it("sem promoção valendo, oferece 'Cadastrar promoção' e entrega o produto da linha", () => {
+    const onPromotion = vi.fn();
+    renderTable({ onPromotion });
+    abrirMenu();
+
+    expect(screen.queryByRole("menuitem", { name: /editar promoção/i })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: /cadastrar promoção/i }));
+
+    expect(onPromotion).toHaveBeenCalledWith(expect.objectContaining({ productGroupId: 825 }), null);
+  });
+
+  it("com promoção valendo, o item vira 'Editar promoção' e entrega o id dela", () => {
+    const onPromotion = vi.fn();
+    renderTable({ onPromotion, enrichedProducts: [row({ activePromotionId: 31 })] });
+    abrirMenu();
+
+    expect(screen.queryByRole("menuitem", { name: /cadastrar promoção/i })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: /editar promoção/i }));
+
+    expect(onPromotion).toHaveBeenCalledWith(expect.objectContaining({ productGroupId: 825 }), 31);
+  });
+
+  it("sem o onPromotion, o item não aparece", () => {
+    renderTable();
+    abrirMenu();
+
+    expect(screen.queryByRole("menuitem", { name: /promoção/i })).toBeNull();
+  });
+});

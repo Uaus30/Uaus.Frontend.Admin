@@ -1040,3 +1040,7 @@ Preço ABAIXO do custo — margem negativa — é permitido, mas o salvar pergun
 antes (`belowCostItems`). As duas perguntas vêm nesta ordem, cada uma uma vez só;
 vindo do Avançar, confirmado, segue de aba. O cadastro vindo de uma compra também mostra as **instruções de
 recebimento** dela, em âmbar, no alto da tela.
+
+## Menu de ações no detalhe e promoção (20/12/2026)
+
+O cabeçalho do detalhe tem o mesmo menu ⋮ da listagem (`detail/ProductDetailMenu`): Corrigir estoque (abre a contagem da aba Estoque), Histórico (aba Histórico), promoção, banners de destaque e Excluir com confirmação; cadastro novo não tem o menu. "Cadastrar promoção" / "Editar promoção" depende da promoção que vale AGORA (`useProductGroupPromotion`, a mesma resolução da listagem — `activePromotionId` na linha), e leva à tela de Promoções; com alterações por salvar o detalhe avisa em vez de sair. A etiqueta "Em promoção" com o preço promocional fica ao lado do ID (`ProductPromotionBadge`).

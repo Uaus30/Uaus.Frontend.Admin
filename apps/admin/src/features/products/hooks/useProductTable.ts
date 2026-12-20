@@ -12,6 +12,7 @@ import { optimizeImage } from "@/lib/imageOptimizer";
 import { withinImageLimit } from "@/lib/product-images";
 import { STALE_TIME, useGetProductTable, type EnumOptionDto } from "@workspace/api-client-react";
 import { useAllCategories, useAllDepartments, CATALOG_KEYS, RESOURCE_KEYS } from "@/hooks/use-catalog";
+import { resolveShelfPromotion } from "@workspace/core";
 import { useShelfPrice } from "@/hooks/use-shelf-price";
 import { mapProductTableRow } from "./mapProductTableRow";
 import type { ProductTableRow } from "../types";
@@ -148,7 +149,7 @@ export function useProductTable() {
    * recebem por prop; o que mudou é a origem — antes era o cruzamento de cinco
    * consultas no navegador, agora é a resposta do servidor.
    */
-  const { shelfPriceOf } = useShelfPrice();
+  const { shelfPriceOf, rules, now } = useShelfPrice();
 
   const enrichedProducts = useMemo<ProductTableRow[]>(
     () =>
@@ -160,13 +161,17 @@ export function useProductTable() {
         return {
           ...row,
           shelf: shelfPriceOf(row.productGroupId, row.price),
+          // A promoção que vale agora, para o "Editar promoção" do menu da linha.
+          // Não sai do `shelf`, que vira "regular" também com a promoção existindo
+          // mas sem mudar o preço (20/12/2026).
+          activePromotionId: resolveShelfPromotion(rules, row.productGroupId, now)?.id ?? null,
           variations: row.variations.map((variation) => ({
             ...variation,
             shelf: shelfPriceOf(row.productGroupId, variation.price),
           })),
         };
       }),
-    [tablePage?.data, shelfPriceOf],
+    [tablePage?.data, shelfPriceOf, rules, now],
   );
 
   const totalPages = Math.max(1, Math.ceil((tablePage?.total || 0) / limit));

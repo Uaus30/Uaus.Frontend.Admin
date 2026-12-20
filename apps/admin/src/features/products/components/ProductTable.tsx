@@ -35,6 +35,7 @@ import { ProductStockCell } from "./ProductStockCell";
 import { ProductTableFilters } from "./ProductTableFilters";
 import { ProductTableVariations } from "./ProductTableVariations";
 import { SpotlightContextItems, SpotlightDropdownItems } from "./ProductSpotlightMenuItems";
+import { PromotionContextItem, PromotionDropdownItem } from "./ProductPromotionMenuItem";
 import { useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui";
 import { ImageHoverZoom } from "@workspace/ui";
@@ -70,6 +71,12 @@ type ProductTableProps = {
    * aparece.
    */
   onStockCount?: (product: ProductTableRow) => void;
+  /**
+   * "Cadastrar promoção" (ou "Editar promoção", com uma valendo agora): leva à
+   * tela de Promoções (20/12/2026). Recebe o produto e o id da promoção ativa,
+   * nulo quando não há. Ausente, o item não aparece.
+   */
+  onPromotion?: (product: ProductTableRow, activePromotionId: number | null) => void;
   onUpdatePrice?: (product: ProductTableRow, newPrice: number) => Promise<void>;
   updatingPriceId?: number | null;
   onSearchInternetImage?: (product: ProductTableRow) => void;
@@ -146,6 +153,7 @@ export function ProductTable({
   onDelete,
   onViewHistory,
   onStockCount,
+  onPromotion,
   onUpdatePrice,
   updatingPriceId,
   onSearchInternetImage,
@@ -440,6 +448,12 @@ export function ProductTable({
                                   <History className="h-3.5 w-3.5 text-muted-foreground" />
                                   Histórico
                                 </DropdownMenuItem>
+                                {onPromotion && (
+                                  <PromotionDropdownItem
+                                    activePromotionId={product.activePromotionId}
+                                    onSelect={() => onPromotion(product, product.activePromotionId ?? null)}
+                                  />
+                                )}
                                 {onSpotlight && (
                                   <SpotlightDropdownItems product={product} onSpotlight={onSpotlight} />
                                 )}
@@ -478,6 +492,12 @@ export function ProductTable({
                           <History className="h-3.5 w-3.5 text-muted-foreground" />
                           Histórico
                         </ContextMenuItem>
+                      )}
+                      {onPromotion && (
+                        <PromotionContextItem
+                          activePromotionId={product.activePromotionId}
+                          onSelect={() => onPromotion(product, product.activePromotionId ?? null)}
+                        />
                       )}
                       {onSpotlight && <SpotlightContextItems product={product} onSpotlight={onSpotlight} />}
                       <ContextMenuItem
