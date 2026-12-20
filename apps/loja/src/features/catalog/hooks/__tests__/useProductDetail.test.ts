@@ -70,6 +70,34 @@ describe("useProductDetail", () => {
     expect(result.current.reservationUrl).not.toContain(encodeURIComponent("Variação:"));
   });
 
+  it("não oferece reserva do produto sem estoque", () => {
+    givenProduct({ ...detailDto, stockBadge: "OutOfStock" });
+
+    const { result } = renderHook(() => useProductDetail(905));
+
+    expect(result.current.isOutOfStock).toBe(true);
+    expect(result.current.reservationUrl).toBeUndefined();
+  });
+
+  it("solta a opção escolhida se ela acabar com a página aberta", () => {
+    givenProduct(detailDto);
+    const { result, rerender } = renderHook(() => useProductDetail(905));
+    act(() => result.current.selectVariation("Caneca 500ml"));
+
+    givenProduct({
+      ...detailDto,
+      variations: [
+        { name: "Caneca 300ml", price: 25 },
+        { name: "Caneca 500ml", price: 35, outOfStock: true },
+      ],
+    });
+    rerender();
+
+    expect(result.current.selectedVariation).toBeUndefined();
+    expect(result.current.reservationUrl).not.toContain(encodeURIComponent("Variação:"));
+    expect(result.current.reservationUrl).toContain("https://wa.me/");
+  });
+
   it("trata o 404 como produto indisponível, separado dos demais erros", () => {
     givenProduct(undefined, new ApiError("Produto não encontrado ou indisponível no site.", 404, null));
 

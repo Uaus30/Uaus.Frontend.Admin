@@ -17,6 +17,8 @@ interface PriceTagProps {
   size?: "md" | "lg";
   /** O combo vigente do grupo, quando houver: o selo vai abaixo do preço normal. */
   combo?: StorefrontComboDto | null;
+  /** Sem estoque: o preço fica, apagado — é referência, e não oferta. */
+  outOfStock?: boolean;
 }
 
 /**
@@ -43,16 +45,21 @@ interface PriceTagProps {
  * frase do admin e do balcão (`describeComboOffer`). Preto com âmbar, como o
  * selo da promoção no card: é marca da vitrine (ver `PromotionRibbon`).
  */
-export function PriceTag({ price, priceMax, promotion, combo, size = "md" }: PriceTagProps) {
+export function PriceTag({
+  price,
+  priceMax,
+  promotion,
+  combo,
+  size = "md",
+  outOfStock = false,
+}: PriceTagProps) {
   const emPromocao = promotion != null;
   const valor = emPromocao ? promotion.price : price;
   const valorMax = emPromocao ? promotion.priceMax : priceMax;
   const faixa = valorMax != null && valorMax > valor;
 
-  const tamanho =
-    size === "lg"
-      ? "font-display text-4xl font-black text-primary"
-      : "font-display text-xl font-black text-primary";
+  const tamanho = size === "lg" ? "text-4xl" : "text-xl";
+  const cor = outOfStock ? "text-muted-foreground" : "text-primary";
 
   return (
     <div>
@@ -63,9 +70,10 @@ export function PriceTag({ price, priceMax, promotion, combo, size = "md" }: Pri
       )}
 
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {faixa ? "A partir de" : "Por apenas"}
+        {/* "Por apenas" é chamada de venda, e não há o que vender. */}
+        {faixa ? "A partir de" : outOfStock ? "Preço" : "Por apenas"}
       </p>
-      <p className={tamanho}>{formatCurrency(valor)}</p>
+      <p className={`font-display font-black ${tamanho} ${cor}`}>{formatCurrency(valor)}</p>
 
       {!emPromocao && combo && (
         <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-neutral-900 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-400 uppercase">

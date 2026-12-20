@@ -34,7 +34,7 @@ Opções de operação e identidade da loja (`company_settings` no backend, uma 
 
 ### 4. Opções do site (05/09/2026)
 
-- **`siteLowStockThreshold`** — abaixo de quantas unidades (saldo SOMADO dos produtos ativos do grupo) o card do site ganha a tag "Últimas unidades"; com exatamente uma, "Último disponível". **Zero desliga as duas tags**, e é o padrão: a loja que não quer anunciar escassez não muda nada. A quantidade nunca chega ao visitante — o backend devolve só a tag resolvida (`stockBadge` nos DTOs de `Storefront`). A reserva por WhatsApp não mexe em estoque; só a venda do PDV mexe.
+- **`siteLowStockThreshold`** — abaixo de quantas unidades (saldo SOMADO das variações do grupo) o card do site ganha a tag "Últimas unidades", sem número. Só vale **acima de 3**: de 1 a 3 o site diz a quantidade sempre ("Apenas 3 disponíveis", "Último disponível"), e com zero unidades mostra "Sem estoque" (decisão do dono, 19/12/2026). Zero, o padrão, deixa só o aviso de até 3. Quem resolve é o backend (`stockBadge` e `availableQuantity` nos DTOs de `Storefront`), e a quantidade acima de 3 nunca sai da API. A reserva por WhatsApp não mexe em estoque; só a venda do PDV mexe.
 - **`siteNewProductsCount`** — quantos produtos a seção "Novidades" da home mostra (1 a 100; padrão 20). O front tinha 8 fixo.
 - A faixa é conferida no `handleSubmit` antes da ida à rede, porque a recusa do backend chegaria como toast genérico.
 

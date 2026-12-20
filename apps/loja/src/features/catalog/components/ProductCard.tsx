@@ -1,6 +1,8 @@
 import { Link } from "wouter";
 import { productDetailPath } from "@/routes";
+import { isOutOfStock } from "../lib/stock";
 import type { CatalogProduct } from "../types";
+import { OutOfStockWatermark } from "./OutOfStockWatermark";
 import { PriceTag } from "./PriceTag";
 import { ProductImage } from "./ProductImage";
 import { PromotionRibbon } from "./PromotionRibbon";
@@ -17,6 +19,8 @@ import { TagRibbons } from "./TagRibbons";
  * thread de composição.
  */
 export function ProductCard({ product }: { product: CatalogProduct }) {
+  const outOfStock = isOutOfStock(product.stockBadge);
+
   return (
     <Link
       href={productDetailPath(product.productGroupId)}
@@ -27,8 +31,9 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
         <ProductImage
           src={product.imageUrl}
           alt={product.name}
-          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+          className={`h-full w-full object-contain transition-transform duration-300 group-hover:scale-105 ${outOfStock ? "opacity-50" : ""}`}
         />
+        {outOfStock && <OutOfStockWatermark />}
         {/* A etiqueta de promoção fica no alto à ESQUERDA — as públicas do
             cadastro ficam à direita e a de escassez embaixo, então os três
             podem coexistir sem um cobrir o outro. */}
@@ -41,7 +46,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
         {/* Canto oposto ao das etiquetas (que ficam no alto, à direita): os dois
             selos podem coexistir sem um cobrir o outro. */}
         <div className="absolute bottom-3 left-3 z-10">
-          <StockBadge badge={product.stockBadge} />
+          <StockBadge badge={product.stockBadge} quantity={product.availableQuantity} />
         </div>
       </div>
 
@@ -61,6 +66,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
             priceMax={product.priceMax}
             promotion={product.promotion}
             combo={product.combo}
+            outOfStock={outOfStock}
           />
         </div>
       </div>

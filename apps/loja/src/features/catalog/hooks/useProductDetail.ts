@@ -3,6 +3,7 @@ import { useGetStorefrontProduct } from "@workspace/api-client-react";
 import { describeApiError } from "@workspace/core";
 import { productDetailPath } from "@/routes";
 import { buildReservationMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { isOutOfStock } from "../lib/stock";
 
 export interface ProductDetailState {
   product: ReturnType<typeof useGetStorefrontProduct>["data"];
@@ -18,7 +19,12 @@ export interface ProductDetailState {
   /** Nome da variação escolhida; `undefined` = nenhuma escolhida ainda. */
   selectedVariation?: string;
   selectVariation: (name?: string) => void;
-  /** Link wa.me pronto com a mensagem de reserva do produto (e variação). */
+  /** Nada para vender: a tela troca o botão de reserva por um aviso. */
+  isOutOfStock: boolean;
+  /**
+   * Link wa.me pronto com a mensagem de reserva do produto (e variação).
+   * `undefined` enquanto carrega e no produto sem estoque.
+   */
   reservationUrl?: string;
 }
 
@@ -48,9 +54,15 @@ export function useProductDetail(productGroupId: number): ProductDetailState {
   }
 
   const product = query.data;
+  const outOfStock = product != null && isOutOfStock(product.stockBadge);
+
+  // A opção escolhida pode ACABAR com a página aberta (a consulta refaz ao voltar
+  // para a aba): ela deixa de estar escolhida, em vez de virar uma reserva do que
+  // não existe.
+  const chosenVariation = product?.variations.find((x) => x.name === selectedVariation && !x.outOfStock);
 
   const reservationUrl = useMemo(() => {
-    if (!product) return undefined;
+    if (!product || outOfStock) return undefined;
 
     const url =
       typeof window !== "undefined"
@@ -59,7 +71,7 @@ export function useProductDetail(productGroupId: number): ProductDetailState {
 
     // A variação escolhida manda no preço citado: ela é a que a cliente quer, e
     // o detalhe já carrega o promocional de cada uma.
-    const escolhida = product.variations.find((x) => x.name === selectedVariation);
+    const escolhida = chosenVariation;
 
     return buildWhatsAppUrl(
       buildReservationMessage({
@@ -68,11 +80,11 @@ export function useProductDetail(productGroupId: number): ProductDetailState {
         priceMax: escolhida ? null : product.priceMax,
         promotionalPrice: escolhida ? escolhida.promotionalPrice : product.promotion?.price,
         promotionalPriceMax: escolhida ? null : product.promotion?.priceMax,
-        variationName: selectedVariation,
+        variationName: escolhida?.name,
         url,
       }),
     );
-  }, [product, selectedVariation]);
+  }, [product, outOfStock, chosenVariation]);
 
   return {
     product,
@@ -84,8 +96,9 @@ export function useProductDetail(productGroupId: number): ProductDetailState {
     selectImage: setSelectedImageIndex,
     isLightboxOpen,
     setLightboxOpen,
-    selectedVariation,
+    selectedVariation: chosenVariation?.name,
     selectVariation: setSelectedVariation,
+    isOutOfStock: outOfStock,
     reservationUrl,
   };
 }

@@ -221,7 +221,7 @@ export function CompanySettingsForm({
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Site (vitrine pública)</CardTitle>
           <CardDescription>
-            O que o visitante de uaus.com.br vê. A quantidade em estoque nunca aparece no site — só a tag.
+            O que o visitante de uaus.com.br vê. A quantidade em estoque só aparece de 1 a 3 unidades.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -231,9 +231,11 @@ export function CompanySettingsForm({
                 Tag &quot;Últimas unidades&quot; abaixo de (unidades)
               </Label>
               <p className="max-w-2xl text-sm text-muted-foreground">
-                Com o saldo do produto abaixo deste número o card ganha a tag &quot;Últimas unidades&quot;;
-                com exatamente uma unidade, &quot;Último disponível&quot;. Zero desliga as duas tags. A
-                reserva por WhatsApp não mexe no estoque — só a venda registrada no PDV.
+                Até 3 unidades, o site sempre diz quantas restam (&quot;Apenas 3 disponíveis&quot;,
+                &quot;Último disponível&quot;); sem nenhuma, &quot;Sem estoque&quot;. Este número é para
+                avisar antes disso: acima de 3 e abaixo dele, o card ganha &quot;Últimas unidades&quot;, sem
+                dizer quantas. Zero deixa só o aviso de até 3. A reserva por WhatsApp não mexe no estoque — só
+                a venda registrada no PDV.
               </p>
             </div>
             <Input

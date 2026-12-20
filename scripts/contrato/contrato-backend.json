@@ -1,10 +1,10 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-17",
+  "geradoEm": "2026-12-19",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "f743edf9ad9e60b2ea784541a0783c6ee92c7d8c",
-    "commitData": "2026-12-17T00:52:34-03:00",
+    "commit": "ffc8f79e8462d817a966390d2c2fcf7f9b757ff2",
+    "commitData": "2026-12-17T01:14:13-03:00",
     "pastas": ["Uaus.Application/DTOs"],
     "arquivos": 126
   },
@@ -12788,13 +12788,26 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 150
+        },
+        {
+          "nome": "lastPurchaseLinks",
+          "nomeCSharp": "LastPurchaseLinks",
+          "tipo": "List<PurchaseLinkDto>?",
+          "tipoBase": "List<PurchaseLinkDto>",
+          "anulavel": true,
+          "colecao": true,
+          "elemento": "PurchaseLinkDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 160
         }
       ]
     },
     {
       "nome": "LowStockSummaryDto",
       "arquivo": "Uaus.Application/DTOs/LowStock/LowStockItemDto.cs",
-      "linha": 157,
+      "linha": 177,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -12810,7 +12823,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 169
+          "linha": 189
         },
         {
           "nome": "withPurchaseInTransit",
@@ -12823,7 +12836,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 177
+          "linha": 197
         }
       ]
     },
@@ -26617,6 +26630,19 @@
           "linha": 20
         },
         {
+          "nome": "purchaseId",
+          "nomeCSharp": "PurchaseId",
+          "tipo": "long?",
+          "tipoBase": "long",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 27
+        },
+        {
           "nome": "firstProductId",
           "nomeCSharp": "FirstProductId",
           "tipo": "long",
@@ -26627,7 +26653,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 23
+          "linha": 30
         },
         {
           "nome": "firstProductName",
@@ -26640,7 +26666,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 31
+          "linha": 38
         },
         {
           "nome": "itemsCount",
@@ -26653,7 +26679,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 34
+          "linha": 41
         },
         {
           "nome": "productUnitCost",
@@ -26666,7 +26692,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 44
+          "linha": 51
         },
         {
           "nome": "productQuantity",
@@ -26679,7 +26705,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 47
+          "linha": 54
         }
       ]
     },
@@ -26895,6 +26921,55 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 52
+        }
+      ]
+    },
+    {
+      "nome": "PurchaseLinkDto",
+      "arquivo": "Uaus.Application/DTOs/LowStock/LowStockItemDto.cs",
+      "linha": 164,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "url",
+          "nomeCSharp": "Url",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 166
+        },
+        {
+          "nome": "supplierName",
+          "nomeCSharp": "SupplierName",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 167
+        },
+        {
+          "nome": "purchaseDate",
+          "nomeCSharp": "PurchaseDate",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 170
         }
       ]
     },
@@ -27165,7 +27240,7 @@
     {
       "nome": "ReactivatedProductDto",
       "arquivo": "Uaus.Application/DTOs/PurchaseEntries/ReactivatedProductDto.cs",
-      "linha": 14,
+      "linha": 15,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -27181,7 +27256,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 16
+          "linha": 17
         },
         {
           "nome": "productName",
@@ -27194,7 +27269,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 19
+          "linha": 20
         },
         {
           "nome": "previousStatus",
@@ -27207,7 +27282,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 22
+          "linha": 23
         }
       ]
     },
@@ -31862,7 +31937,7 @@
     {
       "nome": "StorefrontProductDetailDto",
       "arquivo": "Uaus.Application/DTOs/Storefront/StorefrontProductDto.cs",
-      "linha": 220,
+      "linha": 234,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -31878,7 +31953,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 222
+          "linha": 236
         },
         {
           "nome": "name",
@@ -31891,7 +31966,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 223
+          "linha": 237
         },
         {
           "nome": "description",
@@ -31904,7 +31979,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 224
+          "linha": 238
         },
         {
           "nome": "price",
@@ -31917,7 +31992,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 225
+          "linha": 239
         },
         {
           "nome": "priceMax",
@@ -31930,7 +32005,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 226
+          "linha": 240
         },
         {
           "nome": "hasVariations",
@@ -31943,7 +32018,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 227
+          "linha": 241
         },
         {
           "nome": "departmentId",
@@ -31956,7 +32031,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 230
+          "linha": 244
         },
         {
           "nome": "departmentName",
@@ -31969,7 +32044,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 231
+          "linha": 245
         },
         {
           "nome": "categoryId",
@@ -31982,7 +32057,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 234
+          "linha": 248
         },
         {
           "nome": "categoryName",
@@ -31995,7 +32070,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 235
+          "linha": 249
         },
         {
           "nome": "images",
@@ -32008,7 +32083,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 236
+          "linha": 250
         },
         {
           "nome": "tags",
@@ -32021,7 +32096,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 237
+          "linha": 251
         },
         {
           "nome": "variations",
@@ -32034,7 +32109,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 238
+          "linha": 252
         },
         {
           "nome": "stockBadge",
@@ -32047,7 +32122,20 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 241
+          "linha": 255
+        },
+        {
+          "nome": "availableQuantity",
+          "nomeCSharp": "AvailableQuantity",
+          "tipo": "int?",
+          "tipoBase": "int",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 258
         },
         {
           "nome": "promotion",
@@ -32060,7 +32148,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 244
+          "linha": 261
         },
         {
           "nome": "combo",
@@ -32073,14 +32161,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 251
+          "linha": 268
         }
       ]
     },
     {
       "nome": "StorefrontProductDto",
       "arquivo": "Uaus.Application/DTOs/Storefront/StorefrontProductDto.cs",
-      "linha": 133,
+      "linha": 134,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -32096,7 +32184,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 135
+          "linha": 136
         },
         {
           "nome": "name",
@@ -32109,7 +32197,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 136
+          "linha": 137
         },
         {
           "nome": "description",
@@ -32122,7 +32210,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 137
+          "linha": 138
         },
         {
           "nome": "price",
@@ -32135,7 +32223,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 140
+          "linha": 141
         },
         {
           "nome": "priceMax",
@@ -32148,7 +32236,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 146
+          "linha": 147
         },
         {
           "nome": "hasVariations",
@@ -32161,7 +32249,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 148
+          "linha": 149
         },
         {
           "nome": "categoryName",
@@ -32174,7 +32262,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 149
+          "linha": 150
         },
         {
           "nome": "imageUrl",
@@ -32187,7 +32275,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 156
+          "linha": 157
         },
         {
           "nome": "tags",
@@ -32200,7 +32288,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 158
+          "linha": 159
         },
         {
           "nome": "stockBadge",
@@ -32216,6 +32304,19 @@
           "linha": 165
         },
         {
+          "nome": "availableQuantity",
+          "nomeCSharp": "AvailableQuantity",
+          "tipo": "int?",
+          "tipoBase": "int",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 172
+        },
+        {
           "nome": "promotion",
           "nomeCSharp": "Promotion",
           "tipo": "StorefrontPromotionDto?",
@@ -32226,7 +32327,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 172
+          "linha": 179
         },
         {
           "nome": "combo",
@@ -32239,7 +32340,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 179
+          "linha": 186
         }
       ]
     },
@@ -32383,7 +32484,7 @@
     {
       "nome": "StorefrontVariationDto",
       "arquivo": "Uaus.Application/DTOs/Storefront/StorefrontProductDto.cs",
-      "linha": 188,
+      "linha": 195,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -32399,7 +32500,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 190
+          "linha": 197
         },
         {
           "nome": "price",
@@ -32412,7 +32513,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 193
+          "linha": 200
         },
         {
           "nome": "promotionalPrice",
@@ -32425,7 +32526,20 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 203
+          "linha": 210
+        },
+        {
+          "nome": "outOfStock",
+          "nomeCSharp": "OutOfStock",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 217
         }
       ]
     },

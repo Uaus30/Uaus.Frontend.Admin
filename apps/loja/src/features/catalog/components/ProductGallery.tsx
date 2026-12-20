@@ -1,5 +1,7 @@
 import { Dialog, DialogContent, DialogTitle } from "@workspace/ui";
+import { isOutOfStock } from "../lib/stock";
 import type { CatalogProductDetail } from "../types";
+import { OutOfStockWatermark } from "./OutOfStockWatermark";
 import { ProductImage } from "./ProductImage";
 
 interface ProductGalleryProps {
@@ -26,21 +28,23 @@ export function ProductGallery({
 }: ProductGalleryProps) {
   const images = product.images;
   const selected = images[selectedIndex] ?? images[0];
+  const outOfStock = isOutOfStock(product.stockBadge);
 
   return (
     <div>
       <button
         type="button"
         onClick={() => selected && onLightboxChange(true)}
-        className="block w-full cursor-zoom-in overflow-hidden rounded-3xl border border-border bg-white shadow-lg"
+        className="relative block w-full cursor-zoom-in overflow-hidden rounded-3xl border border-border bg-white shadow-lg"
         aria-label="Ampliar a foto do produto"
       >
         <ProductImage
           src={selected?.url}
           alt={product.name}
           loading="eager"
-          className="aspect-square w-full object-cover"
+          className={`aspect-square w-full object-cover ${outOfStock ? "opacity-50" : ""}`}
         />
+        {outOfStock && <OutOfStockWatermark size="lg" />}
       </button>
 
       {images.length > 1 && (

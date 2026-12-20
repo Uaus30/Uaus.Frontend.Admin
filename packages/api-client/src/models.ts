@@ -146,13 +146,15 @@ export const PURCHASE_STATUS = {
  * Tag de escassez que a vitrine mostra num card ou no detalhe.
  *
  * Quem resolve é o BACKEND, a partir do saldo somado do grupo e do limiar
- * configurado no admin; o site só pinta o rótulo. A quantidade em estoque nunca
- * chega ao visitante.
+ * configurado no admin; o site só pinta o rótulo. A quantidade só chega ao
+ * visitante de 1 a 3 (`availableQuantity`, 19/12/2026); acima disso, nunca.
  */
 export const STOREFRONT_STOCK_BADGE = {
   None: 0,
   LastUnits: 1,
   LastUnit: 2,
+  /** Nenhuma unidade: o produto fica no site, com a marca d'água e sem reserva. */
+  OutOfStock: 3,
 } as const;
 
 export const USER_STATUS = {
@@ -2732,11 +2734,17 @@ export interface StorefrontProductDto {
   imageUrl?: string | null;
   tags: StorefrontTagDto[];
   /**
-   * Tag de escassez já resolvida ("Últimas unidades" / "Último disponível").
-   * Chega como NOME do enum; leia com `enumCode(valor, STOREFRONT_STOCK_BADGE)`.
-   * Opcional por segurança de versão: um backend anterior responde sem ela.
+   * Tag de escassez já resolvida ("Últimas unidades", "Último disponível" ou
+   * "Sem estoque"). Chega como NOME do enum; leia com
+   * `enumCode(valor, STOREFRONT_STOCK_BADGE)`. Opcional por segurança de versão:
+   * um backend anterior responde sem ela.
    */
   stockBadge?: EnumValue;
+  /**
+   * Quantas unidades restam, somadas as variações — SÓ de 1 a 3, para a tag dizer
+   * "Apenas 3 disponíveis". Ausente acima disso e no produto sem estoque.
+   */
+  availableQuantity?: number | null;
   /**
    * Promoção vigente do grupo. Ausente quando não há — e também quando o grupo
    * está **sem saldo**: anunciar preço de quem não tem o que vender é mandar o
@@ -2765,6 +2773,8 @@ export interface StorefrontVariationDto {
    * do "a partir de" promocional.
    */
   promotionalPrice?: number | null;
+  /** Esta opção acabou: continua na lista, mas não pode ser escolhida. Ausente em API antiga. */
+  outOfStock?: boolean;
 }
 
 /**
@@ -2793,6 +2803,8 @@ export interface StorefrontProductDetailDto {
   variations: StorefrontVariationDto[];
   /** A mesma tag do card — o detalhe não pode discordar da vitrine. */
   stockBadge?: EnumValue;
+  /** A mesma quantidade do card: só de 1 a 3, ausente fora disso. */
+  availableQuantity?: number | null;
   /** A mesma promoção do card, pela mesma razão. */
   promotion?: StorefrontPromotionDto | null;
   /** O mesmo combo do card. */

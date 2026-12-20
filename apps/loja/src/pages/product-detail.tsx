@@ -138,7 +138,11 @@ export default function ProductDetailPage() {
                   <div className="mt-6 rounded-2xl border border-border bg-white p-5">
                     <div className="mb-3 flex flex-wrap items-center gap-2">
                       {detail.product.promotion && <PromotionRibbon promotion={detail.product.promotion} />}
-                      <StockBadge badge={detail.product.stockBadge} size="lg" />
+                      <StockBadge
+                        badge={detail.product.stockBadge}
+                        quantity={detail.product.availableQuantity}
+                        size="lg"
+                      />
                     </div>
                     <PriceTag
                       price={detail.product.price}
@@ -146,17 +150,21 @@ export default function ProductDetailPage() {
                       promotion={detail.product.promotion}
                       combo={detail.product.combo}
                       size="lg"
+                      outOfStock={detail.isOutOfStock}
                     />
                   </div>
 
                   {detail.product.variations.length > 0 && (
                     <div className="mt-6">
-                      <p className="font-bold text-foreground">Escolha uma opção:</p>
+                      <p className="font-bold text-foreground">
+                        {detail.isOutOfStock ? "Opções:" : "Escolha uma opção:"}
+                      </p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {detail.product.variations.map((variation) => (
                           <button
                             key={variation.name}
                             type="button"
+                            disabled={variation.outOfStock}
                             onClick={() =>
                               detail.selectVariation(
                                 detail.selectedVariation === variation.name ? undefined : variation.name,
@@ -166,7 +174,9 @@ export default function ProductDetailPage() {
                             className={
                               detail.selectedVariation === variation.name
                                 ? "rounded-xl border-2 border-primary bg-accent px-4 py-2 text-sm font-semibold text-primary"
-                                : "rounded-xl border border-border bg-white px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/60"
+                                : variation.outOfStock
+                                  ? "cursor-not-allowed rounded-xl border border-dashed border-border bg-muted px-4 py-2 text-sm font-semibold text-muted-foreground"
+                                  : "rounded-xl border border-border bg-white px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/60"
                             }
                           >
                             {variation.name} —{" "}
@@ -179,8 +189,10 @@ export default function ProductDetailPage() {
                                 devolve o próprio preço, e "de R$ 25,00 por R$ 25,00"
                                 é o mesmo anúncio vazio que a regra dos 5% impede
                                 logo acima, no bloco de preço. */}
-                            {variation.promotionalPrice != null &&
-                            variation.promotionalPrice < variation.price ? (
+                            {variation.outOfStock ? (
+                              "sem estoque"
+                            ) : variation.promotionalPrice != null &&
+                              variation.promotionalPrice < variation.price ? (
                               <>
                                 <span className="text-muted-foreground line-through">
                                   {formatCurrency(variation.price)}
@@ -194,6 +206,15 @@ export default function ProductDetailPage() {
                         ))}
                       </div>
                     </div>
+                  )}
+
+                  {detail.isOutOfStock && (
+                    <p
+                      role="status"
+                      className="mt-8 rounded-2xl border border-border bg-muted px-6 py-5 text-center font-semibold text-muted-foreground"
+                    >
+                      Produto sem estoque no momento.
+                    </p>
                   )}
 
                   {detail.reservationUrl && (

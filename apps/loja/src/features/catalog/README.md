@@ -71,16 +71,24 @@ consome a API **como visitante anônimo**.
   é bússola de navegação ("Cozinha 3" diz o que esperar do clique), não o
   tamanho da loja, e foi mantida de propósito.
 
-- **A tag de escassez vem pronta do backend (05/09/2026).** `stockBadge` diz
-  "Últimas unidades" ou "Último disponível" e `StockBadge` só pinta. A regra —
-  saldo SOMADO dos produtos ativos do grupo comparado ao limiar configurado em
-  Admin > Configurações; zero desliga — mora no `StorefrontService`, e a
-  quantidade em estoque nunca chega ao site. É deliberado: o DTO público não
-  carrega estoque, e um número na tela viraria "por que diz 3 se eu vi 2?". A
+- **A tag de escassez vem pronta do backend (05/09/2026, revista em
+  19/12/2026).** `stockBadge` e `availableQuantity` chegam resolvidos e
+  `StockBadge` só pinta: "Último disponível" com uma unidade, "Apenas N
+  disponíveis" com 2 ou 3, sempre; acima de 3, "Últimas unidades" sem número, e
+  só até o limiar configurado em Admin > Configurações (zero desliga essa parte).
+  O saldo é SOMADO entre as variações do grupo, e a quantidade acima de 3 nunca
+  sai da API: o dono só quer o número quando ele apressa a compra. A
   reserva por WhatsApp não mexe em estoque; só a venda registrada no PDV
   mexe, então a tag pode ficar defasada até a próxima venda — é apelo
   comercial, não promessa. No card ela fica no canto inferior esquerdo, oposto
   ao das etiquetas, para os dois selos não se cobrirem.
+
+- **O produto sem estoque fica no site (19/12/2026).** Vai para o fim da lista
+  (quem ordena é o backend), com a marca d'água "Sem estoque" na foto
+  (`OutOfStockWatermark`), o preço em cinza e um aviso no lugar do botão de
+  reserva. Tirá-lo quebraria o link que a loja já mandou no WhatsApp. No grupo
+  em que só algumas opções acabaram, elas continuam na lista, desabilitadas, e o
+  preço do card é o de quem tem saldo.
 
 ## Decisões de implementação
 
