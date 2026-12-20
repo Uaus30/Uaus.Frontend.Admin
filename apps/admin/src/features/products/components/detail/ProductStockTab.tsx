@@ -171,7 +171,9 @@ export function ProductStockTab({
             <div className="space-y-1.5">
               <label
                 htmlFor="select-variacao-estoque"
-                className="block text-xs font-medium text-muted-foreground"
+                // `w-fit`: de ponta a ponta, o clique no vazio ao lado do texto
+                // abria a lista (o mesmo defeito do "Pago com" da compra).
+                className="block w-fit text-xs font-medium text-muted-foreground"
               >
                 Variação selecionada:
               </label>

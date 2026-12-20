@@ -31,9 +31,11 @@ export function PurchaseFundingField({
 
   return (
     <div className="space-y-2">
+      {/* `w-fit`: o rótulo ia de ponta a ponta da linha, e clicar no vazio ao lado
+          do texto abria a lista do "Pago com" (pedido do dono, 19/12/2026). */}
       <label
         htmlFor="purchase-funding-source"
-        className="flex items-center gap-1.5 text-xs font-semibold uppercase text-muted-foreground"
+        className="flex w-fit items-center gap-1.5 text-xs font-semibold uppercase text-muted-foreground"
       >
         <Wallet className="h-3.5 w-3.5" />
         Pago com
