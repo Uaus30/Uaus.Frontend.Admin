@@ -16,6 +16,14 @@ import type {
   UiPagedResult,
 } from "../models";
 
+/** O link de uma compra já recebida do produto. */
+export interface PurchaseLinkDto {
+  url: string;
+  supplierName: string;
+  /** Data da entrada que trouxe o produto, sem fuso (`yyyy-MM-ddT00:00:00`). */
+  purchaseDate: string;
+}
+
 /** Uma linha do relatório: o produto, o saldo contra o mínimo e o estado do alerta. */
 export interface LowStockItemDto {
   /**
@@ -58,6 +66,11 @@ export interface LowStockItemDto {
   lastPurchaseQuantity?: number | null;
   /** Data dessa entrada, sem fuso (`yyyy-MM-ddT00:00:00`). Omitida sem compra. */
   lastPurchaseDate?: string | null;
+  /**
+   * Os links das últimas compras (até 3, sem repetir anúncio), do mais recente para
+   * o mais antigo (19/12/2026). Omitida quando nenhuma compra guardou link.
+   */
+  lastPurchaseLinks?: PurchaseLinkDto[] | null;
   /** Caminho relativo da foto principal; passe por `buildPublicImageUrl`. Ausente sem foto. */
   imageUrl?: string | null;
   stock: number;

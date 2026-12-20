@@ -45,6 +45,9 @@ const COLUNAS: Coluna[] = [
     // Texto, pelo mesmo motivo da "Última venda".
     value: (item) => (item.lastPurchaseDate ? formatShortDate(item.lastPurchaseDate) : ""),
   },
+  // Só o mais recente: a planilha vai para quem compra, e o link precisa ser um
+  // endereço só na célula, não uma lista dentro dela (19/12/2026).
+  { header: "Link da última compra", width: 34, value: (item) => item.lastPurchaseLinks?.[0]?.url ?? "" },
   {
     header: "Demanda/dia",
     width: 13,

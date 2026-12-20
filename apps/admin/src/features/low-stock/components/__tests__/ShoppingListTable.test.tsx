@@ -28,6 +28,9 @@ const balde: LowStockItemDto = {
   averageDailySales: 0.2,
   lastPurchaseQuantity: 3,
   lastPurchaseDate: "2026-09-25T00:00:00",
+  lastPurchaseLinks: [
+    { url: "https://shopee.com.br/a", supplierName: "Shopee", purchaseDate: "2026-09-25T00:00:00" },
+  ],
   hasOpenPurchase: false,
 };
 
@@ -36,6 +39,7 @@ const bacia: LowStockItemDto = {
   ...balde,
   productId: 31,
   productName: "BACIA 10L",
+  lastPurchaseLinks: undefined,
   stockControlEnabled: true,
   stockControlDisabledReason: null,
   hasOpenPurchase: true,
@@ -73,6 +77,18 @@ describe("ShoppingListTable", () => {
 
     expect(within(linhaBalde).getAllByText("Maringá").length).toBeGreaterThan(0);
     expect(within(linhaBalde).getAllByText(/3 un\. em 25\/09/).length).toBeGreaterThan(0);
+  });
+
+  it("leva o link da última compra, e nada para quem não tem", () => {
+    renderTable();
+    const [linhaBalde, linhaBacia] = screen.getAllByTestId("shopping-list-row");
+
+    expect(
+      within(linhaBalde)
+        .getByRole("link", { name: /abrir o link da compra/i })
+        .getAttribute("href"),
+    ).toBe("https://shopee.com.br/a");
+    expect(within(linhaBacia).queryByRole("link", { name: /abrir o link da compra/i })).toBeNull();
   });
 
   it("com compra registrada, o botão Comprar dá lugar ao aviso de compra em aberto", () => {

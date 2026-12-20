@@ -202,6 +202,46 @@ describe("ProductStockTab — total do produto", () => {
   });
 });
 
+describe("ProductStockTab — da entrada para a compra (19/12/2026)", () => {
+  const entrada = {
+    id: 900,
+    entryDate: "2026-11-05T00:00:00",
+    supplierId: 1,
+    supplierName: "Nossa Casa",
+    invoiceNumber: "7591/003",
+    totalAmount: 90,
+    type: "Purchase",
+    unitCost: 4.5,
+    quantity: 20,
+  };
+
+  it("a entrada que veio de uma compra leva a ela em nova aba; a manual, não", () => {
+    mocks.useProductStockEntries.mockReturnValue(
+      stockEntries({
+        entriesData: {
+          // A API omite o `purchaseId` nulo, em vez de mandá-lo.
+          data: [
+            { ...entrada, purchaseId: 289 },
+            { ...entrada, id: 901 },
+          ],
+          page: 1,
+          limit: 20,
+          total: 2,
+          totalPages: 1,
+        },
+        totalPages: 1,
+      }),
+    );
+    renderTab(vi.fn());
+
+    const links = screen.getAllByRole("link", { name: /abrir a compra/i });
+    expect(links).toHaveLength(1);
+    expect(links[0].textContent).toContain("Compra #289");
+    expect(links[0].getAttribute("href")).toBe("/estoque/compras?compra=289");
+    expect(links[0].getAttribute("target")).toBe("_blank");
+  });
+});
+
 describe("ProductStockTab — entrada vinda da compra", () => {
   beforeEach(() => {
     vi.clearAllMocks();

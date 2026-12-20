@@ -28,6 +28,11 @@ export interface PurchaseEntryDto {
    */
   type: EnumValue;
   /**
+   * A compra que gerou a entrada (19/12/2026). Omitida na lançada sem compra:
+   * direto no produto, sobra de contagem e as importadas do sistema anterior.
+   */
+  purchaseId?: number | null;
+  /**
    * Custo unitário do produto FILTRADO nesta nota.
    *
    * Só vem quando a consulta passou `productId` — é o histórico de entradas de

@@ -10,6 +10,7 @@ import type { LowStockItem } from "../types";
 import { LowStockRowActions } from "./LowStockRowActions";
 import { LowStockRowSummary } from "./LowStockRowSummary";
 import { LowStockCodeLine } from "./LowStockCodeLine";
+import { PurchaseLinksLine } from "./PurchaseLinksLine";
 import { duracaoLegivel, duracaoTone, tituloDaDuracao } from "../lib/duracao";
 
 type LowStockTableProps = {
@@ -299,6 +300,7 @@ export function LowStockTable({
                             {item.productName}
                           </Link>
                           <LowStockCodeLine item={item} />
+                          <PurchaseLinksLine item={item} />
                           {scope === "OutOfControl" && (
                             <p className="mt-0.5 text-xs font-medium text-amber-600 dark:text-amber-400">
                               {outOfControlLabel(item)}

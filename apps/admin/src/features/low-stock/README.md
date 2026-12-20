@@ -143,6 +143,15 @@ há um ano com saldo 1 não é urgência:
   não há previsão a fazer — o produto já acabou, e mandar conferir uma data que
   passou confunde quem está decidindo o que comprar hoje.
 
+## Links das últimas compras (19/12/2026)
+
+Embaixo do nome do produto, nas duas telas, até três links das compras já
+recebidas ("Shopee 25/09/26 ↗"), do mais recente para o mais antigo e sem repetir
+anúncio (`PurchaseLinksLine`, campo `lastPurchaseLinks` do `/LowStock`). Abrem em
+nova aba. O link é da **compra**, e só marketplace o exige (desde 06/09/2026):
+produto de atacado quase sempre fica sem a linha, e isso é o esperado. Na linha do
+produto inteiro, valem os links de qualquer variação.
+
 ## Exportação XLSX
 
 O botão "Exportar XLSX" gera um arquivo de verdade (ExcelJS), com cabeçalho em
@@ -157,7 +166,8 @@ inventário: o pedido era cabeçalho formatado, e CSV não carrega formato nenhu
   `getLowStockPage` do api-client — antes a feature montava o `/LowStock` à mão.
 - A planilha ganhou a **cidade do fornecedor** e a **última compra**
   (quantidade e data) em 14/10/2026, que é o que se leva na viagem. O saldo em
-  vermelho acha a coluna pelo cabeçalho, não por índice fixo.
+  vermelho acha a coluna pelo cabeçalho, não por índice fixo. Em 19/12/2026
+  entrou o **link da última compra**, só o mais recente.
 - O ExcelJS entra por `import()` dinâmico **e** tem chunk próprio no
   `vite.config.ts` (`vendor-xlsx`). Sem a segunda parte o `manualChunks` o
   puxaria para o vendor comum, que todo mundo baixa no primeiro paint — foram

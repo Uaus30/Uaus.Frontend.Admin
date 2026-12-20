@@ -111,6 +111,32 @@ describe("LowStockTable", () => {
     expect(props.onDisableStockControl).not.toHaveBeenCalled();
   });
 
+  it("os links das últimas compras abrem o anúncio em nova aba, direto da linha", () => {
+    renderTable({
+      items: [
+        {
+          ...esgotado,
+          lastPurchaseLinks: [
+            { url: "https://shopee.com.br/b", supplierName: "Shopee", purchaseDate: "2026-11-05T00:00:00" },
+            { url: "https://shopee.com.br/a", supplierName: "Shopee", purchaseDate: "2026-09-25T00:00:00" },
+            // Entrada antiga podia guardar qualquer texto: não vira link clicável.
+            { url: "javascript:alert(1)", supplierName: "Shopee", purchaseDate: "2026-09-01T00:00:00" },
+          ],
+        },
+        acabando,
+      ],
+    });
+
+    const links = screen.getAllByRole("link", { name: /abrir o link da compra/i });
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "https://shopee.com.br/b",
+      "https://shopee.com.br/a",
+    ]);
+    expect(links[0].textContent).toContain("Shopee 05/11/26");
+    expect(links[0].getAttribute("target")).toBe("_blank");
+    expect(links[0].getAttribute("rel")).toContain("noopener");
+  });
+
   it("a linha do produto julgado pelo total diz de quantas variações sai, em vez de um código", () => {
     // 15/10/2026: o grupo tem um código por variação; mostrar o de uma delas
     // faria a linha parecer daquela cor.

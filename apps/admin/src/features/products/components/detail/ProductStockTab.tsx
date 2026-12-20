@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Calendar, Eye, Package, Plus, Receipt } from "lucide-react";
+import { Calendar, ExternalLink, Eye, Package, Plus, Receipt } from "lucide-react";
 import { Badge, Button } from "@workspace/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import { Spinner } from "@workspace/ui";
@@ -12,6 +12,7 @@ import { useEntryCostCorrection } from "@/features/stock-entries/hooks/useEntryC
 import { StockEntryDetailsModal } from "@/features/stock-entries/components/StockEntryDetailsModal";
 import { SimpleStockEntryModal } from "@/features/stock-entries/components/SimpleStockEntryModal";
 import type { StockEntryPrefill } from "@/features/stock-entries/types";
+import { purchaseDetailPathname } from "@/features/purchases/purchases-route";
 import { ProductStockCountButton } from "./ProductStockCountButton";
 
 /** Uma variação já gravada, para o seletor de qual SKU a aba está mostrando. */
@@ -275,6 +276,23 @@ export function ProductStockTab({
                         <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
                         {stock.formatShortDate(entry.entryDate)}
                       </span>
+                      {/* A compra que trouxe a mercadoria, a um clique (19/12/2026):
+                          antes só dentro do olho. Nova aba pelo mesmo motivo do
+                          espelho da nota: aqui se está dentro do formulário do
+                          produto, e sair dele perderia o que não foi salvo. */}
+                      {entry.purchaseId != null && (
+                        <a
+                          href={purchaseDetailPathname(entry.purchaseId)}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Abrir a compra #${entry.purchaseId}, que lançou esta entrada, em nova aba`}
+                          title="Abrir a compra que lançou esta entrada"
+                          className="mt-1 inline-flex items-center gap-1 py-0.5 text-xs font-medium text-primary hover:underline"
+                        >
+                          Compra #{entry.purchaseId}
+                          <ExternalLink className="h-3 w-3" aria-hidden />
+                        </a>
+                      )}
                       {/* Celular e tablet: as colunas somem (convenção "esconder
                           coluna, nunca rolar") e o essencial vem aqui. Eram sete
                           colunas, ~750px, e o olho — o único caminho para o
