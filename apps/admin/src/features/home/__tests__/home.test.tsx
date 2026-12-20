@@ -23,7 +23,7 @@ describe("atalhos da tela inicial", () => {
       ["Lucros", "/bi/o-que-trouxe-lucro"],
 
       ["Produtos", "/produtos"],
-      ["Anomalias", "/bi/anomalias"],
+      ["Carteira", "/financeiro/painel"],
 
       // "Estoque" é o relatório de estoque baixo, e não o Inventário: a pergunta
       // do celular é "o que está acabando".

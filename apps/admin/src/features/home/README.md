@@ -29,7 +29,7 @@ Os botões andam em **pares de assunto**, um par por linha no celular — a orde
 | Linha     | Esquerda                              | Direita                                       |
 | --------- | ------------------------------------- | --------------------------------------------- |
 | Resultado | Dashboard (`/dashboard`)              | Lucros (`/bi/o-que-trouxe-lucro`)             |
-| Cadastro  | Produtos (`/produtos`)                | Anomalias (`/bi/anomalias`)                   |
+| Cadastro  | Produtos (`/produtos`)                | Carteira (`/financeiro/painel`)               |
 | Reposição | Estoque (`/relatorios/estoque-baixo`) | Compras (`/estoque/compras`)                  |
 | Saída     | Vendas (`/vendas`)                    | Catálogos (`/marketing/catalogo` — o gerador) |
 | Rotina    | Promoções (`/marketing/promocoes`)    | Tarefas (`/tarefas`)                          |

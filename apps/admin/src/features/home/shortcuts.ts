@@ -7,14 +7,14 @@ import {
   Package,
   PackageMinus,
   Receipt,
-  ScanSearch,
   ShoppingCart,
   SquareKanban,
   TrendingUp,
+  Wallet,
 } from "lucide-react";
 import { LOW_STOCK_REPORT_PATH } from "@/features/low-stock/low-stock-route";
 import { PURCHASES_PATH } from "@/features/purchases/purchases-route";
-import { PRODUCT_ANOMALIES_PATH } from "@/features/product-anomalies/anomalies-route";
+import { FINANCIAL_DASHBOARD_PATH } from "@/features/financial-dashboard/financial-dashboard-route";
 import { PROMOTIONS_PATH } from "@/features/promotions/promotion-route";
 import { STOCK_COUNT_PATH } from "@/features/stock-count/stock-count-route";
 import { SURVEYS_PATH } from "@/features/surveys/surveys-route";
@@ -61,7 +61,7 @@ export const HOME_SHORTCUTS: readonly HomeShortcut[] = [
     tone: "purple",
   },
 
-  // O cadastro: o produto e o que está errado nele.
+  // O cadastro e o dinheiro: o produto e a carteira da loja.
   {
     label: "Produtos",
     description: "Cadastro, preço e estoque",
@@ -70,10 +70,13 @@ export const HOME_SHORTCUTS: readonly HomeShortcut[] = [
     tone: "orange",
   },
   {
-    label: "Anomalias",
-    description: "Cadastros com algo para corrigir",
-    href: PRODUCT_ANOMALIES_PATH,
-    icon: ScanSearch,
+    // Trocou o atalho de Anomalias (20/12/2026, pedido do dono): as anomalias
+    // seguem a um clique em Produtos e no menu BI. O céu ficou com a Carteira — é
+    // a única cor que não encosta nos vizinhos (laranja, índigo, roxo, rosa).
+    label: "Carteira",
+    description: "O dinheiro da loja, dividido por parte",
+    href: FINANCIAL_DASHBOARD_PATH,
+    icon: Wallet,
     tone: "sky",
   },
 
