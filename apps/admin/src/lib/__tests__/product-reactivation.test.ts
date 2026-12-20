@@ -9,7 +9,7 @@ import {
   useReactivatedProducts,
 } from "../product-reactivation";
 
-const balde = { productId: 10, productName: "BALDE PRETO 5L [PRETO]", previousStatus: "OutOfStock" };
+const balde = { productId: 10, productName: "BALDE PRETO 5L [PRETO]", previousStatus: "Inactive" };
 const bacia = { productId: 11, productName: "BACIA 1L", previousStatus: "Inactive" };
 
 describe("aviso de produto reativado", () => {
@@ -43,6 +43,20 @@ describe("aviso de produto reativado", () => {
     act(() => announceReactivatedProducts([balde, bacia]));
 
     expect(result.current).toEqual([balde, bacia]);
+  });
+
+  it("quem estava 'Sem estoque' não entra no aviso, mas a escuta fica sabendo", () => {
+    // O status segue o saldo sozinho desde 19/12/2026: repor o esgotado é rotina.
+    const ouvinte = vi.fn();
+    const cancelar = subscribeToReactivations(ouvinte);
+    const { result } = renderHook(() => useReactivatedProducts());
+    const reposto = { ...balde, previousStatus: "OutOfStock" };
+
+    act(() => announceReactivatedProducts([reposto, bacia]));
+    cancelar();
+
+    expect(result.current).toEqual([bacia]);
+    expect(ouvinte).toHaveBeenCalledWith([reposto, bacia]);
   });
 
   it("a escuta ouve cada anúncio, inclusive o de produto que já estava no aviso", () => {

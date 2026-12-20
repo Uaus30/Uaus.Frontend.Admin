@@ -10,12 +10,7 @@ import { upsertProduct, syncProductGroupImages } from "@/services/products.servi
 
 import { optimizeImage } from "@/lib/imageOptimizer";
 import { withinImageLimit } from "@/lib/product-images";
-import {
-  PRODUCT_STATUS,
-  STALE_TIME,
-  useGetProductTable,
-  type EnumOptionDto,
-} from "@workspace/api-client-react";
+import { STALE_TIME, useGetProductTable, type EnumOptionDto } from "@workspace/api-client-react";
 import { useAllCategories, useAllDepartments, CATALOG_KEYS, RESOURCE_KEYS } from "@/hooks/use-catalog";
 import { useShelfPrice } from "@/hooks/use-shelf-price";
 import { mapProductTableRow } from "./mapProductTableRow";
@@ -86,7 +81,9 @@ export function useProductTable() {
   const debouncedSearch = useDebounce(search, 300);
   const [departmentId, setDepartmentId] = useState<number | undefined>(undefined);
   const [categoryId, setCategoryId] = useState<number | undefined>(undefined);
-  const [status, setStatus] = useState<number | undefined>(PRODUCT_STATUS.Active);
+  // Sem filtro de status (pedido do dono, 19/12/2026). Com o "Sem estoque"
+  // automático, abrir em Ativo esconderia cada produto que acabasse.
+  const [status, setStatus] = useState<number | undefined>(undefined);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
 
@@ -127,7 +124,7 @@ export function useProductTable() {
     setSearch("");
     setDepartmentId(undefined);
     setCategoryId(undefined);
-    setStatus(PRODUCT_STATUS.Active);
+    setStatus(undefined);
     setPage(1);
   };
 

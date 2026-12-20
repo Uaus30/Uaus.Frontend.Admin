@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PRODUCT_STATUS } from "@workspace/api-client-react";
+import type { ProductTableFiltersProps } from "../ProductTableFilters";
 
 /**
  * A busca pela câmera da listagem de produtos (30/09/2026).
@@ -26,7 +27,7 @@ vi.mock("@workspace/ui", async (importOriginal) => ({
 
 const { ProductTableFilters } = await import("../ProductTableFilters");
 
-function renderFilters() {
+function renderFilters(overrides: Partial<ProductTableFiltersProps> = {}) {
   const props = {
     search: "",
     setSearch: vi.fn(),
@@ -36,10 +37,11 @@ function renderFilters() {
     categoryId: 9,
     setCategoryId: vi.fn(),
     categories: [],
-    status: PRODUCT_STATUS.Active,
+    status: undefined,
     setStatus: vi.fn(),
     statusOptions: [],
     onResetFilters: vi.fn(),
+    ...overrides,
   };
   render(<ProductTableFilters {...props} />);
   return props;
@@ -51,7 +53,7 @@ describe("ProductTableFilters — câmera", () => {
     scanner.canUseCamera.mockReturnValue(true);
   });
 
-  it("o código lido vai para a busca e limpa os outros filtros, inclusive o Ativo", () => {
+  it("o código lido vai para a busca e limpa os outros filtros", () => {
     // Pedido do dono: com o produto na mão, "nenhum produto" porque ele está
     // inativo ou noutra categoria é resposta errada.
     const props = renderFilters();
@@ -77,11 +79,24 @@ describe("ProductTableFilters — câmera", () => {
 });
 
 describe("ProductTableFilters — no celular, os selects atrás do botão Filtros", () => {
-  it("o botão conta os filtros escolhidos — o Ativo padrão não conta", () => {
-    // departamento 4 e categoria 9 escolhidos, situação no padrão (Ativo).
+  it("o botão conta os filtros escolhidos, e o Ativo agora é um deles", () => {
+    // departamento 4 e categoria 9 escolhidos, status em "todos".
     renderFilters();
-
     expect(screen.getByRole("button", { name: "Filtros (2)" })).toBeTruthy();
+    cleanup();
+
+    renderFilters({ status: PRODUCT_STATUS.Active });
+    expect(screen.getByRole("button", { name: "Filtros (3)" })).toBeTruthy();
+  });
+
+  it("sem filtro nenhum, 'Limpar filtros' não aparece; com o status escolhido, sim", () => {
+    const semFiltro = { departmentId: undefined, categoryId: undefined };
+    renderFilters(semFiltro);
+    expect(screen.queryByRole("button", { name: /limpar filtros/i })).toBeNull();
+    cleanup();
+
+    renderFilters({ ...semFiltro, status: PRODUCT_STATUS.Active });
+    expect(screen.getByRole("button", { name: /limpar filtros/i })).toBeTruthy();
   });
 
   it("abre e fecha os selects", () => {

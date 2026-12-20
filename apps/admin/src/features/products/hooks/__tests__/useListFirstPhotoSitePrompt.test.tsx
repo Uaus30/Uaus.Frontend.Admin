@@ -92,8 +92,16 @@ describe("useListFirstPhotoSitePrompt — a primeira foto pela lupa da listagem"
     expect(result.current.open).toBe(false);
   });
 
-  it("não pergunta por produto sem variação Ativa — a vitrine não o mostraria", () => {
-    // O aviso "publicado no site" mentiria: a loja só exibe grupo com produto Ativo.
+  it("pergunta pelo 'Sem estoque': o site o mostra, e é como o cadastro novo nasce", () => {
+    const { result } = renderHook(() => useListFirstPhotoSitePrompt(), { wrapper: createWrapper() });
+
+    act(() => result.current.offerFor(linha({ status: PRODUCT_STATUS.OutOfStock })));
+
+    expect(result.current.open).toBe(true);
+  });
+
+  it("não pergunta por rascunho nem inativo — a vitrine não os mostraria", () => {
+    // O aviso "publicado no site" mentiria.
     const { result } = renderHook(() => useListFirstPhotoSitePrompt(), { wrapper: createWrapper() });
 
     act(() => result.current.offerFor(linha({ status: PRODUCT_STATUS.Inactive })));

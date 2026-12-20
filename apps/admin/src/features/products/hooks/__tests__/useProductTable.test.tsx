@@ -336,14 +336,16 @@ describe("useProductTable Hook", () => {
     expect(syncProductGroupImages).toHaveBeenCalledWith(expect.objectContaining({ imageIds: [99, 88, 89] }));
   });
 
-  it("inicia com status Ativo selecionado por padrão e repassa para a API", async () => {
+  it("abre com todos os status e só filtra quando alguém escolhe (19/12/2026)", async () => {
     const { result } = renderHook(() => useProductTable(), { wrapper: createWrapper() });
 
     await waitFor(() => expect(result.current.enrichedProducts).toHaveLength(1));
 
-    expect(result.current.status).toBe(2);
-    const caminhos = caminhosPedidos();
-    expect(caminhos.some((c) => c.includes("status=2"))).toBe(true);
+    expect(result.current.status).toBeUndefined();
+    expect(caminhosPedidos().some((c) => c.includes("status="))).toBe(false);
+
+    act(() => result.current.setStatus(2));
+    await waitFor(() => expect(caminhosPedidos().some((c) => c.includes("status=2"))).toBe(true));
   });
 
   it("ordena departamentos, categorias e status em ordem alfabética", async () => {
@@ -382,7 +384,7 @@ describe("useProductTable Hook", () => {
     expect(result.current.categories.map((c) => c.name)).toEqual(["Bebidas"]);
   });
 
-  it("limpa todos os filtros e restaura status Ativo ao chamar resetFilters", async () => {
+  it("limpa todos os filtros, inclusive o status, ao chamar resetFilters", async () => {
     const { result } = renderHook(() => useProductTable(), { wrapper: createWrapper() });
 
     await waitFor(() => expect(result.current.departments).toHaveLength(2));
@@ -406,7 +408,7 @@ describe("useProductTable Hook", () => {
     expect(result.current.search).toBe("");
     expect(result.current.departmentId).toBeUndefined();
     expect(result.current.categoryId).toBeUndefined();
-    expect(result.current.status).toBe(2); // Ativo por padrão
+    expect(result.current.status).toBeUndefined();
     expect(result.current.page).toBe(1);
   });
 });

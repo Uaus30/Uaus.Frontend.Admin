@@ -95,6 +95,9 @@ export function ProductPricing({ editor, validationErrors, setValidationErrors }
         {validationErrors.status && (
           <p className="text-xs text-red-500 font-medium">Preenchimento obrigatório</p>
         )}
+        <p className="text-xs text-muted-foreground">
+          Ativo e Sem estoque trocam sozinhos, conforme o saldo.
+        </p>
       </div>
     </>
   );

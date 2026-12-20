@@ -33,7 +33,7 @@ Este módulo gerencia a visualização, filtragem, criação, edição e control
 - `components/ProductImageSearchModal.tsx`: Modal para consulta, seleção, otimização e importação de imagens da internet.
 - `components/ProductVariationsSection.tsx`: Tabela interativa para gerenciar variações do produto (SKUs), preços individuais e associação com grades.
 - `components/VariationGradeHeader.tsx`: Cabeçalho da coluna de grade, com a troca do tipo para todas as linhas.
-- `hooks/useProductTable.ts`: Gerencia o carregamento de dados da listagem, controle de paginação, busca e filtros (departamento, categoria, status com padrão Ativo), e a mutation da edição rápida de preço.
+- `hooks/useProductTable.ts`: Gerencia o carregamento de dados da listagem, controle de paginação, busca e filtros (departamento, categoria, status — todos por padrão), e a mutation da edição rápida de preço.
 - `hooks/mapProductTableRow.ts`: Traduz a linha que o servidor devolve para a linha que a tela usa.
 - `hooks/useProductEditor.ts`: Centraliza o estado do formulário de criação/edição, as colunas de grade das variações, validações e persistência no banco.
 - `types.ts`: Tipagens TypeScript estritas que modelam os dados de formulários, imagens locais e variações.
@@ -59,7 +59,7 @@ tela inteira — e `useProductTable` anexa `shelf` a cada linha e variação.
 
 ### 0. A listagem é UMA requisição — e precisa continuar sendo
 
-A página da tabela vem pronta de `GET /Products/table` (hook `useGetProductTable`, no `packages/api-client`): grupo, categoria, departamento, produto representante, etiquetas e imagens numa resposta só. A ordenação padrão é por **ID decrescente** (mais recentes primeiro), e por padrão a tela inicializa filtrada por **Status: Ativo** (`PRODUCT_STATUS.Active = 2`). Todos os selects de filtro (Departamento, Categoria e Status) exibem as opções em ordem alfabética.
+A página da tabela vem pronta de `GET /Products/table` (hook `useGetProductTable`, no `packages/api-client`): grupo, categoria, departamento, produto representante, etiquetas e imagens numa resposta só. A ordenação padrão é por **ID decrescente** (mais recentes primeiro), e a tela abre com **todos os status** (pedido do dono, 19/12/2026; até ali abria em Ativo). Com o esgotado virando "Sem estoque" sozinho, o filtro antigo esconderia da listagem cada produto que acabasse. Todos os selects de filtro (Departamento, Categoria e Status) exibem as opções em ordem alfabética.
 
 Antes do item 4.1 a tela montava a mesma linha em **cascata de quatro níveis**, cada um esperando o anterior terminar:
 
@@ -477,6 +477,9 @@ fiados entre `pages/products.tsx` e dois hooks:
 - Lista as **notas** que trouxeram o produto (`GET /PurchaseEntries?productId=`),
   da mais recente para a mais antiga. A ordenação é do backend (data de entrada
   decrescente e, no empate, id decrescente) — a tela não reordena nada.
+- A entrada que veio de uma compra leva o link **"Compra #N"** embaixo da data
+  (19/12/2026), em nova aba. Antes ele só existia dentro do olho. Entrada lançada
+  direto no produto, sobra de contagem e as importadas do Mais PDV não têm compra.
 - A coluna de valor é o total da **nota inteira**, não o deste produto: a
   listagem de notas não quebra por item. Quantidade e custo deste produto saem
   nos detalhes, pelo **olho** da linha — que abre o espelho da nota e, com o lote
@@ -739,7 +742,7 @@ Lá a foto é gravada direto no servidor, então o "sim" também vai direto: lig
 "Exibir no site" pela rota própria (`setProductGroupShowOnSite`), com linha no
 histórico. O `PUT /ProductGroups` regravaria o grupo inteiro com a cópia que a
 linha tem na memória. A regra — cadastro sem foto, fora do site e com alguma
-variação Ativa (sem ela a vitrine não mostra o grupo, e o aviso "publicado no
+variação Ativa ou "Sem estoque" (sem ela a vitrine não mostra o grupo, e o aviso "publicado no
 site" mentiria) — mora em `hooks/useListFirstPhotoSitePrompt.ts`. O "sim" invalida
 também o catálogo de grupos (`CATALOG_KEYS.productGroups`): é dele que o detalhe
 aberto por link lê o interruptor, e velho ele faria o próximo Salvar tirar o
@@ -754,6 +757,15 @@ O ajuste é feito durante a renderização, comparando com a anterior, e não nu
 efeito: `setState` síncrono em efeito é a cascata que o lint recusa.
 
 ### 4.8. A entrada que reativa não pode ser desfeita pelo Salvar (23/09/2026)
+
+**"Ativo" e "Sem estoque" seguem o saldo sozinhos desde 19/12/2026** (decisão do
+dono): zerou, vira "Sem estoque"; entrou mercadoria, volta a Ativo. Quem decide é
+o servidor, inclusive no Salvar — escolher um dos dois à mão não muda nada, e a
+linha embaixo do campo Status diz isso. Rascunho e Inativo continuam sendo de quem
+cadastra. Produto novo com status Ativo nasce "Sem estoque", até a primeira
+entrada. O aviso "Produto reativado" (`ProductReactivationDialog`) ficou só para
+quem estava **Inativo**: repor o esgotado é rotina, e a modal a cada recebimento
+ensinaria a fechá-la sem ler.
 
 Entrada de estoque em produto Inativo ou "Sem estoque" o devolve a Ativo no
 servidor (regra de `Uaus.Docs/dominio/estoque-e-compras.md`). O editor carrega o
@@ -930,9 +942,9 @@ banner em `features/marketing-catalog/README.md`, "Banner de destaque".
 - **Câmera ao lado da busca** (`ProductTableFilters`): o código lido vai para a
   caixa de pesquisa e o diálogo fecha. O diálogo e o motor são os mesmos da
   tela de Etiquetas (`BarcodeScannerDialog` e `lib/barcode-scanner.ts`, no
-  `@workspace/ui`). **A leitura limpa os outros filtros**, inclusive o
-  "Ativo" padrão — pedido do dono: com o produto na mão, "nenhum produto"
-  porque ele está inativo ou noutra categoria é a resposta errada.
+  `@workspace/ui`). **A leitura limpa os outros filtros** — pedido do dono: com
+  o produto na mão, "nenhum produto" porque ele está inativo ou noutra categoria
+  é a resposta errada.
 - **Celular e tablet** (abaixo de `lg` desde 06/10/2026; era `md`): a tabela
   fica com Imagem, Nome e Ações, e as outras colunas somem — a convenção
   "esconder coluna, nunca rolar" da base. O essencial delas vem embaixo do nome:
@@ -948,7 +960,7 @@ banner em `features/marketing-catalog/README.md`, "Banner de destaque".
 O dono mexe pelo celular em preço, nome, foto, correção de estoque e variações.
 
 - **Filtros:** abaixo de `sm`, os três selects ficam atrás do botão "Filtros
-  (n)", que conta os escolhidos (o Ativo padrão não conta).
+  (n)", que conta os escolhidos.
 - **Barra presa ao pé da tela** com Cancelar, Salvar e Avançar, abaixo de `sm`;
   os botões do topo somem ali. Continua o mesmo `<form>`: o Salvar é `submit` e
   o Enter do leitor segue barrado.

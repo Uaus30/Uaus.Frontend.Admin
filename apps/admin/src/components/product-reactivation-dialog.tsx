@@ -11,29 +11,14 @@ import {
 import type { ReactivatedProductDto } from "@workspace/api-client-react";
 import { dismissReactivatedProducts, useReactivatedProducts } from "@/lib/product-reactivation";
 
-/** Os dois status de onde uma entrada reativa; qualquer outro aparece cru. */
-const PREVIOUS_STATUS_LABEL: Record<string, string> = {
-  Inactive: "Inativo",
-  OutOfStock: "Sem estoque",
-};
+/** Como o status de antes aparece; outro que um dia reative aparece cru. */
+const PREVIOUS_STATUS_LABEL: Record<string, string> = { Inactive: "Inativo" };
 
-/**
- * O que a volta a Ativo muda para quem compra. "Sem estoque" já era vendido no
- * PDV (`PdvService.SellableStatuses`), então só o Inativo volta ao balcão; o
- * site só mostra Ativo, e é ali que os dois reaparecem.
- */
+/** O que a volta a Ativo muda para quem compra: o Inativo não vende no PDV nem aparece no site. */
 function describeComeback(products: ReactivatedProductDto[]): string {
-  const hadInactive = products.some((product) => product.previousStatus === "Inactive");
-  const single = products.length === 1;
-  const subject = single ? "O produto" : "Os produtos";
-
-  if (!hadInactive) {
-    return `${subject} ${single ? "voltou" : "voltaram"} ao status Ativo e, com o cadastro publicado, ${single ? "volta" : "voltam"} a aparecer no site.`;
-  }
-
-  return single
+  return products.length === 1
     ? "O produto voltou ao status Ativo: volta a ser vendido no PDV e, com o cadastro publicado, a aparecer no site."
-    : "Os produtos voltaram ao status Ativo: os que estavam Inativos voltam a ser vendidos no PDV e, com o cadastro publicado, todos voltam a aparecer no site.";
+    : "Os produtos voltaram ao status Ativo: voltam a ser vendidos no PDV e, com o cadastro publicado, a aparecer no site.";
 }
 
 /**

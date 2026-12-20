@@ -10,12 +10,7 @@ import {
   cn,
 } from "@workspace/ui";
 import { Search, RotateCcw, ScanBarcode, SlidersHorizontal } from "lucide-react";
-import {
-  PRODUCT_STATUS,
-  type CategoryDto,
-  type DepartmentDto,
-  type EnumOptionDto,
-} from "@workspace/api-client-react";
+import type { CategoryDto, DepartmentDto, EnumOptionDto } from "@workspace/api-client-react";
 import { BarcodeScannerDialog, canUseCamera } from "@workspace/ui";
 
 export interface ProductTableFiltersProps {
@@ -42,8 +37,8 @@ export interface ProductTableFiltersProps {
  * A câmera (30/09/2026) põe o código lido na caixa de pesquisa e fecha: achar o
  * produto que está na mão sem digitar 13 dígitos. A busca da listagem já trata
  * termo só de dígitos como código de barras. A leitura **limpa os outros
- * filtros**, inclusive o "Ativo" padrão (pedido do dono): com o produto na mão,
- * "nenhum produto" porque ele está inativo ou noutra categoria é resposta errada.
+ * filtros** (pedido do dono): com o produto na mão, "nenhum produto" porque ele
+ * está inativo ou noutra categoria é resposta errada.
  *
  * **No celular (abaixo de `sm`) os três selects ficam atrás do botão
  * "Filtros"** (06/10/2026): empilhados, eles ocupavam ~200px antes do primeiro
@@ -68,17 +63,10 @@ export function ProductTableFilters({
   const [scannerOpen, setScannerOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const cameraAvailable = canUseCamera();
-  // O "Ativo" é o padrão: não conta como filtro escolhido.
   const activeSelects =
-    Number(departmentId !== undefined) +
-    Number(categoryId !== undefined) +
-    Number(status !== PRODUCT_STATUS.Active);
+    Number(departmentId !== undefined) + Number(categoryId !== undefined) + Number(status !== undefined);
 
-  const isFiltered =
-    Boolean(search.trim()) ||
-    departmentId !== undefined ||
-    categoryId !== undefined ||
-    status !== PRODUCT_STATUS.Active;
+  const isFiltered = Boolean(search.trim()) || activeSelects > 0;
 
   return (
     <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between border-b border-border/50">

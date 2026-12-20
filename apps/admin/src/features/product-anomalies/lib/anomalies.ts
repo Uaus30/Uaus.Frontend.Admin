@@ -91,7 +91,7 @@ export const ANOMALY_META: Record<ProductAnomalyTypeName, AnomalyMeta> = {
     label: "Marcado “Sem estoque”",
     icon: PackageX,
     tone: "atencao",
-    fix: "Mude a situação para Ativo: o site só mostra produto Ativo.",
+    fix: "Abra o produto e salve: a situação volta a Ativo sozinha, porque há saldo.",
   },
   ZeroCost: {
     label: "Custo zerado",
@@ -228,7 +228,7 @@ export function describeAnomaly(anomaly: ProductAnomalyDto, row: ProductAnomalyR
       );
     }
     case "MarkedOutOfStock":
-      return `${unidades(anomaly.stock)}, mas a situação é “Sem estoque” — o site esconde.`;
+      return `${unidades(anomaly.stock)}, mas a situação é “Sem estoque”.`;
     case "ZeroCost": {
       const zeradas = anomaly.zeroCostUnits ?? 0;
       if (!zeroCostIsCorrectable(anomaly)) {

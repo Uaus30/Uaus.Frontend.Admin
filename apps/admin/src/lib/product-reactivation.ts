@@ -10,7 +10,10 @@ import {
  * Aviso de produto REATIVADO por entrada de estoque (decisão do dono, 23/09/2026).
  *
  * Entrada em produto Inativo ou "Sem estoque" o devolve a Ativo no servidor, e a
- * resposta diz quem voltou. Três telas lançam entrada — a aba Estoque do
+ * resposta diz quem voltou. O AVISO é só do Inativo desde 19/12/2026, quando o
+ * "Sem estoque" passou a seguir o saldo sozinho: repor o esgotado é a rotina da
+ * loja, e uma modal a cada recebimento ensinaria a fechá-la sem ler. Quem escuta o
+ * anúncio continua sabendo dos dois. Três telas lançam entrada — a aba Estoque do
  * produto, o recebimento de compra e a contagem física — e o recebimento de
  * compra NAVEGA logo depois de gravar: um estado da própria tela morreria com
  * ela antes de o operador ler o aviso. Por isso o aviso mora fora da árvore das
@@ -43,7 +46,11 @@ function notifySnapshot() {
 export function announceReactivatedProducts(products: ReactivatedProductDto[] | null | undefined): void {
   if (!products || products.length === 0) return;
 
-  const fresh = products.filter((product) => !pending.some((item) => item.productId === product.productId));
+  const fresh = products.filter(
+    (product) =>
+      product.previousStatus !== "OutOfStock" &&
+      !pending.some((item) => item.productId === product.productId),
+  );
   if (fresh.length > 0) {
     pending = [...pending, ...fresh];
     notifySnapshot();

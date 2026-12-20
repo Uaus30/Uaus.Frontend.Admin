@@ -6,21 +6,27 @@ import { enumCode, PRODUCT_STATUS, setProductGroupShowOnSite } from "@workspace/
 import { CATALOG_KEYS, RESOURCE_KEYS } from "@/hooks/use-catalog";
 import type { ProductTableRow } from "../types";
 
-/** Alguma variação Ativa — sem ela, a vitrine não mostra o grupo (`StorefrontService`). */
-function hasActiveVariation(row: ProductTableRow): boolean {
-  const ativo = (status: ProductTableRow["status"]) =>
-    enumCode(status, PRODUCT_STATUS) === PRODUCT_STATUS.Active;
-  return ativo(row.status) || row.variations.some((variation) => ativo(variation.status));
+/**
+ * Alguma variação que a vitrine mostra: Ativa ou "Sem estoque" (`StorefrontService`).
+ * O "Sem estoque" entrou em 19/12/2026, quando o status passou a seguir o saldo e o
+ * produto novo passou a nascer assim, até a primeira entrada.
+ */
+function hasVisibleVariation(row: ProductTableRow): boolean {
+  const visivel = (status: ProductTableRow["status"]) => {
+    const codigo = enumCode(status, PRODUCT_STATUS);
+    return codigo === PRODUCT_STATUS.Active || codigo === PRODUCT_STATUS.OutOfStock;
+  };
+  return visivel(row.status) || row.variations.some((variation) => visivel(variation.status));
 }
 
 /**
  * A primeira foto pela lupa só pergunta quando o cadastro não tinha foto, está
- * fora do site E tem variação Ativa. Sem esta última, o "sim" ligaria o
- * interruptor de um produto que a vitrine não mostra, e o aviso "publicado no
- * site" mentiria.
+ * fora do site E tem variação que a vitrine mostra. Sem esta última, o "sim"
+ * ligaria o interruptor de um rascunho ou inativo, e o aviso "publicado no site"
+ * mentiria.
  */
 export function shouldAskSiteAfterListPhoto(row: ProductTableRow): boolean {
-  return row.images.length === 0 && !row.productGroup.showOnSite && hasActiveVariation(row);
+  return row.images.length === 0 && !row.productGroup.showOnSite && hasVisibleVariation(row);
 }
 
 /**
