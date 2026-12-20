@@ -6,6 +6,7 @@ import { describePreviousDay } from "@/lib/performance";
 import type { IdentifiedSalesCount } from "@/features/pdv/lib/identified-sales";
 import { CustomerGoalsCard } from "./customer-goals-card";
 import { HourlyRevenueChart } from "./hourly-revenue-chart";
+import { MonthRevenueCalendar } from "./month-revenue-calendar";
 
 /**
  * Desempenho da loja — a espiada rápida pelo balcão.
@@ -167,6 +168,10 @@ export function PerformanceDialog({
               {/* A hora atual vem do relógio do servidor, que é o da loja: o
                   relógio do computador do caixa pode estar adiantado. */}
               <HourlyRevenueChart hours={data.hours} currentHour={new Date(data.serverTime).getHours()} />
+
+              {/* O mês corrente dia a dia (20/12/2026). `monthDays` é opcional: uma
+                  API anterior à mudança não o manda, e o gráfico simplesmente some. */}
+              <MonthRevenueCalendar days={data.monthDays} referenceDate={data.referenceDate} />
 
               <div className="divide-y divide-border/40 border-t border-border/40">
                 <AccumulatedRow

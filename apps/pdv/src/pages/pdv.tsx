@@ -254,6 +254,7 @@ export default function Pdv() {
       total={total}
       checkoutBlocked={checkoutBlocked}
       onApplyGlobalDiscount={dialogs.discount.show}
+      onWriteOff={dialogs.cartWriteOff.show}
       onHoldSale={counter.holdSale}
       screen={screen}
       onBack={phoneView.openProducts}

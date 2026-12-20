@@ -32,6 +32,12 @@ export function usePdvDialogs() {
     salesHistory: useDialogControl(),
     heldSales: useDialogControl(),
     stockWriteOff: useDialogControl(),
+    /**
+     * Baixa do que está no carrinho, aberta pelas Ações da venda (20/12/2026). A
+     * aberta pelo pagamento é outro caminho (`writeOffMode` em `PdvDialogs`) e
+     * não passa por aqui.
+     */
+    cartWriteOff: useDialogControl(),
     performance: useDialogControl(),
     preferences: useDialogControl(),
   };

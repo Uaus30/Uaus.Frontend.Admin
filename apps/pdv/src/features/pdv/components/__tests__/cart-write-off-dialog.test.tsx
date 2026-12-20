@@ -27,14 +27,14 @@ const COPO = {
   availableStock: 3,
 };
 
-function renderDialog() {
+function renderDialog(backLabel?: string) {
   const onBack = vi.fn();
   const onClose = vi.fn();
   const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  render(<CartWriteOffDialog open onBack={onBack} onClose={onClose} />, { wrapper });
+  render(<CartWriteOffDialog open backLabel={backLabel} onBack={onBack} onClose={onClose} />, { wrapper });
   return { onBack, onClose };
 }
 
@@ -87,6 +87,15 @@ describe("CartWriteOffDialog", () => {
     expect(registerWriteOff).not.toHaveBeenCalled();
     expect(reasons().getByRole("radio", { name: "Doação" }).getAttribute("aria-checked")).toBe("false");
     expect(usePdvStore.getState().items).toHaveLength(1);
+  });
+
+  it('aberta pelas Ações da venda, o voltar diz "Voltar à venda" (20/12/2026)', () => {
+    const { onBack } = renderDialog("Voltar à venda");
+
+    expect(screen.queryByRole("button", { name: /Voltar ao pagamento/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Voltar à venda/ }));
+
+    expect(onBack).toHaveBeenCalledTimes(1);
   });
 
   it("acima do estoque, avisa e não deixa confirmar", () => {

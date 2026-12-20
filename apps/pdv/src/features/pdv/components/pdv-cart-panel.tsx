@@ -27,6 +27,8 @@ type PdvCartPanelProps = {
   checkoutBlocked: boolean;
   /** Abre o diálogo de desconto sobre o total da venda. */
   onApplyGlobalDiscount: () => void;
+  /** Abre a baixa de estoque do carrinho (botão BAIXA das Ações da venda). */
+  onWriteOff: () => void;
   /** Guarda a venda em espera e libera o caixa. */
   onHoldSale: () => void;
   /** Forma da tela (ver `usePdvScreen`). */
@@ -63,6 +65,7 @@ export function PdvCartPanel({
   total,
   checkoutBlocked,
   onApplyGlobalDiscount,
+  onWriteOff,
   onHoldSale,
   screen = "desk",
   onBack,
@@ -116,6 +119,7 @@ export function PdvCartPanel({
     onDiscount: onApplyGlobalDiscount,
     onCoupon: showCouponDialog,
     onHoldSale,
+    onWriteOff,
     onCancelSale: () => setConfirmCancelOpen(true),
     onCustomer: () => showCustomerDialog("search"),
     customerName,

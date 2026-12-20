@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { PauseCircle, Settings, Tag, Ticket, UserRound, X } from "lucide-react";
+import { PackageMinus, PauseCircle, Settings, Tag, Ticket, UserRound, X } from "lucide-react";
 import { Button } from "@workspace/ui";
 import { Hint } from "@/components/hint";
 import { CUSTOMER_SHORTCUT_KEY } from "../hooks/use-customer-dialog";
@@ -27,6 +27,12 @@ export type PdvCartActionsProps = {
   onHoldSale: () => void;
   /** Pede a confirmação de cancelamento — nunca cancela direto. */
   onCancelSale: () => void;
+  /**
+   * Abre a baixa de estoque do que está no carrinho (consumo, perda, doação) em
+   * vez de vendê-lo. Botão próprio desde 20/12/2026: o link do pagamento era tão
+   * discreto que o operador não o via.
+   */
+  onWriteOff: () => void;
   /** Abre a busca de cliente. O botão Cliente mora na engrenagem (pedido do dono, 01/10/2026). */
   onCustomer: () => void;
   /** O cliente já identificado: o botão vira "trocar cliente". */
@@ -42,6 +48,12 @@ const holdTitle = (editingSaleId: number | null) =>
 
 /** Numa reedição o botão não descarta uma venda, e sim as alterações dela. */
 const cancelLabel = (editingSaleId: number | null) => (editingSaleId ? "DESCARTAR EDIÇÃO" : "CANCELAR VENDA");
+
+/** Reedição mexe numa venda que já existe: ela não vira baixa (cancelá-la é outro caminho). */
+const writeOffTitle = (editingSaleId: number | null) =>
+  editingSaleId
+    ? "Uma venda em edição não vira baixa: conclua ou descarte a edição"
+    : "Não é venda? Tirar do estoque como consumo, perda ou doação";
 
 /**
  * `preventDefault` no mousedown: sem ele o clique traz o foco para o botão, e o
@@ -73,6 +85,7 @@ export function PdvCartActionsCompact({
   onCoupon,
   onHoldSale,
   onCancelSale,
+  onWriteOff,
   onCustomer,
   customerName,
 }: PdvCartActionsProps) {
@@ -152,8 +165,9 @@ export function PdvCartActionsCompact({
             // 3 colunas e mais largura em vez de uma 3ª fileira: a gaveta tem a
             // altura do rodapé, e o rodapé sem cliente (sem a linha do cliente,
             // sem desconto nem cupom) tem uns 160px — uma fileira a mais cortava
-            // PAUSAR e CANCELAR.
-            className="absolute inset-y-0 right-0 z-30 flex w-[20rem] max-w-full flex-col gap-2 rounded-l-xl border border-border/60 bg-card/80 p-3 shadow-2xl backdrop-blur-md"
+            // PAUSAR e CANCELAR. A BAIXA (20/12/2026) entrou na segunda fileira,
+            // e a gaveta ganhou 3rem para os três caberem lado a lado.
+            className="absolute inset-y-0 right-0 z-30 flex w-[23rem] max-w-full flex-col gap-2 rounded-l-xl border border-border/60 bg-card/80 p-3 shadow-2xl backdrop-blur-md"
           >
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
@@ -218,9 +232,19 @@ export function PdvCartActionsCompact({
                   <PauseCircle className="h-3.5 w-3.5" /> PAUSAR
                 </Button>
               </Hint>
+              <Hint label={writeOffTitle(editingSaleId)}>
+                <Button
+                  variant="outline"
+                  className="h-9 gap-1 text-[10px] font-bold tracking-wider border-sky-500/50 bg-sky-500/10 text-sky-700 hover:bg-sky-500/20 dark:text-sky-400 cursor-pointer disabled:opacity-40"
+                  onClick={run(onWriteOff)}
+                  disabled={!hasItems || editingSaleId !== null}
+                >
+                  <PackageMinus className="h-3.5 w-3.5" /> BAIXA
+                </Button>
+              </Hint>
               <Button
                 variant="outline"
-                className="col-span-2 h-9 text-[10px] font-bold tracking-wider border-destructive/30 text-destructive hover:bg-destructive/10 cursor-pointer"
+                className="h-9 whitespace-normal px-1 text-center text-[10px] font-bold leading-tight tracking-wider border-destructive/30 text-destructive hover:bg-destructive/10 cursor-pointer"
                 onClick={run(onCancelSale)}
                 disabled={!hasItems}
               >

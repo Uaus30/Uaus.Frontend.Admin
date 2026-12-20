@@ -13,6 +13,7 @@ function props(overrides: Partial<Parameters<typeof PdvCartActionsCompact>[0]> =
     onCoupon: vi.fn(),
     onHoldSale: vi.fn(),
     onCancelSale: vi.fn(),
+    onWriteOff: vi.fn(),
     onCustomer: vi.fn(),
     ...overrides,
   };
@@ -69,6 +70,34 @@ describe("PdvCartActionsCompact", () => {
     expect(screen.getByRole("button", { name: /CUPOM/ })).toBeDefined();
     expect(screen.getByRole("button", { name: /PAUSAR/ })).toBeDefined();
     expect(screen.getByRole("button", { name: "CANCELAR VENDA" })).toBeDefined();
+  });
+
+  it("deve oferecer o botão BAIXA na gaveta, à vista e com o texto claro (20/12/2026)", () => {
+    // A baixa pelo fluxo da venda vivia num link cinza do pagamento, que o
+    // operador não via: agora é um botão da gaveta, ao lado de PAUSAR e CANCELAR.
+    const config = props();
+    renderWithHints(<PdvCartActionsCompact {...config} />);
+
+    expect(screen.queryByRole("button", { name: /BAIXA/ })).toBeNull();
+    openDrawer();
+    fireEvent.click(screen.getByRole("button", { name: /BAIXA/ }));
+
+    expect(config.onWriteOff).toHaveBeenCalledTimes(1);
+    // Fecha a gaveta antes de agir: a tela da baixa cobre o resumo.
+    return waitFor(() => expect(screen.queryByRole("button", { name: /DESCONTO/ })).toBeNull());
+  });
+
+  it("deve travar a BAIXA sem itens e numa reedição de venda", () => {
+    const vazio = props({ hasItems: false });
+    const { unmount } = renderWithHints(<PdvCartActionsCompact {...vazio} />);
+    openDrawer();
+    expect(screen.getByRole("button", { name: /BAIXA/ })).toHaveProperty("disabled", true);
+    unmount();
+
+    // Reedição: a venda já existe na API, e cancelá-la é outro caminho.
+    renderWithHints(<PdvCartActionsCompact {...props({ editingSaleId: 7 })} />);
+    openDrawer();
+    expect(screen.getByRole("button", { name: /BAIXA/ })).toHaveProperty("disabled", true);
   });
 
   it("deve pedir a confirmação em vez de cancelar direto", () => {

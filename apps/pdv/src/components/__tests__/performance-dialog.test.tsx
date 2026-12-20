@@ -32,6 +32,14 @@ mocks.useGetStorePerformance.mockReturnValue({
     })),
     week: { revenue: 1200 },
     month: { revenue: 5000 },
+    // Outubro/2026: o dia 1 é quinta; só o dia 1 teve venda e o 2 tem observação.
+    monthDays: Array.from({ length: 31 }, (_, index) => ({
+      day: index + 1,
+      revenue: index === 0 ? 300 : 0,
+      salesCount: index === 0 ? 13 : 0,
+      hasHappened: index === 0,
+      note: index === 1 ? "Fomos a Maringá repor estoque" : undefined,
+    })),
   },
 });
 
@@ -89,5 +97,33 @@ describe("Desempenho", () => {
     );
 
     expect(screen.queryByRole("region", { name: /Clientes/ })).toBeNull();
+  });
+
+  it("mostra o faturamento do mês dia a dia, com as observações do dono (20/12/2026)", () => {
+    render(<PerformanceDialog open onOpenChange={vi.fn()} />);
+
+    expect(screen.getByText("Faturamento por dia")).toBeTruthy();
+    expect(screen.getByLabelText("Dia 1 — R$ 300,00 · 13 vendas")).toBeTruthy();
+    expect(screen.getByLabelText("Dia 5 — ainda não aconteceu")).toBeTruthy();
+
+    const notas = within(screen.getByRole("list", { name: "Observações do mês" }));
+    expect(notas.getByText("02/10")).toBeTruthy();
+    expect(notas.getByText("Fomos a Maringá repor estoque")).toBeTruthy();
+  });
+
+  it("numa API sem monthDays, o gráfico do mês some e o resto da modal continua", () => {
+    const original = mocks.useGetStorePerformance.getMockImplementation();
+    const base = mocks.useGetStorePerformance() as { data: Record<string, unknown> };
+    mocks.useGetStorePerformance.mockReturnValueOnce({
+      isLoading: false,
+      error: null,
+      data: { ...base.data, monthDays: undefined },
+    });
+
+    render(<PerformanceDialog open onOpenChange={vi.fn()} />);
+
+    expect(screen.queryByText("Faturamento por dia")).toBeNull();
+    expect(screen.getByText("Faturamento por hora")).toBeTruthy();
+    if (original) mocks.useGetStorePerformance.mockImplementation(original);
   });
 });

@@ -8,15 +8,18 @@ import { useCartWriteOff } from "../hooks/use-cart-write-off";
 
 /**
  * "Não é venda? Registrar como baixa": a porta da baixa pelo carrinho, no
- * pagamento. Discreta de propósito — é o caso raro da tela, e não pode disputar
- * o olho com o "Confirmar Pagamento".
+ * pagamento. Era texto cinza sublinhado, discreto de propósito para não disputar o
+ * olho com o "Confirmar Pagamento" — e por isso o operador não a via (pedido do
+ * dono, 20/12/2026). Agora é um botão em azul, a mesma cor da tela da baixa e que
+ * nenhum botão do pagamento usa, sem chegar ao tamanho do confirmar. O outro caminho
+ * é o botão BAIXA das Ações da venda.
  */
 export function CartWriteOffLink({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex cursor-pointer items-center gap-1.5 self-start text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-sky-700 hover:underline dark:hover:text-sky-400"
+      className="flex cursor-pointer items-center gap-1.5 self-start rounded-md border border-sky-500/50 bg-sky-500/10 px-2.5 py-1.5 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-500/20 dark:text-sky-400"
     >
       <PackageMinus aria-hidden className="h-3.5 w-3.5" /> Não é venda? Registrar como baixa
     </button>
@@ -25,7 +28,9 @@ export function CartWriteOffLink({ onClick }: { onClick: () => void }) {
 
 type CartWriteOffDialogProps = {
   open: boolean;
-  /** "Voltar ao pagamento": a tela do pagamento volta, com o carrinho intacto. */
+  /** O rótulo do voltar: "Voltar ao pagamento" (pelo checkout) ou "Voltar à venda" (pelas Ações da venda). */
+  backLabel?: string;
+  /** O voltar: a tela de onde veio volta, com o carrinho intacto. */
   onBack: () => void;
   /** Fechar (X, Esc): volta ao carrinho, como o fechar do pagamento. */
   onClose: () => void;
@@ -41,7 +46,13 @@ type CartWriteOffDialogProps = {
  *
  * A regra mora em `useCartWriteOff`; aqui fica a tela.
  */
-export function CartWriteOffDialog({ open, onBack, onClose, onDone }: CartWriteOffDialogProps) {
+export function CartWriteOffDialog({
+  open,
+  backLabel = "Voltar ao pagamento",
+  onBack,
+  onClose,
+  onDone,
+}: CartWriteOffDialogProps) {
   const writeOff = useCartWriteOff({ onDone });
   const { lines, shortages, leftOut, reason, online, saving } = writeOff;
 
@@ -161,7 +172,7 @@ export function CartWriteOffDialog({ open, onBack, onClose, onDone }: CartWriteO
 
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border/50 bg-muted/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button variant="ghost" className="cursor-pointer gap-1.5" onClick={back}>
-            <ArrowLeft className="h-4 w-4" /> Voltar ao pagamento
+            <ArrowLeft className="h-4 w-4" /> {backLabel}
           </Button>
           <Button
             className="cursor-pointer gap-2 bg-sky-700 font-bold text-white hover:bg-sky-700/90"

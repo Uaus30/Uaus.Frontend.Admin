@@ -155,14 +155,32 @@ export function PdvDialogs({
         compact={compact}
       />
 
+      {/* Aberta de dois jeitos: pelo pagamento (`writeOffMode`, volta ao
+          pagamento) e pelo botão BAIXA das Ações da venda (volta à venda, que
+          nunca saiu do lugar — por isso fechar não chama `backToSelling`). */}
       <CartWriteOffDialog
-        open={inCheckout && writeOffMode}
-        onBack={() => setWriteOffMode(false)}
+        open={(inCheckout && writeOffMode) || dialogs.cartWriteOff.open}
+        backLabel={dialogs.cartWriteOff.open ? "Voltar à venda" : "Voltar ao pagamento"}
+        onBack={() => {
+          setWriteOffMode(false);
+          if (dialogs.cartWriteOff.open) {
+            dialogs.cartWriteOff.setOpen(false);
+            onClosingClosed?.();
+          }
+        }}
         onClose={() => {
           setWriteOffMode(false);
-          backToSelling();
+          if (dialogs.cartWriteOff.open) {
+            dialogs.cartWriteOff.setOpen(false);
+            onClosingClosed?.();
+          } else {
+            backToSelling();
+          }
         }}
-        onDone={onClosingClosed}
+        onDone={() => {
+          dialogs.cartWriteOff.setOpen(false);
+          onClosingClosed?.();
+        }}
       />
 
       {/* O comprovante no celular, pelo WhatsApp: aberto por `useReceiptPrinter`
