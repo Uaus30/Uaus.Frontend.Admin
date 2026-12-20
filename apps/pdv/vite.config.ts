@@ -29,8 +29,9 @@ export default defineConfig({
      * Documentação do fluxo: `apps/pdv/docs/offline.md`.
      */
     VitePWA({
-      // O caixa não é atualizado à mão: a nova versão entra sozinha na próxima
-      // abertura, sem depender de o operador aceitar um aviso.
+      // O caixa não é atualizado à mão: a nova versão entra sozinha, entre dois
+      // clientes (`useAppUpdate`) ou na próxima abertura, sem depender de o
+      // operador aceitar um aviso.
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "favicon.svg", "images/logo-icon.png"],
       manifest: {

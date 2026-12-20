@@ -481,6 +481,11 @@ Nenhuma requisição para `/api/` entra em cache (`NetworkOnly` no
 pior do que não responder: o operador decidiria sobre dado velho sem saber. Quem
 responde offline é a base local, que carrega a própria data de atualização.
 
+Ele também **não recarrega a tela sozinho**. Quando uma versão nova termina de
+instalar, o `onNeedReload` do `main.tsx` só avisa; quem recarrega é o
+`useAppUpdate`, com o balcão parado entre dois clientes e com internet (regra no
+README do PDV). Sem internet o caixa segue na versão que tem.
+
 O service worker é desligado em desenvolvimento (`devOptions.enabled: false`) —
 ele serviria bundle antigo e atrapalharia o HMR.
 

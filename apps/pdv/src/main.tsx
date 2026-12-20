@@ -4,6 +4,7 @@ import { registerSW } from "virtual:pwa-register";
 import "./index.css";
 import App from "./App.tsx";
 import { PdvErrorBoundary } from "./components/error-boundary";
+import { useAppUpdateStore } from "./stores/use-app-update-store";
 
 /**
  * Registra o service worker que guarda o app em cache.
@@ -15,17 +16,19 @@ import { PdvErrorBoundary } from "./components/error-boundary";
  * `immediate: true` ativa a nova versão assim que ela é baixada, sem esperar o
  * fechamento de todas as abas.
  *
- * `onNeedReload: () => undefined` impede que o Workbox dê `window.location.reload()`
- * forçado no meio da sessão do operador quando um deploy acontece em segundo plano,
- * o que fecharia modais abertas e resetaria o balcão. A nova versão já fica em
- * cache e entra naturalmente na próxima inicialização do PDV.
+ * `onNeedReload` próprio impede que o Workbox dê `window.location.reload()` forçado
+ * no meio da sessão do operador quando um deploy acontece em segundo plano, o que
+ * fecharia modais abertas e resetaria o balcão. Ele só avisa que a versão nova já
+ * está em cache; quem recarrega é o `useAppUpdate`, com o balcão parado entre dois
+ * clientes (19/12/2026 — até ali ela esperava a próxima abertura do PDV).
  *
  * Falha no registro é tolerada de propósito — em HTTP simples ou navegador sem
  * suporte, o PDV continua funcionando online normalmente.
  */
 registerSW({
   immediate: true,
-  onNeedReload: () => undefined,
+  onNeedReload: () => useAppUpdateStore.setState({ ready: true }),
+  onRegisteredSW: (_url, registration) => useAppUpdateStore.setState({ registration: registration ?? null }),
   onRegisterError: () => undefined,
 });
 

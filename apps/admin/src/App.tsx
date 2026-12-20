@@ -14,11 +14,15 @@ import { AuthGate } from "@/components/route-guards";
 import { AppLayout } from "@/components/layout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ProductReactivationDialog } from "@/components/product-reactivation-dialog";
+import { AppUpdateBanner } from "@/components/app-update-banner";
 
 const queryClient = createQueryClient();
 
 /** Altura da faixa de conexão, em pixels, espelhando o `h-10` da classe. */
 const OFFLINE_BANNER_HEIGHT = 40;
+
+/** Altura da faixa de versão nova — o mesmo `h-10`. */
+const UPDATE_BANNER_HEIGHT = 40;
 
 /** Carregando uma tela PÚBLICA, que não tem casca nenhuma em volta. */
 const PageFallback = () => (
@@ -245,8 +249,11 @@ function SidebarTopOffset({ height }: { height: number }) {
 
 function App() {
   const [isOffline, setIsOffline] = useState(false);
+  const [hasUpdate, setHasUpdate] = useState(false);
   const topBannersHeight =
-    (isOffline ? OFFLINE_BANNER_HEIGHT : 0) + (isDevEnvironment() ? DEV_ENVIRONMENT_BANNER_HEIGHT : 0);
+    (isOffline ? OFFLINE_BANNER_HEIGHT : 0) +
+    (hasUpdate ? UPDATE_BANNER_HEIGHT : 0) +
+    (isDevEnvironment() ? DEV_ENVIRONMENT_BANNER_HEIGHT : 0);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -256,6 +263,7 @@ function App() {
             barras do navegador, e o fim da tela (a paginação) ficava por baixo delas. */}
         <div className="flex flex-col h-dvh w-full overflow-hidden bg-background">
           <OfflineBanner onOfflineChange={setIsOffline} />
+          <AppUpdateBanner onVisibleChange={setHasUpdate} />
           <DevEnvironmentBanner />
           <div className="flex-1 flex flex-col min-h-0 w-full overflow-hidden">
             <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>

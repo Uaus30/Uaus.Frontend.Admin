@@ -5,6 +5,7 @@ import { Toaster } from "@workspace/ui";
 import { TooltipProvider } from "@workspace/ui";
 import { DevEnvironmentBanner } from "@workspace/ui";
 import { CloudOff, Loader2 } from "lucide-react";
+import { useAppUpdate } from "@/hooks/use-app-update";
 import { useConnectivity } from "@/hooks/use-connectivity";
 import { useOfflineStore } from "@/stores/use-offline-store";
 import Login from "@/pages/login";
@@ -90,13 +91,15 @@ function OfflineBanner() {
 }
 
 /**
- * Casca do PDV: monitor de conexão, faixa do modo offline e o roteador.
+ * Casca do PDV: monitor de conexão, troca de versão, faixa do modo offline e o
+ * roteador.
  *
  * O monitor é montado aqui, uma única vez — ele é a fonte da verdade de `online`
  * para todo o app, e duas instâncias sondariam a API em dobro.
  */
 function Shell() {
   useConnectivity();
+  useAppUpdate();
 
   // `h-dvh`, e não `h-screen`: no navegador do celular, `100vh` conta a área
   // atrás da barra de endereço, e o pé do PDV — o FINALIZAR, a barra do

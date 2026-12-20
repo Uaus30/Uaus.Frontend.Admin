@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import { createCoverageOptions } from "../../vitest.shared.mts";
 import { getBuildInfo } from "../../scripts/build-version.ts";
+import { versionFile } from "../../scripts/version-file.ts";
 
 const buildInfo = getBuildInfo();
 
@@ -59,6 +60,7 @@ export default defineConfig({
     "import.meta.env.VITE_APP_VERSION": JSON.stringify(buildInfo.version),
     "import.meta.env.VITE_BUILD_TIME": JSON.stringify(buildInfo.buildTime),
     "import.meta.env.VITE_COMMIT_HASH": JSON.stringify(buildInfo.commitHash),
+    "import.meta.env.VITE_BUILD_ID": JSON.stringify(buildInfo.buildId),
   },
   plugins: [
     react({
@@ -71,6 +73,7 @@ export default defineConfig({
       exclude: [/\/node_modules\//, /features\/marketing-catalog\/template\//],
     }),
     tailwindcss(),
+    versionFile(buildInfo),
   ],
   resolve: {
     alias: {

@@ -7,6 +7,8 @@ import {
   UiPagedResult,
   UserDto,
 } from "./models";
+import { trackWrite } from "./pending-writes";
+
 const AUTH_STORAGE_KEY = "uaus-office-auth";
 
 export const API_BASE_URL =
@@ -274,15 +276,27 @@ function renewSessionIfDue() {
   });
 }
 
-export async function apiRequest<T>(
+interface ApiRequestOptions {
+  params?: Record<string, unknown>;
+  body?: unknown;
+  headers?: HeadersInit;
+  auth?: boolean;
+}
+
+/** Toda chamada à API passa por aqui. O que não é consulta conta como gravação em andamento. */
+export function apiRequest<T>(
   method: string,
   path: string,
-  options?: {
-    params?: Record<string, unknown>;
-    body?: unknown;
-    headers?: HeadersInit;
-    auth?: boolean;
-  },
+  options?: ApiRequestOptions,
+): Promise<ApiResponse<T>> {
+  const send = () => sendRequest<T>(method, path, options);
+  return method.toUpperCase() === "GET" ? send() : trackWrite(send);
+}
+
+async function sendRequest<T>(
+  method: string,
+  path: string,
+  options?: ApiRequestOptions,
 ): Promise<ApiResponse<T>> {
   const session = getAuthSession();
   const headers = new Headers(options?.headers);

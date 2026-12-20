@@ -130,7 +130,15 @@ do backend. Um muda sem o outro.
 Configurado no `vite.config.ts` (`vite-plugin-pwa`).
 
 - **Precache do bundle**, com `registerType: 'autoUpdate'` — o caixa não é
-  atualizado à mão, a versão nova entra sozinha na abertura seguinte.
+  atualizado à mão: a versão nova entra sozinha.
+- **A versão nova entra entre dois clientes** (`src/hooks/use-app-update.ts`,
+  19/12/2026). Com o balcão parado há 30 segundos — carrinho vazio, nada aberto,
+  com internet e a busca em branco —, o PDV procura versão nova de minuto em
+  minuto, instala e recarrega. Com venda no carrinho ele nem procura: instalar
+  apaga os arquivos da versão anterior, e o que ainda não tinha sido carregado (o
+  leitor pela câmera) deixaria de abrir. Há uma trava de 10 minutos entre duas
+  recargas automáticas. Em tela cheia pelo botão do PDV, a recarga sai dela: é o
+  navegador que exige um toque para voltar.
 - **`navigateFallback: 'index.html'`**, porque o PDV é SPA e um recarregamento
   offline daria 404.
 - **Nenhuma requisição para `/api/` entra em cache** (`NetworkOnly`). Servir

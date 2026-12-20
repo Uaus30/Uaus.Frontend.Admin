@@ -45,6 +45,7 @@ export * from "./components/toast";
 export * from "./components/toaster";
 export * from "./components/toggle";
 export * from "./components/tooltip";
+export * from "./lib/app-update";
 export { canUseCamera } from "./lib/barcode-scanner";
 export * from "./lib/chunk-reload";
 export * from "./lib/environment";

@@ -69,6 +69,9 @@ fora do padrão quebra o teste sem ninguém precisar lembrar de cobri-la.
   features. O 401 de um token que a sessão já substituiu é ignorado: a troca de
   senha grava um token novo, e uma requisição ainda em voo com o antigo não pode
   derrubar a sessão que acabou de nascer.
+- **`hasRecentWrite`** (`pending-writes.ts`) diz se há gravação a caminho ou
+  recém-terminada, com ou sem `useMutation`. É o que impede a atualização
+  automática do admin de recarregar a página no meio de um salvar.
 - **A sessão se renova sozinha** (`client.ts`). O token vale 7 dias a contar do
   último acesso: depois de toda requisição autenticada que deu certo, o client
   troca o token em segundo plano (`POST /Users/renew-session`) — na primeira

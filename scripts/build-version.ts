@@ -10,6 +10,11 @@ export interface BuildInfo {
   version: string;
   commitHash: string;
   buildTime: string;
+  /**
+   * Identidade do build, para a aba aberta saber se o publicado é outro. Leva a hora
+   * além do commit: um redeploy do mesmo commit (variável trocada) também é outro.
+   */
+  buildId: string;
 }
 
 function getCommitCount(cwd: string): string {
@@ -85,5 +90,6 @@ export function getBuildInfo(workspaceRoot: string = path.resolve(__dirname, "..
     version,
     commitHash,
     buildTime,
+    buildId: `${commitHash}@${buildTime}`,
   };
 }
