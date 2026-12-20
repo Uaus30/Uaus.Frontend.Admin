@@ -74,13 +74,17 @@ recebimento dela é o que gera a entrada.
   o novo padrão passa a ser "sem nota". Limpar os dados do navegador volta ao
   padrão (fornecedor em branco, hoje, sem nota, Pendente). Ela atravessa dias
   de propósito, então a data lembrada pode não ser a de hoje: nesse caso a tela
-  avisa, em âmbar, até alguém trocar a data. A reposição vinda do estoque baixo
+  avisa, em âmbar, até alguém trocar a data. **Trocar o fornecedor tira a nota
+  herdada** (19/12/2026): ela é do outro, e a compra 289 foi gravada com a nota de
+  outro fornecedor assim. A nota digitada à mão fica. A reposição vinda do estoque baixo
   (`openForRestock`) continua com o preenchimento dela.
 - **Nº da nota** (24/09/2026): opcional, texto livre, na primeira linha entre a
   data e a situação. Vai para a entrada de estoque no recebimento — o diálogo de
   recebimento e a entrada do cadastro de produto novo já abrem com ele, e o
   backend o usa quando o recebimento chega sem nota. O rótulo é "Nº da Nota
-  Fiscal", o mesmo do diálogo de recebimento e das modais de entrada.
+  Fiscal", o mesmo do diálogo de recebimento e das modais de entrada. **Uma nota é
+  de um fornecedor só** (19/12/2026): a API recusa a nota que já está em compra de
+  outro e diz em qual. Texto sem número ("S/N") não conta.
 - **Código de barras do produto novo** (24/09/2026), opcional, acima do nome.
   Segue o campo do cadastro de produto: 13 dígitos da embalagem, ou até 11 para
   o código interno com o número dentro, e a prévia do que vai ser gravado. Código

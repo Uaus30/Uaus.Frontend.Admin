@@ -109,6 +109,30 @@ export function purchaseDefaultsFromPayload(payload: SavePurchasePayload): Purch
 }
 
 /**
+ * O nº da nota depois de trocar o fornecedor da compra NOVA (19/12/2026).
+ *
+ * A nota lembrada é do fornecedor lembrado: trocado o fornecedor, ela sai — a
+ * compra 289, da Casa 10, foi gravada com a nota da Nossa Casa assim. Voltando ao
+ * fornecedor lembrado, ela volta, para um clique errado na lista não custar a
+ * digitação. Nota que a pessoa digitou nunca é mexida: pode ser a do fornecedor
+ * novo, escrita antes de escolhê-lo.
+ *
+ * Quem RECUSA a nota em dois fornecedores é a API (`PurchaseInvoiceRules`); aqui é
+ * só para o formulário não propor o erro.
+ */
+export function invoiceNumberForSupplier(
+  form: Pick<PurchaseForm, "supplierId" | "invoiceNumber">,
+  remembered: Pick<PurchaseDefaults, "supplierId" | "invoiceNumber"> | null,
+  nextSupplierId: string,
+): string {
+  if (!remembered?.invoiceNumber || nextSupplierId === form.supplierId) return form.invoiceNumber;
+
+  if (nextSupplierId === remembered.supplierId) return form.invoiceNumber || remembered.invoiceNumber;
+
+  return form.invoiceNumber === remembered.invoiceNumber ? "" : form.invoiceNumber;
+}
+
+/**
  * O formulário em branco com a memória aplicada.
  *
  * O fornecedor só entra se ainda existir no catálogo carregado: o lembrado pode

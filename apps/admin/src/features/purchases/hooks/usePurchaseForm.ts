@@ -26,9 +26,11 @@ import { defaultSuggestedPrice } from "../lib/purchase-pricing";
 import { isNewBrandRow, newBrandProblem, newVariationProblem, normalizeBrand } from "../lib/new-brand";
 import {
   applyPurchaseDefaults,
+  invoiceNumberForSupplier,
   purchaseDefaultsFromPayload,
   readPurchaseDefaults,
   rememberPurchaseDefaults,
+  type PurchaseDefaults,
 } from "../lib/purchase-memory";
 import type { PurchaseForm, PurchaseFormItem } from "../types";
 import { usePurchaseBarcodeLookup } from "./usePurchaseBarcodeLookup";
@@ -429,6 +431,8 @@ export function usePurchaseForm({ onSaved, suppliers, categories }: UsePurchaseF
    * estiver com ela, a tela avisa para conferir.
    */
   const [dataLembrada, setDataLembrada] = useState<string | null>(null);
+  /** De que fornecedor é a nota que a compra nova herdou. `null` fora da compra nova. */
+  const [notaLembrada, setNotaLembrada] = useState<PurchaseDefaults | null>(null);
 
   /**
    * Fechar a modal tira a compra da URL. O link só vale enquanto ela está
@@ -614,6 +618,7 @@ export function usePurchaseForm({ onSaved, suppliers, categories }: UsePurchaseF
     const lembrado = readPurchaseDefaults(userId);
     setForm(lembrado ? applyPurchaseDefaults(vazio, lembrado, suppliers) : vazio);
     setDataLembrada(lembrado && lembrado.purchaseDate !== vazio.purchaseDate ? lembrado.purchaseDate : null);
+    setNotaLembrada(lembrado);
     setReadOnly(false);
     setPrecoTocado(false);
     finalTocadoRef.current = false;
@@ -641,6 +646,7 @@ export function usePurchaseForm({ onSaved, suppliers, categories }: UsePurchaseF
     // bruto não pode apagá-lo.
     finalTocadoRef.current = purchase.finalTotal > 0 && purchase.finalTotal !== purchase.grossTotal;
     setDataLembrada(null);
+    setNotaLembrada(null);
     setOpen(true);
     // A URL passa a dizer qual compra está aberta (`/estoque/compras?compra=12`):
     // é o link que se copia para mandar a compra a alguém, e `usePurchaseFromUrl`
@@ -672,6 +678,7 @@ export function usePurchaseForm({ onSaved, suppliers, categories }: UsePurchaseF
     setPrecoTocado(false);
     finalTocadoRef.current = false;
     setDataLembrada(null);
+    setNotaLembrada(null);
     setOriginal(null);
     setForm({
       ...emptyPurchaseForm(),
@@ -705,6 +712,9 @@ export function usePurchaseForm({ onSaved, suppliers, categories }: UsePurchaseF
       const next: PurchaseForm = { ...current, [field]: value };
       // O final nasce igual ao bruto e o acompanha até alguém editá-lo.
       if (field === "grossTotal" && finalAcompanha) next.finalTotal = next.grossTotal;
+      // A nota herdada da compra anterior é do fornecedor DELA: trocou, ela sai.
+      if (field === "supplierId")
+        next.invoiceNumber = invoiceNumberForSupplier(current, notaLembrada, next.supplierId);
       return next;
     });
   }

@@ -1121,6 +1121,40 @@ describe("usePurchaseForm — compra em sequência (24/09/2026)", () => {
     expect(result.current.dateFromMemory).toBe(false);
   });
 
+  it("trocar o fornecedor da compra nova tira a nota herdada, e voltar a ele a traz de volta", async () => {
+    // A compra 289, da Casa 10, foi gravada com a nota da Nossa Casa assim.
+    const { result } = renderForm();
+
+    act(() => result.current.openNew());
+    preencher(result);
+    await act(async () => result.current.submit());
+    await waitFor(() => expect(result.current.open).toBe(false));
+
+    act(() => result.current.openNew());
+    act(() => result.current.update("supplierId", "2"));
+    expect(result.current.form.invoiceNumber).toBe("");
+
+    act(() => result.current.update("supplierId", "1"));
+    expect(result.current.form.invoiceNumber).toBe("NF 4521");
+
+    // Nota digitada é de quem digitou.
+    act(() => result.current.update("invoiceNumber", "159949"));
+    act(() => result.current.update("supplierId", "2"));
+    expect(result.current.form.invoiceNumber).toBe("159949");
+  });
+
+  it("na compra já gravada, trocar o fornecedor não mexe na nota", async () => {
+    const { result } = renderForm();
+    act(() => result.current.openNew());
+    preencher(result);
+    await act(async () => result.current.submit());
+    await waitFor(() => expect(result.current.open).toBe(false));
+
+    act(() => result.current.openEdit({ ...compra, invoiceNumber: "NF 4521" }));
+    act(() => result.current.update("supplierId", "2"));
+    expect(result.current.form.invoiceNumber).toBe("NF 4521");
+  });
+
   it("nota apagada na compra nova vira o novo padrão: a seguinte nasce sem nota", async () => {
     const { result } = renderForm();
 

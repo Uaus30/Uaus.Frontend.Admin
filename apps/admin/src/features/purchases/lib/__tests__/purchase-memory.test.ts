@@ -4,6 +4,7 @@ import type { SavePurchasePayload, SupplierDto } from "@workspace/api-client-rea
 import { toDateKey } from "@workspace/core";
 import {
   applyPurchaseDefaults,
+  invoiceNumberForSupplier,
   purchaseDefaultsFromPayload,
   readPurchaseDefaults,
   rememberPurchaseDefaults,
@@ -110,5 +111,34 @@ describe("memória da última compra", () => {
 
   it("com o catálogo ainda carregando, o fornecedor entra e o nome aparece depois", () => {
     expect(applyPurchaseDefaults(emptyPurchaseForm(), LEMBRADO, []).supplierId).toBe("13");
+  });
+});
+
+describe("invoiceNumberForSupplier — a nota herdada é do fornecedor dela", () => {
+  const lembrada = { supplierId: "1", invoiceNumber: "7591/003" };
+
+  it("trocar o fornecedor tira a nota herdada, e voltar a ele a devolve", () => {
+    expect(invoiceNumberForSupplier({ supplierId: "1", invoiceNumber: "7591/003" }, lembrada, "2")).toBe("");
+    expect(invoiceNumberForSupplier({ supplierId: "2", invoiceNumber: "" }, lembrada, "1")).toBe("7591/003");
+  });
+
+  it("nota digitada não é mexida, nem na ida nem na volta", () => {
+    expect(invoiceNumberForSupplier({ supplierId: "1", invoiceNumber: "88" }, lembrada, "2")).toBe("88");
+    expect(invoiceNumberForSupplier({ supplierId: "2", invoiceNumber: "88" }, lembrada, "1")).toBe("88");
+  });
+
+  it("reescolher o mesmo fornecedor não ressuscita a nota que foi apagada", () => {
+    expect(invoiceNumberForSupplier({ supplierId: "1", invoiceNumber: "" }, lembrada, "1")).toBe("");
+  });
+
+  it("sem nota lembrada, nada muda", () => {
+    expect(invoiceNumberForSupplier({ supplierId: "1", invoiceNumber: "88" }, null, "2")).toBe("88");
+    expect(
+      invoiceNumberForSupplier(
+        { supplierId: "1", invoiceNumber: "" },
+        { supplierId: "1", invoiceNumber: "" },
+        "2",
+      ),
+    ).toBe("");
   });
 });
