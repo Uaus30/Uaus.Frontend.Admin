@@ -2029,6 +2029,40 @@ export interface StorePerformanceDto {
   weekdayComparison: WeekdayComparisonDto[];
   /** Faturamento de hoje hora a hora, sempre as 24 horas (0 a 23). */
   hours: PerformanceHourDto[];
+  /**
+   * O mês corrente dia a dia, do dia 1 ao último, com a observação do dono quando
+   * houver (20/12/2026). Opcional: uma API anterior à mudança não o manda, e a
+   * modal esconde o gráfico em vez de quebrar.
+   */
+  monthDays?: PerformanceMonthDayDto[];
+}
+
+/** Um dia do mês corrente no resumo do balcão — sem lucro, como o resto dele. */
+export interface PerformanceMonthDayDto {
+  /** Dia do mês, de 1 a 31. */
+  day: number;
+  revenue: number;
+  salesCount: number;
+  /** Falso nos dias que ainda não chegaram: não são dias de venda zero. */
+  hasHappened: boolean;
+  /** Observação do dono sobre o dia. Omitida quando não há (a API não manda `null`). */
+  note?: string | null;
+}
+
+/**
+ * Observação do dono sobre um dia da loja ("fomos a Maringá repor estoque").
+ * Uma por data; aparece no gráfico "Faturamento por dia" da dashboard.
+ */
+export interface DailyNoteDto {
+  /** Dia do calendário, `yyyy-MM-dd`, sem fuso. */
+  date: string;
+  text: string;
+  updatedAt?: string | null;
+}
+
+/** Corpo do `PUT /DailyNotes/{date}`. Texto vazio apaga a nota. */
+export interface SaveDailyNotePayload {
+  text: string;
 }
 
 // ---------------------------------------------------------------------------

@@ -19,8 +19,11 @@ function DetailRow({ label, value }: { label: string; value: string }) {
  * Um componente só para os DOIS lugares onde ele aparece (06/10/2026): a dica do
  * hover, no computador, e o painel que abre ao tocar no dia, no celular — onde a
  * dica do Radix não abre e o calendário virava só cor.
+ *
+ * `note` é a observação do dono sobre o dia: a dica a mostra; o painel não a passa,
+ * porque lá o `DayNoteEditor` já exibe (e edita) o texto.
  */
-export function HeatDayDetails({ cell }: { cell: HeatCell }) {
+export function HeatDayDetails({ cell, note }: { cell: HeatCell; note?: string }) {
   const vsWeekday = growth(cell.revenue, cell.weekdayAverage);
 
   return (
@@ -44,6 +47,12 @@ export function HeatDayDetails({ cell }: { cell: HeatCell }) {
             </p>
           )}
         </>
+      )}
+      {note && (
+        <p className="whitespace-pre-line break-words border-t border-border/40 pt-1.5 text-[11px] text-foreground">
+          <span className="font-medium text-muted-foreground">Observação: </span>
+          {note}
+        </p>
       )}
     </div>
   );

@@ -45,6 +45,7 @@ export * from "./profit-leaders";
 export * from "./product-anomalies";
 export * from "./site-metrics";
 export * from "./task-cards";
+export * from "./daily-notes";
 export * from "./loyalty";
 export * from "./customer-profile-report";
 export * from "./catalogs";

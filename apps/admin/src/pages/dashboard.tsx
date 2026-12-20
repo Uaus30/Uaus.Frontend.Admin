@@ -2,6 +2,7 @@ import React from "react";
 import { AlertCircle } from "lucide-react";
 import { useDashboard } from "@/features/dashboard/hooks/useDashboard";
 import { useLiveToday } from "@/features/dashboard/hooks/useLiveToday";
+import { useMonthHeatmap } from "@/features/dashboard/hooks/useMonthHeatmap";
 import { useMonthlyComparison } from "@/features/dashboard/hooks/useMonthlyComparison";
 import { useSalesPatterns } from "@/features/dashboard/hooks/useSalesPatterns";
 import { useSalesIntelligence } from "@/features/dashboard/hooks/useSalesIntelligence";
@@ -14,6 +15,8 @@ import { RevenueBreakdownCard } from "@/features/dashboard/components/RevenueBre
 import { DepartmentBreakdownCard } from "@/features/dashboard/components/DepartmentBreakdownCard";
 import { ChampionsTable } from "@/features/dashboard/components/ChampionsTable";
 import { useChampions } from "@/features/dashboard/hooks/useChampions";
+import { RecentProductsTable } from "@/features/dashboard/components/RecentProductsTable";
+import { useRecentProducts } from "@/features/dashboard/hooks/useRecentProducts";
 import { PatternsPanel } from "@/features/dashboard/components/PatternsPanel";
 import { IntelligencePanel } from "@/features/dashboard/components/IntelligencePanel";
 import { LowStockAlert } from "@/features/low-stock/components/LowStockAlert";
@@ -39,7 +42,9 @@ export default function Dashboard() {
   const dashboard = useDashboard();
   const live = useLiveToday();
   const monthly = useMonthlyComparison();
+  const heatmap = useMonthHeatmap(monthly.monthly);
   const champions = useChampions();
+  const recentProducts = useRecentProducts();
   const patterns = useSalesPatterns();
   const intelligence = useSalesIntelligence();
   const purchaseBand = usePurchaseBandCard();
@@ -107,7 +112,7 @@ export default function Dashboard() {
           curva, se o mês está à frente do anterior. Substituem o gráfico diário
           do período e o card de semana x semana, que repetiam o mesmo dado. */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.15fr_1fr]">
-        <MonthHeatmap monthly={monthly.monthly} isLoading={monthly.isLoading} />
+        <MonthHeatmap {...heatmap} isLoading={monthly.isLoading || heatmap.isLoading} />
         <MonthComparisonCard monthly={monthly.monthly} isLoading={monthly.isLoading} />
       </div>
 
@@ -131,6 +136,9 @@ export default function Dashboard() {
       {/* Janela própria de 30 dias, fora do seletor: no começo do mês o período
           "Este mês" tem poucos dias para um ranking. O card diz a janela. */}
       <ChampionsTable {...champions} />
+
+      {/* Mesma janela dos campeões: o que saiu por último, e não o que rende mais. */}
+      <RecentProductsTable {...recentProducts} />
 
       <PatternsPanel {...patterns} />
 

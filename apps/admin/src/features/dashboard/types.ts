@@ -171,6 +171,8 @@ export type DashboardMonthly = {
   history: MonthSummary[];
   /** Régua do dia "normal", medida nos três meses fechados antes do corrente. */
   reference: DailyReference;
+  /** Primeiro dia do mês da venda mais antiga; ausente sem nenhuma venda. Limite do seletor de meses. */
+  earliestMonth?: string | null;
 };
 
 /** Média de um dia da semana dentro da janela de referência. */
@@ -371,4 +373,41 @@ export type DashboardChampions = {
   totalProducts: number;
   hasMore: boolean;
   products: DashboardChampion[];
+};
+
+/** Um produto na lista de últimos vendidos. */
+export type DashboardRecentProduct = {
+  id: number;
+  /** Grupo do produto — a tela de detalhes é por grupo. */
+  productGroupId: number;
+  /** Produto com variações: uma linha só, com as variações somadas. */
+  isGroup: boolean;
+  name: string;
+  categoryName: string;
+  /** Unidades vendidas na janela inteira, não só na última venda. */
+  quantitySold: number;
+  /** Instante da venda mais recente, no relógio da loja (sem fuso: `2026-12-20T14:32:10`). */
+  lastSoldAt: string;
+};
+
+export type DashboardRecentProducts = {
+  startDate: string;
+  endDate: string;
+  days: number;
+  totalProducts: number;
+  hasMore: boolean;
+  products: DashboardRecentProduct[];
+};
+
+/**
+ * Um mês qualquer do gráfico "Faturamento por dia" (`GET /Dashboard/month`), com a
+ * régua de dia normal medida nos três meses fechados ANTES dele.
+ */
+export type DashboardMonthView = {
+  month: MonthSummary;
+  /** O mês anterior, com os dias: a primeira semana compara com a semana anterior a ela. */
+  previousMonth: MonthSummary;
+  reference: DailyReference;
+  /** Primeiro dia do mês da venda mais antiga; ausente sem nenhuma venda. É o limite do seletor. */
+  earliestMonth?: string | null;
 };

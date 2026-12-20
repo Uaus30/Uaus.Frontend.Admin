@@ -3,9 +3,11 @@ import type {
   DashboardChampions,
   DashboardIntelligence,
   DashboardMonthly,
+  DashboardMonthView,
   DashboardOverview,
   DashboardPatterns,
   DashboardPatternsRefresh,
+  DashboardRecentProducts,
   DashboardToday,
 } from "./types";
 
@@ -63,6 +65,29 @@ export async function getDashboardMonthly(months = 12) {
  */
 export async function getDashboardChampions(params: { days: number; take: number }) {
   return apiGetOrThrow<DashboardChampions>("/Dashboard/champions", { days: params.days, take: params.take });
+}
+
+/**
+ * Um mês qualquer do gráfico de faturamento por dia, com a régua de dia normal
+ * dele. O mês corrente também funciona, mas a tela usa o `monthly` já carregado.
+ *
+ * @param params Ano e mês (1 a 12). O backend recusa mês que ainda não começou.
+ */
+export async function getDashboardMonthView(params: { year: number; month: number }) {
+  return apiGetOrThrow<DashboardMonthView>("/Dashboard/month", { year: params.year, month: params.month });
+}
+
+/**
+ * Últimos produtos vendidos: do que saiu por último para o mais antigo, com a
+ * quantidade somada na janela.
+ *
+ * @param params Janela em dias e quantos produtos trazer (o "Ver mais" aumenta).
+ */
+export async function getDashboardRecentProducts(params: { days: number; take: number }) {
+  return apiGetOrThrow<DashboardRecentProducts>("/Dashboard/recent-products", {
+    days: params.days,
+    take: params.take,
+  });
 }
 
 /**

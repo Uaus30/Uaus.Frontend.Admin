@@ -122,3 +122,9 @@ Quebras nominais (categoria, forma de pagamento) usam **um único matiz** com o 
 ### 7. A faixa de compras do mês (23/11/2026)
 
 Um cartão pequeno, logo abaixo dos alertas de estoque e de compras: a faixa de compras do mês **de calendário** (verde, amarelo ou vermelho, com ícone e palavra) e o "pode comprar", ou o aporte que volta ao verde. O toque abre o Painel Financeiro, onde está o resto. O mês não segue o seletor de período: a faixa responde "o mês aguenta mais compras?", e essa pergunta só existe para o mês que está correndo. Falhando a consulta, o cartão some — o Dashboard é a tela de vendas, e um erro do financeiro não toma o lugar dela. A cor, o ícone e as frases são os de `src/lib/purchase-band.ts`, os mesmos do Painel e de Compras.
+
+### 8. Últimos vendidos, qualquer mês e observação por dia (20/12/2026)
+
+- **Últimos produtos vendidos** (`RecentProductsTable`, `useRecentProducts`), logo abaixo dos campeões: janela fixa de 30 dias, ordem pela data da última venda (mais recente primeiro), quantidade somada no período; empate por quantidade e depois pelo menor id. Abre com 10, "Ver mais" passa a 20. A hora sai por fatiamento do texto da API (`lastSoldLabel`): ela já está no horário da loja.
+- **Faturamento por dia** (`MonthHeatmap`, `useMonthHeatmap`): abre no mês corrente, com setas e lista para qualquer mês desde a primeira venda (`HeatMonthPicker`). O mês corrente reaproveita o `monthly` já carregado; os demais vêm de `GET /Dashboard/month`.
+- **Observação por dia** (`DayNoteEditor`): uma por data, até 500 caracteres; texto vazio apaga. Mora em `packages/api-client` (`useGetDailyNotes`, `saveDailyNote`, `deleteDailyNote`); o dia com nota ganha um marcador na célula. O PDV só lê (calendário do Desempenho).

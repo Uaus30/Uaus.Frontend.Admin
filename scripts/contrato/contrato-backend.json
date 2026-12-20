@@ -1,12 +1,12 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-19",
+  "geradoEm": "2026-12-20",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "ffc8f79e8462d817a966390d2c2fcf7f9b757ff2",
-    "commitData": "2026-12-17T01:14:13-03:00",
+    "commit": "3e201987e2e5b96595133314c7c66877778bfa86",
+    "commitData": "2026-12-19T21:44:54-03:00",
     "pastas": ["Uaus.Application/DTOs"],
-    "arquivos": 126
+    "arquivos": 129
   },
   "serializacao": {
     "ignoreCondition": "WhenWritingNull",
@@ -6553,9 +6553,58 @@
       ]
     },
     {
+      "nome": "DailyNoteDto",
+      "arquivo": "Uaus.Application/DTOs/Dashboard/DailyNoteDto.cs",
+      "linha": 4,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "date",
+          "nomeCSharp": "Date",
+          "tipo": "DateOnly",
+          "tipoBase": "DateOnly",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 7
+        },
+        {
+          "nome": "text",
+          "nomeCSharp": "Text",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 9
+        },
+        {
+          "nome": "updatedAt",
+          "nomeCSharp": "UpdatedAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 11
+        }
+      ]
+    },
+    {
       "nome": "DailyReferenceDto",
       "arquivo": "Uaus.Application/DTOs/Dashboard/DashboardMonthlyDto.cs",
-      "linha": 95,
+      "linha": 101,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -6571,7 +6620,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 98
+          "linha": 104
         },
         {
           "nome": "endDate",
@@ -6584,7 +6633,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 101
+          "linha": 107
         },
         {
           "nome": "daysWithSales",
@@ -6597,7 +6646,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 103
+          "linha": 109
         },
         {
           "nome": "averageRevenue",
@@ -6610,7 +6659,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 106
+          "linha": 112
         },
         {
           "nome": "weekdays",
@@ -6623,7 +6672,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 109
+          "linha": 115
         }
       ]
     },
@@ -7513,6 +7562,81 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 82
+        },
+        {
+          "nome": "earliestMonth",
+          "nomeCSharp": "EarliestMonth",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 88
+        }
+      ]
+    },
+    {
+      "nome": "DashboardMonthViewDto",
+      "arquivo": "Uaus.Application/DTOs/Dashboard/DashboardMonthViewDto.cs",
+      "linha": 14,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "month",
+          "nomeCSharp": "Month",
+          "tipo": "MonthSummaryDto",
+          "tipoBase": "MonthSummaryDto",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 17
+        },
+        {
+          "nome": "previousMonth",
+          "nomeCSharp": "PreviousMonth",
+          "tipo": "MonthSummaryDto",
+          "tipoBase": "MonthSummaryDto",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 23
+        },
+        {
+          "nome": "reference",
+          "nomeCSharp": "Reference",
+          "tipo": "DailyReferenceDto",
+          "tipoBase": "DailyReferenceDto",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 26
+        },
+        {
+          "nome": "earliestMonth",
+          "nomeCSharp": "EarliestMonth",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 32
         }
       ]
     },
@@ -7816,6 +7940,195 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 67
+        }
+      ]
+    },
+    {
+      "nome": "DashboardRecentProductDto",
+      "arquivo": "Uaus.Application/DTOs/Dashboard/DashboardRecentProductsDto.cs",
+      "linha": 32,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "id",
+          "nomeCSharp": "Id",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 34
+        },
+        {
+          "nome": "productGroupId",
+          "nomeCSharp": "ProductGroupId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 37
+        },
+        {
+          "nome": "isGroup",
+          "nomeCSharp": "IsGroup",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 43
+        },
+        {
+          "nome": "name",
+          "nomeCSharp": "Name",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 45
+        },
+        {
+          "nome": "categoryName",
+          "nomeCSharp": "CategoryName",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 46
+        },
+        {
+          "nome": "quantitySold",
+          "nomeCSharp": "QuantitySold",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 49
+        },
+        {
+          "nome": "lastSoldAt",
+          "nomeCSharp": "LastSoldAt",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 52
+        }
+      ]
+    },
+    {
+      "nome": "DashboardRecentProductsDto",
+      "arquivo": "Uaus.Application/DTOs/Dashboard/DashboardRecentProductsDto.cs",
+      "linha": 13,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "startDate",
+          "nomeCSharp": "StartDate",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 15
+        },
+        {
+          "nome": "endDate",
+          "nomeCSharp": "EndDate",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 18
+        },
+        {
+          "nome": "days",
+          "nomeCSharp": "Days",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 20
+        },
+        {
+          "nome": "totalProducts",
+          "nomeCSharp": "TotalProducts",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 23
+        },
+        {
+          "nome": "hasMore",
+          "nomeCSharp": "HasMore",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 26
+        },
+        {
+          "nome": "products",
+          "nomeCSharp": "Products",
+          "tipo": "List<DashboardRecentProductDto>",
+          "tipoBase": "List<DashboardRecentProductDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "DashboardRecentProductDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 28
         }
       ]
     },
@@ -16528,7 +16841,7 @@
     {
       "nome": "PerformanceDayDto",
       "arquivo": "Uaus.Application/DTOs/Dashboard/StorePerformanceDto.cs",
-      "linha": 75,
+      "linha": 98,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -16544,7 +16857,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 77
+          "linha": 100
         },
         {
           "nome": "revenue",
@@ -16557,7 +16870,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 78
+          "linha": 101
         },
         {
           "nome": "salesCount",
@@ -16570,7 +16883,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 79
+          "linha": 102
         },
         {
           "nome": "averageTicket",
@@ -16583,14 +16896,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 80
+          "linha": 103
         }
       ]
     },
     {
       "nome": "PerformanceHourDto",
       "arquivo": "Uaus.Application/DTOs/Dashboard/StorePerformanceDto.cs",
-      "linha": 66,
+      "linha": 89,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -16606,7 +16919,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 69
+          "linha": 92
         },
         {
           "nome": "revenue",
@@ -16619,7 +16932,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 70
+          "linha": 93
         },
         {
           "nome": "salesCount",
@@ -16632,14 +16945,89 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 71
+          "linha": 94
+        }
+      ]
+    },
+    {
+      "nome": "PerformanceMonthDayDto",
+      "arquivo": "Uaus.Application/DTOs/Dashboard/StorePerformanceDto.cs",
+      "linha": 72,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "day",
+          "nomeCSharp": "Day",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 75
+        },
+        {
+          "nome": "revenue",
+          "nomeCSharp": "Revenue",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 76
+        },
+        {
+          "nome": "salesCount",
+          "nomeCSharp": "SalesCount",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 77
+        },
+        {
+          "nome": "hasHappened",
+          "nomeCSharp": "HasHappened",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 80
+        },
+        {
+          "nome": "note",
+          "nomeCSharp": "Note",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 83
         }
       ]
     },
     {
       "nome": "PerformanceRangeDto",
       "arquivo": "Uaus.Application/DTOs/Dashboard/StorePerformanceDto.cs",
-      "linha": 90,
+      "linha": 113,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -16655,7 +17043,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 92
+          "linha": 115
         },
         {
           "nome": "salesCount",
@@ -16668,7 +17056,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 93
+          "linha": 116
         },
         {
           "nome": "previousRevenue",
@@ -16681,7 +17069,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 96
+          "linha": 119
         },
         {
           "nome": "changePercentage",
@@ -16694,7 +17082,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 99
+          "linha": 122
         }
       ]
     },
@@ -32654,6 +33042,19 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 60
+        },
+        {
+          "nome": "monthDays",
+          "nomeCSharp": "MonthDays",
+          "tipo": "List<PerformanceMonthDayDto>",
+          "tipoBase": "List<PerformanceMonthDayDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "PerformanceMonthDayDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 68
         }
       ]
     },
@@ -36767,7 +37168,7 @@
     {
       "nome": "WeekdayComparisonDto",
       "arquivo": "Uaus.Application/DTOs/Dashboard/StorePerformanceDto.cs",
-      "linha": 103,
+      "linha": 126,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -36783,7 +37184,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 106
+          "linha": 129
         },
         {
           "nome": "date",
@@ -36796,7 +37197,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 109
+          "linha": 132
         },
         {
           "nome": "revenue",
@@ -36809,7 +37210,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 112
+          "linha": 135
         },
         {
           "nome": "previousRevenue",
@@ -36822,7 +37223,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 115
+          "linha": 138
         },
         {
           "nome": "isFuture",
@@ -36835,14 +37236,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 123
+          "linha": 146
         }
       ]
     },
     {
       "nome": "WeekdayReferenceDto",
       "arquivo": "Uaus.Application/DTOs/Dashboard/DashboardMonthlyDto.cs",
-      "linha": 113,
+      "linha": 119,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -36858,7 +37259,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 116
+          "linha": 122
         },
         {
           "nome": "daysWithSales",
@@ -36871,7 +37272,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 118
+          "linha": 124
         },
         {
           "nome": "averageRevenue",
@@ -36884,7 +37285,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 119
+          "linha": 125
         }
       ]
     }
