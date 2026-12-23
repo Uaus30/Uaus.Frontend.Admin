@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { formatCurrency } from "@workspace/core";
 import type {
   CashRegisterSessionDto,
   CashRegisterSessionSummaryDto,
@@ -19,7 +18,7 @@ import type { CashRegisterMode } from "@/lib/cash-register-mode";
 import { useCouponDialog } from "../hooks/use-coupon";
 import type { PdvDialogs as PdvDialogControls } from "../hooks/use-pdv-dialogs";
 import type { useSaleHistoryActions } from "../hooks/use-sale-history-actions";
-import { ConfirmActionDialog } from "./confirm-action-dialog";
+import { CancelSaleDialog } from "./cancel-sale-dialog";
 import { ConfirmDiscardDialog } from "./confirm-discard-dialog";
 import { CartWriteOffDialog } from "./cart-write-off-dialog";
 import { CouponDialog } from "./coupon-dialog";
@@ -31,6 +30,9 @@ import type { IdentifiedSalesCount } from "../lib/identified-sales";
 import { PreferencesDialog } from "./preferences-dialog";
 import { ReceiptShareDialog } from "./receipt-share-dialog";
 import { SaleClosingDialog } from "./sale-closing-dialog";
+import { SaleReturnDialog } from "./sale-return-dialog";
+import { StoreCreditRefundDialog } from "./store-credit-refund-dialog";
+import { useSaleReturnDialog } from "../hooks/use-store-credit";
 
 type PdvDialogsProps = {
   /** Devolve o cursor à busca de produto quando a tela de encerramento fecha. */
@@ -59,7 +61,7 @@ type PdvDialogsProps = {
     todaySales: SaleDto[];
     loadingTodaySales: boolean;
     /** Recarrega as vendas; o histórico chama toda vez que abre. */
-    refreshSales: () => void;
+    refreshSales: () => Promise<void> | void;
     /** Vendas guardadas localmente, avisadas no histórico. */
     queuedSalesCount: number;
     onOpenRegister: (openingBalance: number, notes: string) => Promise<boolean>;
@@ -227,6 +229,7 @@ export function PdvDialogs({
         onPrintSaleReceipt={history.printSaleReceipt}
         onEditSale={history.editSale}
         onCancelSale={history.cancelSale}
+        onReturnSale={(sale) => useSaleReturnDialog.getState().show(sale.id)}
         onPrintSalesReport={report.printReport}
       />
 
@@ -238,17 +241,20 @@ export function PdvDialogs({
         onConfirm={history.confirmDiscardAndEdit}
       />
 
-      {/* Cancelar uma venda já registrada devolve estoque e apaga faturamento —
-          e não tem desfazer. A pergunta é obrigatória. */}
-      <ConfirmActionDialog
-        open={history.pendingSaleToCancel != null}
-        onOpenChange={(open) => !open && history.dismissCancelSale()}
-        title={`Cancelar a venda #${history.pendingSaleToCancel?.id ?? ""}?`}
-        description={`A venda de ${formatCurrency(history.pendingSaleToCancel?.total ?? 0)} deixa de valer, os itens voltam ao estoque e o faturamento do dia é reduzido. Esta ação é irreversível.`}
-        confirmLabel="Sim, cancelar venda"
-        cancelLabel="Voltar"
-        onConfirm={() => void history.confirmCancelSale()}
+      <CancelSaleDialog
+        sale={history.pendingSaleToCancel}
+        paymentMethods={checkout.paymentMethods}
+        onDismiss={history.dismissCancelSale}
+        onConfirm={(refundPaymentMethodId) => void history.confirmCancelSale(refundPaymentMethodId)}
       />
+
+      {/* Trocas e devoluções (22/12/2026): a devolução sai do histórico, e o vale
+          sem produto no carrinho volta em dinheiro. */}
+      <SaleReturnDialog
+        onChanged={register.refreshSales}
+        onUseNow={() => dialogs.salesHistory.setOpen(false)}
+      />
+      <StoreCreditRefundDialog paymentMethods={checkout.paymentMethods} onRefunded={register.refreshSales} />
 
       {/* BAIXA DE ESTOQUE pelo menu, com busca própria. A do carrinho é a
           `CartWriteOffDialog`, aberta pelo pagamento. */}

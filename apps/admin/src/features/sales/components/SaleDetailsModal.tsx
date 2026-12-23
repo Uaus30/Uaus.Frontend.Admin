@@ -1,41 +1,18 @@
 import React from "react";
-import { Ban, Loader2, Pencil, Printer, Receipt } from "lucide-react";
+import { Ban, Loader2, Pencil, Printer, Receipt, RotateCcw } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui";
 import { Badge } from "@workspace/ui";
 import { Button } from "@workspace/ui";
-import { computeSaleDiscountTotal, formatCurrency, formatDate, round2 } from "@workspace/core";
-import { PAYMENT_STATUS, enumCode, useGetSaleDetails, type SaleDto } from "@workspace/api-client-react";
-
-/**
- * Um item da venda no recorte que o modal lê, seja qual for a origem: o detalhe
- * da API (`SaleItemDto`) ou a lista enriquecida da tela (`EnrichedSale`).
- * Estrutural de propósito, para o modal não ter que escolher entre os dois
- * tipos — nem cair no `any` que escolhia por ele.
- */
-type SaleDetailsItem = {
-  id: number;
-  productId: number;
-  productName?: string | null;
-  product?: { name?: string | null } | null;
-  quantity: number;
-  /** Preço unitário praticado, já líquido do desconto e já com o acréscimo do item. */
-  unitPrice: number;
-  /**
-   * Desconto unitário do item, em reais; o preço de tabela era
-   * `unitPrice + discount − surcharge`.
-   */
-  discount?: number | null;
-  /**
-   * Acréscimo unitário do item — o serviço cobrado junto do produto. Já está
-   * dentro de `unitPrice`.
-   */
-  surcharge?: number | null;
-  /** Justificativa do acréscimo, como o operador a escreveu no balcão. */
-  surchargeReason?: string | null;
-  subtotal: number;
-  unitCost?: number | null;
-  totalCost?: number | null;
-};
+import { computeSaleDiscountTotal, formatCurrency, formatDate, round2, toDateKey } from "@workspace/core";
+import {
+  PAYMENT_STATUS,
+  enumCode,
+  saleCancellationBlock,
+  useGetSaleDetails,
+  type SaleDto,
+} from "@workspace/api-client-react";
+import { SaleExchanges } from "./SaleExchanges";
+import { SaleItemsTable, type SaleDetailsItem } from "./SaleItemsTable";
 
 /** Uma forma de pagamento da venda, das duas origens. */
 type SaleDetailsPayment = {
@@ -56,6 +33,8 @@ export type SaleDetailsSale = {
   createdAt: string;
   total: number;
   discount: number;
+  /** Quanto foi pago com vale-troca; já está dentro de `discount`. */
+  storeCreditDiscount?: number;
   notes?: string | null;
   customerName?: string | null;
   customerDocument?: string | null;
@@ -103,6 +82,8 @@ type SaleDetailsModalProps = {
    * se cancela (06/10/2026). Opcional como a correção.
    */
   onCancelSale?: (sale: SaleDto) => void;
+  /** Abre a troca ou devolução de itens. Opcional como as outras ações. */
+  onReturnSale?: (saleId: number) => void;
 };
 
 /** Sem forma cadastrada em mãos, o nome vem da própria venda. */
@@ -123,6 +104,7 @@ export function SaleDetailsModal({
   printingSaleId = null,
   onEdit,
   onCancelSale,
+  onReturnSale,
 }: SaleDetailsModalProps) {
   const id = saleToView?.id ?? saleId ?? null;
   const { data: saleDetails, isLoading: loadingDetails } = useGetSaleDetails(open && id ? id : undefined);
@@ -165,7 +147,11 @@ export function SaleDetailsModal({
    * gravado — e o modal dizia "sem desconto" para a venda remarcada só no item.
    * É a mesma conta do histórico e do cupom do PDV.
    */
-  const discountTotal = computeSaleDiscountTotal({ discount: sale?.discount ?? 0, items });
+  const creditTotal = sale?.storeCreditDiscount ?? 0;
+  // O vale-troca é pagamento, e não desconto: sai em linha própria.
+  const discountTotal = round2(
+    computeSaleDiscountTotal({ discount: sale?.discount ?? 0, items }) - creditTotal,
+  );
   const cancelled = saleDetails
     ? enumCode(saleDetails.paymentStatus, PAYMENT_STATUS) === PAYMENT_STATUS.Cancelled
     : false;
@@ -235,82 +221,7 @@ export function SaleDetailsModal({
               )}
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-border/50">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-muted/30 text-xs text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2 sm:px-4">Item</th>
-                    <th className="hidden px-4 py-2 text-center sm:table-cell">Qtd</th>
-                    <th className="hidden px-4 py-2 text-right sm:table-cell">Unitário</th>
-                    <th className="hidden px-4 py-2 text-right sm:table-cell">Custo un.</th>
-                    <th className="px-3 py-2 text-right sm:px-4">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loadingDetails ? (
-                    <tr>
-                      <td colSpan={5} className="py-8 text-center">
-                        <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />
-                      </td>
-                    </tr>
-                  ) : items.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-6 text-center text-xs text-muted-foreground">
-                        Nenhum item encontrado nesta venda.
-                      </td>
-                    </tr>
-                  ) : (
-                    items.map((item) => (
-                      <tr key={item.id} className="border-b border-border/50 last:border-0">
-                        <td className="px-3 py-3 font-medium sm:px-4">
-                          {item.productName || item.product?.name || `Produto #${item.productId}`}
-                          {/* Celular: quantidade, preço e custo embaixo do nome. As
-                              cinco colunas, dentro da caixa `overflow-hidden`,
-                              CORTAVAM o Subtotal sem deixar rolar até ele. */}
-                          <p className="mt-0.5 text-xs font-normal text-muted-foreground sm:hidden">
-                            {item.quantity} × {formatCurrency(item.unitPrice)}
-                            {(item.discount ?? 0) > 0 && (
-                              <span className="ml-1 line-through">
-                                {formatCurrency(round2(item.unitPrice + (item.discount ?? 0)))}
-                              </span>
-                            )}
-                            {item.unitCost != null && <> · custo {formatCurrency(item.unitCost)}</>}
-                          </p>
-                          {/* Âmbar, o "atenção" da casa: a linha tem cobrança
-                              além do produto. Nunca cor sozinha — o rótulo e o
-                              motivo escrito pelo operador vêm junto, que é o que
-                              responde "por que essa venda deu R$ 5,00 a mais". */}
-                          {(item.surcharge ?? 0) > 0 && (
-                            <p className="text-[11px] text-amber-500">
-                              + {formatCurrency(round2((item.surcharge ?? 0) * item.quantity))} ·{" "}
-                              {item.surchargeReason || "Acréscimo sem justificativa"}
-                            </p>
-                          )}
-                        </td>
-                        <td className="hidden px-4 py-3 text-center sm:table-cell">{item.quantity}</td>
-                        <td className="hidden px-4 py-3 text-right sm:table-cell">
-                          {formatCurrency(item.unitPrice)}
-                          {/* Preço de tabela riscado quando houve desconto no item: é o
-                              mesmo sinal que o carrinho do PDV dá, e sem ele o desconto
-                              do rodapé não teria de onde ter vindo. */}
-                          {(item.discount ?? 0) > 0 && (
-                            <p className="text-[11px] text-muted-foreground line-through">
-                              {formatCurrency(round2(item.unitPrice + (item.discount ?? 0)))}
-                            </p>
-                          )}
-                        </td>
-                        <td className="hidden px-4 py-3 text-right text-muted-foreground sm:table-cell">
-                          {item.unitCost != null ? formatCurrency(item.unitCost) : "—"}
-                        </td>
-                        <td className="px-3 py-3 text-right font-medium sm:px-4">
-                          {formatCurrency(item.subtotal)}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+            <SaleItemsTable items={items} loading={loadingDetails} />
 
             <div className="flex flex-col gap-2 rounded-xl border border-border/50 bg-background/50 p-4 text-sm">
               <div className="flex justify-between text-muted-foreground">
@@ -335,6 +246,12 @@ export function SaleDetailsModal({
                   <span>-{formatCurrency(discountTotal)}</span>
                 </div>
               )}
+              {creditTotal > 0 && (
+                <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
+                  <span>Vale-troca</span>
+                  <span>-{formatCurrency(creditTotal)}</span>
+                </div>
+              )}
               {hasCost && items.length > 0 && (
                 <>
                   <div className="flex justify-between text-muted-foreground">
@@ -352,20 +269,30 @@ export function SaleDetailsModal({
                 <span>{formatCurrency(sale.total)}</span>
               </div>
             </div>
+
+            {saleDetails && <SaleExchanges sale={saleDetails} />}
           </div>
         )}
         <DialogFooter className="gap-2 sm:justify-between">
-          <div className="flex flex-col-reverse gap-2 sm:flex-row">
-            {onCancelSale && saleDetails && !cancelled && (
-              <Button
-                variant="outline"
-                className="text-destructive hover:text-destructive"
-                onClick={() => onCancelSale(saleDetails)}
-              >
-                <Ban className="mr-2 h-4 w-4" />
-                Cancelar venda
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap">
+            {onReturnSale && saleDetails && !cancelled && (
+              <Button variant="outline" onClick={() => onReturnSale(saleDetails.id)}>
+                <RotateCcw className="mr-2 h-4 w-4" />
+                Trocar ou devolver
               </Button>
             )}
+            {onCancelSale &&
+              saleDetails &&
+              saleCancellationBlock(saleDetails, toDateKey(new Date())) === null && (
+                <Button
+                  variant="outline"
+                  className="text-destructive hover:text-destructive"
+                  onClick={() => onCancelSale(saleDetails)}
+                >
+                  <Ban className="mr-2 h-4 w-4" />
+                  Cancelar venda
+                </Button>
+              )}
             {onEdit && saleDetails && !cancelled && (
               <Button variant="outline" onClick={() => onEdit(saleDetails)}>
                 <Pencil className="mr-2 h-4 w-4" />

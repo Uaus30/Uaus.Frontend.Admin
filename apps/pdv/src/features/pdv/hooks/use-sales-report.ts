@@ -71,6 +71,7 @@ export function useSalesReport({
             itemsCount: summary?.itemsCount ?? 0,
             cashAmount: summary?.cashAmount ?? 0,
             nonCashAmount: summary?.nonCashAmount ?? 0,
+            refundedCashAmount: summary?.refundedCashAmount ?? 0,
             expectedCashAmount: summary?.expectedCashAmount ?? session.openingBalance,
             byPaymentMethod: (summary?.byPaymentMethod ?? []).map((method) => ({
               paymentMethodName: method.paymentMethodName,

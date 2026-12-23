@@ -1,6 +1,6 @@
 import { COUPON_REDEMPTION_CHANNEL } from "@workspace/api-client-react";
 import type { PaymentMethodDto } from "@workspace/api-client-react";
-import { round2 } from "@workspace/core";
+import { round2, splitStoreCredits, type StoreCreditInput } from "@workspace/core";
 import type { RegisterSalePayload } from "@/services/sales.service";
 import { computeCartTotals, couponShortfall } from "@/stores/use-pdv-store";
 import type { AppliedCoupon, CheckoutPayment, PdvItem, PdvConsumer } from "../types";
@@ -25,6 +25,10 @@ export interface BuildSalePayloadParams {
    * derivado aqui, do carrinho que está sendo gravado. Ver `AppliedCoupon`.
    */
   coupon?: AppliedCoupon | null;
+  /** Vales-troca aplicados, com o valor cheio de cada um. */
+  storeCredits?: ReadonlyArray<StoreCreditInput>;
+  /** A sobra do vale sai em dinheiro, com a justificativa. Nulo: vira vale novo. */
+  leftoverRefund?: { paymentMethodId: number; notes: string } | null;
   /**
    * Instante que o carrinho congelou para decidir a promoção — o primeiro item
    * da venda. Nulo quando não havia promoção a congelar (reedição, ou carrinho
@@ -68,6 +72,9 @@ export interface BuildSalePayloadParams {
  * 5. **Cupom abaixo da compra mínima NÃO vai.** Ele está suspenso no carrinho e
  *    abate zero; mandá-lo faria o servidor recusar a venda inteira por um cupom
  *    que o cliente não alcançou (ver `couponShortfall`).
+ * 6. **O vale-troca também é PARCELA de `discount`** (22/12/2026), abatido por
+ *    último, sobre o que sobrou do cupom. Vale que a compra não chegou a usar não
+ *    vai: ele continua valendo para o cliente.
  *
  * Os totais saem de `computeCartTotals` — a MESMA função que o carrinho usa para
  * exibir o total. Enquanto a tela e o payload calculavam cada um o seu, o
@@ -86,10 +93,13 @@ export function buildSalePayload({
   paymentMethods,
   paymentMethodNameById,
   coupon = null,
+  storeCredits = [],
+  leftoverRefund = null,
   promotionReferenceAt = null,
   firstPurchase = null,
 }: BuildSalePayloadParams): RegisterSalePayload {
   const totals = computeCartTotals(items, globalDiscount, coupon);
+  const credits = splitStoreCredits(totals.total, storeCredits);
 
   // Base do cupom: o que restou DEPOIS do desconto global, nunca o subtotal cru.
   // O servidor confere `discountAmount <= baseAmount` e o CHECK do banco repete a
@@ -106,7 +116,15 @@ export function buildSalePayload({
     // Só sem ID: com o cliente já cadastrado, o servidor ignoraria o bloco.
     newCustomer: consumer.customerId === null ? (consumer.newCustomer ?? null) : null,
     firstPurchase,
-    discount: round2(totals.globalDiscount + totals.couponDiscount),
+    discount: round2(totals.globalDiscount + totals.couponDiscount + credits.usedTotal),
+    storeCredit:
+      credits.used.length > 0
+        ? {
+            credits: credits.used,
+            refundPaymentMethodId: credits.leftover > 0 ? (leftoverRefund?.paymentMethodId ?? null) : null,
+            refundNotes: credits.leftover > 0 ? leftoverRefund?.notes.trim() || null : null,
+          }
+        : null,
     coupon: activeCoupon
       ? {
           couponId: activeCoupon.couponId,
@@ -161,7 +179,7 @@ export function buildSalePayload({
       };
     }),
     payments:
-      totals.total === 0
+      credits.due === 0
         ? []
         : payments.map((payment) => {
             const method = paymentMethods.find((pm) => pm.id === payment.paymentMethodId);

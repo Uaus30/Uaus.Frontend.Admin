@@ -10,6 +10,7 @@ import {
   round2,
   type SaleItemForTotals,
   type SaleTotals,
+  type StoreCreditInput,
 } from "@workspace/core";
 
 /**
@@ -259,6 +260,8 @@ export interface HeldSale {
    * e é por isso que quem retoma lê com `?? null`.
    */
   coupon?: AppliedCoupon | null;
+  /** Vales-troca aplicados. Opcional: a venda pausada antes de 22/12/2026 volta sem o campo. */
+  storeCredits?: StoreCreditInput[];
   /**
    * Promoções cujo limite por venda o operador tinha liberado.
    *

@@ -25,6 +25,7 @@ function renderTable(overrides: Partial<React.ComponentProps<typeof SalesTable>>
     salesPage: undefined,
     onViewDetails: vi.fn(),
     onCancel: vi.fn(),
+    onReturn: vi.fn(),
     onPrintReceipt: vi.fn(),
     cancellingSaleId: null,
     printingSaleId: null,
@@ -38,6 +39,8 @@ function renderTable(overrides: Partial<React.ComponentProps<typeof SalesTable>>
     setPaymentMethodFilter: vi.fn(),
     paymentStatusFilter: "all",
     setPaymentStatusFilter: vi.fn(),
+    returnFilter: "all",
+    setReturnFilter: vi.fn(),
     paymentMethods: [{ id: 3, name: "Pix" }],
     paymentStatuses: [],
     ...overrides,
@@ -115,5 +118,34 @@ describe("SalesTable — no celular (06/10/2026)", () => {
 
     expect(props.onViewDetails).not.toHaveBeenCalled();
     selecao.mockRestore();
+  });
+});
+
+describe("SalesTable — trocas e devoluções (22/12/2026)", () => {
+  it("trocar está no menu e não abre a venda junto", () => {
+    const props = renderTable();
+
+    abrirMenuDaLinha();
+    fireEvent.click(screen.getByRole("menuitem", { name: /trocar ou devolver/i }));
+
+    expect(props.onReturn).toHaveBeenCalledWith(12);
+    expect(props.onViewDetails).not.toHaveBeenCalled();
+  });
+
+  it("a venda com devolução ganha o selo, e a paga com vale diz a forma", () => {
+    renderTable({
+      saleDetails: [{ ...venda(), returnSituation: "Partial", storeCreditDiscount: 10 }],
+    });
+
+    expect(screen.getByText("Devolução parcial")).toBeTruthy();
+    expect(screen.getAllByText("Vale-troca").length).toBeGreaterThan(0);
+  });
+
+  it("passado o prazo de 30 dias, não oferece cancelar, mas continua trocando", () => {
+    renderTable({ saleDetails: [{ ...venda(), cancellableUntil: "2020-01-31T00:00:00" }] });
+
+    abrirMenuDaLinha();
+    expect(screen.queryByRole("menuitem", { name: /cancelar venda/i })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: /trocar ou devolver/i })).toBeTruthy();
   });
 });

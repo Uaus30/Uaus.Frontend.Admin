@@ -149,6 +149,12 @@ export interface ReceiptCoupon {
   amount: number;
 }
 
+/** Um vale-troca usado na venda: o código e quanto dele abateu esta compra. */
+export interface ReceiptStoreCredit {
+  code: string;
+  amount: number;
+}
+
 /** Uma forma de pagamento usada na venda. */
 export interface ReceiptPayment {
   name: string;
@@ -199,6 +205,11 @@ export interface ReceiptData {
    * quem garante isso.
    */
   coupon?: ReceiptCoupon;
+  /**
+   * Vales-troca usados na venda (22/12/2026), uma linha cada, depois do cupom.
+   * Como o cupom, NÃO entram em `discount`. Ausente ou vazio, nada muda no papel.
+   */
+  storeCredits?: ReceiptStoreCredit[];
   /**
    * O saldo do cartão fidelidade, impresso quando o cliente pede (01/10/2026).
    * Ausente, nada muda no impresso.

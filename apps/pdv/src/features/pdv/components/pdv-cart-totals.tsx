@@ -1,14 +1,19 @@
-import { Tag, Ticket, Trash2 } from "lucide-react";
+import { Tag, Ticket, TicketCheck, Trash2 } from "lucide-react";
 import { Button, useToast } from "@workspace/ui";
-import { formatCurrency } from "@workspace/core";
+import { formatCurrency, round2 } from "@workspace/core";
+import { useStoreCreditSplit } from "../hooks/use-store-credit";
+import { CREDIT_AWAITING_MESSAGE } from "@/services/store-credit-sale";
 import { couponShortfall, usePdvStore } from "@/stores/use-pdv-store";
 
 type PdvCartTotalsProps = {
   /** Soma dos itens já com os descontos de linha. */
   subtotal: number;
-  /** Subtotal menos o desconto da venda. É o que o checkout cobra. */
+  /** O que o checkout cobra: subtotal menos descontos, cupom e vales. */
   total: number;
 };
+
+const sumCredits = (credits: ReadonlyArray<{ amount: number }>) =>
+  round2(credits.reduce((sum, credit) => sum + credit.amount, 0));
 
 /**
  * A conta da venda: subtotal, os abatimentos aplicados e o total final.
@@ -28,6 +33,12 @@ export function PdvCartTotals({ subtotal, total }: PdvCartTotalsProps) {
   // abatimento sozinho, e é este número que vai ao payload e ao comprovante.
   const couponDiscount = usePdvStore((state) => state.getCouponDiscount());
   const removeCoupon = usePdvStore((state) => state.removeCoupon);
+  const storeCredits = usePdvStore((state) => state.storeCredits);
+  const removeStoreCredit = usePdvStore((state) => state.removeStoreCredit);
+  const creditAwaiting = usePdvStore((state) => state.creditAwaiting);
+  const split = useStoreCreditSplit();
+  // Vale sem nenhum produto: finalizar devolve o valor, e o total fica negativo.
+  const refund = usePdvStore((state) => (state.items.length === 0 ? sumCredits(state.storeCredits) : 0));
   // Base do cupom: o que resta depois do desconto da venda, a mesma da conta.
   const shortfall = coupon ? couponShortfall(coupon, Math.max(0, subtotal - globalDiscount)) : 0;
 
@@ -100,6 +111,48 @@ export function PdvCartTotals({ subtotal, total }: PdvCartTotalsProps) {
             </div>
           </div>
         )}
+
+        {/* O vale-troca por último: é ele que paga o que sobrou da conta. O valor é
+            o que ESTA compra usa, e a sobra aparece ao lado (22/12/2026). */}
+        {storeCredits.map((credit) => {
+          const usedAmount = split.used.find((used) => used.code === credit.code)?.amount ?? 0;
+          const left = round2(credit.amount - usedAmount);
+          return (
+            <div
+              key={credit.code}
+              className="flex justify-between items-center font-bold text-sm text-emerald-500"
+            >
+              <span className="flex items-center gap-1 min-w-0">
+                <TicketCheck className="w-3 h-3 shrink-0" />
+                <span className="truncate">
+                  VALE {credit.code}
+                  {refund === 0 && left > 0 && ` · sobram ${formatCurrency(left)}`}
+                </span>
+              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono">- {formatCurrency(refund > 0 ? credit.amount : usedAmount)}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-5 w-5 text-emerald-500 hover:text-destructive hover:bg-destructive/10 p-0 rounded cursor-pointer"
+                  aria-label={`Tirar o vale ${credit.code}`}
+                  disabled={creditAwaiting}
+                  title={creditAwaiting ? CREDIT_AWAITING_MESSAGE : undefined}
+                  onClick={() => {
+                    removeStoreCredit(credit.code);
+                    toast({
+                      title: "Vale removido",
+                      description: `O vale ${credit.code} continua valendo para o cliente.`,
+                      duration: 2000,
+                    });
+                  }}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Rótulo e valor na MESMA linha, como o subtotal logo acima. Empilhados
@@ -109,8 +162,14 @@ export function PdvCartTotals({ subtotal, total }: PdvCartTotalsProps) {
           que o operador dita para o cliente, e precisa ser legível de pé, a um
           metro da tela. */}
       <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-border/50">
-        <p className="text-base text-foreground font-bold uppercase tracking-widest">Total Final</p>
-        <p className="text-3xl font-mono font-bold text-foreground tracking-tight">{formatCurrency(total)}</p>
+        <p className="text-base text-foreground font-bold uppercase tracking-widest">
+          {refund > 0 ? "A devolver" : "Total Final"}
+        </p>
+        <p
+          className={`text-3xl font-mono font-bold tracking-tight ${refund > 0 ? "text-destructive" : "text-foreground"}`}
+        >
+          {refund > 0 ? `- ${formatCurrency(refund)}` : formatCurrency(total)}
+        </p>
       </div>
     </>
   );

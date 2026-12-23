@@ -26,6 +26,8 @@ export function useGetSales(
     endDate?: string;
     paymentMethodId?: number;
     paymentStatus?: number;
+    /** `SALE_RETURN_FILTER`: com devolução, ou pagas com vale-troca. */
+    returnFilter?: number;
     page?: number;
     limit?: number;
   },
@@ -45,6 +47,7 @@ export function useGetSales(
         endDate: params?.endDate,
         paymentMethodId: params?.paymentMethodId,
         paymentStatus: params?.paymentStatus,
+        returnFilter: params?.returnFilter,
         page: params?.page ?? 1,
         size: params?.limit ?? 20,
       });

@@ -13,6 +13,7 @@ import {
   cn,
   type DateRange,
 } from "@workspace/ui";
+import { SALE_RETURN_FILTER } from "@workspace/api-client-react";
 
 /** Rótulo dos campos de filtro — mesmo padrão da barra de filtros dos logs. */
 const FILTER_LABEL_CLASS = "text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
@@ -28,6 +29,9 @@ type SalesFiltersProps = {
   onPaymentMethodChange: (value: string) => void;
   paymentStatusFilter: string;
   onPaymentStatusChange: (value: string) => void;
+  /** "all" ou um código de `SALE_RETURN_FILTER`. */
+  returnFilter: string;
+  onReturnFilterChange: (value: string) => void;
   paymentMethods: Option[];
   paymentStatuses: Option[];
 };
@@ -49,6 +53,8 @@ export function SalesFilters({
   onPaymentMethodChange,
   paymentStatusFilter,
   onPaymentStatusChange,
+  returnFilter,
+  onReturnFilterChange,
   paymentMethods,
   paymentStatuses,
 }: SalesFiltersProps) {
@@ -56,7 +62,8 @@ export function SalesFilters({
   const activeCount =
     Number(Boolean(dateRange.from || dateRange.to)) +
     Number(paymentMethodFilter !== "all") +
-    Number(paymentStatusFilter !== "all");
+    Number(paymentStatusFilter !== "all") +
+    Number(returnFilter !== "all");
 
   return (
     <div className="rounded-2xl border border-border/50 bg-card p-3 shadow-sm sm:p-4">
@@ -67,7 +74,7 @@ export function SalesFilters({
             <div className="relative min-w-0 flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Buscar por cliente, produto ou observação..."
+                placeholder="Nº da venda, código de barras, cliente, produto..."
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
                 className="h-10 bg-background pl-9 sm:h-9"
@@ -126,6 +133,20 @@ export function SalesFilters({
                     {ps.name}
                   </SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex w-full flex-col gap-1.5 sm:w-[190px]">
+            <Label className={FILTER_LABEL_CLASS}>Trocas</Label>
+            <Select value={returnFilter} onValueChange={onReturnFilterChange}>
+              <SelectTrigger className="bg-background" aria-label="Trocas">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as vendas</SelectItem>
+                <SelectItem value={String(SALE_RETURN_FILTER.WithReturn)}>Com devolução</SelectItem>
+                <SelectItem value={String(SALE_RETURN_FILTER.PaidWithStoreCredit)}>Pagas com vale</SelectItem>
               </SelectContent>
             </Select>
           </div>

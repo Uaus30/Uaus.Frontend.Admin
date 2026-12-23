@@ -102,3 +102,26 @@ decisões estão no histórico da base (`historico/2026-10-06-venda-retroativa-e
     forma de pagamento não avisa: o fechamento não usa forma nem taxa.
 - **Enter num campo não registra a venda** (`lib/block-implicit-submit.ts`): o
   "Ir" do teclado do celular, no preço de um item, gravaria a venda pela metade.
+
+## 8. Trocas, devoluções e vales-troca (22/12/2026)
+
+A regra inteira está em `docs/trocas-e-devolucoes.md` do backend e na base
+(`Uaus.Docs/dominio/trocas-e-devolucoes.md`). O que esta tela decide:
+
+- **Trocar ou devolver** (`SaleReturnModal`), na linha e no detalhe: quantidade por
+  item, motivo e destino da peça. "Defeito" já sugere perda; os outros, estoque. A
+  conta e os textos são de `packages/core` (`sale-return.ts`), os mesmos do PDV. A
+  venda é lida de novo ao abrir, porque outra pessoa pode ter devolvido um item há
+  pouco, e não é relida ao voltar para a aba, o que apagaria o que já foi marcado.
+- **Uma chave por abertura** (`clientReference`): clicar duas vezes não emite dois
+  vales.
+- **Desfazer** fica no detalhe da venda e só aparece com o vale em aberto. A baixa por
+  "Defeito (troca)" não se estorna na tela de Baixas: a peça voltaria ao estoque com o
+  vale do cliente ainda valendo.
+- **O vale é pagamento, e não desconto.** Ele vem dentro de `discount`, mas o detalhe o
+  mostra em linha própria (`storeCreditDiscount`), e a lista, como forma de pagamento.
+- **Cancelar tem prazo de 30 dias** (`cancellableUntil`, `saleCancellationBlock` do
+  api-client): vencido, o botão some. A venda que já teve item devolvido pede como o
+  dinheiro do restante volta; o que tinha sido pago com vale volta em um vale novo.
+- **Aba Vales-troca** (`StoreCreditsTab`): quanto a loja ainda deve, situação de cada
+  vale, e as vendas de origem e de uso a um clique.

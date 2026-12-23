@@ -503,7 +503,11 @@ export interface CashRegisterSessionSummaryDto {
   itemsCount: number;
   cashAmount: number;
   nonCashAmount: number;
-  /** Fundo de troco + recebido em espécie. */
+  /** Devolvido a clientes durante o turno, em qualquer forma (22/12/2026). */
+  refundedAmount?: number;
+  /** A parte devolvida em espécie, que saiu da gaveta. */
+  refundedCashAmount?: number;
+  /** Fundo de troco + recebido em espécie − devolvido em espécie. */
   expectedCashAmount: number;
   byPaymentMethod: Array<{
     paymentMethodId: number;
@@ -1044,9 +1048,114 @@ export interface SaleDto {
   observedAgeRange?: EnumValue;
   /** Quando o operador marcou o vale de volta como entregue; omitido quando não marcou. */
   voucherHandedOutAt?: string | null;
+  /**
+   * Quanto da venda foi pago com vale-troca. PARCELA de `discount`, como o cupom:
+   * não somar. Ausente numa API anterior a 22/12/2026.
+   */
+  storeCreditDiscount?: number;
+  /** Os vales usados nesta venda, com a sobra de cada um. */
+  storeCredits?: StoreCreditDto[];
+  /** Situação quanto a devoluções; use `enumCode` com `SALE_RETURN_SITUATION`. */
+  returnSituation?: EnumValue;
+  /** Soma do que já voltou ao cliente por esta venda, em vale ou dinheiro. */
+  returnedAmount?: number;
+  /** Quanto já saiu em dinheiro pelos vales desta venda, inclusive pelas sobras. */
+  refundedAmount?: number;
+  /** As devoluções, da mais antiga para a mais nova, inclusive as desfeitas. */
+  returns?: SaleReturnDto[];
+  /** Último dia em que a venda ainda pode ser cancelada (30 dias). */
+  cancellableUntil?: string;
   /** Formas de pagamento da venda (uma venda pode ter N formas). */
   payments?: SalePaymentDto[];
   items?: SaleItemDto[];
+}
+
+// ---------------------------------------------------------------------------
+// Trocas, devoluções e vale-troca (22/12/2026).
+// Contrato do backend em Uaus.Backend.Api/docs/trocas-e-devolucoes.md.
+// ---------------------------------------------------------------------------
+
+/** Situação da venda quanto a devoluções (enum `SaleReturnSituation`). */
+export const SALE_RETURN_SITUATION = { None: 0, Partial: 1, Full: 2, Cancelled: 3 } as const;
+/** De onde veio a devolução (enum `SaleReturnKind`). */
+export const SALE_RETURN_KIND = { Return: 1, SaleCancellation: 2 } as const;
+/** Situação de uma devolução (enum `SaleReturnStatus`). */
+export const SALE_RETURN_STATUS = { Confirmed: 1, Undone: 2 } as const;
+/** Situação de um vale-troca (enum `StoreCreditStatus`). */
+export const STORE_CREDIT_STATUS = { Open: 1, Redeemed: 2, Refunded: 3, Cancelled: 4 } as const;
+/** Filtro de devolução das listas de venda (enum `SaleReturnFilter`). */
+export const SALE_RETURN_FILTER = { WithReturn: 1, PaidWithStoreCredit: 2 } as const;
+
+/** Um vale-troca: o dinheiro do cliente guardado num código que vale uma vez. */
+export interface StoreCreditDto {
+  id: number;
+  code: string;
+  amount: number;
+  /** Enum `StoreCreditStatus`; use `enumCode` com `STORE_CREDIT_STATUS`. */
+  status: EnumValue;
+  /** A situação em português, pronta para a tela. */
+  statusName: string;
+  /** A venda que teve o item devolvido. */
+  saleId: number;
+  customerName?: string | null;
+  issuedAt: string;
+  issuedByUserName?: string | null;
+  /** Quando deixou de valer: usado, devolvido em dinheiro ou cancelado. */
+  closedAt?: string | null;
+  closedByUserName?: string | null;
+  redeemedSaleId?: number | null;
+  redeemedAmount: number;
+  refundedAmount: number;
+  refundPaymentMethodName?: string | null;
+  refundNotes?: string | null;
+  /** O vale que deixou esta sobra. */
+  originCode?: string | null;
+  /** O vale novo com a sobra deste. */
+  leftoverCode?: string | null;
+  leftoverAmount?: number | null;
+}
+
+/** O resumo da aba Vales. */
+export interface StoreCreditSummaryDto {
+  openCount: number;
+  openAmount: number;
+  refundedLast30Days: number;
+}
+
+export interface SaleReturnItemDto {
+  id: number;
+  saleItemId: number;
+  productId: number;
+  productName?: string | null;
+  quantity: number;
+  amount: number;
+  /** Enum `SaleReturnReason`; use `enumCode` com `SALE_RETURN_REASON` do core. */
+  reason: EnumValue;
+  /** O motivo em português, pronto para a tela. */
+  reasonName: string;
+  /** Enum `SaleReturnDestination`; use `enumCode` com `SALE_RETURN_DESTINATION` do core. */
+  destination: EnumValue;
+}
+
+/** Uma devolução registrada numa venda. */
+export interface SaleReturnDto {
+  id: number;
+  saleId: number;
+  /** Enum `SaleReturnKind`; use `enumCode` com `SALE_RETURN_KIND`. */
+  kind: EnumValue;
+  /** Enum `SaleReturnStatus`; use `enumCode` com `SALE_RETURN_STATUS`. */
+  status: EnumValue;
+  occurredAt: string;
+  userName?: string | null;
+  amount: number;
+  notes?: string | null;
+  undoneAt?: string | null;
+  undoneByUserName?: string | null;
+  /** O vale ainda não foi usado: a devolução pode ser desfeita. */
+  canUndo: boolean;
+  /** Ausente quando o item saiu de graça e não há o que devolver. */
+  storeCredit?: StoreCreditDto | null;
+  items: SaleReturnItemDto[];
 }
 
 export interface SalePaymentDto {
@@ -1137,6 +1246,15 @@ export interface SaleItemDto {
    */
   promotionDiscount?: number;
   subtotal: number;
+  /** Unidades desta linha já devolvidas. Ausente numa API anterior a 22/12/2026. */
+  returnedQuantity?: number;
+  /** Quanto já voltou ao cliente por esta linha, em vale ou dinheiro. */
+  returnedAmount?: number;
+  /**
+   * O que o cliente pagou por esta linha, já sem a parte dela nos descontos da
+   * venda: a base do valor do vale. Só vem com a venda inteira; zero no item avulso.
+   */
+  paidAmount?: number;
   /** Custo unitário praticado no momento da venda. */
   unitCost: number;
   totalCost: number;

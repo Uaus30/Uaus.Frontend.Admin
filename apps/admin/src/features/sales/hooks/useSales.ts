@@ -9,6 +9,7 @@ import {
   getGetProductSalesQueryKey,
   getGetSaleDetailsQueryKey,
   getGetSalesQueryKey,
+  getGetStoreCreditsQueryKey,
   PAYMENT_STATUS,
   enumCode,
   type SaleDto,
@@ -55,6 +56,9 @@ export function useSales() {
   const [endDate, setEndDate] = useState("");
   const [paymentMethodFilter, setPaymentMethodFilter] = useState<string>("all");
   const [paymentStatusFilter, setPaymentStatusFilter] = useState<string>("all");
+  const [returnFilter, setReturnFilter] = useState<string>("all");
+  // A venda com a troca ou devolução aberta (22/12/2026).
+  const [saleToReturn, setSaleToReturn] = useState<number | null>(null);
 
   useEffect(() => {
     setPage(1);
@@ -70,6 +74,7 @@ export function useSales() {
     endDate: endDate ? `${endDate}T23:59:59` : undefined,
     paymentMethodId: paymentMethodFilter !== "all" ? Number(paymentMethodFilter) : undefined,
     paymentStatus: paymentStatusFilter !== "all" ? Number(paymentStatusFilter) : undefined,
+    returnFilter: returnFilter !== "all" ? Number(returnFilter) : undefined,
     page,
     limit: SALES_PAGE_SIZE,
   });
@@ -185,19 +190,22 @@ export function useSales() {
    * transação só. A exclusão antiga apagava os itens um a um e depois a venda —
    * recusada no fim (cupom, carimbo), sobrava uma venda vazia no faturamento.
    */
-  async function handleCancelSale(reason: string) {
+  async function handleCancelSale(reason: string, refundPaymentMethodId?: number) {
     if (!saleToCancel) return;
     const saleId = saleToCancel.id;
 
     setCancellingSaleId(saleId);
     try {
-      await cancelSale(saleId, reason);
+      await (refundPaymentMethodId === undefined
+        ? cancelSale(saleId, reason)
+        : cancelSale(saleId, reason, refundPaymentMethodId));
       // O detalhe é descartado, e não só invalidado: fechado, ele reabriria com a
       // venda ainda paga até a releitura chegar.
       queryClient.removeQueries({ queryKey: [...getGetSaleDetailsQueryKey(), saleId] });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: getGetSalesQueryKey() }),
         queryClient.invalidateQueries({ queryKey: getGetProductSalesQueryKey() }),
+        queryClient.invalidateQueries({ queryKey: getGetStoreCreditsQueryKey() }),
       ]);
       toast({
         title: "Venda cancelada.",
@@ -238,6 +246,10 @@ export function useSales() {
     setPaymentMethodFilter,
     paymentStatusFilter,
     setPaymentStatusFilter,
+    returnFilter,
+    setReturnFilter,
+    saleToReturn,
+    setSaleToReturn,
     paymentMethods: dbPaymentMethods,
     paymentStatuses,
     paymentMethodById,

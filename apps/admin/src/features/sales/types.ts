@@ -36,6 +36,12 @@ export type Sale = {
   total: number;
   /** Data e hora de criação da venda */
   createdAt: string;
+  /** Situação quanto a devoluções (`SALE_RETURN_SITUATION`) */
+  returnSituation?: string | number | null;
+  /** Quanto da venda foi pago com vale-troca, já dentro de `discount` */
+  storeCreditDiscount?: number;
+  /** Último dia em que a venda ainda pode ser cancelada */
+  cancellableUntil?: string;
 };
 
 /**
@@ -139,4 +145,4 @@ export type NewSaleDraftPayment = {
 };
 
 /** O mínimo da venda que o cancelamento mostra para conferir que é a certa. */
-export type SaleToCancel = Pick<Sale, "id" | "createdAt" | "total">;
+export type SaleToCancel = Pick<Sale, "id" | "createdAt" | "total" | "returnSituation">;

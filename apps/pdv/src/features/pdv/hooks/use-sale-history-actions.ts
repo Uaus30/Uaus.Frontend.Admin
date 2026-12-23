@@ -3,7 +3,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   apiGet,
   enumCode,
+  getGetSaleDetailsQueryKey,
+  getGetStoreCreditsQueryKey,
+  getSearchPdvSalesQueryKey,
   PAYMENT_STATUS,
+  SALE_RETURN_SITUATION,
   type CompanySettingsDto,
   type ProductDto,
   type SaleDto,
@@ -16,6 +20,7 @@ import {
   cancelSale as cancelSaleRequest,
   getSaleItems,
   restoreCancelledSaleStock,
+  restoreItemsStock,
 } from "@/services/sales.service";
 import type { PdvItem } from "../types";
 import { useReceiptPrinter } from "./use-receipt-printer";
@@ -56,22 +61,37 @@ export function useSaleHistoryActions({
 
   /** Cancela a venda no servidor, devolvendo ao estoque os itens já baixados. */
   const executeCancelSale = useCallback(
-    async (sale: SaleDto) => {
+    async (sale: SaleDto, refundPaymentMethodId: number | null) => {
       setBusySaleId(sale.id);
+      // Venda com devolução: o cancelamento marca o resto como devolvido, e os itens
+      // lidos DEPOIS dele não diriam mais o que voltou agora.
+      const remaining =
+        enumCode(sale.returnSituation, SALE_RETURN_SITUATION) === SALE_RETURN_SITUATION.Partial
+          ? (sale.items ?? [])
+          : null;
       try {
-        await cancelSaleRequest(sale.id, "Cancelada no PDV");
+        await (refundPaymentMethodId === null
+          ? cancelSaleRequest(sale.id, "Cancelada no PDV")
+          : cancelSaleRequest(sale.id, "Cancelada no PDV", refundPaymentMethodId));
 
         // O servidor devolveu o estoque dele; a projeção local precisa acompanhar,
         // senão a base local fica subestimada até o próximo snapshot e o PDV
         // recusa venda offline de produto que está na prateleira.
         try {
-          await restoreCancelledSaleStock(sale.id);
+          await (remaining ? restoreItemsStock(remaining) : restoreCancelledSaleStock(sale.id));
           await queryClient.invalidateQueries({ queryKey: ["pdv-products"] });
         } catch {
           // A venda foi cancelada; se a devolução local falhar (base indisponível),
           // a projeção se corrige no próximo snapshot.
         }
 
+        for (const queryKey of [
+          getSearchPdvSalesQueryKey(),
+          getGetStoreCreditsQueryKey(),
+          getGetSaleDetailsQueryKey(),
+        ]) {
+          await queryClient.invalidateQueries({ queryKey });
+        }
         await onSaleChanged();
         toast({
           title: "Venda cancelada",
@@ -102,14 +122,22 @@ export function useSaleHistoryActions({
     setPendingSaleToCancel(sale);
   }, []);
 
-  /** Confirma o cancelamento da venda escolhida no histórico. */
-  const confirmCancelSale = useCallback(async () => {
-    const sale = pendingSaleToCancel;
-    setPendingSaleToCancel(null);
-    if (!sale) return;
+  /**
+   * Confirma o cancelamento da venda escolhida no histórico.
+   *
+   * @param refundPaymentMethodId Como o dinheiro volta ao cliente, quando a venda já
+   *   teve item devolvido; nula no cancelamento comum.
+   */
+  const confirmCancelSale = useCallback(
+    async (refundPaymentMethodId: number | null = null) => {
+      const sale = pendingSaleToCancel;
+      setPendingSaleToCancel(null);
+      if (!sale) return;
 
-    await executeCancelSale(sale);
-  }, [executeCancelSale, pendingSaleToCancel]);
+      await executeCancelSale(sale, refundPaymentMethodId);
+    },
+    [executeCancelSale, pendingSaleToCancel],
+  );
 
   /** Reimprime o cupom de uma venda da sessão, marcado como segunda via. */
   const printSaleReceipt = useCallback(

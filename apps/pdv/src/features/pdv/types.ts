@@ -35,6 +35,8 @@ export interface SavedSale {
    * tela de encerramento acha a venda que ainda não subiu. Nula na reedição.
    */
   clientReference?: string | null;
+  /** O vale novo com a sobra do que foi usado; ausente quando não sobrou. */
+  leftoverCredit?: { code: string; amount: number } | null;
 }
 
 /** Uma alternativa de resposta, como ela vira botão no balcão. */

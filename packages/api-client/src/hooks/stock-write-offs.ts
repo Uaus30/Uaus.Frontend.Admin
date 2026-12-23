@@ -23,6 +23,8 @@ export const STOCK_WRITE_OFF_REASON = {
   Donation: 3,
   /** Gerado só pela importação da contagem; não aparece nos selects. */
   Inventory: 4,
+  /** Gerado só pela devolução de item com defeito; estorna desfazendo a devolução. */
+  ExchangeDefect: 5,
 } as const;
 
 /** Situação de uma baixa (enum StockWriteOffStatus do backend). */
@@ -38,6 +40,7 @@ export const STOCK_WRITE_OFF_REASON_LABEL: Record<number, string> = {
   [STOCK_WRITE_OFF_REASON.Loss]: "Perda",
   [STOCK_WRITE_OFF_REASON.Donation]: "Doação",
   [STOCK_WRITE_OFF_REASON.Inventory]: "Inventário",
+  [STOCK_WRITE_OFF_REASON.ExchangeDefect]: "Defeito (troca)",
 };
 
 /**

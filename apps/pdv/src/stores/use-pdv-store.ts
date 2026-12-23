@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { computeSaleTotals } from "@workspace/core";
+import { computeSaleTotals, round2, splitStoreCredits, type StoreCreditInput } from "@workspace/core";
 import { applyPromotionsToCart } from "@/lib/promotions";
 import { toLocalTimestamp } from "@/services/sales.service";
 import type { LocalPromotion } from "@/offline";
@@ -116,6 +116,20 @@ interface PdvState {
    * Guarda a definição, nunca o valor em reais: ver {@link AppliedCoupon}.
    */
   coupon: AppliedCoupon | null;
+  /**
+   * Vales-troca aplicados, na ordem em que o operador os informou (22/12/2026).
+   *
+   * Guarda o valor CHEIO de cada um; quanto a compra usa é derivado do carrinho
+   * (`splitStoreCredits`), como o cupom. É o único abatimento que existe com o
+   * carrinho vazio: aí o FINALIZAR devolve o valor em dinheiro.
+   */
+  storeCredits: StoreCreditInput[];
+  /**
+   * A venda com vale foi enviada e ficou sem resposta: o servidor pode já ter gasto o
+   * vale. Até uma tentativa ter resposta, o vale não sai nem entra, senão o cliente
+   * pagaria em dinheiro uma compra que o vale já pagou.
+   */
+  creditAwaiting: boolean;
   theme: "light" | "dark";
   /** Linha do carrinho que acabou de receber o bipe, ou `null`. */
   lastAddedItemId: string | null;
@@ -201,6 +215,10 @@ interface PdvState {
   applyCoupon: (coupon: AppliedCoupon) => void;
   /** Tira o cupom da venda. O abatimento some sozinho — ele nunca foi guardado. */
   removeCoupon: () => void;
+  /** Aplica um vale-troca; o mesmo código duas vezes conta uma só. */
+  applyStoreCredit: (credit: StoreCreditInput) => void;
+  removeStoreCredit: (code: string) => void;
+  setCreditAwaiting: (awaiting: boolean) => void;
   /**
    * Define o consumidor da venda em andamento. A resposta da primeira compra
    * fica: trocar ou tirar o cliente não muda quem está no balcão.
@@ -273,7 +291,9 @@ interface PdvState {
    * item reajusta o abatimento sozinho.
    */
   getCouponDiscount: () => number;
-  /** Subtotal menos o desconto da venda e o cupom, nunca negativo. */
+  /** Subtotal menos o desconto da venda e o cupom, antes dos vales-troca. */
+  getTotalBeforeCredits: () => number;
+  /** O que o cliente ainda paga: a compra menos os vales. Nunca negativo. */
   getTotal: () => number;
 }
 
@@ -360,6 +380,8 @@ export const usePdvStore = create<PdvState>((set, get) => ({
   globalDiscount: restoredSale?.globalDiscount ?? 0,
   consumer: restoredSale?.consumer ?? EMPTY_CONSUMER,
   coupon: restoredSale?.coupon ?? null,
+  storeCredits: restoredSale?.storeCredits ?? [],
+  creditAwaiting: restoredSale?.creditAwaiting ?? false,
   editingSaleId: restoredSale?.editingSaleId ?? null,
   saleClientReference: restoredSale?.saleClientReference ?? null,
   theme: initialTheme,
@@ -482,6 +504,22 @@ export const usePdvStore = create<PdvState>((set, get) => ({
 
   removeCoupon: () => set(() => ({ coupon: null })),
 
+  applyStoreCredit: (credit) =>
+    set((state) =>
+      state.creditAwaiting
+        ? {}
+        : { storeCredits: [...state.storeCredits.filter((applied) => applied.code !== credit.code), credit] },
+    ),
+
+  removeStoreCredit: (code) =>
+    set((state) =>
+      state.creditAwaiting
+        ? {}
+        : { storeCredits: state.storeCredits.filter((applied) => applied.code !== code) },
+    ),
+
+  setCreditAwaiting: (creditAwaiting) => set(() => ({ creditAwaiting })),
+
   setConsumer: (consumer) =>
     set((state) => ({ consumer: { ...consumer, firstPurchase: state.consumer.firstPurchase ?? null } })),
 
@@ -505,6 +543,8 @@ export const usePdvStore = create<PdvState>((set, get) => ({
       // O cupom é da VENDA, não do caixa: mantê-lo aqui daria o desconto de
       // graça ao próximo cliente, e o resgate seria gravado no nome dele.
       coupon: null,
+      storeCredits: [],
+      creditAwaiting: false,
       editingSaleId: null,
       // A venda foi abandonada: a chave morre com ela. Reutilizá-la numa venda
       // futura faria o servidor engolir a nova como "duplicada" da antiga.
@@ -525,6 +565,8 @@ export const usePdvStore = create<PdvState>((set, get) => ({
       // O cupom já foi resgatado nesta venda; deixá-lo de pé o resgataria de
       // novo na venda seguinte, queimando um segundo uso do panfleto.
       coupon: null,
+      storeCredits: [],
+      creditAwaiting: false,
       editingSaleId: null,
       // Venda confirmada: a próxima venda precisa de chave própria.
       saleClientReference: null,
@@ -555,6 +597,7 @@ export const usePdvStore = create<PdvState>((set, get) => ({
       // outro produto não pode ter que apresentar o panfleto de novo. O `total`
       // abaixo já sai com o abatimento aplicado, porque `getTotal` o deriva.
       coupon: state.coupon,
+      storeCredits: state.storeCredits,
       // A liberação do limite também vai junto, e pelo mesmo motivo: ela foi uma
       // decisão sobre AQUELE cliente. Perdê-la na retomada faria o total cair
       // sozinho enquanto ele espera no balcão, e o operador teria que descobrir
@@ -579,6 +622,8 @@ export const usePdvStore = create<PdvState>((set, get) => ({
       consumer: EMPTY_CONSUMER,
       // O cupom foi junto com a venda pausada; o caixa fica limpo para a próxima.
       coupon: null,
+      storeCredits: [],
+      creditAwaiting: false,
       editingSaleId: null,
       // A chave pertence à venda pausada, não ao caixa: mantê-la faria a
       // próxima venda nova reutilizar a chave de outra venda.
@@ -616,6 +661,8 @@ export const usePdvStore = create<PdvState>((set, get) => ({
       // navegador e voltam sem o campo. Ler `undefined` como cupom deixaria o
       // estado do store fora do contrato e quebraria o carrinho na retomada.
       coupon: held.coupon ?? null,
+      storeCredits: held.storeCredits ?? [],
+      creditAwaiting: false,
       editingSaleId: null,
     }));
 
@@ -664,6 +711,9 @@ export const usePdvStore = create<PdvState>((set, get) => ({
       globalDiscount,
       consumer,
       coupon: null,
+      // Venda paga com vale não se reedita: o vale nunca acompanha a edição.
+      storeCredits: [],
+      creditAwaiting: false,
       // A reedição não realoca promoção (ver `allocatedLines`): a parcela já está
       // dentro do desconto gravado em cada linha.
       promotionInstant: null,
@@ -689,6 +739,8 @@ export const usePdvStore = create<PdvState>((set, get) => ({
       globalDiscount: 0,
       consumer: EMPTY_CONSUMER,
       coupon: null,
+      storeCredits: [],
+      creditAwaiting: false,
       editingSaleId: null,
       saleClientReference: null,
     })),
@@ -700,7 +752,9 @@ export const usePdvStore = create<PdvState>((set, get) => ({
 
   getCouponDiscount: () => currentTotals(get()).couponDiscount,
 
-  getTotal: () => currentTotals(get()).total,
+  getTotalBeforeCredits: () => round2(currentTotals(get()).total),
+
+  getTotal: () => splitStoreCredits(currentTotals(get()).total, get().storeCredits).due,
 }));
 
 /**
@@ -721,6 +775,8 @@ usePdvStore.subscribe((state, prev) => {
     state.globalDiscount !== prev.globalDiscount ||
     state.consumer !== prev.consumer ||
     state.coupon !== prev.coupon ||
+    state.storeCredits !== prev.storeCredits ||
+    state.creditAwaiting !== prev.creditAwaiting ||
     state.releasedPromotions !== prev.releasedPromotions ||
     state.editingSaleId !== prev.editingSaleId ||
     state.saleClientReference !== prev.saleClientReference;
@@ -732,6 +788,8 @@ usePdvStore.subscribe((state, prev) => {
     globalDiscount: state.globalDiscount,
     consumer: state.consumer,
     coupon: state.coupon,
+    storeCredits: state.storeCredits,
+    creditAwaiting: state.creditAwaiting,
     // Sem isto, um F5 no meio da venda faria o total SUBIR sozinho: a liberação
     // do limite sumiria e o excedente voltaria ao preço normal com o cliente no
     // balcão. É o espelho do motivo pelo qual ela acompanha a venda pausada.

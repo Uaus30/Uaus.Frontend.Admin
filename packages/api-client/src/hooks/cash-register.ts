@@ -146,9 +146,15 @@ export async function closeCashRegisterSession(
  *
  * @param id ID da venda.
  * @param reason Motivo do cancelamento, anexado à observação da venda.
+ * @param refundPaymentMethodId Como o dinheiro voltou ao cliente. Só conta na
+ *   venda que já teve devolução: ali o cancelamento devolve o que resta. Sem
+ *   informar, o servidor usa a forma em que ela foi paga.
  * @returns A venda já cancelada.
  */
-export async function cancelSale(id: number, reason?: string | null) {
-  const response = await apiPost<SaleDto>(`/Sales/${id}/cancel`, { reason: reason ?? null });
+export async function cancelSale(id: number, reason?: string | null, refundPaymentMethodId?: number | null) {
+  const response = await apiPost<SaleDto>(`/Sales/${id}/cancel`, {
+    reason: reason ?? null,
+    refundPaymentMethodId: refundPaymentMethodId ?? null,
+  });
   return response.data;
 }

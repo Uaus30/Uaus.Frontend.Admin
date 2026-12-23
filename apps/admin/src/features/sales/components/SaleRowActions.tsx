@@ -1,5 +1,5 @@
 import React from "react";
-import { Ban, Eye, Loader2, MoreVertical, Printer } from "lucide-react";
+import { Ban, Eye, Loader2, MoreVertical, Printer, RotateCcw } from "lucide-react";
 import {
   Button,
   DropdownMenu,
@@ -14,9 +14,13 @@ type SaleRowActionsProps = {
   cancelling: boolean;
   /** Venda já cancelada não oferece cancelar de novo. */
   cancelled: boolean;
+  /** Dentro do prazo e com item a cancelar (`saleCancellationBlock`). */
+  cancellable: boolean;
   onView: () => void;
   onPrint: () => void;
   onCancel: () => void;
+  /** Trocar ou devolver itens. */
+  onReturn: () => void;
 };
 
 /** Para o clique no botão não chegar à linha, que também abre a venda. */
@@ -37,9 +41,11 @@ export function SaleRowActions({
   printing,
   cancelling,
   cancelled,
+  cancellable,
   onView,
   onPrint,
   onCancel,
+  onReturn,
 }: SaleRowActionsProps) {
   return (
     <div className="flex items-center justify-end gap-2" onClick={stop} onKeyDown={stop}>
@@ -64,9 +70,21 @@ export function SaleRowActions({
         >
           {printing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />}
         </Button>
+        {!cancelled && (
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label={`Trocar ou devolver itens da venda ${saleId}`}
+            className="h-8 w-8 text-muted-foreground hover-elevate hover:text-primary"
+            onClick={onReturn}
+            title="Trocar ou devolver"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </Button>
+        )}
         {/* Cancelar, e não remover: venda registrada não se exclui (decisão do
             dono, 06/10/2026). */}
-        {!cancelled && (
+        {cancellable && (
           <Button
             size="icon"
             variant="ghost"
@@ -103,6 +121,11 @@ export function SaleRowActions({
             <Printer className="mr-2 h-4 w-4" /> Reimprimir cupom
           </DropdownMenuItem>
           {!cancelled && (
+            <DropdownMenuItem onClick={onReturn}>
+              <RotateCcw className="mr-2 h-4 w-4" /> Trocar ou devolver
+            </DropdownMenuItem>
+          )}
+          {cancellable && (
             <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={onCancel}>
               <Ban className="mr-2 h-4 w-4" /> Cancelar venda
             </DropdownMenuItem>

@@ -20,7 +20,7 @@ import { Spinner } from "@workspace/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui";
 import { formatCurrency, formatDate, formatQuantity } from "@workspace/core";
 import { STOCK_WRITE_OFF_STATUS_LABEL } from "@/features/stock-write-offs/domain";
-import { isReversibleWriteOff } from "../hooks/useStockWriteOffs";
+import { isExchangeWriteOff, isReversibleWriteOff } from "../hooks/useStockWriteOffs";
 
 type StockWriteOffDetailsModalProps = {
   open: boolean;
@@ -172,7 +172,7 @@ export function StockWriteOffDetailsModal({
             </div>
 
             <DialogFooter className="mt-2 flex items-center justify-between border-t border-border/40 pt-4">
-              {!reversed && (
+              {!reversed && !(writeOff && isExchangeWriteOff(writeOff)) && (
                 <Button
                   type="button"
                   variant="destructive"

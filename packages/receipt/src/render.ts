@@ -192,7 +192,13 @@ export function buildReceiptHtml(data: ReceiptData): string {
   // O Subtotal existe para que todo abatimento tenha de onde ser subtraído. Ele
   // também aparece na venda abatida SÓ pelo cupom (`discount` zerado), senão o
   // papel mostraria um desconto pendurado sem o valor cheio acima dele.
-  const hasDiscountBlock = discount > 0 || coupon != null;
+  const storeCredits = data.storeCredits ?? [];
+  const storeCreditRows = storeCredits
+    .map((credit) =>
+      row(`VALE-TROCA ${escapeHtml(credit.code)}`, `- ${formatReceiptCurrency(credit.amount)}`),
+    )
+    .join("");
+  const hasDiscountBlock = discount > 0 || coupon != null || storeCredits.length > 0;
 
   const totalsRows = [
     hasDiscountBlock ? row("Subtotal", formatReceiptCurrency(subtotal)) : "",
@@ -201,6 +207,7 @@ export function buildReceiptHtml(data: ReceiptData): string {
     // que o cliente confere de cima para baixo.
     couponRow,
     couponDescriptionRow,
+    storeCreditRows,
     row("TOTAL", formatReceiptCurrency(data.total), "total"),
     data.amountReceived != null ? row("Valor recebido", formatReceiptCurrency(data.amountReceived)) : "",
     data.change != null ? row("Troco", formatReceiptCurrency(data.change)) : "",

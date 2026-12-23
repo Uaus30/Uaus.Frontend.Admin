@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { PAYMENT_STATUS, type SaleDto, type SaleItemDto } from "@workspace/api-client-react";
 import { SalesHistoryDialog } from "../sales-history-dialog";
@@ -53,6 +53,8 @@ function makeSale(overrides: Partial<SaleDto> = {}): SaleDto {
   };
 }
 
+const onReturnSale = vi.fn();
+
 function renderDialog(sales: SaleDto[]) {
   return renderWithHints(
     <SalesHistoryDialog
@@ -69,6 +71,7 @@ function renderDialog(sales: SaleDto[]) {
       onPrintSaleReceipt={vi.fn()}
       onEditSale={vi.fn()}
       onCancelSale={vi.fn()}
+      onReturnSale={onReturnSale}
       onPrintSalesReport={vi.fn()}
     />,
   );
@@ -103,5 +106,24 @@ describe("SalesHistoryDialog", () => {
     renderDialog([makeSale()]);
 
     expect(screen.getByRole("button", { name: "Editar ou cancelar a venda #1945" })).toBeDefined();
+  });
+
+  it("trocar vale para a venda de qualquer operador, e a cancelada não tem o botão", () => {
+    const sale = makeSale({ userId: 99, userName: "Bia" });
+    renderDialog([sale, makeSale({ id: 1946, paymentStatus: PAYMENT_STATUS.Cancelled })]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Trocar ou devolver itens da venda #1945" }));
+
+    expect(onReturnSale).toHaveBeenCalledWith(sale);
+    expect(screen.queryByRole("button", { name: /itens da venda #1946/ })).toBeNull();
+  });
+
+  it("o vale usado na venda não aparece como desconto", () => {
+    renderDialog([
+      makeSale({ total: 5, discount: 15, storeCreditDiscount: 15, items: [{ ...ITEM, discount: 0 }] }),
+    ]);
+
+    expect(screen.queryByText(/Desconto/)).toBeNull();
+    expect(screen.getByText(/Vale-troca$/)).toBeDefined();
   });
 });

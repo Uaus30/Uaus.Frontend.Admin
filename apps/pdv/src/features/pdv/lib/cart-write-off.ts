@@ -41,6 +41,8 @@ export interface CartWriteOffContext {
   coupon: AppliedCoupon | null;
   globalDiscount: number;
   items: PdvItem[];
+  /** Há vale-troca aplicado (22/12/2026). */
+  hasStoreCredit?: boolean;
 }
 
 /** Junta "a", "b" e "c" como se fala: "a, b e c". */
@@ -64,6 +66,7 @@ export function describeLeftOut({
   coupon,
   globalDiscount,
   items,
+  hasStoreCredit = false,
 }: CartWriteOffContext): string | null {
   const parts: string[] = [];
   if (consumer.customerId !== null || consumer.newCustomer || consumer.document) parts.push("o cliente");
@@ -77,6 +80,8 @@ export function describeLeftOut({
   }
   if (isLoyaltyCoupon(coupon))
     sentences.push("O prêmio do cartão continua com o cliente para a próxima compra.");
+
+  if (hasStoreCredit) sentences.push("O vale-troca não é gasto: continua valendo para o cliente.");
 
   return sentences.length > 0 ? sentences.join(" ") : null;
 }

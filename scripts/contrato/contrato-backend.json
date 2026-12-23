@@ -1,12 +1,12 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-20",
+  "geradoEm": "2026-12-23",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "3e201987e2e5b96595133314c7c66877778bfa86",
-    "commitData": "2026-12-19T21:44:54-03:00",
+    "commit": "1658bde99c9d058166c12afe42de32cc52db0e23",
+    "commitData": "2026-12-23T09:23:26-03:00",
     "pastas": ["Uaus.Application/DTOs"],
-    "arquivos": 129
+    "arquivos": 130
   },
   "serializacao": {
     "ignoreCondition": "WhenWritingNull",
@@ -70,6 +70,12 @@
     "PurchasePriceLine",
     "PurchaseStatus",
     "RevenueFactor",
+    "SaleReturnDestination",
+    "SaleReturnFilter",
+    "SaleReturnKind",
+    "SaleReturnReason",
+    "SaleReturnSituation",
+    "SaleReturnStatus",
     "SalesFrequency",
     "SiteDevice",
     "SiteEventType",
@@ -79,6 +85,7 @@
     "StockForecastStatus",
     "StockWriteOffReason",
     "StockWriteOffStatus",
+    "StoreCreditStatus",
     "StorefrontStockBadge",
     "SupplierProductClass",
     "SupplierStatus",
@@ -3140,7 +3147,7 @@
     {
       "nome": "CashRegisterSessionPaymentTotalDto",
       "arquivo": "Uaus.Application/DTOs/CashRegisterSessions/CashRegisterSessionSummaryDto.cs",
-      "linha": 45,
+      "linha": 51,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -3156,7 +3163,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 47
+          "linha": 53
         },
         {
           "nome": "paymentMethodName",
@@ -3169,7 +3176,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 48
+          "linha": 54
         },
         {
           "nome": "count",
@@ -3182,7 +3189,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 51
+          "linha": 57
         },
         {
           "nome": "amount",
@@ -3195,7 +3202,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 53
+          "linha": 59
         }
       ]
     },
@@ -3299,6 +3306,32 @@
           "linha": 33
         },
         {
+          "nome": "refundedAmount",
+          "nomeCSharp": "RefundedAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 36
+        },
+        {
+          "nome": "refundedCashAmount",
+          "nomeCSharp": "RefundedCashAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 39
+        },
+        {
           "nome": "expectedCashAmount",
           "nomeCSharp": "ExpectedCashAmount",
           "tipo": "decimal",
@@ -3309,7 +3342,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 36
+          "linha": 42
         },
         {
           "nome": "byPaymentMethod",
@@ -3322,7 +3355,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 39
+          "linha": 45
         }
       ]
     },
@@ -6679,7 +6712,7 @@
     {
       "nome": "DashboardBreakdownDto",
       "arquivo": "Uaus.Application/DTOs/Dashboard/DashboardOverviewDto.cs",
-      "linha": 53,
+      "linha": 68,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -6695,7 +6728,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 55
+          "linha": 70
         },
         {
           "nome": "name",
@@ -6708,7 +6741,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 56
+          "linha": 71
         },
         {
           "nome": "revenue",
@@ -6721,7 +6754,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 57
+          "linha": 72
         },
         {
           "nome": "profit",
@@ -6734,7 +6767,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 58
+          "linha": 73
         },
         {
           "nome": "salesCount",
@@ -6747,7 +6780,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 59
+          "linha": 74
         },
         {
           "nome": "itemsCount",
@@ -6760,7 +6793,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 60
+          "linha": 75
         },
         {
           "nome": "percentageOfTotal",
@@ -6773,7 +6806,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 61
+          "linha": 76
         },
         {
           "nome": "parentId",
@@ -6786,7 +6819,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 67
+          "linha": 82
         },
         {
           "nome": "previousRevenue",
@@ -6799,7 +6832,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 73
+          "linha": 88
         }
       ]
     },
@@ -7643,7 +7676,7 @@
     {
       "nome": "DashboardOverviewDto",
       "arquivo": "Uaus.Application/DTOs/Dashboard/DashboardOverviewDto.cs",
-      "linha": 96,
+      "linha": 111,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -7659,7 +7692,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 98
+          "linha": 113
         },
         {
           "nome": "previous",
@@ -7672,7 +7705,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 99
+          "linha": 114
         },
         {
           "nome": "series",
@@ -7685,7 +7718,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 100
+          "linha": 115
         },
         {
           "nome": "byCategory",
@@ -7698,7 +7731,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 101
+          "linha": 116
         },
         {
           "nome": "byDepartment",
@@ -7711,7 +7744,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 108
+          "linha": 123
         },
         {
           "nome": "byPaymentMethod",
@@ -7724,7 +7757,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 109
+          "linha": 124
         }
       ]
     },
@@ -8135,7 +8168,7 @@
     {
       "nome": "DashboardSeriesPointDto",
       "arquivo": "Uaus.Application/DTOs/Dashboard/DashboardOverviewDto.cs",
-      "linha": 40,
+      "linha": 55,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -8151,7 +8184,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 42
+          "linha": 57
         },
         {
           "nome": "revenue",
@@ -8164,7 +8197,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 43
+          "linha": 58
         },
         {
           "nome": "profit",
@@ -8177,7 +8210,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 44
+          "linha": 59
         },
         {
           "nome": "salesCount",
@@ -8190,7 +8223,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 45
+          "linha": 60
         },
         {
           "nome": "itemsCount",
@@ -8203,7 +8236,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 46
+          "linha": 61
         }
       ]
     },
@@ -8467,7 +8500,7 @@
     {
       "nome": "DashboardTopProductDto",
       "arquivo": "Uaus.Application/DTOs/Dashboard/DashboardOverviewDto.cs",
-      "linha": 77,
+      "linha": 92,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -8483,7 +8516,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 79
+          "linha": 94
         },
         {
           "nome": "name",
@@ -8496,7 +8529,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 80
+          "linha": 95
         },
         {
           "nome": "barcode",
@@ -8509,7 +8542,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 81
+          "linha": 96
         },
         {
           "nome": "categoryName",
@@ -8522,7 +8555,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 82
+          "linha": 97
         },
         {
           "nome": "quantitySold",
@@ -8535,7 +8568,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 83
+          "linha": 98
         },
         {
           "nome": "revenue",
@@ -8548,7 +8581,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 84
+          "linha": 99
         },
         {
           "nome": "profit",
@@ -8561,7 +8594,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 85
+          "linha": 100
         },
         {
           "nome": "marginPercentage",
@@ -8574,7 +8607,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 86
+          "linha": 101
         },
         {
           "nome": "stock",
@@ -8587,7 +8620,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 87
+          "linha": 102
         },
         {
           "nome": "minStock",
@@ -8600,7 +8633,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 88
+          "linha": 103
         }
       ]
     },
@@ -17232,7 +17265,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 19
+          "linha": 22
         },
         {
           "nome": "cost",
@@ -17245,7 +17278,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 22
+          "linha": 28
         },
         {
           "nome": "profit",
@@ -17258,7 +17291,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 25
+          "linha": 31
         },
         {
           "nome": "discount",
@@ -17271,7 +17304,46 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 28
+          "linha": 34
+        },
+        {
+          "nome": "storeCreditUsed",
+          "nomeCSharp": "StoreCreditUsed",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 37
+        },
+        {
+          "nome": "refundedAmount",
+          "nomeCSharp": "RefundedAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 40
+        },
+        {
+          "nome": "returnedCost",
+          "nomeCSharp": "ReturnedCost",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 43
         },
         {
           "nome": "marginPercentage",
@@ -17284,7 +17356,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 31
+          "linha": 46
         },
         {
           "nome": "salesCount",
@@ -17297,7 +17369,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 33
+          "linha": 48
         },
         {
           "nome": "cancelledSalesCount",
@@ -17310,7 +17382,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 34
+          "linha": 49
         },
         {
           "nome": "itemsCount",
@@ -17323,7 +17395,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 35
+          "linha": 50
         },
         {
           "nome": "averageTicket",
@@ -17336,7 +17408,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 36
+          "linha": 51
         }
       ]
     },
@@ -28735,7 +28807,7 @@
     {
       "nome": "SaleDto",
       "arquivo": "Uaus.Application/DTOs/Sales/SaleDto.cs",
-      "linha": 7,
+      "linha": 8,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -28751,7 +28823,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 9
+          "linha": 10
         },
         {
           "nome": "createdAt",
@@ -28764,7 +28836,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 10
+          "linha": 11
         },
         {
           "nome": "updatedAt",
@@ -28777,7 +28849,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 11
+          "linha": 12
         },
         {
           "nome": "customerId",
@@ -28790,7 +28862,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 12
+          "linha": 13
         },
         {
           "nome": "loyalty",
@@ -28803,7 +28875,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 19
+          "linha": 20
         },
         {
           "nome": "customerName",
@@ -28816,7 +28888,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 25
+          "linha": 26
         },
         {
           "nome": "customerDocument",
@@ -28829,7 +28901,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 31
+          "linha": 32
         },
         {
           "nome": "userId",
@@ -28842,7 +28914,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 34
+          "linha": 35
         },
         {
           "nome": "userName",
@@ -28855,7 +28927,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 37
+          "linha": 38
         },
         {
           "nome": "cashRegisterSessionId",
@@ -28868,7 +28940,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 40
+          "linha": 41
         },
         {
           "nome": "fromPdv",
@@ -28881,7 +28953,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 47
+          "linha": 48
         },
         {
           "nome": "total",
@@ -28894,7 +28966,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 49
+          "linha": 50
         },
         {
           "nome": "discount",
@@ -28907,7 +28979,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 52
+          "linha": 53
         },
         {
           "nome": "couponDiscount",
@@ -28920,7 +28992,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 59
+          "linha": 60
         },
         {
           "nome": "couponCode",
@@ -28933,7 +29005,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 69
+          "linha": 70
         },
         {
           "nome": "couponDescription",
@@ -28946,7 +29018,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 72
+          "linha": 73
         },
         {
           "nome": "couponDiscountType",
@@ -28959,7 +29031,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 75
+          "linha": 76
         },
         {
           "nome": "couponDiscountValue",
@@ -28972,7 +29044,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 81
+          "linha": 82
         },
         {
           "nome": "paymentMethodId",
@@ -28985,7 +29057,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 83
+          "linha": 84
         },
         {
           "nome": "paymentMethodInstallmentId",
@@ -28998,7 +29070,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 84
+          "linha": 85
         },
         {
           "nome": "paymentMethodName",
@@ -29011,7 +29083,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 85
+          "linha": 86
         },
         {
           "nome": "installments",
@@ -29024,7 +29096,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 86
+          "linha": 87
         },
         {
           "nome": "transactionFee",
@@ -29037,7 +29109,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 87
+          "linha": 88
         },
         {
           "nome": "paymentStatus",
@@ -29050,7 +29122,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 88
+          "linha": 89
         },
         {
           "nome": "notes",
@@ -29063,7 +29135,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 89
+          "linha": 90
         },
         {
           "nome": "firstPurchase",
@@ -29076,7 +29148,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 95
+          "linha": 96
         },
         {
           "nome": "observedGender",
@@ -29089,7 +29161,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 98
+          "linha": 99
         },
         {
           "nome": "observedAgeRange",
@@ -29102,7 +29174,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 101
+          "linha": 102
         },
         {
           "nome": "voucherHandedOutAt",
@@ -29115,7 +29187,98 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 107
+          "linha": 108
+        },
+        {
+          "nome": "storeCreditDiscount",
+          "nomeCSharp": "StoreCreditDiscount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 111
+        },
+        {
+          "nome": "storeCredits",
+          "nomeCSharp": "StoreCredits",
+          "tipo": "List<StoreCreditDto>",
+          "tipoBase": "List<StoreCreditDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "StoreCreditDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 114
+        },
+        {
+          "nome": "returnSituation",
+          "nomeCSharp": "ReturnSituation",
+          "tipo": "SaleReturnSituation",
+          "tipoBase": "SaleReturnSituation",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 117
+        },
+        {
+          "nome": "returnedAmount",
+          "nomeCSharp": "ReturnedAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 120
+        },
+        {
+          "nome": "refundedAmount",
+          "nomeCSharp": "RefundedAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 126
+        },
+        {
+          "nome": "returns",
+          "nomeCSharp": "Returns",
+          "tipo": "List<SaleReturnDto>",
+          "tipoBase": "List<SaleReturnDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "SaleReturnDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 129
+        },
+        {
+          "nome": "cancellableUntil",
+          "nomeCSharp": "CancellableUntil",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 132
         },
         {
           "nome": "payments",
@@ -29128,7 +29291,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 109
+          "linha": 134
         },
         {
           "nome": "items",
@@ -29141,7 +29304,82 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 110
+          "linha": 135
+        }
+      ]
+    },
+    {
+      "nome": "SaleExchangeInfo",
+      "arquivo": "Uaus.Application/DTOs/SaleReturns/SaleReturnDto.cs",
+      "linha": 95,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "situation",
+          "nomeCSharp": "Situation",
+          "tipo": "SaleReturnSituation",
+          "tipoBase": "SaleReturnSituation",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 97
+        },
+        {
+          "nome": "returnedAmount",
+          "nomeCSharp": "ReturnedAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 98
+        },
+        {
+          "nome": "refundedAmount",
+          "nomeCSharp": "RefundedAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 99
+        },
+        {
+          "nome": "returns",
+          "nomeCSharp": "Returns",
+          "tipo": "List<SaleReturnDto>",
+          "tipoBase": "List<SaleReturnDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "SaleReturnDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 100
+        },
+        {
+          "nome": "redeemedCredits",
+          "nomeCSharp": "RedeemedCredits",
+          "tipo": "List<StoreCreditDto>",
+          "tipoBase": "List<StoreCreditDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "StoreCreditDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 103
         }
       ]
     },
@@ -29386,6 +29624,45 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 66
+        },
+        {
+          "nome": "returnedQuantity",
+          "nomeCSharp": "ReturnedQuantity",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 69
+        },
+        {
+          "nome": "returnedAmount",
+          "nomeCSharp": "ReturnedAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 72
+        },
+        {
+          "nome": "paidAmount",
+          "nomeCSharp": "PaidAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 78
         }
       ]
     },
@@ -29513,6 +29790,312 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 25
+        }
+      ]
+    },
+    {
+      "nome": "SaleReturnDto",
+      "arquivo": "Uaus.Application/DTOs/SaleReturns/SaleReturnDto.cs",
+      "linha": 6,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "id",
+          "nomeCSharp": "Id",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 8
+        },
+        {
+          "nome": "saleId",
+          "nomeCSharp": "SaleId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 9
+        },
+        {
+          "nome": "kind",
+          "nomeCSharp": "Kind",
+          "tipo": "SaleReturnKind",
+          "tipoBase": "SaleReturnKind",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 10
+        },
+        {
+          "nome": "status",
+          "nomeCSharp": "Status",
+          "tipo": "SaleReturnStatus",
+          "tipoBase": "SaleReturnStatus",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 11
+        },
+        {
+          "nome": "occurredAt",
+          "nomeCSharp": "OccurredAt",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 12
+        },
+        {
+          "nome": "userName",
+          "nomeCSharp": "UserName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 13
+        },
+        {
+          "nome": "amount",
+          "nomeCSharp": "Amount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 16
+        },
+        {
+          "nome": "notes",
+          "nomeCSharp": "Notes",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 18
+        },
+        {
+          "nome": "undoneAt",
+          "nomeCSharp": "UndoneAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 19
+        },
+        {
+          "nome": "undoneByUserName",
+          "nomeCSharp": "UndoneByUserName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 20
+        },
+        {
+          "nome": "canUndo",
+          "nomeCSharp": "CanUndo",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 27
+        },
+        {
+          "nome": "storeCredit",
+          "nomeCSharp": "StoreCredit",
+          "tipo": "StoreCreditDto?",
+          "tipoBase": "StoreCreditDto",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 30
+        },
+        {
+          "nome": "items",
+          "nomeCSharp": "Items",
+          "tipo": "List<SaleReturnItemDto>",
+          "tipoBase": "List<SaleReturnItemDto>",
+          "anulavel": false,
+          "colecao": true,
+          "elemento": "SaleReturnItemDto",
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 32
+        }
+      ]
+    },
+    {
+      "nome": "SaleReturnItemDto",
+      "arquivo": "Uaus.Application/DTOs/SaleReturns/SaleReturnDto.cs",
+      "linha": 35,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "id",
+          "nomeCSharp": "Id",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 37
+        },
+        {
+          "nome": "saleItemId",
+          "nomeCSharp": "SaleItemId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 38
+        },
+        {
+          "nome": "productId",
+          "nomeCSharp": "ProductId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 39
+        },
+        {
+          "nome": "productName",
+          "nomeCSharp": "ProductName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 40
+        },
+        {
+          "nome": "quantity",
+          "nomeCSharp": "Quantity",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 41
+        },
+        {
+          "nome": "amount",
+          "nomeCSharp": "Amount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 42
+        },
+        {
+          "nome": "reason",
+          "nomeCSharp": "Reason",
+          "tipo": "SaleReturnReason",
+          "tipoBase": "SaleReturnReason",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 43
+        },
+        {
+          "nome": "reasonName",
+          "nomeCSharp": "ReasonName",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 44
+        },
+        {
+          "nome": "destination",
+          "nomeCSharp": "Destination",
+          "tipo": "SaleReturnDestination",
+          "tipoBase": "SaleReturnDestination",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 45
         }
       ]
     },
@@ -31960,6 +32543,312 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 51
+        }
+      ]
+    },
+    {
+      "nome": "StoreCreditDto",
+      "arquivo": "Uaus.Application/DTOs/SaleReturns/SaleReturnDto.cs",
+      "linha": 49,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "id",
+          "nomeCSharp": "Id",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 51
+        },
+        {
+          "nome": "code",
+          "nomeCSharp": "Code",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 52
+        },
+        {
+          "nome": "amount",
+          "nomeCSharp": "Amount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 53
+        },
+        {
+          "nome": "status",
+          "nomeCSharp": "Status",
+          "tipo": "StoreCreditStatus",
+          "tipoBase": "StoreCreditStatus",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 54
+        },
+        {
+          "nome": "statusName",
+          "nomeCSharp": "StatusName",
+          "tipo": "string",
+          "tipoBase": "string",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 55
+        },
+        {
+          "nome": "saleId",
+          "nomeCSharp": "SaleId",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 58
+        },
+        {
+          "nome": "customerName",
+          "nomeCSharp": "CustomerName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 60
+        },
+        {
+          "nome": "issuedAt",
+          "nomeCSharp": "IssuedAt",
+          "tipo": "DateTime",
+          "tipoBase": "DateTime",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 61
+        },
+        {
+          "nome": "issuedByUserName",
+          "nomeCSharp": "IssuedByUserName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 62
+        },
+        {
+          "nome": "closedAt",
+          "nomeCSharp": "ClosedAt",
+          "tipo": "DateTime?",
+          "tipoBase": "DateTime",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 65
+        },
+        {
+          "nome": "closedByUserName",
+          "nomeCSharp": "ClosedByUserName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 66
+        },
+        {
+          "nome": "redeemedSaleId",
+          "nomeCSharp": "RedeemedSaleId",
+          "tipo": "long?",
+          "tipoBase": "long",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 69
+        },
+        {
+          "nome": "redeemedAmount",
+          "nomeCSharp": "RedeemedAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 70
+        },
+        {
+          "nome": "refundedAmount",
+          "nomeCSharp": "RefundedAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 72
+        },
+        {
+          "nome": "refundPaymentMethodName",
+          "nomeCSharp": "RefundPaymentMethodName",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 73
+        },
+        {
+          "nome": "refundNotes",
+          "nomeCSharp": "RefundNotes",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 74
+        },
+        {
+          "nome": "originCode",
+          "nomeCSharp": "OriginCode",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 77
+        },
+        {
+          "nome": "leftoverCode",
+          "nomeCSharp": "LeftoverCode",
+          "tipo": "string?",
+          "tipoBase": "string",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 80
+        },
+        {
+          "nome": "leftoverAmount",
+          "nomeCSharp": "LeftoverAmount",
+          "tipo": "decimal?",
+          "tipoBase": "decimal",
+          "anulavel": true,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 81
+        }
+      ]
+    },
+    {
+      "nome": "StoreCreditSummaryDto",
+      "arquivo": "Uaus.Application/DTOs/SaleReturns/SaleReturnDto.cs",
+      "linha": 85,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "openCount",
+          "nomeCSharp": "OpenCount",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 87
+        },
+        {
+          "nome": "openAmount",
+          "nomeCSharp": "OpenAmount",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 88
+        },
+        {
+          "nome": "refundedLast30Days",
+          "nomeCSharp": "RefundedLast30Days",
+          "tipo": "decimal",
+          "tipoBase": "decimal",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 91
         }
       ]
     },

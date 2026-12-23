@@ -1,13 +1,15 @@
 import React from "react";
 import { Loader2 } from "lucide-react";
-import { Badge, TablePagination, formatDateInput, parseDateInput, type DateRange } from "@workspace/ui";
-import { formatCurrency, formatDate } from "@workspace/core";
-import { PAYMENT_STATUS, enumCode, type SaleDto, type UiPagedResult } from "@workspace/api-client-react";
+import { TablePagination, formatDateInput, parseDateInput, type DateRange } from "@workspace/ui";
+import { formatDate, toDateKey } from "@workspace/core";
+import { saleCancellationBlock, type SaleDto, type UiPagedResult } from "@workspace/api-client-react";
 import { SALES_PAGE_SIZE } from "../hooks/useSales";
 import type { EnrichedSale } from "../types";
 import { SalesFilters } from "./SalesFilters";
 import { SaleRowActions } from "./SaleRowActions";
 import { SaleProfileBadges } from "./SaleProfileBadges";
+import { PaymentBadges, SaleTotal } from "./SaleTableCells";
+import { isCancelled } from "../lib/sale-status";
 
 type SalesTableProps = {
   /** True if list of transactions is loading */
@@ -29,6 +31,8 @@ type SalesTableProps = {
   onViewDetails: (id: number) => void;
   /** Abre o cancelamento (com motivo) da venda — venda registrada não se exclui. */
   onCancel: (sale: EnrichedSale) => void;
+  /** Abre a troca ou devolução de itens da venda. */
+  onReturn: (id: number) => void;
   /** Callback to reprint the receipt of a specific sale by ID */
   onPrintReceipt: (id: number) => void;
   /** Venda sendo cancelada agora, ou nulo. */
@@ -55,44 +59,14 @@ type SalesTableProps = {
   paymentStatusFilter: string;
   /** Set payment status filter ID string */
   setPaymentStatusFilter: (val: string) => void;
+  /** Filtro de trocas: "all" ou um código de `SALE_RETURN_FILTER`. */
+  returnFilter: string;
+  setReturnFilter: (val: string) => void;
   /** Payment methods options */
   paymentMethods: any[];
   /** Payment statuses options */
   paymentStatuses: any[];
 };
-
-/** As formas de pagamento da venda — na coluna (computador) e embaixo do cliente (celular). */
-function PaymentBadges({
-  sale,
-  paymentMethodById,
-}: {
-  sale: EnrichedSale;
-  paymentMethodById: Record<number, string>;
-}) {
-  if ((sale.payments?.length ?? 0) > 0) {
-    return (
-      <>
-        {sale.payments!.map((payment) => (
-          <Badge key={payment.id} variant="outline" className="border-border/50 font-normal">
-            {payment.paymentMethodName || paymentMethodById[payment.paymentMethodId] || "—"}
-          </Badge>
-        ))}
-      </>
-    );
-  }
-  return (
-    <Badge variant="outline" className="border-border/50 font-normal">
-      {sale.paymentMethodName ||
-        (sale.paymentMethodId ? paymentMethodById[sale.paymentMethodId] : null) ||
-        "Não informado"}
-    </Badge>
-  );
-}
-
-/** A venda foi cancelada? Ela continua na lista — venda não se exclui. */
-function isCancelled(sale: EnrichedSale): boolean {
-  return enumCode(sale.paymentStatus, PAYMENT_STATUS) === PAYMENT_STATUS.Cancelled;
-}
 
 /**
  * SalesTable
@@ -108,6 +82,7 @@ export function SalesTable({
   salesPage,
   onViewDetails,
   onCancel,
+  onReturn,
   onPrintReceipt,
   cancellingSaleId,
   printingSaleId,
@@ -121,9 +96,13 @@ export function SalesTable({
   setPaymentMethodFilter,
   paymentStatusFilter,
   setPaymentStatusFilter,
+  returnFilter,
+  setReturnFilter,
   paymentMethods,
   paymentStatuses,
 }: SalesTableProps) {
+  const today = toDateKey(new Date());
+
   // O filtro trafega as datas como string (yyyy-MM-dd) até a API; o calendário
   // trabalha com Date. A conversão fica na borda, sem mexer no hook.
   const dateRange: DateRange = {
@@ -156,6 +135,11 @@ export function SalesTable({
         paymentStatusFilter={paymentStatusFilter}
         onPaymentStatusChange={(value) => {
           setPaymentStatusFilter(value);
+          setPage(1);
+        }}
+        returnFilter={returnFilter}
+        onReturnFilterChange={(value) => {
+          setReturnFilter(value);
           setPage(1);
         }}
         paymentMethods={paymentMethods}
@@ -243,23 +227,7 @@ export function SalesTable({
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 font-medium text-primary lg:px-6 lg:py-4">
-                      {isCancelled(sale) ? (
-                        // Cancelada fica na lista (não se exclui mais), riscada e com
-                        // o nome: só a cor não diria que ela saiu do faturamento.
-                        <span className="flex flex-col items-start gap-1">
-                          <span className="text-muted-foreground line-through">
-                            {formatCurrency(sale.total)}
-                          </span>
-                          <Badge
-                            variant="outline"
-                            className="border-destructive/40 font-normal text-destructive"
-                          >
-                            Cancelada
-                          </Badge>
-                        </span>
-                      ) : (
-                        formatCurrency(sale.total)
-                      )}
+                      <SaleTotal sale={sale} />
                     </td>
                     <td className="px-2 py-3 text-right lg:px-6 lg:py-4">
                       <SaleRowActions
@@ -267,9 +235,11 @@ export function SalesTable({
                         printing={printingSaleId === sale.id}
                         cancelling={cancellingSaleId === sale.id}
                         cancelled={isCancelled(sale)}
+                        cancellable={saleCancellationBlock(sale, today) === null}
                         onView={() => onViewDetails(sale.id)}
                         onPrint={() => onPrintReceipt(sale.id)}
                         onCancel={() => onCancel(sale)}
+                        onReturn={() => onReturn(sale.id)}
                       />
                     </td>
                   </tr>

@@ -9,6 +9,7 @@ import { describePromotions } from "@/lib/promotions";
 import { useCouponDialog } from "../hooks/use-coupon";
 import { useCustomerDialog } from "../hooks/use-customer-dialog";
 import { useRequestCheckout } from "../hooks/use-loyalty-offer";
+import { useStoreCreditRefundDialog } from "../hooks/use-store-credit";
 import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { PdvCartActionsCompact } from "./pdv-cart-actions";
 import { PdvCartCustomerCompact } from "./pdv-cart-customer-compact";
@@ -83,6 +84,8 @@ export function PdvCartPanel({
   const releasedPromotions = usePdvStore((state) => state.releasedPromotions);
   // O FINALIZAR pergunta do cartão fidelidade quando o lembrete o oferece.
   const requestCheckout = useRequestCheckout(total);
+  const hasStoreCredit = usePdvStore((state) => state.storeCredits.length > 0);
+  const showRefund = useStoreCreditRefundDialog((state) => state.show);
   const cancelSale = usePdvStore((state) => state.cancelSale);
   const showCouponDialog = useCouponDialog((state) => state.show);
   const showCustomerDialog = useCustomerDialog((state) => state.show);
@@ -113,9 +116,10 @@ export function PdvCartPanel({
 
   const actions = {
     hasItems: items.length > 0,
+    hasStoreCredit,
     editingSaleId,
     checkoutBlocked,
-    onCheckout: requestCheckout,
+    onCheckout: items.length > 0 ? requestCheckout : showRefund,
     onDiscount: onApplyGlobalDiscount,
     onCoupon: showCouponDialog,
     onHoldSale,
@@ -176,6 +180,11 @@ export function PdvCartPanel({
             {items.length === 0 ? (
               <div className={`${phone ? "py-8" : "py-20"} text-center text-muted-foreground uppercase`}>
                 Carrinho vazio
+                {hasStoreCredit && (
+                  <p className="mx-auto mt-2 max-w-xs text-sm normal-case">
+                    Bipe o produto novo para usar o vale, ou devolva o valor em dinheiro.
+                  </p>
+                )}
               </div>
             ) : (
               items.map((item) => (
@@ -221,7 +230,7 @@ export function PdvCartPanel({
         description={
           editingSaleId
             ? `As alterações feitas na venda #${editingSaleId} serão perdidas e ela volta a valer como estava registrada. Esta ação é irreversível.`
-            : "Todos os itens do carrinho, descontos e cupons desta venda serão perdidos. Esta ação é irreversível."
+            : "Todos os itens do carrinho, descontos e cupons desta venda serão perdidos. Esta ação é irreversível. Vale-troca aplicado continua valendo para o cliente."
         }
         confirmLabel={editingSaleId ? "Descartar edição" : "Confirmar"}
         onConfirm={cancelSale}

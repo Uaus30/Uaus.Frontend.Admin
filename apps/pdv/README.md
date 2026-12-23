@@ -68,6 +68,9 @@ estranha deste app.
   encerrada.
 - **Reeditar uma venda.** Criaria duas versões da mesma venda para reconciliar. O
   caminho é cancelar depois e refazer.
+- **Trocar, devolver ou usar vale-troca** (22/12/2026). O vale vale uma vez só, e só o
+  servidor sabe se outro caixa já o usou. Com vale no carrinho a venda não entra na
+  fila: a tela pede para tirar o vale ou esperar a conexão.
 - **Ver o histórico de vendas do dia**, que vem do servidor. O diálogo avisa
   quando há pendência na fila que não aparece ali.
 - **Vender acima do saldo local.** A conferência de estoque roda antes de

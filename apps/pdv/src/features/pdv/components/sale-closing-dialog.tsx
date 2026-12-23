@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { CheckCircle2, CloudOff, Heart, Printer, ScrollText, Share2 } from "lucide-react";
 import { formatCurrency } from "@workspace/core";
-import { Button, Checkbox, Dialog, DialogContent, DialogDescription, DialogTitle, cn } from "@workspace/ui";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  StoreCreditTicket,
+  cn,
+} from "@workspace/ui";
 import { usePdvScreen } from "@/hooks/use-pdv-screen";
 import { useLoyaltyStore } from "../hooks/use-loyalty";
 import { useReceiptPrinter } from "../hooks/use-receipt-printer";
@@ -12,6 +21,7 @@ import { greetingName, withLoyaltyBalance } from "../lib/sale-closing";
 import { SaleClosingLoyalty } from "./sale-closing-loyalty";
 import { SaleClosingProfile } from "./sale-closing-profile";
 import { SaleClosingVoucher } from "./sale-closing-voucher";
+import { StoreCreditActions } from "./store-credit-actions";
 
 type SaleClosingDialogProps = {
   /** A tela fechou: o cursor volta para a busca (regra 7). */
@@ -143,6 +153,29 @@ function SaleClosingContent({ sale, onNewSale }: { sale: ClosedSale; onNewSale: 
           </div>
         )}
       </div>
+
+      {(sale.refundedAmount ?? 0) > 0 && (
+        <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-2 text-center font-semibold">
+          Devolva {formatCurrency(sale.refundedAmount ?? 0)} ao cliente: é a sobra do vale-troca.
+        </p>
+      )}
+
+      {sale.leftoverCredit && (
+        <StoreCreditTicket
+          code={sale.leftoverCredit.code}
+          amount={formatCurrency(sale.leftoverCredit.amount)}
+          hint="Vale novo com a sobra. Entregue o código ao cliente: o anterior não vale mais."
+        >
+          <StoreCreditActions
+            code={sale.leftoverCredit.code}
+            amount={sale.leftoverCredit.amount}
+            saleId={saleId ?? 0}
+            issuedAt={sale.receipt.createdAt}
+            customerName={sale.customer?.name}
+            customerPhone={sale.customer?.phone}
+          />
+        </StoreCreditTicket>
+      )}
 
       {name && !sale.reedition && (
         <p className="text-balance text-center font-display text-3xl font-bold leading-tight motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-700">

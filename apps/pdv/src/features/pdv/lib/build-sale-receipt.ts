@@ -1,6 +1,6 @@
 import { formatReceiptCurrency, resolveStoreInfo, type ReceiptData } from "@workspace/receipt";
 import { COUPON_DISCOUNT_TYPE, type CompanySettingsDto } from "@workspace/api-client-react";
-import { formatQuantity, round2 } from "@workspace/core";
+import { formatQuantity, round2, splitStoreCredits, type StoreCreditInput } from "@workspace/core";
 import { computeCartTotals, couponShortfall } from "@/stores/use-pdv-store";
 import type { AppliedCoupon, CheckoutPayment, PdvItem, SavedSale } from "../types";
 
@@ -23,6 +23,8 @@ export interface BuildSaleReceiptParams {
    * o payload, para que a linha do papel e a do banco sejam o mesmo número.
    */
   coupon?: AppliedCoupon | null;
+  /** Vales-troca aplicados; no papel sai uma linha por vale usado. */
+  storeCredits?: ReadonlyArray<StoreCreditInput>;
   operatorName: string;
   /** Documento digitado no balcão, usado quando a origem não devolveu um. */
   consumerDocument: string;
@@ -74,6 +76,7 @@ export function buildSaleReceipt({
   paymentMethodNameById,
   globalDiscount,
   coupon = null,
+  storeCredits = [],
   operatorName,
   consumerDocument,
   receivedAmount,
@@ -86,6 +89,7 @@ export function buildSaleReceipt({
   // total nas duas mostraria o mesmo abatimento em dobro — `Subtotal − Desconto −
   // Cupom` daria menos que o TOTAL ao lado, na única conta que o cliente confere.
   const totals = computeCartTotals(items, globalDiscount, coupon);
+  const credits = splitStoreCredits(totals.total, storeCredits);
   // Cupom suspenso pela compra mínima não foi para a venda: não sai no papel.
   const printedCoupon =
     coupon && couponShortfall(coupon, round2(totals.subtotal - totals.globalDiscount)) === 0 ? coupon : null;
@@ -121,7 +125,7 @@ export function buildSaleReceipt({
     // selecionada no checkout com R$ 0,00 colocaria no papel um pagamento que a
     // venda não tem — o impresso deixaria de reproduzir o que foi gravado.
     payments:
-      totals.total === 0
+      credits.due === 0
         ? []
         : payments.map((payment) => ({
             name: paymentMethodNameById[payment.paymentMethodId] || "Não informado",
@@ -137,6 +141,7 @@ export function buildSaleReceipt({
           amount: totals.couponDiscount,
         }
       : undefined,
+    storeCredits: credits.used,
     total: saved.total,
     amountReceived: receivedAmount,
     // Sem dinheiro em espécie não há troco a imprimir — e zero seria lido como

@@ -31,6 +31,8 @@ export interface SaleLike {
    * sempre com `?? 0`.
    */
   couponDiscount?: number;
+  /** Vales-troca usados na venda. A soma também é parcela de `discount`. */
+  storeCredits?: Array<{ code: string; redeemedAmount: number }> | null;
   /**
    * Código do cupom como saiu impresso na primeira via.
    *
@@ -224,7 +226,11 @@ export function buildReceiptFromSale(
   // `Math.max(0, ...)` protege contra snapshot inconsistente: cupom maior que o
   // desconto total só acontece com dado corrompido, e um desconto negativo
   // impresso viraria acréscimo aos olhos de quem lê o papel.
-  const manualDiscount = round2(Math.max(0, sale.discount - (coupon?.amount ?? 0)));
+  const storeCredits = (sale.storeCredits ?? [])
+    .filter((credit) => credit.redeemedAmount > 0)
+    .map((credit) => ({ code: credit.code, amount: round2(credit.redeemedAmount) }));
+  const storeCreditTotal = storeCredits.reduce((sum, credit) => sum + credit.amount, 0);
+  const manualDiscount = round2(Math.max(0, sale.discount - (coupon?.amount ?? 0) - storeCreditTotal));
 
   const payments =
     sale.payments && sale.payments.length > 0
@@ -267,6 +273,7 @@ export function buildReceiptFromSale(
     payments,
     discount: manualDiscount,
     coupon,
+    storeCredits,
     total: sale.total,
     amountReceived: context.amountReceived ?? null,
     change: context.change ?? null,

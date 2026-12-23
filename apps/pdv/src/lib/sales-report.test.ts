@@ -48,6 +48,12 @@ describe("summarizeSalesForReport", () => {
     expect(resumo.discounts).toBe(9);
   });
 
+  it("o vale-troca não conta como desconto dado", () => {
+    const resumo = summarizeSalesForReport([makeSale({ total: 20, discount: 35, storeCreditDiscount: 30 })]);
+
+    expect(resumo.discounts).toBe(5);
+  });
+
   it("deixa a venda cancelada fora dos totais e a conta à parte", () => {
     // O relatório precisa bater com o dinheiro que entrou, e o cancelamento
     // devolveu o dele.

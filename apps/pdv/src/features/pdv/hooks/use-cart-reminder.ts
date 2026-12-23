@@ -3,6 +3,7 @@ import { hasIdentifiedCustomer } from "@/stores/pdv-cart";
 import { usePdvStore } from "@/stores/use-pdv-store";
 import { loyaltyStampBase } from "./use-loyalty";
 import { usePdvRemindersStore } from "./use-pdv-reminders";
+import { useStoreCreditSplit } from "./use-store-credit";
 import { planCartReminder, type CartReminder } from "../lib/cart-reminders";
 
 /**
@@ -25,12 +26,14 @@ export function useCartReminder(total: number): CartReminder | null {
   const globalDiscount = usePdvStore((state) => state.globalDiscount);
   const couponDiscount = usePdvStore((state) => state.getCouponDiscount());
 
+  const credits = useStoreCreditSplit();
+
   return planCartReminder({
     reminders,
     hasItems,
     editing,
     customerIdentified,
-    stampBase: loyaltyStampBase(subtotal, globalDiscount, couponDiscount, coupon),
+    stampBase: loyaltyStampBase(subtotal, globalDiscount, couponDiscount, coupon, credits.usedTotal),
     total,
     now: toLocalTimestamp(),
   });

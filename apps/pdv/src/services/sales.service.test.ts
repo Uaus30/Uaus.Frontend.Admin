@@ -461,6 +461,63 @@ describe("restoreCancelledSaleStock", () => {
   });
 });
 
+describe("venda com vale-troca", () => {
+  const payload = {
+    cashRegisterSessionId: 7,
+    discount: 20,
+    items: ITEMS,
+    payments: [{ paymentMethodId: 1, amount: 30 }],
+    storeCredit: { credits: [{ code: "TR2345", amount: 20 }] },
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    checkLocalStock.mockResolvedValue([]);
+    consumeLocalStock.mockResolvedValue(undefined);
+  });
+
+  it("sem internet não entra na fila: o vale poderia ser gasto em dois caixas", async () => {
+    await expect(registerSale(payload, { offline: true })).rejects.toThrow("tire o vale da venda");
+
+    // Enviada e sem resposta: aqui, tirar o vale cobraria o cliente duas vezes.
+    apiPost.mockRejectedValue(new TypeError("Failed to fetch"));
+    await expect(registerSale(payload)).rejects.toThrow("Não mude nada");
+
+    expect(savePendingSale).not.toHaveBeenCalled();
+  });
+
+  it("vai no corpo da venda e devolve o vale novo da sobra", async () => {
+    apiPost.mockResolvedValue({
+      data: {
+        id: 9,
+        createdAt: "2026-12-22T10:00:00",
+        total: 30,
+        storeCredits: [{ code: "TR2345", leftoverCode: "TR9999", leftoverAmount: 5 }],
+      },
+    });
+
+    const saved = await registerSale(payload);
+
+    expect(apiPost.mock.calls[0][1]).toMatchObject({ storeCredit: payload.storeCredit });
+    expect(saved.leftoverCredit).toEqual({ code: "TR9999", amount: 5 });
+  });
+
+  it("o servidor devolveu a venda gravada antes, com vale: não mostra sucesso", async () => {
+    apiPost.mockResolvedValue({ data: { id: 9, total: 30, storeCreditDiscount: 20 } });
+    const semVale = { ...payload, storeCredit: undefined, discount: 0 };
+
+    await expect(registerSale(semVale)).rejects.toThrow("venda #9");
+    expect(savePendingSale).not.toHaveBeenCalled();
+  });
+
+  it("falha da base local depois de gravada não vira falta de internet", async () => {
+    apiPost.mockResolvedValue({ data: { id: 9, total: 30, storeCreditDiscount: 20 } });
+    consumeLocalStock.mockRejectedValueOnce(new Error("IndexedDB"));
+
+    await expect(registerSale(payload)).resolves.toMatchObject({ id: 9 });
+  });
+});
+
 describe("updateSale", () => {
   beforeEach(() => {
     vi.clearAllMocks();

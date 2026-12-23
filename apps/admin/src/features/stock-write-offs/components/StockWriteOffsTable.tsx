@@ -21,7 +21,7 @@ import {
   STOCK_WRITE_OFF_STATUS_LABEL,
   STOCK_WRITE_OFF_STATUS_OPTIONS,
 } from "@/features/stock-write-offs/domain";
-import { isReversibleWriteOff } from "../hooks/useStockWriteOffs";
+import { isExchangeWriteOff, isReversibleWriteOff } from "../hooks/useStockWriteOffs";
 import type { StockWriteOffFilterState } from "../types";
 
 type StockWriteOffsTableProps = {
@@ -221,7 +221,7 @@ export function StockWriteOffsTable({
                           </Button>
                           {/* Estorno só existe para baixa efetivada: o que já
                               voltou ao estoque não tem o que desfazer. */}
-                          {!reversed && (
+                          {!reversed && !isExchangeWriteOff(writeOff) && (
                             <Button
                               size="icon"
                               variant="ghost"

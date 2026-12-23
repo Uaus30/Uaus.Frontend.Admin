@@ -40,6 +40,10 @@ export interface ClosedSale {
    * abaixo do mínimo e na reedição.
    */
   voucher: SaleVoucher | null;
+  /** O vale-troca novo com a sobra do que foi usado (22/12/2026); ausente quando não sobrou. */
+  leftoverCredit?: { code: string; amount: number } | null;
+  /** A sobra do vale que o operador entrega em dinheiro; zero ou ausente quando não há. */
+  refundedAmount?: number;
 }
 
 interface SaleClosingState {

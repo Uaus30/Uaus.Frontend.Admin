@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { type CompanySettingsDto, type PaymentMethodDto } from "@workspace/api-client-react";
-import { describeApiError, round2, toLocalTimestamp } from "@workspace/core";
+import { describeApiError, round2, splitStoreCredits, toLocalTimestamp } from "@workspace/core";
 import { useToast } from "@workspace/ui";
 import { usePdvStore } from "@/stores/use-pdv-store";
 import type { CheckoutState } from "@/hooks/use-checkout";
 import type { CashRegisterMode } from "@/lib/cash-register-mode";
 import { LocalStockError, newClientReference, registerSale, updateSale } from "@/services/sales.service";
+import { CREDIT_AWAITING_MESSAGE, isCreditOutcomeUnknown } from "@/services/store-credit-sale";
 import { buildSalePayload } from "../lib/build-sale-payload";
 import { buildSaleReceipt } from "../lib/build-sale-receipt";
 import { voucherFor } from "../lib/cart-reminders";
@@ -14,6 +15,7 @@ import { asksFirstPurchase, hasIdentifiedCustomer } from "@/stores/pdv-cart";
 import { CUSTOMER_LOYALTY_QUERY_KEY } from "./use-loyalty";
 import { usePdvRemindersStore } from "./use-pdv-reminders";
 import { useSaleClosing } from "./use-sale-closing";
+import { leftoverProblem, useExchangeRefresh, useLeftoverChoice } from "./use-store-credit";
 import type { SavedSale } from "../types";
 
 /** O que a tela precisa entregar para o checkout conseguir gravar a venda. */
@@ -98,6 +100,8 @@ export function useSaleCheckout({
   // total de R$ 15,00 contra R$ 13,50 de pagamentos, e o servidor recusava por
   // soma divergente com o cliente no balcão.
   const coupon = usePdvStore((state) => state.coupon);
+  const storeCredits = usePdvStore((state) => state.storeCredits);
+  const refreshExchanges = useExchangeRefresh();
   const consumer = usePdvStore((state) => state.consumer);
   const editingSaleId = usePdvStore((state) => state.editingSaleId);
   const finishSale = usePdvStore((state) => state.finishSale);
@@ -119,6 +123,7 @@ export function useSaleCheckout({
     if (status !== "CHECKOUT") {
       // Saiu do checkout: o próximo abre zerado de novo.
       checkoutInitializedRef.current = false;
+      useLeftoverChoice.getState().reset();
       return;
     }
 
@@ -139,7 +144,7 @@ export function useSaleCheckout({
    * `lib/build-sale-payload.ts`.
    */
   const confirmPayment = useCallback(async () => {
-    const { payments, receivedAmount, change } = checkout;
+    const { payments } = checkout;
 
     if (mode.saleRequiresSession && !sessionId) {
       toast({
@@ -170,6 +175,24 @@ export function useSaleCheckout({
       return;
     }
 
+    // O vale-troca e o destino da sobra dele. O diálogo já trava o botão; esta é a
+    // rede para o atalho que confirmar sem passar por ele.
+    const split = splitStoreCredits(usePdvStore.getState().getTotalBeforeCredits(), storeCredits);
+    // Vale que cobre tudo aplicado depois de o operador digitar o recebido: não há troco.
+    const covered = split.used.length > 0 && split.due === 0;
+    const receivedAmount = covered ? 0 : checkout.receivedAmount;
+    const change = covered ? 0 : checkout.change;
+    const choice = useLeftoverChoice.getState();
+    const missing = leftoverProblem(split, choice);
+    if (missing) {
+      toast({ title: missing, variant: "destructive" });
+      return;
+    }
+    const leftoverRefund =
+      split.leftover > 0 && choice.inMoney && choice.paymentMethodId !== null
+        ? { paymentMethodId: choice.paymentMethodId, notes: choice.notes }
+        : null;
+
     // Uma leitura só, reusada no payload e no cupom impresso: chamar duas vezes
     // abriria a janela para a promoção virar entre a gravação e a impressão, e o
     // papel do cliente sairia com um preço que a venda não tem.
@@ -184,6 +207,8 @@ export function useSaleCheckout({
       paymentMethods,
       paymentMethodNameById,
       coupon,
+      storeCredits,
+      leftoverRefund,
       // Lido do store na hora, e não por seletor: é o instante do PRIMEIRO item,
       // e é contra ele — não contra o pagamento, que acontece minutos depois —
       // que o servidor confere se a promoção ainda valia.
@@ -224,6 +249,7 @@ export function useSaleCheckout({
             offline: sale.offline,
             loyalty: sale.loyalty,
             clientReference: sale.clientReference,
+            leftoverCredit: sale.leftoverCredit,
           }));
 
       // Uma venda que ficou na fila não mudou nada no servidor; recarregar o
@@ -231,6 +257,7 @@ export function useSaleCheckout({
       if (!saved.offline) {
         await onSaleRecorded();
         await queryClient.invalidateQueries({ queryKey: ["pdv-products"] });
+        if (split.used.length > 0) await refreshExchanges();
       }
 
       // ─── Ponto de extensão: CRUD de Cupom ───────────────────────────────
@@ -243,6 +270,7 @@ export function useSaleCheckout({
         paymentMethodNameById,
         globalDiscount,
         coupon,
+        storeCredits,
         operatorName,
         consumerDocument: consumer.document,
         receivedAmount,
@@ -272,6 +300,8 @@ export function useSaleCheckout({
             }
           : null,
         loyalty: identified ? (saved.loyalty ?? null) : null,
+        leftoverCredit: saved.leftoverCredit ?? null,
+        refundedAmount: leftoverRefund ? split.leftover : 0,
         // O vale conta o total gravado, o que o cliente pagou; com ou sem
         // cliente, porque o vale não pede cadastro. Reedição não entrega vale.
         voucher: editingSaleId
@@ -301,9 +331,13 @@ export function useSaleCheckout({
         return;
       }
 
+      const { creditAwaiting, setCreditAwaiting } = usePdvStore.getState();
+      const unknown = Boolean(payload.storeCredit) && isCreditOutcomeUnknown(error, creditAwaiting);
+      setCreditAwaiting(unknown);
+
       toast({
-        title: "Não foi possível registrar a venda",
-        description: describeApiError(error),
+        title: unknown ? "Sem resposta do servidor" : "Não foi possível registrar a venda",
+        description: unknown ? CREDIT_AWAITING_MESSAGE : describeApiError(error),
         error,
         variant: "destructive",
         duration: 6000,
@@ -330,9 +364,11 @@ export function useSaleCheckout({
     paymentMethodNameById,
     paymentMethods,
     queryClient,
+    refreshExchanges,
     sessionId,
     setAmountReceived,
     setPayments,
+    storeCredits,
     toast,
   ]);
 

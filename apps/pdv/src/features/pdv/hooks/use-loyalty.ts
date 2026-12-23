@@ -86,16 +86,18 @@ export function rewardToCoupon(reward: LoyaltyRewardDto): AppliedCoupon {
  * A compra que conta para o carimbo, a mesma base do servidor (total pago mais
  * o prêmio do cartão): subtotal menos o desconto manual e menos o cupom pelo
  * código. O prêmio do cartão não tira o carimbo — a compra que troca os R$ 5
- * também carimba —, mas o cupom do panfleto é desconto da compra.
+ * também carimba —, mas o cupom do panfleto é desconto da compra, e o que foi pago
+ * com vale-troca já carimbou na compra devolvida.
  */
 export function loyaltyStampBase(
   subtotal: number,
   globalDiscount: number,
   couponDiscount: number,
   coupon: AppliedCoupon | null,
+  storeCreditUsed = 0,
 ): number {
   const codeCouponDiscount = coupon && !isLoyaltyCoupon(coupon) ? couponDiscount : 0;
-  return Math.round((subtotal - globalDiscount - codeCouponDiscount) * 100) / 100;
+  return Math.round((subtotal - globalDiscount - codeCouponDiscount - storeCreditUsed) * 100) / 100;
 }
 
 /**

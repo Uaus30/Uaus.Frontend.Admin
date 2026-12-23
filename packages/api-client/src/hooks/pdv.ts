@@ -395,9 +395,25 @@ export interface RegisterPdvSalePayload {
    * desta feature sobe sem o bloco e continua sendo aceita.
    */
   coupon?: RegisterPdvSaleCouponPayload | null;
+  /**
+   * Vales-troca usados na venda (22/12/2026), já incluídos em `discount`. A venda
+   * com vale não vai para a fila offline: só o servidor sabe se o código já foi
+   * usado em outro caixa.
+   */
+  storeCredit?: RegisterPdvSaleStoreCreditPayload | null;
   notes?: string | null;
   items: RegisterPdvSaleItemPayload[];
   payments: SalePaymentPayload[];
+}
+
+/** Os vales de uma venda e o destino da sobra. */
+export interface RegisterPdvSaleStoreCreditPayload {
+  /** Quanto CADA vale abateu desta compra. Só o último pode deixar sobra. */
+  credits: Array<{ code: string; amount: number }>;
+  /** Como a sobra saiu em dinheiro. Nulo: a sobra vira um vale novo. */
+  refundPaymentMethodId?: number | null;
+  /** A justificativa, obrigatória quando a sobra sai em dinheiro. */
+  refundNotes?: string | null;
 }
 
 /**

@@ -1,12 +1,14 @@
 import React from "react";
 import { Plus } from "lucide-react";
-import { Button } from "@workspace/ui";
+import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui";
 import { useSales } from "@/features/sales/hooks/useSales";
 import { SalesTable } from "@/features/sales/components/SalesTable";
 import { NewSaleModal } from "@/features/sales/components/NewSaleModal";
 import { SaleDetailsModal } from "@/features/sales/components/SaleDetailsModal";
 import { EditSaleHeaderModal } from "@/features/sales/components/EditSaleHeaderModal";
 import { CancelSaleDialog } from "@/features/sales/components/CancelSaleDialog";
+import { SaleReturnModal } from "@/features/sales/components/SaleReturnModal";
+import { StoreCreditsTab } from "@/features/sales/components/StoreCreditsTab";
 
 /**
  * Sales Page Component
@@ -35,6 +37,10 @@ export default function Sales() {
     setPaymentMethodFilter,
     paymentStatusFilter,
     setPaymentStatusFilter,
+    returnFilter,
+    setReturnFilter,
+    saleToReturn,
+    setSaleToReturn,
     paymentMethods,
     paymentStatuses,
     paymentMethodById,
@@ -66,31 +72,45 @@ export default function Sales() {
           </Button>
         </div>
 
-        <SalesTable
-          isLoading={isLoading}
-          saleDetails={saleDetails}
-          paymentMethodById={paymentMethodById}
-          page={page}
-          setPage={setPage}
-          salesPage={salesPage}
-          onViewDetails={setViewSaleId}
-          onCancel={setSaleToCancel}
-          onPrintReceipt={handlePrintReceipt}
-          cancellingSaleId={cancellingSaleId}
-          printingSaleId={printingSaleId}
-          search={search}
-          setSearch={setSearch}
-          startDate={startDate}
-          setStartDate={setStartDate}
-          endDate={endDate}
-          setEndDate={setEndDate}
-          paymentMethodFilter={paymentMethodFilter}
-          setPaymentMethodFilter={setPaymentMethodFilter}
-          paymentStatusFilter={paymentStatusFilter}
-          setPaymentStatusFilter={setPaymentStatusFilter}
-          paymentMethods={paymentMethods}
-          paymentStatuses={paymentStatuses}
-        />
+        <Tabs defaultValue="sales" className="flex flex-col gap-4">
+          <TabsList className="w-fit">
+            <TabsTrigger value="sales">Vendas</TabsTrigger>
+            <TabsTrigger value="credits">Vales-troca</TabsTrigger>
+          </TabsList>
+          <TabsContent value="sales" className="mt-0">
+            <SalesTable
+              isLoading={isLoading}
+              saleDetails={saleDetails}
+              paymentMethodById={paymentMethodById}
+              page={page}
+              setPage={setPage}
+              salesPage={salesPage}
+              onViewDetails={setViewSaleId}
+              onCancel={setSaleToCancel}
+              onReturn={setSaleToReturn}
+              onPrintReceipt={handlePrintReceipt}
+              cancellingSaleId={cancellingSaleId}
+              printingSaleId={printingSaleId}
+              search={search}
+              setSearch={setSearch}
+              startDate={startDate}
+              setStartDate={setStartDate}
+              endDate={endDate}
+              setEndDate={setEndDate}
+              paymentMethodFilter={paymentMethodFilter}
+              setPaymentMethodFilter={setPaymentMethodFilter}
+              paymentStatusFilter={paymentStatusFilter}
+              setPaymentStatusFilter={setPaymentStatusFilter}
+              returnFilter={returnFilter}
+              setReturnFilter={setReturnFilter}
+              paymentMethods={paymentMethods}
+              paymentStatuses={paymentStatuses}
+            />
+          </TabsContent>
+          <TabsContent value="credits" className="mt-0">
+            <StoreCreditsTab onViewSale={setViewSaleId} />
+          </TabsContent>
+        </Tabs>
       </div>
 
       <NewSaleModal
@@ -105,6 +125,7 @@ export default function Sales() {
         open={!!viewSaleId}
         onOpenChange={(open) => !open && setViewSaleId(null)}
         saleToView={saleToView}
+        saleId={viewSaleId}
         paymentMethodById={paymentMethodById}
         onPrintReceipt={handlePrintReceipt}
         printingSaleId={printingSaleId}
@@ -119,14 +140,21 @@ export default function Sales() {
           setViewSaleId(null);
           setSaleToCancel(sale);
         }}
+        onReturnSale={(id) => {
+          setViewSaleId(null);
+          setSaleToReturn(id);
+        }}
       />
+
+      <SaleReturnModal saleId={saleToReturn} onClose={() => setSaleToReturn(null)} />
 
       <CancelSaleDialog
         sale={saleToCancel}
         cancelling={cancellingSaleId !== null}
         closedPeriodNotice={cancelClosedPeriodNotice}
         onClose={() => setSaleToCancel(null)}
-        onConfirm={(reason) => void handleCancelSale(reason)}
+        onConfirm={(reason, methodId) => void handleCancelSale(reason, methodId)}
+        paymentMethods={paymentMethods}
       />
 
       <EditSaleHeaderModal

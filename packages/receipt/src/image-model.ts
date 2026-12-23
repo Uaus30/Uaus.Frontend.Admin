@@ -120,7 +120,8 @@ export function buildReceiptImageModel(data: ReceiptData): ReceiptImageModel {
   });
 
   const totals: ReceiptImageRow[] = [];
-  if (discount > 0 || data.coupon) {
+  const storeCredits = data.storeCredits ?? [];
+  if (discount > 0 || data.coupon || storeCredits.length > 0) {
     totals.push({ label: "Subtotal", value: money(computeItemsSubtotal(data.items)) });
   }
   if (discount > 0) totals.push({ label: "Desconto", value: `- ${money(discount)}`, tone: "discount" });
@@ -131,6 +132,10 @@ export function buildReceiptImageModel(data: ReceiptData): ReceiptImageModel {
       value: `- ${money(data.coupon.amount)}`,
       tone: "discount",
     });
+  }
+
+  for (const credit of storeCredits) {
+    totals.push({ label: `Vale-troca ${credit.code}`, value: `- ${money(credit.amount)}`, tone: "discount" });
   }
 
   const payments: ReceiptImageRow[] = data.payments.map((payment) => ({

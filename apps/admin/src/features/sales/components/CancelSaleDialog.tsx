@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Ban, Loader2 } from "lucide-react";
 import {
   Button,
+  ChoiceChips,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -10,7 +11,8 @@ import {
   DialogTitle,
   Textarea,
 } from "@workspace/ui";
-import { formatCurrency, formatDate } from "@workspace/core";
+import { enumCode, SALE_RETURN_SITUATION, useGetSaleDetails } from "@workspace/api-client-react";
+import { cancellationRefund, describeApiError, formatCurrency, formatDate } from "@workspace/core";
 import type { SaleToCancel } from "../types";
 
 /** Menos que isso não explica nada ("x", "ok"). */
@@ -23,7 +25,10 @@ type CancelSaleDialogProps = {
   /** Aviso de que a venda é de um mês com fechamento financeiro, que fica desatualizado. */
   closedPeriodNotice?: string | null;
   onClose: () => void;
-  onConfirm: (reason: string) => void;
+  /** A forma da devolução só vem quando a venda já teve item devolvido. */
+  onConfirm: (reason: string, refundPaymentMethodId?: number) => void;
+  /** Formas de pagamento, para dizer como o dinheiro volta. */
+  paymentMethods?: ReadonlyArray<{ id: number; name: string }>;
 };
 
 /**
@@ -41,6 +46,7 @@ export function CancelSaleDialog({
   closedPeriodNotice,
   onClose,
   onConfirm,
+  paymentMethods = [],
 }: CancelSaleDialogProps) {
   return (
     <Dialog open={sale !== null} onOpenChange={(open) => !open && !cancelling && onClose()}>
@@ -54,6 +60,7 @@ export function CancelSaleDialog({
             closedPeriodNotice={closedPeriodNotice}
             onClose={onClose}
             onConfirm={onConfirm}
+            paymentMethods={paymentMethods}
           />
         )}
       </DialogContent>
@@ -67,17 +74,29 @@ function CancelSaleForm({
   closedPeriodNotice,
   onClose,
   onConfirm,
+  paymentMethods = [],
 }: Omit<CancelSaleDialogProps, "sale"> & { sale: SaleToCancel }) {
   const [reason, setReason] = useState("");
   const trimmed = reason.trim();
-  const valid = trimmed.length >= MIN_REASON_LENGTH;
+  // Venda que já teve devolução: cancela-se só o resto, e o dinheiro que volta é
+  // outro. Os valores por item só o detalhe tem (22/12/2026).
+  const partial = enumCode(sale.returnSituation, SALE_RETURN_SITUATION) === SALE_RETURN_SITUATION.Partial;
+  const { data: details, error: detailsError } = useGetSaleDetails(partial ? sale.id : undefined);
+  const refund = partial && details ? cancellationRefund(details) : null;
+  const [methodId, setMethodId] = useState<number | null>(null);
+  const asksMethod = refund !== null && refund.money > 0;
+  const valid =
+    trimmed.length >= MIN_REASON_LENGTH &&
+    (!partial || (refund !== null && (!asksMethod || methodId !== null)));
   const numero = `#${sale.id.toString().padStart(4, "0")}`;
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (valid) onConfirm(trimmed);
+        if (!valid) return;
+        if (asksMethod && methodId !== null) onConfirm(trimmed, methodId);
+        else onConfirm(trimmed);
       }}
       className="space-y-4"
     >
@@ -86,9 +105,9 @@ function CancelSaleForm({
           <Ban className="h-5 w-5 text-destructive" /> Cancelar a venda {numero}
         </DialogTitle>
         <DialogDescription>
-          {formatDate(sale.createdAt)} — {formatCurrency(sale.total)}. A venda continua no histórico, marcada
-          como cancelada: o estoque dos itens volta, ela sai do faturamento e do lucro, e cupom e carimbo de
-          fidelidade, se houver, são estornados. Não dá para desfazer.
+          {partial
+            ? `${formatDate(sale.createdAt)} — ${formatCurrency(sale.total)}. Os itens já devolvidos ficam como estão. O restante volta ao estoque e sai do faturamento com a data de hoje. Não dá para desfazer.`
+            : `${formatDate(sale.createdAt)} — ${formatCurrency(sale.total)}. A venda continua no histórico, marcada como cancelada: o estoque dos itens volta, ela sai do faturamento e do lucro, e cupom, vale-troca e carimbo de fidelidade, se houver, são estornados. O valor pago é devolvido ao cliente em dinheiro ou por estorno. Não dá para desfazer.`}
         </DialogDescription>
       </DialogHeader>
 
@@ -97,6 +116,35 @@ function CancelSaleForm({
         <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
           {closedPeriodNotice}
         </p>
+      )}
+
+      {partial && detailsError && (
+        <p role="alert" className="text-sm text-destructive">
+          {describeApiError(detailsError, "Não foi possível ver quanto falta devolver desta venda.")}
+        </p>
+      )}
+      {refund && (
+        <div className="space-y-2 rounded-lg border border-border/50 p-3">
+          <p className="text-sm font-medium">
+            {asksMethod
+              ? `Devolva ${formatCurrency(refund.money)} ao cliente. Como o dinheiro volta?`
+              : "Não há dinheiro a devolver."}
+          </p>
+          {asksMethod && (
+            <ChoiceChips
+              label="Forma da devolução"
+              options={paymentMethods.map((method) => ({ value: method.id, label: method.name }))}
+              value={methodId}
+              allowDeselect={false}
+              onChange={(value) => setMethodId(value)}
+            />
+          )}
+          {refund.credit > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {formatCurrency(refund.credit)} tinham sido pagos com vale e voltam em um vale-troca novo.
+            </p>
+          )}
+        </div>
       )}
 
       <div className="space-y-2">

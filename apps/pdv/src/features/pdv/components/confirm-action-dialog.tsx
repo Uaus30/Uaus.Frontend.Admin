@@ -15,6 +15,10 @@ type ConfirmActionDialogProps = {
   cancelLabel?: string;
   /** Executa a ação. O diálogo se fecha sozinho depois dela. */
   onConfirm: () => void;
+  /** Falta algo para confirmar (a forma da devolução, por exemplo). */
+  confirmDisabled?: boolean;
+  /** Campos entre a descrição e os botões. */
+  children?: ReactNode;
 };
 
 /**
@@ -40,6 +44,8 @@ export function ConfirmActionDialog({
   confirmLabel = "Confirmar",
   cancelLabel = "Sair",
   onConfirm,
+  confirmDisabled = false,
+  children,
 }: ConfirmActionDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -52,12 +58,15 @@ export function ConfirmActionDialog({
           <DialogDescription className="text-sm text-muted-foreground">{description}</DialogDescription>
         </div>
 
+        {children}
+
         <div className="flex gap-3 pt-2">
           <Button variant="ghost" className="flex-1 cursor-pointer" onClick={() => onOpenChange(false)}>
             {cancelLabel}
           </Button>
           <Button
             className="flex-1 bg-destructive hover:bg-destructive/90 text-destructive-foreground font-bold cursor-pointer border-none"
+            disabled={confirmDisabled}
             onClick={() => {
               onConfirm();
               onOpenChange(false);

@@ -11,6 +11,7 @@ import {
   type CreateCustomerPayload,
   type LoyaltySaleOutcomeDto,
   type RegisterPdvSalePayload,
+  type RegisterPdvSaleStoreCreditPayload,
   type SaleDto,
   type SaleItemDto,
   type BackendPagedResult,
@@ -25,6 +26,12 @@ import {
   type PendingSale,
   type StockShortage,
 } from "@/offline";
+import {
+  ensureSameSale,
+  findLeftoverCredit,
+  StoreCreditOfflineError,
+  type LeftoverCredit,
+} from "./store-credit-sale";
 
 /** Item do carrinho pronto para virar SaleItem. */
 export type SaleItemInput = {
@@ -162,6 +169,11 @@ export type RegisterSalePayload = {
    * cumulativo, e quem garante isso é um índice único no banco.
    */
   coupon?: SaleCouponInput | null;
+  /**
+   * Vales-troca usados (22/12/2026), já incluídos em `discount`. A venda com vale
+   * NUNCA vai para a fila offline: ver {@link StoreCreditOfflineError}.
+   */
+  storeCredit?: RegisterPdvSaleStoreCreditPayload | null;
   items: SaleItemInput[];
   /**
    * Formas de pagamento. **Vazia quando o total é zero** — cupom que cobre a
@@ -237,6 +249,8 @@ export type RegisteredSale = {
    * venda sem cliente e na venda da fila: ali o carimbo entra quando ela subir.
    */
   loyalty: LoyaltySaleOutcomeDto | null;
+  /** O vale novo com a sobra do que foi usado; nulo quando não sobrou. */
+  leftoverCredit: LeftoverCredit | null;
 };
 
 /** Erro de venda offline recusada pela conferência de estoque local. */
@@ -292,6 +306,7 @@ function buildRequestBody(
     // Coupon` e a ausência é explícita. Vale também para a reedição, que reenvia
     // a venda inteira.
     coupon: payload.coupon ?? null,
+    ...(payload.storeCredit ? { storeCredit: payload.storeCredit } : {}),
     notes: payload.notes?.trim() || null,
     items: payload.items.map((item) => ({
       productId: item.productId,
@@ -370,39 +385,51 @@ export async function registerSale(
   const occurredAt = toLocalTimestamp();
 
   if (options.offline) {
+    if (payload.storeCredit) throw new StoreCreditOfflineError(false);
     return enqueueSale(payload, clientReference, occurredAt, total);
   }
 
+  let saved: SaleDto;
   try {
     const response = await apiPost<SaleDto>(
       PDV_SALE_PATH,
       buildRequestBody(payload, clientReference, occurredAt, total),
     );
 
-    const saved = response.data;
-    if (!saved?.id) {
+    if (!response.data?.id) {
       throw new Error("Não foi possível identificar a venda criada.");
     }
-
-    await consumeLocalStock(toStockMovements(payload.items));
-
-    return {
-      id: saved.id,
-      receiptNumber: saved.id,
-      clientReference,
-      occurredAt: saved.createdAt ?? occurredAt,
-      total: saved.total,
-      notes: saved.notes ?? null,
-      offline: false,
-      loyalty: saved.loyalty ?? null,
-    };
+    saved = response.data;
   } catch (error) {
     // O servidor respondeu recusando: é regra de negócio, não falta de conexão.
     if (error instanceof ApiError) throw error;
 
+    if (payload.storeCredit) throw new StoreCreditOfflineError(true);
+
     // Qualquer outra falha é rede (fetch abortado, DNS, servidor inalcançável).
     return enqueueSale(payload, clientReference, occurredAt, total);
   }
+
+  ensureSameSale(saved, total);
+
+  // A venda já está gravada: uma falha da base local não pode virar "sem internet".
+  try {
+    await consumeLocalStock(toStockMovements(payload.items));
+  } catch {
+    // O próximo retrato do servidor traz o saldo certo.
+  }
+
+  return {
+    id: saved.id,
+    receiptNumber: saved.id,
+    clientReference,
+    occurredAt: saved.createdAt ?? occurredAt,
+    total: saved.total,
+    notes: saved.notes ?? null,
+    offline: false,
+    loyalty: saved.loyalty ?? null,
+    leftoverCredit: findLeftoverCredit(saved),
+  };
 }
 
 /**
@@ -494,6 +521,7 @@ async function enqueueSale(
     notes,
     offline: true,
     loyalty: null,
+    leftoverCredit: null,
   };
 }
 
@@ -564,8 +592,16 @@ export async function getSaleItems(saleId: number) {
  * @param saleId Venda que acabou de ser cancelada com sucesso.
  */
 export async function restoreCancelledSaleStock(saleId: number): Promise<void> {
-  const items = await getSaleItems(saleId);
-  await restoreLocalStock(items.map((item) => ({ productId: item.productId, quantity: item.quantity })));
+  await restoreItemsStock(await getSaleItems(saleId));
+}
+
+/** Os itens que ainda não tinham voltado: os devolvidos já saíram da venda antes. */
+export async function restoreItemsStock(items: ReadonlyArray<SaleItemDto>): Promise<void> {
+  await restoreLocalStock(
+    items
+      .map((item) => ({ productId: item.productId, quantity: item.quantity - (item.returnedQuantity ?? 0) }))
+      .filter((movement) => movement.quantity > 0),
+  );
 }
 
 /**

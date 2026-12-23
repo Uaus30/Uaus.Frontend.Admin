@@ -113,7 +113,8 @@ export default function Pdv() {
   const lineCount = usePdvStore((state) => state.items.length);
   const units = usePdvStore((state) => state.items.reduce((sum, item) => sum + item.quantity, 0));
   const lastAddedSeq = usePdvStore((state) => state.lastAddedSeq);
-  const phoneView = usePhoneCartView(lineCount);
+  const creditCount = usePdvStore((state) => state.storeCredits.length);
+  const phoneView = usePhoneCartView(lineCount + creditCount);
   const toggleCalculator = useCalculatorStore((state) => state.toggleOpen);
 
   // Com caixa, o turno de quem está no balcão; sem, o dia da loja.
@@ -302,6 +303,7 @@ export default function Pdv() {
               <PdvPhoneCartBar
                 units={units}
                 total={total}
+                hasStoreCredit={creditCount > 0}
                 pulseKey={lastAddedSeq}
                 onOpenCart={phoneView.openCart}
               />

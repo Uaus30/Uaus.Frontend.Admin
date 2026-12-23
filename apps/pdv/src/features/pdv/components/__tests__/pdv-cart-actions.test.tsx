@@ -38,6 +38,21 @@ describe("PdvCartActionsCompact", () => {
     expect(onCheckout).not.toHaveBeenCalled();
   });
 
+  it("vale sem produto: o finalizar vira devolver em dinheiro, e o cupom abre com o carrinho vazio", () => {
+    const onCheckout = vi.fn();
+    const onCoupon = vi.fn();
+    renderWithHints(
+      <PdvCartActionsCompact {...props({ hasItems: false, hasStoreCredit: true, onCheckout, onCoupon })} />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "DEVOLVER EM DINHEIRO" }));
+    openDrawer();
+    fireEvent.click(screen.getByRole("button", { name: "CUPOM/VALE" }));
+
+    expect(onCheckout).toHaveBeenCalled();
+    expect(onCoupon).toHaveBeenCalled();
+  });
+
   it("deve oferecer o Cliente na engrenagem, e trocar depois de identificado", () => {
     const onCustomer = vi.fn();
     const { unmount } = renderWithHints(<PdvCartActionsCompact {...props({ onCustomer })} />);

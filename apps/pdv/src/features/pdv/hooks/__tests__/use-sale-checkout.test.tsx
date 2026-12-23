@@ -2,7 +2,7 @@ import React, { type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { COUPON_DISCOUNT_TYPE } from "@workspace/api-client-react";
+import { ApiError, COUPON_DISCOUNT_TYPE } from "@workspace/api-client-react";
 
 const registerSale = vi.fn();
 const updateSale = vi.fn();
@@ -488,6 +488,30 @@ describe("useSaleCheckout", () => {
     const second = registerSale.mock.calls[1][1].clientReference;
     // Chave nova a cada clique faria o servidor gravar uma segunda venda idêntica.
     expect(second).toBe(first);
+  });
+
+  it("venda com vale sem resposta trava o vale; a recusa do servidor o solta (23/12/2026)", async () => {
+    usePdvStore.setState({ storeCredits: [{ code: "TR2345", amount: 16 }], creditAwaiting: false });
+    const { result } = render();
+
+    registerSale.mockRejectedValueOnce(new ApiError("504", 504, null));
+    await act(() => result.current.confirmPayment());
+    expect(usePdvStore.getState().creditAwaiting).toBe(true);
+    expect(toast).toHaveBeenLastCalledWith(expect.objectContaining({ title: "Sem resposta do servidor" }));
+
+    registerSale.mockRejectedValueOnce(new ApiError("O vale TR2345 já foi usado.", 400, null));
+    await act(() => result.current.confirmPayment());
+    expect(usePdvStore.getState().creditAwaiting).toBe(false);
+    usePdvStore.setState({ storeCredits: [] });
+  });
+
+  it("vale que cobre a compra depois de digitar o recebido: não há troco", async () => {
+    usePdvStore.setState({ storeCredits: [{ code: "TR2345", amount: 16 }], creditAwaiting: false });
+    const { result } = render();
+
+    await act(() => result.current.confirmPayment());
+    expect(closing().sale?.change).toBe(0);
+    usePdvStore.setState({ storeCredits: [] });
   });
 
   it("deve inicializar o pagamento uma única vez por checkout", () => {

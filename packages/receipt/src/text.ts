@@ -65,12 +65,15 @@ export function buildReceiptText(data: ReceiptData): string {
 
   lines.push("");
   const { coupon } = data;
-  if (discount > 0 || coupon) lines.push(`Subtotal: ${money(computeItemsSubtotal(data.items))}`);
+  const storeCredits = data.storeCredits ?? [];
+  if (discount > 0 || coupon || storeCredits.length > 0)
+    lines.push(`Subtotal: ${money(computeItemsSubtotal(data.items))}`);
   if (discount > 0) lines.push(`Desconto: - ${money(discount)}`);
   if (coupon) {
     const label = coupon.label.trim();
     lines.push(`Cupom ${coupon.code}${label ? ` (${label})` : ""}: - ${money(coupon.amount)}`);
   }
+  for (const credit of storeCredits) lines.push(`Vale-troca ${credit.code}: - ${money(credit.amount)}`);
   lines.push(`*TOTAL: ${money(data.total)}*`);
 
   if (data.payments.length > 0) {

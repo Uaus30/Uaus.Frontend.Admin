@@ -9,6 +9,8 @@ import { COUPON_SHORTCUT_KEY } from "./coupon-dialog";
 export type PdvCartActionsProps = {
   /** Há algo no carrinho. Sem itens não há o que descontar, pausar ou cancelar. */
   hasItems: boolean;
+  /** Há vale-troca aplicado: sem itens, o FINALIZAR devolve o valor em dinheiro. */
+  hasStoreCredit?: boolean;
   /** ID da venda sendo reeditada, ou null numa venda nova. */
   editingSaleId: number | null;
   /**
@@ -78,6 +80,7 @@ const keepFocusOnSearch = (event: { preventDefault: () => void }) => event.preve
  */
 export function PdvCartActionsCompact({
   hasItems,
+  hasStoreCredit = false,
   editingSaleId,
   checkoutBlocked,
   onCheckout,
@@ -130,10 +133,10 @@ export function PdvCartActionsCompact({
       <div className="flex gap-2">
         <Button
           className="flex-1 h-12 font-bold text-sm tracking-widest bg-gradient-to-br from-primary to-orange-600 shadow-lg shadow-primary/20"
-          disabled={!hasItems || checkoutBlocked}
+          disabled={(!hasItems && !hasStoreCredit) || checkoutBlocked}
           onClick={onCheckout}
         >
-          FINALIZAR
+          {!hasItems && hasStoreCredit ? "DEVOLVER EM DINHEIRO" : "FINALIZAR"}
         </Button>
         <Hint label="Mais ações da venda">
           <Button
@@ -211,15 +214,16 @@ export function PdvCartActionsCompact({
               >
                 <Tag className="h-3.5 w-3.5" /> DESCONTO
               </Button>
-              <Hint label={`Aplicar cupom de desconto (${COUPON_SHORTCUT_KEY})`}>
+              <Hint label={`Aplicar cupom ou vale-troca (${COUPON_SHORTCUT_KEY})`}>
                 <Button
                   variant="outline"
                   className="h-9 gap-1 text-[10px] font-bold tracking-wider border-primary/20 hover:bg-primary/5 cursor-pointer"
                   onMouseDown={keepFocusOnSearch}
                   onClick={run(onCoupon)}
-                  disabled={!hasItems}
+                  // Com o carrinho vazio também: o vale devolvido em dinheiro não
+                  // tem produto nenhum (22/12/2026).
                 >
-                  <Ticket className="h-3.5 w-3.5" /> CUPOM
+                  <Ticket className="h-3.5 w-3.5" /> CUPOM/VALE
                 </Button>
               </Hint>
               <Hint label={holdTitle(editingSaleId)}>
@@ -246,7 +250,7 @@ export function PdvCartActionsCompact({
                 variant="outline"
                 className="h-9 whitespace-normal px-1 text-center text-[10px] font-bold leading-tight tracking-wider border-destructive/30 text-destructive hover:bg-destructive/10 cursor-pointer"
                 onClick={run(onCancelSale)}
-                disabled={!hasItems}
+                disabled={!hasItems && !hasStoreCredit}
               >
                 {cancelLabel(editingSaleId)}
               </Button>

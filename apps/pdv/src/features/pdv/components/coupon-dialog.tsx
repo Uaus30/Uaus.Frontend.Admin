@@ -1,9 +1,10 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { Ticket, TriangleAlert } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogTitle, Input } from "@workspace/ui";
-import { formatCurrency, formatQuantity } from "@workspace/core";
+import { formatCurrency, formatQuantity, isStoreCreditCode } from "@workspace/core";
 import { COUPON_DISCOUNT_TYPE } from "@workspace/api-client-react";
 import { useCoupon } from "../hooks/use-coupon";
+import { useApplyStoreCredit } from "../hooks/use-store-credit";
 import type { CouponAnswer, CouponQuestion } from "../types";
 
 /** Tecla que abre o diálogo sem tirar a mão do balcão. */
@@ -97,7 +98,28 @@ export function CouponDialog({ open, onOpenChange }: CouponDialogProps) {
   const [code, setCode] = useState("");
   const [answers, setAnswers] = useState<CouponAnswer[]>([]);
 
+  // O vale-troca é digitado no mesmo campo (pedido do dono, 22/12/2026): é o
+  // formato do código que separa os dois, e o operador não precisa saber qual é.
+  const storeCredit = useApplyStoreCredit();
+  const [creditRefusal, setCreditRefusal] = useState<string | null>(null);
+  const searching = coupon.searching || storeCredit.searching;
+  const refusal = creditRefusal ?? coupon.refusal;
+
   const { reset } = coupon;
+
+  const submitCode = async () => {
+    setAnswers([]);
+    setCreditRefusal(null);
+    if (!isStoreCreditCode(code)) {
+      await coupon.lookup(code);
+      return;
+    }
+    reset();
+    // Sem tela de confirmação: vale não tem pergunta nem mínimo a conferir.
+    const problem = await storeCredit.apply(code);
+    if (problem) setCreditRefusal(problem);
+    else onOpenChange(false);
+  };
 
   // Atalho de balcão: uma tecla abre o diálogo sem tirar a mão do teclado. Sem
   // modificadores e sem repetição — `Alt+F4` é do sistema operacional e não pode
@@ -123,6 +145,7 @@ export function CouponDialog({ open, onOpenChange }: CouponDialogProps) {
     setWasOpen(open);
     setCode("");
     setAnswers([]);
+    setCreditRefusal(null);
     reset();
   }
 
@@ -167,7 +190,7 @@ export function CouponDialog({ open, onOpenChange }: CouponDialogProps) {
         onKeyDown={chooseByNumber}
       >
         <DialogTitle className="text-xl font-bold flex items-center gap-2">
-          <Ticket className="w-5 h-5 text-primary" /> Cupom de Desconto
+          <Ticket className="w-5 h-5 text-primary" /> Cupom ou vale-troca
         </DialogTitle>
 
         {applied && !found && (
@@ -200,26 +223,26 @@ export function CouponDialog({ open, onOpenChange }: CouponDialogProps) {
           className="flex gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            setAnswers([]);
-            void coupon.lookup(code);
+            if (!searching) void submitCode();
           }}
         >
           <Input
             value={code}
             onChange={(event) => setCode(event.target.value)}
-            placeholder="Código do cupom"
+            placeholder="Código do cupom ou vale"
+            aria-label="Código do cupom ou vale-troca"
             className="h-12 text-lg font-mono uppercase"
             autoFocus={!found}
             autoComplete="off"
           />
-          <Button type="submit" className="h-12 px-6 font-bold" disabled={coupon.searching}>
-            {coupon.searching ? "..." : "CONSULTAR"}
+          <Button type="submit" className="h-12 px-6 font-bold" disabled={searching}>
+            {searching ? "..." : "CONSULTAR"}
           </Button>
         </form>
 
-        {coupon.refusal && (
+        {refusal && (
           <p className="text-sm font-bold text-destructive" role="alert">
-            {coupon.refusal}
+            {refusal}
           </p>
         )}
 

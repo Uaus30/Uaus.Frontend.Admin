@@ -8,6 +8,7 @@ import {
   useCustomerLoyaltyQuery,
   useLoyaltyStore,
 } from "./use-loyalty";
+import { useStoreCreditSplit } from "./use-store-credit";
 
 /**
  * O estado do programa de fidelidade no carrinho, que a linha do cliente
@@ -27,6 +28,7 @@ export function useLoyaltyCard() {
   const subtotal = usePdvStore((state) => state.getSubtotal());
   const globalDiscount = usePdvStore((state) => state.globalDiscount);
   const couponDiscount = usePdvStore((state) => state.getCouponDiscount());
+  const credits = useStoreCreditSplit();
   const applyCoupon = usePdvStore((state) => state.applyCoupon);
   const { saveReward, unsaveReward, savedRewardIds } = useLoyaltyStore();
   const { data } = useCustomerLoyaltyQuery(customerId);
@@ -37,7 +39,7 @@ export function useLoyaltyCard() {
   const required = data.card?.stampsRequired;
   const prizeApplied = isLoyaltyCoupon(coupon) ? coupon : null;
   const progress = stampProgress(
-    loyaltyStampBase(subtotal, globalDiscount, couponDiscount, coupon),
+    loyaltyStampBase(subtotal, globalDiscount, couponDiscount, coupon, credits.usedTotal),
     data.minimumPurchaseForStamp,
   );
 

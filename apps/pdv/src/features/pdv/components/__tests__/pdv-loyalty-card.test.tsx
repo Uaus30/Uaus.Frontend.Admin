@@ -107,6 +107,10 @@ describe("o programa no carrinho", () => {
     expect(loyaltyStampBase(11, 0, 5, rewardToCoupon(STATUS.availableRewards[0]))).toBe(11);
   });
 
+  it("o que foi pago com vale-troca não carimba de novo", () => {
+    expect(loyaltyStampBase(50, 0, 0, null, 50)).toBe(0);
+  });
+
   it("o prêmio tirado pelo X do cupom pode voltar para a venda", async () => {
     renderCard();
     const button = await screen.findByRole("button", { name: /Usar o prêmio de/ });

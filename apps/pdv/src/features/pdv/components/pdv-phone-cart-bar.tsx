@@ -7,6 +7,8 @@ type PdvPhoneCartBarProps = {
   units: number;
   /** O total da venda, já com descontos — o número que o operador dita. */
   total: number;
+  /** Há vale-troca aplicado: a barra aparece mesmo sem produto. */
+  hasStoreCredit?: boolean;
   /**
    * Muda a cada item que entra no carrinho (o `lastAddedSeq` do store). É a
    * `key` do contador: chave nova remonta o nó, e é isso que reinicia o pulso.
@@ -34,7 +36,13 @@ type PdvPhoneCartBarProps = {
  * Com o carrinho vazio ela não existe: não há o que abrir, e a altura volta
  * para a lista de resultados.
  */
-export function PdvPhoneCartBar({ units, total, pulseKey, onOpenCart }: PdvPhoneCartBarProps) {
+export function PdvPhoneCartBar({
+  units,
+  total,
+  hasStoreCredit = false,
+  pulseKey,
+  onOpenCart,
+}: PdvPhoneCartBarProps) {
   const [baseline, setBaseline] = useState(pulseKey);
   // Ajuste durante o render, o padrão do React para estado que acompanha prop:
   // com o carrinho vazio, a base anda junto com o contador.
@@ -49,7 +57,7 @@ export function PdvPhoneCartBar({ units, total, pulseKey, onOpenCart }: PdvPhone
     navigator.vibrate?.(30);
   }, [pulseKey]);
 
-  if (units === 0) return null;
+  if (units === 0 && !hasStoreCredit) return null;
 
   return (
     <button
@@ -74,7 +82,7 @@ export function PdvPhoneCartBar({ units, total, pulseKey, onOpenCart }: PdvPhone
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Carrinho
+          {units === 0 ? "Vale-troca aplicado" : "Carrinho"}
         </span>
         <span className="block font-mono text-xl font-bold leading-tight">{formatCurrency(total)}</span>
       </span>

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   enumCode,
   getGetStockWriteOffsQueryKey,
+  STOCK_WRITE_OFF_REASON,
   STOCK_WRITE_OFF_STATUS,
   useGetStockWriteOffs,
   useGetUsers,
@@ -32,6 +33,15 @@ export const getStockWriteOffDetailsQueryKey = (id: number | null) => ["stock-wr
  */
 export function isReversibleWriteOff(writeOff: StockWriteOffDto): boolean {
   return enumCode(writeOff.status, STOCK_WRITE_OFF_STATUS) === STOCK_WRITE_OFF_STATUS.Confirmed;
+}
+
+/**
+ * A baixa nasceu de uma troca com defeito (22/12/2026). Ela não se estorna aqui:
+ * quem a desfaz é a devolução, na venda, senão o vale do cliente ficaria valendo
+ * com a peça de volta ao estoque.
+ */
+export function isExchangeWriteOff(writeOff: StockWriteOffDto): boolean {
+  return enumCode(writeOff.reason, STOCK_WRITE_OFF_REASON) === STOCK_WRITE_OFF_REASON.ExchangeDefect;
 }
 
 /**

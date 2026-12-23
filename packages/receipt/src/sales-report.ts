@@ -35,7 +35,9 @@ export interface SalesReportSummary {
   cashAmount?: number;
   /** Recebido nas demais formas. Só a conferência da gaveta usa. */
   nonCashAmount?: number;
-  /** Fundo de troco + recebido em espécie: o que deve haver na gaveta. */
+  /** Devolvido em espécie no turno (vale trocado por dinheiro, cancelamento). */
+  refundedCashAmount?: number;
+  /** Fundo de troco + recebido − devolvido em espécie: o que deve haver na gaveta. */
   expectedCashAmount?: number;
   byPaymentMethod: SalesReportPaymentTotal[];
 }
@@ -156,6 +158,7 @@ export function buildSalesReportHtml(data: SalesReportData): string {
   ${row("Fundo de troco", formatReceiptCurrency(data.openingBalance ?? 0))}
   ${row("Recebido em dinheiro", formatReceiptCurrency(summary.cashAmount ?? 0))}
   ${row("Outras formas", formatReceiptCurrency(summary.nonCashAmount ?? 0))}
+  ${summary.refundedCashAmount ? row("Devolvido em dinheiro", `- ${formatReceiptCurrency(summary.refundedCashAmount)}`) : ""}
   ${row("ESPERADO EM CAIXA", formatReceiptCurrency(summary.expectedCashAmount ?? 0), "strong")}
 `
     : "";

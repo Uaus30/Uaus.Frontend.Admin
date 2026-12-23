@@ -38,6 +38,7 @@ export function useCartWriteOff({ onDone }: UseCartWriteOffParams = {}) {
   const consumer = usePdvStore((state) => state.consumer);
   const coupon = usePdvStore((state) => state.coupon);
   const globalDiscount = usePdvStore((state) => state.globalDiscount);
+  const hasStoreCredit = usePdvStore((state) => state.storeCredits.length > 0);
 
   const [reason, setReason] = useState<number | null>(null);
   const [notes, setNotes] = useState("");
@@ -45,7 +46,7 @@ export function useCartWriteOff({ onDone }: UseCartWriteOffParams = {}) {
 
   const lines = useMemo(() => cartToWriteOffDraft(items), [items]);
   const shortages = findDraftShortages(lines);
-  const leftOut = describeLeftOut({ consumer, coupon, globalDiscount, items });
+  const leftOut = describeLeftOut({ consumer, coupon, globalDiscount, items, hasStoreCredit });
 
   /** Esquece o motivo e a observação: a próxima baixa começa sem escolha. */
   const reset = useCallback(() => {

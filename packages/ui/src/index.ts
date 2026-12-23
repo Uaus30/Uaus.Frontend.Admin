@@ -27,6 +27,7 @@ export * from "./components/loyalty-card";
 export * from "./components/not-found-screen";
 export * from "./components/pagination";
 export * from "./components/popover";
+export * from "./components/sale-return";
 export * from "./components/score-gauge";
 export * from "./components/scroll-area";
 export * from "./components/select";

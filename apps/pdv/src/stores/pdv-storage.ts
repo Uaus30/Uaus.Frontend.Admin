@@ -1,3 +1,4 @@
+import type { StoreCreditInput } from "@workspace/core";
 import type { AppliedCoupon, HeldSale, PdvConsumer, PdvItem } from "./pdv-cart";
 
 /**
@@ -45,6 +46,10 @@ export interface PersistedSale {
   globalDiscount: number;
   consumer: PdvConsumer;
   coupon: AppliedCoupon | null;
+  /** Vales-troca aplicados. Opcional na leitura pelo mesmo motivo das liberações, abaixo. */
+  storeCredits?: StoreCreditInput[];
+  /** A venda com vale foi enviada e ficou sem resposta: precisa sobreviver ao F5. */
+  creditAwaiting?: boolean;
   /**
    * Promoções cujo limite o operador liberou nesta venda.
    *

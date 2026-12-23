@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CheckoutState } from "@/hooks/use-checkout";
-import { EMPTY_CONSUMER } from "@/stores/use-pdv-store";
+import { useLeftoverChoice } from "@/features/pdv/hooks/use-store-credit";
+import { EMPTY_CONSUMER, usePdvStore } from "@/stores/use-pdv-store";
 import { CheckoutDialog } from "../checkout-dialog";
 
 /**
@@ -150,6 +151,57 @@ describe("CheckoutDialog", () => {
 
       expect(onRegisterWriteOff).toHaveBeenCalledTimes(1);
       expect(onConfirmPayment).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("com vale-troca (22/12/2026)", () => {
+    const pay = (credit: number) => {
+      usePdvStore.setState({
+        items: [
+          { id: "1", productId: 1, name: "Fone", price: 30, quantity: 1, discount: 0, availableStock: 9 },
+        ],
+        storeCredits: [{ code: "TR2345", amount: credit }],
+      });
+      render(
+        <CheckoutDialog
+          open
+          onOpenChange={vi.fn()}
+          consumer={EMPTY_CONSUMER}
+          setConsumer={vi.fn()}
+          total={usePdvStore.getState().getTotal()}
+          checkout={makeCheckout()}
+          savingSale={false}
+          onConfirmPayment={vi.fn()}
+        />,
+      );
+      return () => screen.getByRole("button", { name: /Confirmar Pagamento/ });
+    };
+
+    afterEach(() => {
+      usePdvStore.setState({ items: [], storeCredits: [] });
+      useLeftoverChoice.getState().reset();
+    });
+
+    it("vale que cobre tudo confirma sem forma de pagamento", () => {
+      const confirm = pay(30);
+      expect(screen.queryByText("Forma de Pagamento")).toBeNull();
+      expect(confirm()).toHaveProperty("disabled", false);
+    });
+
+    it("vale menor deixa as formas de pagamento para a diferença", () => {
+      pay(10);
+      expect(screen.getByText("Forma de Pagamento")).toBeDefined();
+    });
+
+    it("a sobra em dinheiro pede a forma e a justificativa", () => {
+      const confirm = pay(50);
+      expect(confirm()).toHaveProperty("disabled", false);
+
+      fireEvent.click(screen.getByRole("radio", { name: "Devolver em dinheiro" }));
+      expect(confirm()).toHaveProperty("disabled", true);
+      fireEvent.click(screen.getByRole("radio", { name: "Dinheiro" }));
+      fireEvent.change(screen.getByLabelText("Justificativa"), { target: { value: "Não quis outro" } });
+      expect(confirm()).toHaveProperty("disabled", false);
     });
   });
 });

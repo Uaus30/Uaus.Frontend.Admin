@@ -209,6 +209,14 @@ export function CloseCashRegisterDialog({
               <p className="text-xs text-muted-foreground uppercase font-bold">Recebido em Dinheiro</p>
               <p className="text-sm font-semibold font-mono">{formatCurrency(summary?.cashAmount ?? 0)}</p>
             </div>
+            {(summary?.refundedCashAmount ?? 0) > 0 && (
+              <p className="col-span-2 flex justify-between text-xs font-mono">
+                <span className="text-muted-foreground">Devolvido em dinheiro</span>
+                <span className="font-semibold text-destructive">
+                  - {formatCurrency(summary?.refundedCashAmount ?? 0)}
+                </span>
+              </p>
+            )}
             <div className="col-span-2 rounded-lg bg-primary/5 border border-primary/20 p-3">
               <p className="text-xs text-primary uppercase font-bold">Esperado na Gaveta</p>
               <p className="text-lg font-bold font-mono text-primary">
