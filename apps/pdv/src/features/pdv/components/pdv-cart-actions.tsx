@@ -250,7 +250,8 @@ export function PdvCartActionsCompact({
                 variant="outline"
                 className="h-9 whitespace-normal px-1 text-center text-[10px] font-bold leading-tight tracking-wider border-destructive/30 text-destructive hover:bg-destructive/10 cursor-pointer"
                 onClick={run(onCancelSale)}
-                disabled={!hasItems && !hasStoreCredit}
+                // Na edição, mesmo sem itens: tirar todos não pode prender o caixa nela.
+                disabled={!hasItems && !hasStoreCredit && editingSaleId === null}
               >
                 {cancelLabel(editingSaleId)}
               </Button>

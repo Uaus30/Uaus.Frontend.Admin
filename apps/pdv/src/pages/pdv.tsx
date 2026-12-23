@@ -10,6 +10,7 @@ import { StaleLocalDataBanner } from "@/features/pdv/components/stale-local-data
 import { useCalculatorStore } from "@/stores/use-calculator-store";
 import { usePdvStore } from "@/stores/use-pdv-store";
 import { PdvCartPanel } from "@/features/pdv/components/pdv-cart-panel";
+import { EditingSaleStatus } from "@/features/pdv/components/editing-sale-status";
 import { PdvDialogs } from "@/features/pdv/components/pdv-dialogs";
 import { PdvHeader } from "@/features/pdv/components/pdv-header";
 import { PdvMainMenu } from "@/features/pdv/components/pdv-main-menu";
@@ -259,6 +260,7 @@ export default function Pdv() {
       onHoldSale={counter.holdSale}
       screen={screen}
       onBack={phoneView.openProducts}
+      onFocusSearch={counter.focusSearch}
     />
   );
 
@@ -298,6 +300,9 @@ export default function Pdv() {
           // embrulho só troca de `contents` para coluna. Girar o celular não a
           // remonta, e a câmera aberta no meio de uma sequência não fecha.
           <div className={screen === "phone-portrait" ? "flex min-w-0 flex-1 flex-col" : "contents"}>
+            {/* Em pé, com o carrinho vazio, a barra do pé some, e com ela o caminho
+                para o carrinho: a saída da edição precisa estar aqui também. */}
+            {screen === "phone-portrait" && <EditingSaleStatus variant="strip" />}
             {searchPanel}
             {screen === "phone-portrait" && (
               <PdvPhoneCartBar

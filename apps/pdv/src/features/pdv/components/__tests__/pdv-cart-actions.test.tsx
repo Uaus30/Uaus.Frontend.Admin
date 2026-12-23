@@ -162,6 +162,20 @@ describe("PdvCartActionsCompact", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: /DESCONTO/ })).toBeNull());
   });
 
+  it("deve deixar descartar a edição com o carrinho vazio, e só nela", () => {
+    // Tirar todos os itens desabilitava a única saída da edição, e o caixa travava.
+    const config = props({ hasItems: false, editingSaleId: 42 });
+    const { unmount } = renderWithHints(<PdvCartActionsCompact {...config} />);
+    openDrawer();
+    fireEvent.click(screen.getByRole("button", { name: "DESCARTAR EDIÇÃO" }));
+    expect(config.onCancelSale).toHaveBeenCalledTimes(1);
+    unmount();
+
+    renderWithHints(<PdvCartActionsCompact {...props({ hasItems: false })} />);
+    openDrawer();
+    expect(screen.getByRole("button", { name: "CANCELAR VENDA" })).toHaveProperty("disabled", true);
+  });
+
   it("não deve oferecer pausar durante a reedição de uma venda", () => {
     // Reedição mexe numa venda que já existe na API; pausá-la deixaria a fila
     // apontando para um registro que pode mudar por fora.

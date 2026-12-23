@@ -128,6 +128,37 @@ describe("useSaleHistoryActions", () => {
     expect(result.current.busySaleId).toBeNull();
   });
 
+  it("deve encerrar a edição ao cancelar a venda que está sendo editada", async () => {
+    const { result } = render();
+    await act(async () => {
+      result.current.editSale(SALE);
+    });
+    expect(usePdvStore.getState().editingSaleId).toBe(42);
+
+    act(() => result.current.cancelSale(SALE));
+    await act(() => result.current.confirmCancelSale());
+
+    // O servidor recusa regravar venda cancelada: sem isto o caixa ficava preso nela.
+    expect(usePdvStore.getState()).toMatchObject({ editingSaleId: null, items: [], status: "IDLE" });
+  });
+
+  it("não deve mexer no carrinho ao cancelar outra venda, nem quando o servidor recusa", async () => {
+    const { result } = render();
+    await act(async () => {
+      result.current.editSale(SALE);
+    });
+
+    act(() => result.current.cancelSale({ ...SALE, id: 43 }));
+    await act(() => result.current.confirmCancelSale());
+    expect(usePdvStore.getState().editingSaleId).toBe(42);
+
+    cancelSaleRequest.mockRejectedValue(new Error("fora do prazo"));
+    act(() => result.current.cancelSale(SALE));
+    await act(() => result.current.confirmCancelSale());
+    expect(usePdvStore.getState().editingSaleId).toBe(42);
+    expect(usePdvStore.getState().items).toHaveLength(1);
+  });
+
   it("não deve derrubar o cancelamento quando a base local não aceita a devolução", async () => {
     restoreCancelledSaleStock.mockRejectedValue(new Error("base bloqueada"));
 

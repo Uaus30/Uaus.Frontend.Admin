@@ -56,6 +56,8 @@ Com conexão, a venda vai inteira para a API numa requisição atômica e sai co
 
 Uma reedição regrava a venda existente e **exige** conexão: não há como atualizar na fila uma venda que só existe no servidor.
 
+**Sair da edição sem salvar** (23/12/2026): "Sair da edição" fica ao lado de "Editando #N" (`editing-sale-status.tsx`), inclusive com o carrinho vazio e na busca do celular em pé; o DESCARTAR EDIÇÃO da engrenagem faz o mesmo. A venda continua registrada como estava. Cancelar pelo histórico a venda que está em edição encerra a edição junto: o servidor recusa regravar venda cancelada, e o caixa ficava preso, sem salvar nem sair.
+
 Os três resultados possíveis são normalizados em `SavedSale` (`types.ts`) antes de qualquer coisa depender deles. Sem isso, cada ramo (aviso, cupom, histórico) se ramificava de novo.
 
 ### 2. Chave de idempotência é do checkout, não da tentativa

@@ -19,6 +19,12 @@ type ConfirmActionDialogProps = {
   confirmDisabled?: boolean;
   /** Campos entre a descrição e os botões. */
   children?: ReactNode;
+  /**
+   * Para onde vai o cursor quando o diálogo fecha, confirmando ou desistindo. Sem
+   * isto ele cai no `body`: o Radix só devolve o foco a um `DialogTrigger`, que aqui
+   * não existe, e o próximo bipe do leitor se perderia.
+   */
+  onClosed?: () => void;
 };
 
 /**
@@ -46,10 +52,20 @@ export function ConfirmActionDialog({
   onConfirm,
   confirmDisabled = false,
   children,
+  onClosed,
 }: ConfirmActionDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[420px] p-6 bg-card border-border shadow-2xl">
+      <DialogContent
+        className="sm:max-w-[420px] p-6 bg-card border-border shadow-2xl"
+        onCloseAutoFocus={
+          onClosed &&
+          ((event) => {
+            event.preventDefault();
+            onClosed();
+          })
+        }
+      >
         <div className="flex flex-col items-center gap-3 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
             <AlertTriangle className="h-6 w-6 text-destructive" />

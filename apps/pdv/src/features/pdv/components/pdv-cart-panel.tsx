@@ -11,6 +11,7 @@ import { useCustomerDialog } from "../hooks/use-customer-dialog";
 import { useRequestCheckout } from "../hooks/use-loyalty-offer";
 import { useStoreCreditRefundDialog } from "../hooks/use-store-credit";
 import { ConfirmActionDialog } from "./confirm-action-dialog";
+import { EditingSaleStatus } from "./editing-sale-status";
 import { PdvCartActionsCompact } from "./pdv-cart-actions";
 import { PdvCartCustomerCompact } from "./pdv-cart-customer-compact";
 import { PdvCartItem } from "./pdv-cart-item";
@@ -36,6 +37,8 @@ type PdvCartPanelProps = {
   screen?: PdvScreen;
   /** Celular em pé: volta para a busca de produtos. */
   onBack?: () => void;
+  /** Devolve o cursor à busca quando a pergunta de cancelar ou sair da edição fecha. */
+  onFocusSearch?: () => void;
 };
 
 /**
@@ -70,6 +73,7 @@ export function PdvCartPanel({
   onHoldSale,
   screen = "desk",
   onBack,
+  onFocusSearch,
 }: PdvCartPanelProps) {
   const phone = screen !== "desk";
   const items = usePdvStore((state) => state.items);
@@ -143,11 +147,7 @@ export function PdvCartPanel({
           <h2 className="text-xl font-display font-bold flex items-center gap-2 uppercase">
             <ShoppingCart className="w-5 h-5 text-primary" /> Resumo da Venda
           </h2>
-          {editingSaleId && (
-            <span className="text-[10px] bg-amber-500/15 text-amber-600 dark:text-amber-400 px-2 py-1 rounded-full font-bold uppercase">
-              Editando #{editingSaleId}
-            </span>
-          )}
+          <EditingSaleStatus onClosed={onFocusSearch} />
         </div>
       )}
 
@@ -160,19 +160,10 @@ export function PdvCartPanel({
           >
             <ChevronLeft className="h-5 w-5" /> Produtos
           </button>
-          {editingSaleId && (
-            <span className="mr-2 text-[10px] bg-amber-500/15 text-amber-600 dark:text-amber-400 px-2 py-1 rounded-full font-bold uppercase">
-              Editando #{editingSaleId}
-            </span>
-          )}
         </div>
       )}
 
-      {screen === "phone-landscape" && editingSaleId && (
-        <div className="shrink-0 bg-amber-500/15 px-3 py-1 text-center text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">
-          Editando a venda #{editingSaleId}
-        </div>
-      )}
+      {phone && <EditingSaleStatus variant="strip" onClosed={onFocusSearch} />}
 
       <ScrollArea className={`flex-1 min-h-0 ${phone ? "px-2 py-1.5" : "px-3 py-2"}`}>
         <div className={phone ? "space-y-1.5" : "space-y-2"}>
@@ -234,6 +225,7 @@ export function PdvCartPanel({
         }
         confirmLabel={editingSaleId ? "Descartar edição" : "Confirmar"}
         onConfirm={cancelSale}
+        onClosed={onFocusSearch}
       />
     </div>
   );

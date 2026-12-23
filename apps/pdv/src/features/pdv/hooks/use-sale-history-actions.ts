@@ -74,6 +74,11 @@ export function useSaleHistoryActions({
           ? cancelSaleRequest(sale.id, "Cancelada no PDV")
           : cancelSaleRequest(sale.id, "Cancelada no PDV", refundPaymentMethodId));
 
+        // A venda cancelada era a que estava aberta para edição: a edição acaba junto.
+        // O servidor recusa regravar venda cancelada, e o caixa ficaria preso nela.
+        const { editingSaleId, cancelSale: discardEdit } = usePdvStore.getState();
+        if (editingSaleId === sale.id) discardEdit();
+
         // O servidor devolveu o estoque dele; a projeção local precisa acompanhar,
         // senão a base local fica subestimada até o próximo snapshot e o PDV
         // recusa venda offline de produto que está na prateleira.
