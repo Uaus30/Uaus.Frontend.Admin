@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { hasOpenOverlay, reloadForUpdate, UPDATE_CHECK_INTERVAL_MS } from "@workspace/ui";
+import { isFocusedFieldFilled } from "@/lib/focused-field";
 import { useAppUpdateStore } from "@/stores/use-app-update-store";
 import { useOfflineStore } from "@/stores/use-offline-store";
 import { usePdvStore } from "@/stores/use-pdv-store";
@@ -10,14 +11,6 @@ export const IDLE_MS = 30_000;
 
 /** De quanto em quanto tempo o caixa olha se está parado. */
 const TICK_MS = 5_000;
-
-/** O cursor está num campo com algo escrito? No PDV ele mora na busca, quase sempre vazia. */
-function isTyping(): boolean {
-  const field = document.activeElement;
-  return (
-    (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && field.value.trim() !== ""
-  );
-}
 
 /** Entre um cliente e outro: carrinho vazio, nada aberto, com internet e sem nada subindo. */
 function isCounterFree(): boolean {
@@ -30,7 +23,7 @@ function isCounterFree(): boolean {
     !syncing &&
     !refreshingSnapshot &&
     !hasOpenOverlay() &&
-    !isTyping()
+    !isFocusedFieldFilled()
   );
 }
 

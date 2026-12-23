@@ -1,6 +1,8 @@
 import { Moon, Settings, Sun } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Label } from "@workspace/ui";
+import { usePdvScreen } from "@/hooks/use-pdv-screen";
 import { usePdvStore } from "@/stores/use-pdv-store";
+import { ScreensaverPreferences } from "./screensaver-preferences";
 
 type PreferencesDialogProps = {
   open: boolean;
@@ -8,7 +10,7 @@ type PreferencesDialogProps = {
 };
 
 /**
- * Preferências do terminal: o tema. O layout do resumo da venda saiu daqui em
+ * Preferências do terminal: o tema e o descanso de tela. O layout do resumo da venda saiu daqui em
  * 07/10/2026, quando o estendido deixou de existir (ver `PdvCartPanel`).
  *
  * São preferências **da máquina**, não do operador: ficam no `localStorage` (via
@@ -22,10 +24,11 @@ type PreferencesDialogProps = {
 export function PreferencesDialog({ open, onOpenChange }: PreferencesDialogProps) {
   const theme = usePdvStore((state) => state.theme);
   const setTheme = usePdvStore((state) => state.setTheme);
+  const isDesk = usePdvScreen() === "desk";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden bg-card border-border shadow-2xl">
+      <DialogContent className="sm:max-w-[400px] p-0 bg-card border-border shadow-2xl">
         <div className="bg-primary/10 p-6 border-b border-border/50">
           <DialogTitle className="text-xl font-display font-bold flex items-center gap-2">
             <Settings className="w-5 h-5 text-primary" /> Preferências
@@ -65,6 +68,9 @@ export function PreferencesDialog({ open, onOpenChange }: PreferencesDialogProps
               </Button>
             </div>
           </div>
+
+          {/* No celular o descanso não roda (ver `Screensaver`): nada a ajustar. */}
+          {isDesk && <ScreensaverPreferences />}
 
           <div className="flex justify-end pt-2">
             <Button onClick={() => onOpenChange(false)} className="w-full cursor-pointer">

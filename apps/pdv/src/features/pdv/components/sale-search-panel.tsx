@@ -44,6 +44,9 @@ export function SaleSearchPanel(handlers: SaleHistoryHandlers) {
           // O leitor termina com Enter: o texto fica selecionado, e o próximo bipe
           // substitui o anterior em vez de emendar nele.
           onKeyDown={(event) => event.key === "Enter" && event.currentTarget.select()}
+          // Com o descanso de tela por cima, o bipe também chega inteiro aqui
+          // (`useIdleScreen`), apesar de o campo já ter o código anterior.
+          data-scan-replaces
           placeholder="Bipe o produto, ou digite o nº da venda, cliente ou telefone"
           aria-label="Procurar venda"
           className="h-11"

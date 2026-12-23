@@ -8,6 +8,7 @@ import { CloudOff, Loader2 } from "lucide-react";
 import { useAppUpdate } from "@/hooks/use-app-update";
 import { useConnectivity } from "@/hooks/use-connectivity";
 import { useOfflineStore } from "@/stores/use-offline-store";
+import { Screensaver } from "@/features/pdv/components/screensaver";
 import Login from "@/pages/login";
 import Pdv from "@/pages/pdv";
 import NotFound from "@/pages/not-found";
@@ -46,7 +47,12 @@ function PdvAutenticado() {
 
   if (!user) return <Redirect to="/login" />;
 
-  return <Pdv />;
+  return (
+    <>
+      <Pdv />
+      <Screensaver />
+    </>
+  );
 }
 
 function Router() {

@@ -252,6 +252,19 @@ O operador bipou o produto e só no pagamento lembra que não é venda — o cop
 - "Voltar ao pagamento" devolve a tela do pagamento com o carrinho intacto; fechar (X, Esc) volta ao carrinho, como o fechar do pagamento. Sair da tela esquece o motivo.
 - A Baixa de Estoque do menu continua, para o que não passou pelo carrinho.
 
+### 24. Descanso de tela (23/12/2026)
+
+Pedido do dono: com o caixa parado (60 segundos, por padrão), a tela mostra os banners da loja, e volta para a venda quando alguém mexe o mouse. A parte delicada é a volta: ela não pode falhar nem estragar o que estava sendo feito.
+
+- **O PDV não sai do lugar.** `Screensaver` é irmão de `<Pdv />` no `App.tsx`, uma camada por cima: carrinho, diálogo aberto, campo pela metade e cursor continuam como estavam. Um erro dentro dele apaga só ele (`ScreensaverBoundary`).
+- **O gesto que acorda não age na venda** (`useIdleScreen`). O clique, o toque, Enter, Espaço, Esc e as teclas F são engolidos: sem isso, um Enter para "ligar a tela" confirmaria o pagamento que está embaixo, e o clique fecharia o diálogo. O clique dado até 400 ms depois de o mouse acordar a tela também não vale — é o mesmo gesto, de quem ainda não viu a tela.
+- **O bipe é a exceção: acorda e entra inteiro.** Engolir o primeiro dígito perderia o produto. Num campo que já tem valor (o recebido em dinheiro, um preço), a tecla que acorda é engolida — menos na busca de vendas do Histórico (`data-scan-replaces`), que guarda o bipe anterior selecionado para o próximo substituir.
+- **O computador não suspende** enquanto os banners aparecem (`useScreenWakeLock`), como num vídeo. É um pedido ao sistema, que pode recusar; os banners funcionam do mesmo jeito.
+- **O banner aparece inteiro**, sobre uma cópia desfocada dele que preenche o resto. Esticado até cobrir, a janela do navegador (mais larga que o 16:9) cortaria texto e o QR Code do Pix.
+- **Só no balcão**: no celular não entra, nem aparece nas Preferências.
+- **Preferências** (`useScreensaverStore`, no `localStorage` da máquina): ligar e desligar, tempo para começar (10 a 3600 s) e tempo de cada banner (3 a 600 s; padrão 5). O descanso seguinte começa no próximo banner, senão um balcão movimentado só mostraria o primeiro.
+- **Os banners moram no app** (`assets/screensaver/`, lista em `lib/screensaver-banners.ts`), guardados pelo service worker: funcionam sem internet. Trocar banner é publicar o PDV.
+
 ## Ponto de extensão: CRUD de Cupom
 
 O cupom é montado por `lib/build-sale-receipt.ts` — função **pura**, que recebe a venda gravada (`SavedSale`) e o carrinho, e devolve o `ReceiptData` que vai para a impressora. Ela é chamada de um ponto único e explicitamente marcado em `use-sale-checkout.ts`, depois de a venda já existir.
