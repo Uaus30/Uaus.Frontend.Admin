@@ -21,7 +21,7 @@ export const SCREENSAVER_LIMITS = {
 export const DEFAULT_SCREENSAVER_SETTINGS: ScreensaverSettings = {
   enabled: true,
   idleSeconds: 60,
-  bannerSeconds: 5,
+  bannerSeconds: 10,
 };
 
 const STORAGE_KEY = "pdv-screensaver";

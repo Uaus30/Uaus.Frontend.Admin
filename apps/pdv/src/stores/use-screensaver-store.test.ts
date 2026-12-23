@@ -12,14 +12,14 @@ describe("preferências do descanso de tela", () => {
     useScreensaverStore.setState({ settings: DEFAULT_SCREENSAVER_SETTINGS });
   });
 
-  it("nasce ligado, com 60 segundos de espera e 5 por banner", () => {
-    expect(readScreensaverSettings()).toEqual({ enabled: true, idleSeconds: 60, bannerSeconds: 5 });
+  it("nasce ligado, com 60 segundos de espera e 10 por banner", () => {
+    expect(readScreensaverSettings()).toEqual({ enabled: true, idleSeconds: 60, bannerSeconds: 10 });
   });
 
   it("guarda o que mudou e devolve na próxima abertura", () => {
     useScreensaverStore.getState().update({ enabled: false, idleSeconds: 120 });
 
-    expect(readScreensaverSettings()).toEqual({ enabled: false, idleSeconds: 120, bannerSeconds: 5 });
+    expect(readScreensaverSettings()).toEqual({ enabled: false, idleSeconds: 120, bannerSeconds: 10 });
   });
 
   it.each([

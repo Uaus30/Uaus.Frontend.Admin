@@ -262,7 +262,7 @@ Pedido do dono: com o caixa parado (60 segundos, por padrão), a tela mostra os 
 - **O computador não suspende** enquanto os banners aparecem (`useScreenWakeLock`), como num vídeo. É um pedido ao sistema, que pode recusar; os banners funcionam do mesmo jeito.
 - **O banner aparece inteiro**, sobre uma cópia desfocada dele que preenche o resto. Esticado até cobrir, a janela do navegador (mais larga que o 16:9) cortaria texto e o QR Code do Pix.
 - **Só no balcão**: no celular não entra, nem aparece nas Preferências.
-- **Preferências** (`useScreensaverStore`, no `localStorage` da máquina): ligar e desligar, tempo para começar (10 a 3600 s) e tempo de cada banner (3 a 600 s; padrão 5). O descanso seguinte começa no próximo banner, senão um balcão movimentado só mostraria o primeiro.
+- **Preferências** (`useScreensaverStore`, no `localStorage` da máquina): ligar e desligar, tempo para começar (10 a 3600 s) e tempo de cada banner (3 a 600 s; padrão 10). O descanso seguinte começa no próximo banner, senão um balcão movimentado só mostraria o primeiro.
 - **Os banners moram no app** (`assets/screensaver/`, lista em `lib/screensaver-banners.ts`), guardados pelo service worker: funcionam sem internet. Trocar banner é publicar o PDV.
 
 ## Ponto de extensão: CRUD de Cupom
