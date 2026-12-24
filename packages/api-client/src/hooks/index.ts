@@ -53,3 +53,4 @@ export * from "./customer-profile-report";
 export * from "./catalogs";
 export * from "./public-survey";
 export * from "./surveys";
+export * from "./store-tips";

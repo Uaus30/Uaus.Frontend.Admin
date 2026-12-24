@@ -3,7 +3,8 @@
 A tela em que o admin abre, desde 05/10/2026: uma grade de botões que leva
 direto às telas do dia a dia. Pedido do dono, pensando no **celular** — no
 telefone a barra lateral fica escondida atrás do botão do topo, e as telas mais
-usadas moravam dois toques fundo, dentro de um grupo do menu.
+usadas moravam dois toques fundo, dentro de um grupo do menu. Desde 23/12/2026,
+acima da grade fica a caixa **"Ideias para a loja"**.
 
 ## Quem manda para cá
 
@@ -45,12 +46,50 @@ lista inteira por igualdade estrita, que ela tem número par de botões e que
 **todo destino é uma rota visível do `routes.ts`** — renomear uma rota sem
 mexer aqui reprova o teste em vez de deixar um botão levando à 404.
 
+## A caixa "Ideias para a loja"
+
+Pedido do dono (23/12/2026): uma caixa laranja, animada e feliz, com sugestões
+como "coloque o produto X em promoção para recuperar o valor investido". Uma
+lâmpada sorridente fala uma ideia por vez, com o produto (link e foto), os números
+que a justificam e o botão que leva para onde ela se faz.
+
+**Quem decide o quê.** O servidor (`GET /StoreTips`, regras em `StoreTipRules` no
+backend) escolhe até oito ideias do dia, de tipos diferentes, e manda tipo e
+números. A frase é daqui: `store-tip-text.ts`, uma função pura. Tipo que esta
+versão não conhece é **pulado** — a API publica antes do front, e o app instalado
+pode ficar dias numa versão velha.
+
+| Tipo              | A ideia                                  | O botão leva a            |
+| ----------------- | ---------------------------------------- | ------------------------- |
+| `StoppedSelling`  | vendia bem e parou: confira a prateleira | conferência do produto    |
+| `PlaceTogether`   | dois que saem juntos: deixe perto        | produto                   |
+| `MoveShelf`       | parado há 31 a 60 dias: troque de lugar  | produto                   |
+| `Promotion`       | parado há mais de 60 dias: promoção      | cadastro com o produto    |
+| `Advertise`       | vende pouco, com margem: divulgue        | produto                   |
+| `NewArrival`      | novidade sem a primeira venda            | catálogo                  |
+| `RestockChampion` | campeão de lucro acabando: reponha       | pedido de compra começado |
+
+**A troca** (`useTipRotation`): começa numa ideia sorteada, troca a cada dez
+segundos, espera com o mouse ou o foco na caixa e para de vez quando a pessoa
+escolhe à mão (setas ou toque na lâmpada). Para quem pediu menos movimento ao
+aparelho, não troca sozinha nem anima.
+
+**A grade não pula.** As ideias ficam todas montadas, empilhadas na mesma célula:
+a altura do balão é a da mais comprida. Carregando, sem ideia e sem rede ocupam o
+mesmo balão, com altura mínima. Só a ideia da vez baixa foto.
+
+**As animações** (`tip-*` no `index.css`) são CSS, só `transform` e `opacity`. O
+framer-motion ficou de fora: a primeira tela do celular não deve baixar uma
+biblioteca de animação para piscar uma lâmpada.
+
 ## Decisões
 
-- **Não busca dado.** É a primeira tela depois do login, e no 4G cada consulta
-  atrasaria o primeiro toque. Número (faturamento, reposição) é do Dashboard, a
-  um toque daqui. Sem consulta, a tela também é o destino mais seguro do
-  "Início" da tela de erro: depois de uma queda, não tem o que cair de novo.
+- **Os botões não esperam dado.** É a primeira tela depois do login, e no 4G uma
+  consulta antes da grade atrasaria o primeiro toque. A única consulta é a da
+  caixa de ideias, que corre por fora. Número (faturamento, reposição) é do
+  Dashboard, a um toque daqui. A tela também é o destino do "Início" da tela de
+  erro: por isso a caixa tem um `ErrorBoundary` só dela e, se quebrar, some e
+  deixa os botões.
 - **O cartão inteiro é o link.** Botão dentro do cartão deixaria área morta
   entre o ícone e o texto. Duas colunas no celular dão alvos de mais de 140px de
   lado num aparelho de 360px.

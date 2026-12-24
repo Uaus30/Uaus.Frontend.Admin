@@ -1,5 +1,7 @@
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { HomeShortcutGrid } from "@/features/home/components/HomeShortcutGrid";
 import { PolygonBackground } from "@/features/home/components/PolygonBackground";
+import { StoreTipBox } from "@/features/home/components/StoreTipBox";
 import { HOME_SHORTCUTS } from "@/features/home/shortcuts";
 
 /**
@@ -9,9 +11,11 @@ import { HOME_SHORTCUTS } from "@/features/home/shortcuts";
  * celular: no telefone, a barra lateral fica escondida atrás do botão do topo e
  * as telas mais usadas moram dois toques fundo, dentro de um grupo do menu.
  *
- * Não busca dado nenhum, de propósito: é a primeira tela depois do login, e no
- * 4G cada consulta aqui atrasaria o primeiro toque. Número (faturamento,
- * reposição) é do Dashboard, a um toque daqui.
+ * Acima dela, desde 23/12/2026, a caixa "Ideias para a loja". É a única consulta
+ * da tela, e os botões não esperam por ela: aparecem na hora, e a caixa já nasce do
+ * tamanho dela. Se a caixa quebrar, some sozinha (o `ErrorBoundary` em volta), porque
+ * o Início é o destino da tela de erro e ali não pode haver o que cair de novo.
+ * Número (faturamento, reposição) continua sendo do Dashboard, a um toque daqui.
  *
  * Atrás dos botões, a malha de polígonos (24/10/2026), FIXA na janela inteira.
  * Presa à página, ela só cobria a altura dos botões e deixava a metade de baixo
@@ -32,6 +36,10 @@ export default function HomePage() {
         <h1 className="text-3xl font-display font-bold text-foreground">Início</h1>
         <p className="mt-1 text-sm text-muted-foreground">Toque para ir direto à tela.</p>
       </div>
+
+      <ErrorBoundary fallback={<></>}>
+        <StoreTipBox />
+      </ErrorBoundary>
 
       <HomeShortcutGrid shortcuts={HOME_SHORTCUTS} />
     </div>
