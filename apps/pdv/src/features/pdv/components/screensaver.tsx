@@ -37,7 +37,7 @@ interface SlidesProps {
  *
  * A imagem aparece **inteira**, e o que sobra da tela é preenchido por ela mesma,
  * desfocada: esticada até cobrir, uma janela mais larga ou mais quadrada que o
- * 16:9 cortaria o texto e o QR Code do Pix.
+ * banner cortaria o texto e o QR Code do Pix.
  */
 function ScreensaverSlides({ banners, index }: SlidesProps) {
   return createPortal(

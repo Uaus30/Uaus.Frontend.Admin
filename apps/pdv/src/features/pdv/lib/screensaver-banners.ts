@@ -7,7 +7,7 @@ import uopeccanDonation from "@/assets/screensaver/uopeccan-donation.png";
  *
  * Moram no pacote do app, e não num endereço da internet: o service worker os
  * guarda na máquina, e o descanso funciona com a loja sem conexão. Para trocar ou
- * acrescentar, ponha o arquivo em `assets/screensaver/` (16:9, até 2 MB — acima
+ * acrescentar, ponha o arquivo em `assets/screensaver/` (16:10, até 2 MB — acima
  * disso o service worker o deixa de fora) e liste aqui.
  */
 export const SCREENSAVER_BANNERS: string[] = [uopeccanDonation, uausPlus, loyaltyProgram];
