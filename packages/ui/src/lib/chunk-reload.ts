@@ -18,6 +18,21 @@ export const CHUNK_RELOAD_STORAGE_KEY = "uaus:chunk-reload-ts";
 export const CHUNK_RELOAD_INTERVAL_MS = 10_000;
 
 /**
+ * Falhas que o próprio Vite apontou como de chunk (evento `vite:preloadError`).
+ *
+ * O texto não basta para reconhecê-las: a Vercel devolve o `index.html` no lugar do
+ * arquivo que o deploy trocou, e aí cada navegador reclama de um jeito — o Safari
+ * fala em MIME type, sem citar módulo nem importação.
+ */
+const chunkErrorsFromVite = new WeakSet<object>();
+
+/**
+ * Quando ESTA página pediu a recarga. Fica em memória, e não no sessionStorage, para
+ * a página nova nascer sem ela: lá a pergunta é outra (a recarga já não resolveu?).
+ */
+let reloadRequestedAt: number | null = null;
+
+/**
  * Identifica se uma exceção decorre de falha no download de um chunk JavaScript/CSS
  * gerado por importação dinâmica (React.lazy / dynamic import) pós-deploy.
  *
@@ -28,6 +43,7 @@ export const CHUNK_RELOAD_INTERVAL_MS = 10_000;
  */
 export function isChunkLoadError(error: unknown): boolean {
   if (!error) return false;
+  if (typeof error === "object" && chunkErrorsFromVite.has(error)) return true;
 
   const message =
     error instanceof Error ? `${error.name}: ${error.message}` : typeof error === "string" ? error : "";
@@ -37,16 +53,29 @@ export function isChunkLoadError(error: unknown): boolean {
     /importing a module script failed/i.test(message) ||
     /error loading dynamically imported module/i.test(message) ||
     /loading chunk .* failed/i.test(message) ||
-    /loading css chunk .* failed/i.test(message)
+    /loading css chunk .* failed/i.test(message) ||
+    isCssPreloadError(message)
   );
+}
+
+/** O CSS da tela que o Vite não conseguiu baixar ("Unable to preload CSS for ..."). */
+function isCssPreloadError(message: string): boolean {
+  return /unable to preload css/i.test(message);
+}
+
+/** A recarga pedida por esta página ainda está para acontecer. */
+function isReloadUnderway(): boolean {
+  return reloadRequestedAt !== null && Date.now() - reloadRequestedAt < CHUNK_RELOAD_INTERVAL_MS;
 }
 
 /**
  * Verifica se uma recarga automática de página foi acionada recentemente.
+ *
+ * O acesso ao `sessionStorage` fica dentro do `try` porque com o armazenamento
+ * bloqueado ele LANÇA, e quem chama daqui é a barreira de erro: exceção nela deixa a
+ * página em branco, sem nem o botão de recarregar.
  */
 function hasRecentChunkReload(): boolean {
-  if (typeof window === "undefined" || !window.sessionStorage) return false;
-
   try {
     const raw = window.sessionStorage.getItem(CHUNK_RELOAD_STORAGE_KEY);
     if (!raw) return false;
@@ -62,14 +91,15 @@ function hasRecentChunkReload(): boolean {
 
 /**
  * Registra a tentativa de recarga atual no sessionStorage.
+ *
+ * @returns `false` se não deu para gravar — sem a marca não há trava contra laço.
  */
-function recordChunkReload(): void {
-  if (typeof window === "undefined" || !window.sessionStorage) return;
-
+function recordChunkReload(): boolean {
   try {
     window.sessionStorage.setItem(CHUNK_RELOAD_STORAGE_KEY, String(Date.now()));
+    return true;
   } catch {
-    // Ignora restrições de armazenamento local
+    return false;
   }
 }
 
@@ -77,8 +107,12 @@ function recordChunkReload(): void {
  * Dispara uma recarga segura da página caso a falha seja de chunk e ainda não
  * tenha havido recarga recente.
  *
+ * A mesma falha chega aqui mais de uma vez: pelo evento do Vite e, em seguida, pela
+ * barreira de erro do app. Da segunda em diante a resposta continua `true` — respondendo
+ * `false`, a barreira registraria um crash crítico de algo que já está se resolvendo.
+ *
  * @param error Erro capturado opcional para validação prévia.
- * @returns `true` se o reload foi disparado, `false` se ignorado ou bloqueado pela trava.
+ * @returns `true` se a página vai recarregar, `false` se ignorado ou bloqueado pela trava.
  */
 export function reloadOnChunkLoadError(error?: unknown): boolean {
   if (error !== undefined && !isChunkLoadError(error)) {
@@ -89,13 +123,22 @@ export function reloadOnChunkLoadError(error?: unknown): boolean {
     return false;
   }
 
+  if (isReloadUnderway()) {
+    return true;
+  }
+
   if (hasRecentChunkReload()) {
     // Já tentou recarregar nos últimos segundos e o erro persistiu.
     // Não recarrega novamente para não travar o navegador em loop.
     return false;
   }
 
-  recordChunkReload();
+  if (!recordChunkReload()) {
+    // A página nova não saberia desta recarga, e a falha que persiste recarregaria sem parar.
+    return false;
+  }
+
+  reloadRequestedAt = Date.now();
   window.location.reload();
   return true;
 }
@@ -103,13 +146,25 @@ export function reloadOnChunkLoadError(error?: unknown): boolean {
 /**
  * Registra o ouvinte para o evento nativo `vite:preloadError` disparado pelo Vite
  * quando um dynamic import falha durante a execução do aplicativo.
+ *
+ * O erro de JavaScript segue adiante de propósito. Com `preventDefault` o Vite o engole
+ * e o `import()` resolve `undefined`: o `React.lazy` quebra em "Cannot read properties
+ * of undefined (reading 'default')", texto que nenhuma barreira reconhece como chunk —
+ * foi a tela de erro e o crash crítico falso de 12 logs entre 12/09 e 22/12/2026.
  */
 export function setupChunkLoadErrorHandler(): void {
   if (typeof window === "undefined") return;
 
   window.addEventListener("vite:preloadError", (event) => {
-    // Previne que o erro padrão não tratado seja emitido antes da recarga
-    event.preventDefault();
+    const error = (event as Event & { payload?: unknown }).payload;
+
+    if (error instanceof Error && isCssPreloadError(error.message)) {
+      // Sem o CSS o módulo da tela ainda carrega: melhor sem estilo do que sem tela.
+      event.preventDefault();
+    } else if (typeof error === "object" && error !== null) {
+      chunkErrorsFromVite.add(error);
+    }
+
     reloadOnChunkLoadError();
   });
 }

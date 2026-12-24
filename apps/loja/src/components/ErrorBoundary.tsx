@@ -7,6 +7,8 @@ interface ErrorBoundaryProps {
 
 interface ErrorBoundaryState {
   hasError: boolean;
+  /** A página já vai recarregar sozinha: nada de tela de erro no intervalo. */
+  reloading: boolean;
 }
 
 /**
@@ -18,15 +20,16 @@ interface ErrorBoundaryState {
  * autenticação e o visitante é anônimo — o console é o registro possível.
  */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  state: ErrorBoundaryState = { hasError: false };
+  state: ErrorBoundaryState = { hasError: false, reloading: false };
 
   static getDerivedStateFromError(): ErrorBoundaryState {
-    return { hasError: true };
+    return { hasError: true, reloading: false };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     if (isChunkLoadError(error) && reloadOnChunkLoadError(error)) {
       // O reload vai acontecer; não vale poluir o console com o crash.
+      this.setState({ reloading: true });
       return;
     }
 
@@ -34,13 +37,18 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   render() {
-    if (this.state.hasError) {
+    const { hasError, reloading } = this.state;
+
+    if (hasError) {
       return (
         <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-orange-50/30 px-6 text-center">
-          <h1 className="text-3xl font-black text-foreground">Ops! Algo deu errado</h1>
+          <h1 className="text-3xl font-black text-foreground">
+            {reloading ? "Só um instante" : "Ops! Algo deu errado"}
+          </h1>
           <p className="max-w-md text-muted-foreground">
-            Ocorreu um problema ao carregar a página. Recarregue e, se persistir, fale com a gente pelo
-            WhatsApp.
+            {reloading
+              ? "A página não terminou de carregar. Ela abre de novo em instantes."
+              : "Ocorreu um problema ao carregar a página. Recarregue e, se persistir, fale com a gente pelo WhatsApp."}
           </p>
           <button
             type="button"

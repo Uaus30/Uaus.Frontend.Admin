@@ -76,6 +76,8 @@ describe("ErrorBoundary", () => {
     );
 
     expect(reportClientError).not.toHaveBeenCalled();
+    expect(screen.getByText("Recarregando a página")).toBeDefined();
+    expect(screen.queryByText("Algo deu errado")).toBeNull();
   });
 
   it("aciona o clientLogger caso o erro de chunk persista e o reload tenha sido bloqueado pela trava", () => {
