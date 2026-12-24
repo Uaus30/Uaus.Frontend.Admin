@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { STALE_TIME } from "@workspace/api-client-react";
 import { getDashboardChampions } from "@/features/dashboard/api";
+import { useScreenState } from "@/hooks/use-screen-state";
 import type { DashboardChampions } from "../types";
 
 /** Janela fixa do ranking, em dias corridos até hoje. */
@@ -28,7 +28,7 @@ export const CHAMPIONS_MAX = 100;
  * vez de piscar um esqueleto.
  */
 export function useChampions() {
-  const [take, setTake] = useState(CHAMPIONS_PAGE);
+  const [take, setTake] = useScreenState("dashboard.champions.take", CHAMPIONS_PAGE);
 
   const { data, isLoading, isFetching, isError } = useQuery<DashboardChampions>({
     queryKey: ["dashboard", "champions", CHAMPIONS_DAYS, take],

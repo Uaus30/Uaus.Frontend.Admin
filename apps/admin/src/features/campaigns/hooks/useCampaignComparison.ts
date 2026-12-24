@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   MAX_COMPARISON_CAMPAIGNS,
   useGetCampaigns,
@@ -8,6 +7,7 @@ import {
 import { useDebounce, useToast, type DateRange } from "@workspace/ui";
 import { formatDate, round2, toDateKey } from "@workspace/core";
 import { useApiErrorToast } from "@/hooks/use-api-error-toast";
+import { useScreenState } from "@/hooks/use-screen-state";
 
 /** Quantas campanhas o seletor carrega por vez. */
 export const PICKER_PAGE_SIZE = 30;
@@ -197,13 +197,19 @@ function downloadCsv(content: string, fileName: string): void {
 export function useCampaignComparison() {
   const { toast } = useToast();
 
-  const [searchInput, setSearchInput] = useState("");
+  const [searchInput, setSearchInput] = useScreenState("campaigns.comparison.search", "");
   // Sem número próprio: o atraso é o `DEFAULT_DEBOUNCE_MS` do kit, o mesmo das
   // outras buscas do admin.
   const search = useDebounce(searchInput);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [dateRange, setDateRange] = useState<DateRange>({ from: undefined, to: undefined });
-  const [metricValue, setMetricValue] = useState(COMPARISON_METRICS[0].value);
+  const [selectedIds, setSelectedIds] = useScreenState<number[]>("campaigns.comparison.selected", []);
+  const [dateRange, setDateRange] = useScreenState<DateRange>("campaigns.comparison.period", {
+    from: undefined,
+    to: undefined,
+  });
+  const [metricValue, setMetricValue] = useScreenState(
+    "campaigns.comparison.metric",
+    COMPARISON_METRICS[0].value,
+  );
 
   const { data: paged, isLoading: isLoadingCampaigns } = useGetCampaigns({
     search: search.trim() || undefined,

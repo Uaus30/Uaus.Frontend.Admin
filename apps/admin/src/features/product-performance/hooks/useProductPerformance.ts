@@ -3,6 +3,7 @@ import { useGetLatestProductPerformance, useGetProductPerformance } from "@works
 import type { ProductActionCode, ProductPerformanceItemDto } from "@workspace/api-client-react";
 import { resolveCustom, resolvePreset } from "@/features/dashboard/utils";
 import type { PeriodMode, PeriodPreset } from "@/features/dashboard/types";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { usePerformanceExport } from "./usePerformanceExport";
 
 /**
@@ -27,12 +28,12 @@ export function useProductPerformance() {
   // parte do catálogo vende poucas vezes por trimestre, e um mês só produziria
   // um ranking de ruído — com o agravante de que aqui o ruído vira ordem de
   // queimar estoque.
-  const [preset, setPreset] = React.useState<PeriodPreset>("90d");
-  const [periodMode, setPeriodMode] = React.useState<PeriodMode>("preset");
-  const [customStart, setCustomStart] = React.useState("");
-  const [customEnd, setCustomEnd] = React.useState("");
-  const [search, setSearch] = React.useState("");
-  const [action, setAction] = React.useState<ProductActionCode | null>(null);
+  const [preset, setPreset] = useScreenState<PeriodPreset>("product-performance.preset", "90d");
+  const [periodMode, setPeriodMode] = useScreenState<PeriodMode>("product-performance.periodMode", "preset");
+  const [customStart, setCustomStart] = useScreenState("product-performance.customStart", "");
+  const [customEnd, setCustomEnd] = useScreenState("product-performance.customEnd", "");
+  const [search, setSearch] = useScreenState("product-performance.search", "");
+  const [action, setAction] = useScreenState<ProductActionCode | null>("product-performance.action", null);
 
   const period = React.useMemo(
     () =>

@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import React from "react";
 import { ErrorBoundary } from "../ErrorBoundary";
 import { reportClientError } from "../../lib/clientLogger";
+import { readScreenValue, writeScreenValue } from "../../lib/screen-state";
 
 const mocks = vi.hoisted(() => ({
   reloadOnChunkLoadError: vi.fn(),
@@ -46,6 +47,28 @@ describe("ErrorBoundary", () => {
     );
 
     expect(screen.getByText("Conteúdo Normal")).toBeDefined();
+  });
+
+  it("esquece os filtros guardados: um deles pode ser o que derruba a tela", () => {
+    writeScreenValue("tela", "vendas.busca", "copo");
+    render(
+      <ErrorBoundary>
+        <ProblemChild />
+      </ErrorBoundary>,
+    );
+
+    expect(readScreenValue("tela", "vendas.busca")).toBeUndefined();
+  });
+
+  it("mantém os filtros quando só um pedaço da tela quebra", () => {
+    writeScreenValue("tela", "vendas.busca", "copo");
+    render(
+      <ErrorBoundary fallback={<></>}>
+        <ProblemChild />
+      </ErrorBoundary>,
+    );
+
+    expect(readScreenValue("tela", "vendas.busca")).toEqual({ value: "copo" });
   });
 
   it("captura exceção de renderização, exibe interface de erro e aciona o clientLogger", () => {

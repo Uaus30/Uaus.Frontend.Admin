@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useLocation } from "wouter";
 import { useDebounce } from "@workspace/ui";
 import { useGetLowStock, type LowStockParams, type SupplierDto } from "@workspace/api-client-react";
 import { useAllSuppliers } from "@/hooks/use-catalog";
 import { useApiErrorToast } from "@/hooks/use-api-error-toast";
 import { newPurchaseForProductPath } from "@/features/purchases/purchases-route";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import { positiveIntegerFilter, quantityQuery, supplierQuery } from "../lib/low-stock-params";
 import { supplierCityOptions, type CityOption } from "../lib/shopping-list";
 import type { LowStockItem } from "../types";
@@ -70,12 +71,15 @@ export interface ShoppingListState {
 export function useShoppingList(): ShoppingListState {
   const [, navigate] = useLocation();
 
-  const [supplierId, setSupplierIdState] = useState(ALL_OPTION);
-  const [city, setCityState] = useState(ALL_OPTION);
-  const [search, setSearchState] = useState("");
-  const [minRecentSales, setMinRecentSalesState] = useState("");
-  const [includePurchasesInTransit, setIncludePurchasesInTransitState] = useState(false);
-  const [page, setPage] = useState(1);
+  const [supplierId, setSupplierIdState] = useScreenState("shopping-list.supplier", ALL_OPTION);
+  const [city, setCityState] = useScreenState("shopping-list.city", ALL_OPTION);
+  const [search, setSearchState] = useScreenState("shopping-list.search", "");
+  const [minRecentSales, setMinRecentSalesState] = useScreenState("shopping-list.minRecentSales", "");
+  const [includePurchasesInTransit, setIncludePurchasesInTransitState] = useScreenState(
+    "shopping-list.includePurchasesInTransit",
+    false,
+  );
+  const [page, setPage] = useScreenState("shopping-list.page", 1);
   const debouncedSearch = useDebounce(search, 300);
   const debouncedMinRecentSales = useDebounce(minRecentSales, 400);
   const exporter = useLowStockExport();
@@ -95,6 +99,7 @@ export function useShoppingList(): ShoppingListState {
   };
 
   const list = useGetLowStock({ ...listParams, page, limit: SHOPPING_LIST_PAGE_SIZE });
+  usePageInRange(page, setPage, list.data?.totalPages);
   useApiErrorToast(list.isError, list.error);
 
   /** Cada filtro volta à página 1 aqui, e não num efeito: a página 3 do recorte anterior pode não existir. */

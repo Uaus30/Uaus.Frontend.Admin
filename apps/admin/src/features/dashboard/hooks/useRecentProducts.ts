@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { STALE_TIME } from "@workspace/api-client-react";
 import { getDashboardRecentProducts } from "@/features/dashboard/api";
+import { useScreenState } from "@/hooks/use-screen-state";
 import type { DashboardRecentProducts } from "../types";
 import { CHAMPIONS_DAYS, CHAMPIONS_MAX, CHAMPIONS_PAGE } from "./useChampions";
 
@@ -17,7 +17,7 @@ import { CHAMPIONS_DAYS, CHAMPIONS_MAX, CHAMPIONS_PAGE } from "./useChampions";
  * enquanto a próxima chega (`keepPreviousData`).
  */
 export function useRecentProducts() {
-  const [take, setTake] = useState(CHAMPIONS_PAGE);
+  const [take, setTake] = useScreenState("dashboard.recent-products.take", CHAMPIONS_PAGE);
 
   const { data, isLoading, isFetching, isError } = useQuery<DashboardRecentProducts>({
     queryKey: ["dashboard", "recent-products", CHAMPIONS_DAYS, take],

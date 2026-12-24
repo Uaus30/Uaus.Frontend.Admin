@@ -16,6 +16,7 @@ import {
   type CampaignDto,
   type SaveCampaignPayload,
 } from "@workspace/api-client-react";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import type { CampaignForm, CampaignQuestionDraft } from "../types";
 import {
   buildCampaignPayload,
@@ -49,9 +50,9 @@ export function useCampaigns() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
-  const [searchInput, setSearchInput] = useState("");
+  const [searchInput, setSearchInput] = useScreenState("campaigns.search", "");
   const search = useDebounce(searchInput, 300);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useScreenState("campaigns.page", 1);
 
   /**
    * Digitar na busca volta para a primeira página.
@@ -70,6 +71,7 @@ export function useCampaigns() {
     page,
     limit: PAGE_SIZE,
   });
+  usePageInRange(page, setPage, pagedData?.totalPages);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);

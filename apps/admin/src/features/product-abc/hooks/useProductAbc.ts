@@ -3,6 +3,7 @@ import { ABC_CRITERION, useGetProductAbc } from "@workspace/api-client-react";
 import type { AbcClass, AbcCriterion, ProductAbcItemDto } from "@workspace/api-client-react";
 import { resolveCustom, resolvePreset } from "@/features/dashboard/utils";
 import type { PeriodMode, PeriodPreset } from "@/features/dashboard/types";
+import { useScreenState } from "@/hooks/use-screen-state";
 
 export const ABC_CRITERION_LABELS: Record<AbcCriterion, string> = {
   [ABC_CRITERION.Revenue]: "Faturamento",
@@ -34,13 +35,16 @@ export function useProductAbc() {
   // 90 dias, e não os 30 do desempenho de fornecedores: numa loja de variedades
   // a maior parte do catálogo vende poucas vezes por trimestre, e um mês só
   // produziria uma curva de ruído.
-  const [preset, setPreset] = React.useState<PeriodPreset>("90d");
-  const [periodMode, setPeriodMode] = React.useState<PeriodMode>("preset");
-  const [customStart, setCustomStart] = React.useState("");
-  const [customEnd, setCustomEnd] = React.useState("");
-  const [criterion, setCriterion] = React.useState<AbcCriterion>(ABC_CRITERION.Revenue);
-  const [focus, setFocus] = React.useState<AbcFocus>({ tipo: "todos" });
-  const [search, setSearch] = React.useState("");
+  const [preset, setPreset] = useScreenState<PeriodPreset>("product-abc.preset", "90d");
+  const [periodMode, setPeriodMode] = useScreenState<PeriodMode>("product-abc.periodMode", "preset");
+  const [customStart, setCustomStart] = useScreenState("product-abc.customStart", "");
+  const [customEnd, setCustomEnd] = useScreenState("product-abc.customEnd", "");
+  const [criterion, setCriterion] = useScreenState<AbcCriterion>(
+    "product-abc.criterion",
+    ABC_CRITERION.Revenue,
+  );
+  const [focus, setFocus] = useScreenState<AbcFocus>("product-abc.focus", { tipo: "todos" });
+  const [search, setSearch] = useScreenState("product-abc.search", "");
 
   const period = React.useMemo(
     () =>

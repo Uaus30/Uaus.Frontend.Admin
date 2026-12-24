@@ -78,7 +78,7 @@ describe("useStockWriteOffs", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.useGetStockWriteOffs.mockReturnValue({
-      data: { data: [writeOff(1, 1)], page: 1, limit: 15, total: 1, totalPages: 1 },
+      data: { data: [writeOff(1, 1)], page: 1, limit: 15, total: 60, totalPages: 4 },
       isLoading: false,
     });
     mocks.useGetUsers.mockReturnValue({ data: { data: [], page: 1, limit: 100, total: 0, totalPages: 0 } });

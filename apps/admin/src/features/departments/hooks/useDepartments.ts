@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@workspace/ui";
 import { useDebounce } from "@workspace/ui";
@@ -8,6 +8,7 @@ import {
   getDepartmentsPage,
   updateDepartment,
 } from "@/services/categories.service";
+import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import type { DepartmentForm, EnrichedDepartment } from "../types";
 import { RESOURCE_KEYS, useAllCategories } from "@/hooks/use-catalog";
 import { describeApiError } from "@workspace/core";
@@ -28,13 +29,10 @@ export function useDepartments() {
   const { toast } = useToast();
 
   // Pagination and search filters
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useScreenState("departments.search", "");
   const debouncedSearch = useDebounce(search, 300);
 
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
+  const [page, setPage] = useScreenPage("departments.page", [debouncedSearch]);
 
   // Modal editor dialog states
   const [modalOpen, setModalOpen] = useState(false);
@@ -55,6 +53,7 @@ export function useDepartments() {
         limit: 20,
       }),
   });
+  usePageInRange(page, setPage, departmentsPage?.totalPages);
 
   // Query: Fetch all categories to compute stats
   const { data: categories = [] } = useAllCategories();

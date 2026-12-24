@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   STALE_TIME,
@@ -10,6 +10,7 @@ import {
 import { describeApiError } from "@workspace/core";
 import { useToast } from "@workspace/ui";
 import { getDashboardMonthView } from "@/features/dashboard/api";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { monthKeyOf, monthOptions, monthRange, sameMonth, type MonthKey } from "../heatmap-months";
 import type { DashboardMonthView, DashboardMonthly } from "../types";
 
@@ -29,7 +30,7 @@ import type { DashboardMonthView, DashboardMonthly } from "../types";
 export function useMonthHeatmap(monthly?: DashboardMonthly) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [picked, setPicked] = useState<MonthKey | null>(null);
+  const [picked, setPicked] = useScreenState<MonthKey | null>("dashboard.heatmap.month", null);
 
   const current = useMemo<MonthKey | null>(
     () => (monthly ? { year: monthly.currentMonth.year, month: monthly.currentMonth.month } : null),

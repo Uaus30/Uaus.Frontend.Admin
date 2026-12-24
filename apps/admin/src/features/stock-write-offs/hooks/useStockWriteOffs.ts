@@ -19,6 +19,7 @@ import {
   submitStockWriteOffReversal,
 } from "@/features/stock-write-offs/domain";
 import type { ProductSearchOption } from "@/components/product-search-picker";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import type { StockWriteOffDraftItem, StockWriteOffFilterState } from "../types";
 
 const PAGE_SIZE = 15;
@@ -54,8 +55,11 @@ export function useStockWriteOffs() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState<StockWriteOffFilterState>(EMPTY_STOCK_WRITE_OFF_FILTERS);
+  const [page, setPage] = useScreenState("stock-write-offs.page", 1);
+  const [filters, setFilters] = useScreenState<StockWriteOffFilterState>(
+    "stock-write-offs.filters",
+    EMPTY_STOCK_WRITE_OFF_FILTERS,
+  );
 
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
   const [detailsId, setDetailsId] = useState<number | null>(null);
@@ -70,6 +74,7 @@ export function useStockWriteOffs() {
   const query = useMemo(() => buildStockWriteOffQuery(filters, { page, limit: PAGE_SIZE }), [filters, page]);
 
   const { data: writeOffsPage, isLoading } = useGetStockWriteOffs(query);
+  usePageInRange(page, setPage, writeOffsPage?.totalPages);
 
   // Operadores para o filtro "quem registrou". A loja tem poucos usuários, então
   // a lista inteira cabe numa página e não vale uma busca assíncrona.

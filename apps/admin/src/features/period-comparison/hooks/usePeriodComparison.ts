@@ -5,6 +5,7 @@ import {
   type ComparisonDimension,
   type DimensionChangeDto,
 } from "@workspace/api-client-react";
+import { useScreenState } from "@/hooks/use-screen-state";
 import {
   DEFAULT_COMPARISON_PRESET,
   normalizeRange,
@@ -29,11 +30,20 @@ export type ChangeSort = {
  * a lista debaixo de quem está lendo (a mesma regra das outras telas de BI).
  */
 export function usePeriodComparison() {
-  const [preset, setPreset] = React.useState<ComparisonPreset>(DEFAULT_COMPARISON_PRESET);
-  const [custom, setCustom] = React.useState<ComparisonRange | null>(null);
-  const [dimension, setDimension] = React.useState<ComparisonDimension>(COMPARISON_DIMENSION.Category);
-  const [sort, setSort] = React.useState<ChangeSort>({ coluna: "delta", ordem: "asc" });
-  const [search, setSearch] = React.useState("");
+  const [preset, setPreset] = useScreenState<ComparisonPreset>(
+    "period-comparison.preset",
+    DEFAULT_COMPARISON_PRESET,
+  );
+  const [custom, setCustom] = useScreenState<ComparisonRange | null>("period-comparison.custom", null);
+  const [dimension, setDimension] = useScreenState<ComparisonDimension>(
+    "period-comparison.dimension",
+    COMPARISON_DIMENSION.Category,
+  );
+  const [sort, setSort] = useScreenState<ChangeSort>("period-comparison.sort", {
+    coluna: "delta",
+    ordem: "asc",
+  });
+  const [search, setSearch] = useScreenState("period-comparison.search", "");
 
   /**
    * Muda a cada limpeza ou troca de preset, para os calendários remontarem.

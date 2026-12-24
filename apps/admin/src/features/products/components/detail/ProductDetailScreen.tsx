@@ -5,6 +5,7 @@ import { Button, ConfirmDialog } from "@workspace/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui";
 import { useToast } from "@workspace/ui";
 import { PRODUCT_STATUS } from "@workspace/api-client-react";
+import { useScreenState } from "@/hooks/use-screen-state";
 import type { useProductEditor } from "../../hooks/useProductEditor";
 import type { ProductGrade, SpotlightBannerKind, VariationDraft } from "../../types";
 import { resolveBarcodeInput } from "@workspace/core";
@@ -191,8 +192,13 @@ export function ProductDetailScreen({
     avancar: boolean;
   } | null>(null);
 
-  // Só na montagem: a tela desmonta ao fechar, então cada abertura relê a aba.
-  const [activeTab, setActiveTab] = useState<string>(initialTab ?? "dados");
+  // O `initialTab` só vale na montagem: a tela desmonta ao fechar, então cada abertura
+  // relê a aba. O grupo entra na chave porque a tela monta ainda na entrada da
+  // listagem, e um produto abriria na aba em que o outro ficou.
+  const [activeTab, setActiveTab] = useScreenState<string>(
+    `products.detail.${editingGroupId}.tab`,
+    initialTab ?? "dados",
+  );
   const [validationErrors, setValidationErrors] = useState<Record<string, boolean>>({});
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [gradesModalOpen, setGradesModalOpen] = useState(false);

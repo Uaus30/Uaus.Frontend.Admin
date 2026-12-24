@@ -17,6 +17,7 @@ import {
 } from "@workspace/api-client-react";
 import { describeApiError, formatAmountInput, parseAmountOrNull, toDateKey } from "@workspace/core";
 import { orderCatalogByName } from "@/lib/select-options";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import type { CouponConfirm, CouponForm } from "../types";
 
 /** Itens por página na tabela de cupons. */
@@ -165,11 +166,14 @@ export function useCoupons() {
   // filtro depois da pausa. O recuo para a página 1 é feito nos SETTERS, e não
   // num efeito que observa o filtro: efeito que chama setState renderiza em
   // cascata e é erro de lint neste repositório.
-  const [searchInput, setSearchInputState] = useState("");
+  const [searchInput, setSearchInputState] = useScreenState("coupons.search", "");
   const search = useDebounce(searchInput, 300);
-  const [onlyActive, setOnlyActiveState] = useState(false);
-  const [campaignFilter, setCampaignFilterState] = useState<string>(TODAS_CAMPANHAS);
-  const [page, setPage] = useState(1);
+  const [onlyActive, setOnlyActiveState] = useScreenState("coupons.onlyActive", false);
+  const [campaignFilter, setCampaignFilterState] = useScreenState<string>(
+    "coupons.campaign",
+    TODAS_CAMPANHAS,
+  );
+  const [page, setPage] = useScreenState("coupons.page", 1);
 
   /** Digitar na busca sempre volta à primeira página — filtro novo, contagem nova. */
   function setSearchInput(value: string) {
@@ -196,6 +200,7 @@ export function useCoupons() {
     page,
     limit: PAGE_SIZE,
   });
+  usePageInRange(page, setPage, pagedData?.totalPages);
   const coupons = pagedData?.data ?? [];
 
   // Campanhas do seletor. O rótulo da COLUNA vem de `campaignName`, que já viaja

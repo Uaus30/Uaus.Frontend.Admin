@@ -27,6 +27,7 @@ import { getDisplayName } from "@/services/mappers";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@workspace/ui";
 import { Spinner } from "@workspace/ui";
 import { ROUTES, buildMenu } from "@/routes";
+import { useScreenScroll } from "@/hooks/use-screen-scroll";
 import { pdvHomeUrl } from "@/lib/pdv-links";
 import { formatUpdatedAt, formatVersion } from "@workspace/core";
 
@@ -56,6 +57,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const scrollRef = useScreenScroll();
 
   // O matcher do próprio wouter, como no App.tsx: um segundo escrito à mão é a
   // porta para rota e layout divergirem.
@@ -285,7 +287,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           ) : (
             // `p-3` no celular: os 24px de cada lado somados ao respiro dos
             // cartões deixavam ~280px de conteúdo numa tela de 375.
-            <main className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8">
+            <main ref={scrollRef} className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8">
               <div className="max-w-7xl mx-auto">{children}</div>
             </main>
           )}

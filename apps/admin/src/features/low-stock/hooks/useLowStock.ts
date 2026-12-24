@@ -16,6 +16,7 @@ import {
 } from "@workspace/api-client-react";
 import { useApiErrorToast } from "@/hooks/use-api-error-toast";
 import { newPurchaseForProductPath } from "@/features/purchases/purchases-route";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import { positiveIntegerFilter, quantityQuery, supplierQuery } from "../lib/low-stock-params";
 import type { LowStockItem } from "../types";
 import { useLowStockExport } from "./useLowStockExport";
@@ -129,18 +130,21 @@ export function useLowStock(): LowStockState {
   const { toast } = useToast();
   const [, navigate] = useLocation();
 
-  const [scope, setScopeState] = useState<LowStockScope>("Restock");
-  const [search, setSearchState] = useState("");
+  const [scope, setScopeState] = useScreenState<LowStockScope>("low-stock.scope", "Restock");
+  const [search, setSearchState] = useScreenState("low-stock.search", "");
   const debouncedSearch = useDebounce(search, 300);
 
-  const [maxStock, setMaxStockState] = useState("");
-  const [minRecentSales, setMinRecentSalesState] = useState("");
+  const [maxStock, setMaxStockState] = useScreenState("low-stock.maxStock", "");
+  const [minRecentSales, setMinRecentSalesState] = useScreenState("low-stock.minRecentSales", "");
   const debouncedMaxStock = useDebounce(maxStock, 400);
   const debouncedMinRecentSales = useDebounce(minRecentSales, 400);
 
-  const [sort, setSortState] = useState<LowStockSort>("Default");
-  const [includePurchasesInTransit, setIncludePurchasesInTransitState] = useState(false);
-  const [page, setPage] = useState(1);
+  const [sort, setSortState] = useScreenState<LowStockSort>("low-stock.sort", "Default");
+  const [includePurchasesInTransit, setIncludePurchasesInTransitState] = useScreenState(
+    "low-stock.includePurchasesInTransit",
+    false,
+  );
+  const [page, setPage] = useScreenState("low-stock.page", 1);
   const [confirm, setConfirm] = useState<LowStockConfirm | null>(null);
   const exporter = useLowStockExport();
 
@@ -157,6 +161,7 @@ export function useLowStock(): LowStockState {
   };
 
   const list = useGetLowStock({ ...listParams, page, limit: PAGE_SIZE });
+  usePageInRange(page, setPage, list.data?.totalPages);
   useApiErrorToast(list.isError, list.error);
 
   // A MESMA consulta do alerta do painel (mesma chave): o "+ M com compra a

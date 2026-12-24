@@ -10,6 +10,7 @@ import { UausPlusLabelList } from "@/features/gondola-labels/components/UausPlus
 import { useLabelBatchHistory } from "@/features/gondola-labels/hooks/useLabelBatchHistory";
 import { useLabelComposer } from "@/features/gondola-labels/hooks/useLabelComposer";
 import { usePromotionalBanners, useUausPlusLabels } from "@/features/gondola-labels/hooks/useStickerList";
+import { useScreenState } from "@/hooks/use-screen-state";
 
 /**
  * Página de Etiquetas de Gôndola, em quatro abas (04/12/2026, pedidos do dono):
@@ -22,6 +23,7 @@ import { usePromotionalBanners, useUausPlusLabels } from "@/features/gondola-lab
  * escondida, e a lista montada sumiria a cada troca de aba.
  */
 export default function GondolaLabels() {
+  const [tab, setTab] = useScreenState("gondola-labels.tab", "common");
   const composer = useLabelComposer();
   const banners = usePromotionalBanners();
   const uausPlus = useUausPlusLabels();
@@ -38,7 +40,7 @@ export default function GondolaLabels() {
           </p>
         </div>
 
-        <Tabs defaultValue="common" className="flex flex-col gap-4">
+        <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-4">
           <TabsList className="w-fit">
             <TabsTrigger value="common">Comum</TabsTrigger>
             <TabsTrigger value="promotional">Promocional</TabsTrigger>

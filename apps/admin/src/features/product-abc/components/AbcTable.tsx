@@ -4,6 +4,7 @@ import { Badge, Button, Card, Input, Table, TableBody, TableHeader, TableRow } f
 import type { ProductAbcItemDto } from "@workspace/api-client-react";
 import { BiColumnHeader } from "@/components/bi-column-header";
 import { formatInteger } from "@/features/supplier-performance/lib/format";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { AbcRow } from "./AbcRow";
 
 type AbcTableProps = {
@@ -47,7 +48,7 @@ export function AbcTable({
    * comparação em tempo de render acerta de primeira.
    */
   const recorte = `${focusLabel ?? ""}|${search}`;
-  const [paginacao, setPaginacao] = React.useState({ recorte, limite: PAGINA });
+  const [paginacao, setPaginacao] = useScreenState("product-abc.limit", { recorte, limite: PAGINA });
 
   const limite = paginacao.recorte === recorte ? paginacao.limite : PAGINA;
   const visiveis = products.slice(0, limite);

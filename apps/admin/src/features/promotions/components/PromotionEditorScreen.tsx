@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Button,
   DatePicker,
@@ -22,6 +21,7 @@ import {
 import { ConfirmDialog } from "@workspace/ui";
 import { ArrowLeft, Layers, Loader2, Save, Tag, Zap } from "lucide-react";
 import { formatCurrency } from "@workspace/core";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { switchPromotionType } from "../hooks/promotionRules";
 import { usePromotionEditor } from "../hooks/usePromotionEditor";
 import { ProductGroupPicker } from "./ProductGroupPicker";
@@ -56,7 +56,7 @@ export function PromotionEditorScreen({ promotionId, onBack, onSaved }: Promotio
    * compartilha é a PROMOÇÃO, e um link que abrisse direto na Performance
    * mandaria a pessoa para os números antes do cadastro que os explica.
    */
-  const [aba, setAba] = useState<"cadastro" | "performance">("cadastro");
+  const [aba, setAba] = useScreenState<"cadastro" | "performance">("promotions.editor.tab", "cadastro");
 
   const {
     form,

@@ -16,6 +16,7 @@ import {
   type SupplierDto,
   type SupplierStatusCode,
 } from "@workspace/api-client-react";
+import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import { emptySupplierForm, normalizeStatusName, randomColor } from "../constants";
 import type { SupplierForm } from "../types";
 import { useApiErrorToast } from "@/hooks/use-api-error-toast";
@@ -31,9 +32,9 @@ export function useSuppliers() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const [searchVal, setSearchVal] = useState("");
+  const [searchVal, setSearchVal] = useScreenState("suppliers.search", "");
   const search = useDebounce(searchVal, 300);
-  const [statusFilter, setStatusFilterState] = useState("all");
+  const [statusFilter, setStatusFilterState] = useScreenState("suppliers.status", "all");
 
   /**
    * Troca o filtro de status e volta para a primeira página.
@@ -46,17 +47,14 @@ export function useSuppliers() {
     setStatusFilterState(next);
     setPage(1);
   }
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(20);
+  const [limit, setLimit] = useScreenState("suppliers.limit", 20);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
   const [form, setForm] = useState<SupplierForm>(() => emptySupplierForm(""));
 
   // Reseta a página ao buscar
-  useEffect(() => {
-    setPage(1);
-  }, [search]);
+  const [page, setPage] = useScreenPage("suppliers.page", [search]);
 
   // Consulta das opções de status
   const { data: statusOptions = [] } = useGetSupplierStatusOptions();
@@ -109,6 +107,7 @@ export function useSuppliers() {
     isError,
     error,
   } = useGetSuppliers({ search, status: statusParam, page, limit });
+  usePageInRange(page, setPage, suppliersPage?.totalPages);
 
   // O aviso de servidor fora do ar é o mesmo em toda tela — mora num hook só.
   useApiErrorToast(isError, error);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useDebounce } from "@workspace/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -17,6 +17,7 @@ import {
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 
+import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import type { CustomerForm, CustomerStats } from "../types";
 import { cityFromCityState, describeApiError, formatCpf, formatPhone, isoDateToBr } from "@workspace/core";
 
@@ -84,18 +85,15 @@ export function useCustomers() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const [searchVal, setSearchVal] = useState("");
+  const [searchVal, setSearchVal] = useScreenState("customers.search", "");
   const search = useDebounce(searchVal, 300);
-  const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
   const [formData, setFormData] = useState<CustomerForm>(EMPTY_CUSTOMER_FORM);
 
   // Reseta a página ao buscar
-  useEffect(() => {
-    setPage(1);
-  }, [search]);
+  const [page, setPage] = useScreenPage("customers.page", [search]);
 
   // DDD padrão e cidade da loja, para o cadastro. Só com a modal aberta: a
   // listagem continua custando UMA requisição (ver o teste do hook).
@@ -104,6 +102,7 @@ export function useCustomers() {
   // Query de busca paginada de clientes, já com o consolidado de compras somado
   // pelo banco.
   const { data: customersPage, isLoading } = useGetCustomerSummaries({ search, page, limit: 15 });
+  usePageInRange(page, setPage, customersPage?.totalPages);
 
   /**
    * Consolidado indexado por id, do jeito que a tabela consome.

@@ -117,4 +117,18 @@ describe("casca do admin", () => {
     expect(screen.getByTestId("casca")).toBeTruthy();
     expect(screen.queryByTestId("dashboard")).toBeNull();
   });
+
+  it("a raiz não fica no histórico: o voltar da Início sai do app", async () => {
+    // É pela raiz que o ícone do celular abre. Empilhada, o voltar cairia nela e
+    // seria mandado de novo para a Início, para sempre (23/12/2026).
+    const { hook, history } = memoryLocation({ path: "/", record: true });
+    render(
+      <WouterRouter hook={hook}>
+        <Router />
+      </WouterRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId("inicio")).toBeTruthy());
+    expect(history).toEqual(["/inicio"]);
+  });
 });

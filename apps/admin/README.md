@@ -34,6 +34,12 @@ aqui:
 - **A página não faz query nem mutation.** `src/pages/*.tsx` compõe e renderiza o
   que o hook devolve. Query dentro da página é o começo do caminho em que a mesma
   listagem passa a existir em dois lugares com dois `staleTime` diferentes.
+- **Filtro, busca, ordem, aba e página vão em `useScreenState`/`useScreenPage`**
+  (`src/hooks/use-screen-state.ts`), e não em `useState`. É o que faz o voltar do
+  celular devolver a listagem como estava; com `useState` a tela funciona igual, e só
+  quem abre um item e volta descobre que perdeu o filtro. Formulário e diálogo
+  continuam em `useState`. Página guardada pede `usePageInRange`: sem ele, quem volta
+  a uma página que deixou de existir vê a lista vazia.
 - **Modelo canônico: `features/fixed-costs/`.** Copie essa, não "uma qualquer".
 - As features têm teste de hook em `hooks/__tests__/`.
 

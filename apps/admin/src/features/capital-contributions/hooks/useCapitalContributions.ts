@@ -16,6 +16,7 @@ import {
 import { useToast } from "@workspace/ui";
 import { describeApiError, toDateKey, toMonthKey } from "@workspace/core";
 import { orderByName } from "@/lib/select-options";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { asksNewContribution, clearNewContributionParam } from "../capital-contributions-route";
 import { contributionBandEffect } from "../band-effect";
 import type {
@@ -62,7 +63,7 @@ export function useCapitalContributions() {
   const { toast } = useToast();
 
   const [currentMonth] = useState(() => toMonthKey(new Date()));
-  const [month, setMonthState] = useState(currentMonth);
+  const [month, setMonthState] = useScreenState("capital-contributions.month", currentMonth);
 
   const monthQuery = useGetCapitalContributions({ month });
   const totalsQuery = useGetCapitalContributionTotalsByPartner();

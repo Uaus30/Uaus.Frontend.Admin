@@ -4,6 +4,7 @@ import { Button, Card, Input, cn } from "@workspace/ui";
 import type { ProfitArchetypeName, ProfitBucketDto, ProfitLeaderDto } from "@workspace/api-client-react";
 import { BiCardHelp, BiCardHelpExample } from "@/components/bi-card-help";
 import { BI_TONE_PILL } from "@/lib/bi-tone";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { ProfitRow } from "./ProfitRow";
 import { ARCHETYPE_ICONS, FALLBACK_ICON, archetypeLabel } from "../lib/profit-leaders";
 
@@ -46,7 +47,7 @@ export function ProfitRanking({
   isFiltered,
   periodKey,
 }: ProfitRankingProps) {
-  const [limite, setLimite] = React.useState(PAGINA);
+  const [limite, setLimite] = useScreenState("profit-leaders.limit", PAGINA);
 
   // A paginação carrega junto TODO recorte a que pertence — inclusive o período,
   // que trocado traz outro conjunto e deixaria a lista expandida no limite do

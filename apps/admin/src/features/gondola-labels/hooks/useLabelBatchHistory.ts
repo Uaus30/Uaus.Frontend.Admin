@@ -9,6 +9,7 @@ import {
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import { printLabelSheet } from "../print";
 import { labelTypeFromEnum, type PrintableLabel } from "../types";
 
@@ -36,14 +37,15 @@ export function useLabelBatchHistory() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(20);
+  const [page, setPage] = useScreenState("gondola-labels.history.page", 1);
+  const [limit, setLimit] = useScreenState("gondola-labels.history.limit", 20);
   const [detailsId, setDetailsId] = useState<number | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProductLabelBatchDto | null>(null);
   const [reprintingId, setReprintingId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const { data: batchPage, isLoading } = useGetProductLabelBatches({ page, limit });
+  usePageInRange(page, setPage, batchPage?.totalPages);
   const totalPages = batchPage?.totalPages ?? 1;
 
   const { data: detailsBatch, isLoading: isDetailsLoading } = useQuery({

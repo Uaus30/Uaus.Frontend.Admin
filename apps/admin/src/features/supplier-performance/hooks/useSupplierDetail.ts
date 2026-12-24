@@ -3,6 +3,7 @@ import { useGetSupplierPerformanceDetail } from "@workspace/api-client-react";
 import type { SupplierProductPerformanceDto } from "@workspace/api-client-react";
 import { resolveCustom, resolvePreset } from "@/features/dashboard/utils";
 import type { PeriodMode, PeriodPreset } from "@/features/dashboard/types";
+import { useScreenState } from "@/hooks/use-screen-state";
 
 /** Quantas linhas cada lista mostra antes de oferecer "ver todos". */
 const LIMITE_DA_LISTA = 8;
@@ -15,10 +16,13 @@ const LIMITE_DA_LISTA = 8;
  * tela sem voltar.
  */
 export function useSupplierDetail(supplierId: number | null) {
-  const [preset, setPreset] = React.useState<PeriodPreset>("30d");
-  const [periodMode, setPeriodMode] = React.useState<PeriodMode>("preset");
-  const [customStart, setCustomStart] = React.useState("");
-  const [customEnd, setCustomEnd] = React.useState("");
+  const [preset, setPreset] = useScreenState<PeriodPreset>("supplier-performance.detail.preset", "30d");
+  const [periodMode, setPeriodMode] = useScreenState<PeriodMode>(
+    "supplier-performance.detail.periodMode",
+    "preset",
+  );
+  const [customStart, setCustomStart] = useScreenState("supplier-performance.detail.customStart", "");
+  const [customEnd, setCustomEnd] = useScreenState("supplier-performance.detail.customEnd", "");
 
   const period = React.useMemo(
     () =>

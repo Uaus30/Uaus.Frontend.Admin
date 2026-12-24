@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getDashboardIntelligence } from "@/features/dashboard/api";
+import { useScreenState } from "@/hooks/use-screen-state";
 import type { DashboardIntelligence } from "../types";
 
 /** Janelas de análise oferecidas no painel de inteligência, em dias. */
@@ -22,8 +22,11 @@ export function getIntelligenceQueryKey(lookbackDays: number) {
  * caminho crítico da abertura do painel.
  */
 export function useSalesIntelligence() {
-  const [enabled, setEnabled] = useState(false);
-  const [lookbackDays, setLookbackDays] = useState<IntelligenceWindow>(90);
+  const [enabled, setEnabled] = useScreenState("dashboard.intelligence.enabled", false);
+  const [lookbackDays, setLookbackDays] = useScreenState<IntelligenceWindow>(
+    "dashboard.intelligence.lookbackDays",
+    90,
+  );
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery<DashboardIntelligence>({
     queryKey: getIntelligenceQueryKey(lookbackDays),

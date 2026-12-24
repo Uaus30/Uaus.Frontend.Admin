@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Button, Card } from "@workspace/ui";
 import type { ProductAnomalyRowDto } from "@workspace/api-client-react";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { AnomalyRow } from "./AnomalyRow";
 
 /** Quantas linhas aparecem antes do "mostrar mais": cada linha tem foto, e 120 fotos de uma vez pesam. */
@@ -18,7 +19,7 @@ type AnomalyListProps = {
  * vem do servidor, e filtrar não a muda.
  */
 export function AnomalyList({ items, isFiltered, filterKey }: AnomalyListProps) {
-  const [limite, setLimite] = React.useState(PAGINA);
+  const [limite, setLimite] = useScreenState("product-anomalies.limit", PAGINA);
 
   // A paginação recomeça quando o recorte muda. Ajustada durante o RENDER, e
   // não num efeito: o efeito só correria depois de pintar a lista no limite

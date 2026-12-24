@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { format, startOfMonth } from "date-fns";
 import { useGetFinancialReportSummary } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
+import { useScreenState } from "@/hooks/use-screen-state";
 import type { FinancialReportPeriodFilter } from "../types";
 
 /** Formato das datas que trafegam como string nos filtros (padrão da casa). */
@@ -34,8 +35,14 @@ export function defaultReportPeriod(): FinancialReportPeriodFilter {
 export function useFinancialReports() {
   const { toast } = useToast();
 
-  const [startDate, setStartDate] = useState(() => defaultReportPeriod().startDate);
-  const [endDate, setEndDate] = useState(() => defaultReportPeriod().endDate);
+  const [startDate, setStartDate] = useScreenState(
+    "financial-reports.startDate",
+    () => defaultReportPeriod().startDate,
+  );
+  const [endDate, setEndDate] = useScreenState(
+    "financial-reports.endDate",
+    () => defaultReportPeriod().endDate,
+  );
 
   const {
     data: summary,

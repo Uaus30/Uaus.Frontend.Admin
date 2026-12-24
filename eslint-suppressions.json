@@ -9,19 +9,9 @@
       "count": 1
     }
   },
-  "apps/admin/src/features/categories/hooks/useCategories.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/admin/src/features/company-settings/hooks/useCompanySettings.ts": {
     "react-hooks/set-state-in-effect": {
       "count": 2
-    }
-  },
-  "apps/admin/src/features/customers/hooks/useCustomers.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
     }
   },
   "apps/admin/src/features/dashboard/components/PatternChart.tsx": {
@@ -39,21 +29,6 @@
       "count": 1
     }
   },
-  "apps/admin/src/features/departments/hooks/useDepartments.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "apps/admin/src/features/financial-closings/hooks/useFinancialClosings.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "apps/admin/src/features/fixed-costs/hooks/useFixedCosts.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 2
-    }
-  },
   "apps/admin/src/features/images/components/ImageUploadModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -61,9 +36,6 @@
   },
   "apps/admin/src/features/images/hooks/useImages.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "react-hooks/set-state-in-effect": {
       "count": 1
     }
   },
@@ -74,7 +46,7 @@
   },
   "apps/admin/src/features/partners/hooks/usePartners.ts": {
     "react-hooks/set-state-in-effect": {
-      "count": 3
+      "count": 1
     }
   },
   "apps/admin/src/features/payment-methods/components/PaymentMethodEditorModal.tsx": {
@@ -84,9 +56,6 @@
   },
   "apps/admin/src/features/payment-methods/hooks/usePaymentMethods.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "react-hooks/set-state-in-effect": {
       "count": 1
     }
   },
@@ -126,19 +95,9 @@
       "count": 3
     }
   },
-  "apps/admin/src/features/products/hooks/useProductTable.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/admin/src/features/sales/components/SalesTable.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
-    }
-  },
-  "apps/admin/src/features/sales/hooks/useSales.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
     }
   },
   "apps/admin/src/features/sales/types.ts": {
@@ -157,11 +116,6 @@
     }
   },
   "apps/admin/src/features/suppliers/hooks/useSuppliers.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "apps/admin/src/features/tags/hooks/useTags.ts": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }

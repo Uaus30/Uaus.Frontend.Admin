@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { STALE_TIME } from "@workspace/api-client-react";
 import { getDashboardOverview } from "@/features/dashboard/api";
+import { useScreenState } from "@/hooks/use-screen-state";
 import type { DashboardOverview, PeriodMode, PeriodPreset } from "../types";
 import { DEFAULT_PERIOD, resolveComparison, resolveCustom, resolvePreset } from "../utils";
 
@@ -35,12 +36,12 @@ export function getOverviewQueryKey(
 export function useDashboard() {
   const queryClient = useQueryClient();
 
-  const [periodMode, setPeriodMode] = useState<PeriodMode>("preset");
-  const [preset, setPreset] = useState<PeriodPreset>(DEFAULT_PERIOD);
-  const [customStart, setCustomStart] = useState("");
-  const [customEnd, setCustomEnd] = useState("");
-  const [appliedStart, setAppliedStart] = useState("");
-  const [appliedEnd, setAppliedEnd] = useState("");
+  const [periodMode, setPeriodMode] = useScreenState<PeriodMode>("dashboard.periodMode", "preset");
+  const [preset, setPreset] = useScreenState<PeriodPreset>("dashboard.preset", DEFAULT_PERIOD);
+  const [customStart, setCustomStart] = useScreenState("dashboard.customStart", "");
+  const [customEnd, setCustomEnd] = useScreenState("dashboard.customEnd", "");
+  const [appliedStart, setAppliedStart] = useScreenState("dashboard.appliedStart", "");
+  const [appliedEnd, setAppliedEnd] = useScreenState("dashboard.appliedEnd", "");
 
   const period = useMemo(() => {
     if (periodMode === "custom" && appliedStart && appliedEnd) {

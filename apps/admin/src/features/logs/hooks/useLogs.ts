@@ -4,6 +4,7 @@ import { useGetLogs } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { getEnumOptions } from "@/services/core";
 import { subDays, startOfDay, endOfDay, format } from "date-fns";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import type { DateRange } from "../types";
 import { describeApiError } from "@workspace/core";
 
@@ -35,19 +36,25 @@ function toLocalApiTimestamp(date: Date): string {
 export function useLogs() {
   const { toast } = useToast();
 
-  // --- Draft state (editado pelo usuário) ---
-  const [draftSearch, setDraftSearch] = useState("");
-  const [draftType, setDraftType] = useState<string>("all");
-  const [draftDateRange, setDraftDateRange] = useState<DateRange | undefined>(() => getDefaultDateRange());
+  const [defaultPeriod] = useState(getDefaultDateRange);
 
-  // --- Applied state (usado na query de API) ---
-  const [appliedSearch, setAppliedSearch] = useState("");
-  const [appliedType, setAppliedType] = useState<string>("all");
-  const [appliedDateRange, setAppliedDateRange] = useState<DateRange | undefined>(() =>
-    getDefaultDateRange(),
+  // --- Draft state (editado pelo usuário) ---
+  const [draftSearch, setDraftSearch] = useScreenState("logs.draftSearch", "");
+  const [draftType, setDraftType] = useScreenState<string>("logs.draftType", "all");
+  const [draftDateRange, setDraftDateRange] = useScreenState<DateRange | undefined>(
+    "logs.draftPeriod",
+    defaultPeriod,
   );
 
-  const [page, setPage] = useState(1);
+  // --- Applied state (usado na query de API) ---
+  const [appliedSearch, setAppliedSearch] = useScreenState("logs.search", "");
+  const [appliedType, setAppliedType] = useScreenState<string>("logs.type", "all");
+  const [appliedDateRange, setAppliedDateRange] = useScreenState<DateRange | undefined>(
+    "logs.period",
+    defaultPeriod,
+  );
+
+  const [page, setPage] = useScreenState("logs.page", 1);
   const limit = 25;
 
   // Consulta de enums de tipo de log
@@ -75,6 +82,7 @@ export function useLogs() {
     page,
     limit,
   });
+  usePageInRange(page, setPage, data?.totalPages);
 
   // Exibe erro na busca de logs
   useEffect(() => {
@@ -96,7 +104,9 @@ export function useLogs() {
   function handleSearch() {
     setAppliedSearch(draftSearch);
     setAppliedType(draftType);
-    setAppliedDateRange(draftDateRange);
+    // O período que ninguém mudou continua sendo "os últimos 7 dias": aplicado aqui, ele
+    // ficaria guardado com as datas de hoje.
+    if (draftDateRange !== defaultPeriod) setAppliedDateRange(draftDateRange);
     setPage(1);
   }
 

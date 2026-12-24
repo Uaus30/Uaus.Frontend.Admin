@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { endOfDay, startOfDay, subDays } from "date-fns";
+import { addDays, endOfDay, startOfDay, subDays } from "date-fns";
 import { useLogs, getDefaultDateRange } from "../useLogs";
 
 // Mock do toast
@@ -120,6 +120,20 @@ describe("useLogs Hook", () => {
     expect(lastParams.endDate).toBe("2026-08-07T23:59:59");
     expect(String(lastParams.startDate)).not.toContain("Z");
     expect(String(lastParams.endDate)).not.toContain("Z");
+  });
+
+  it("buscar sem mexer no período não prende o padrão nas datas de hoje", () => {
+    const { result, unmount } = renderHook(() => useLogs(), { wrapper: createWrapper() });
+    act(() => result.current.setDraftSearch("timeout"));
+    act(() => result.current.handleSearch());
+    unmount();
+
+    // A mesma tela remontada dias depois: a busca volta, e os 7 dias são os de agora.
+    vi.useFakeTimers({ now: addDays(new Date(), 3) });
+    const { result: later } = renderHook(() => useLogs(), { wrapper: createWrapper() });
+    expect(later.current.appliedSearch).toBe("timeout");
+    expect(later.current.appliedDateRange).toEqual(getDefaultDateRange());
+    vi.useRealTimers();
   });
 });
 

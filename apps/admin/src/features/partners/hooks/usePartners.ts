@@ -14,6 +14,7 @@ import {
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { describeApiError, normalizeSearchText, round2 } from "@workspace/core";
+import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import type { PartnerFormValues } from "../types";
 
 /** Itens por página na tabela de sócios. */
@@ -34,17 +35,14 @@ export function usePartners() {
   const { toast } = useToast();
 
   // ---------------------------------------------------------------- Cadastro
-  const [searchVal, setSearchVal] = useState("");
+  const [searchVal, setSearchVal] = useScreenState("partners.search", "");
   const search = useDebounce(searchVal, 300);
-  const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPartner, setEditingPartner] = useState<PartnerDto | null>(null);
   const [form, setForm] = useState<PartnerFormValues>(EMPTY_FORM);
 
   // Reseta a página ao buscar
-  useEffect(() => {
-    setPage(1);
-  }, [search]);
+  const [page, setPage] = useScreenPage("partners.page", [search]);
 
   const { data: partnersPage, isLoading } = useGetPartners({
     includeInactive: true,
@@ -54,10 +52,7 @@ export function usePartners() {
 
   // Excluir o último item da última página deixaria a tela presa numa página
   // vazia — quando a página atual deixa de existir, recua para a última.
-  useEffect(() => {
-    const totalPages = partnersPage?.totalPages;
-    if (totalPages != null && totalPages >= 1 && page > totalPages) setPage(totalPages);
-  }, [partnersPage?.totalPages, page]);
+  usePageInRange(page, setPage, partnersPage?.totalPages);
 
   // Filtro local: o GET /partners não aceita busca; com poucos sócios, filtrar
   // a página carregada resolve sem inventar parâmetro fora do contrato.

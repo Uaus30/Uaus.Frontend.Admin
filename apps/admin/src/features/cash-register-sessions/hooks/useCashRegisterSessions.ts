@@ -7,6 +7,7 @@ import {
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import type { CashRegisterSessionStatusFilter } from "../types";
 
 /** Tamanho fixo da página da listagem. */
@@ -40,10 +41,13 @@ export function statusFilterToCode(filter: CashRegisterSessionStatusFilter): num
 export function useCashRegisterSessions() {
   const { toast } = useToast();
 
-  const [statusFilter, setStatusFilterState] = useState<CashRegisterSessionStatusFilter>("all");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [page, setPage] = useState(1);
+  const [statusFilter, setStatusFilterState] = useScreenState<CashRegisterSessionStatusFilter>(
+    "cash-register-sessions.status",
+    "all",
+  );
+  const [startDate, setStartDate] = useScreenState("cash-register-sessions.startDate", "");
+  const [endDate, setEndDate] = useScreenState("cash-register-sessions.endDate", "");
+  const [page, setPage] = useScreenState("cash-register-sessions.page", 1);
 
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -64,6 +68,7 @@ export function useCashRegisterSessions() {
     page,
     size: PAGE_SIZE,
   });
+  usePageInRange(page, setPage, sessionsPage?.totalPages);
 
   // A tela é só consulta: sem o aviso, uma falha de rede deixaria a lista
   // vazia em silêncio, como se não existisse turno algum.

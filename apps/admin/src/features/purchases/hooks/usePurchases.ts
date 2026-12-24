@@ -24,6 +24,7 @@ import { useSessao } from "@/hooks/use-sessao";
 import { announceReactivatedProducts } from "@/lib/product-reactivation";
 import { planTripNotice } from "@/lib/stock-control";
 import { productStockTabPathname } from "@/features/products/product-detail-route";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import { productFromPurchasePath } from "../purchases-route";
 import { conferencia, isNewBrandRow, purchaseItemIdOf } from "../lib/new-brand";
 import {
@@ -160,10 +161,10 @@ export function usePurchases() {
   const { toast } = useToast();
   const [, navigate] = useLocation();
 
-  const [searchValue, setSearchValue] = useState("");
+  const [searchValue, setSearchValue] = useScreenState("purchases.search", "");
   const search = useDebounce(searchValue, 300);
-  const [statusFilter, setStatusFilterState] = useState<string>(STATUS_FILTER_OPEN);
-  const [page, setPage] = useState(1);
+  const [statusFilter, setStatusFilterState] = useScreenState<string>("purchases.status", STATUS_FILTER_OPEN);
+  const [page, setPage] = useScreenState("purchases.page", 1);
 
   const { data: suppliers = [] } = useAllSuppliers();
 
@@ -174,7 +175,7 @@ export function usePurchases() {
   const { data: usuario } = useSessao();
   const userId = usuario?.id ?? null;
   const lembrado = useMemo(() => readSupplierFilter(userId), [userId]);
-  const [supplierChoice, setSupplierChoice] = useState<string | null>(null);
+  const [supplierChoice, setSupplierChoice] = useScreenState<string | null>("purchases.supplier", null);
   const supplierFilter = effectiveSupplierFilter(supplierChoice ?? lembrado, suppliers);
 
   function setSearch(value: string) {
@@ -193,8 +194,11 @@ export function usePurchases() {
     setPage(1);
   }
 
-  // Máximo 30 / Uaus+ (29/11/2026): começa em todos os tipos a cada visita.
-  const [priceLineFilter, setPriceLineFilterState] = useState(PRICE_LINE_FILTER_ALL);
+  // Máximo 30 / Uaus+ (29/11/2026): o menu abre em todos os tipos.
+  const [priceLineFilter, setPriceLineFilterState] = useScreenState(
+    "purchases.priceLine",
+    PRICE_LINE_FILTER_ALL,
+  );
   function setPriceLineFilter(value: string) {
     setPriceLineFilterState(value);
     setPage(1);
@@ -208,6 +212,7 @@ export function usePurchases() {
     page,
     limit: PAGE_SIZE,
   });
+  usePageInRange(page, setPage, list.data?.totalPages);
   useApiErrorToast(list.isError, list.error);
 
   // Departamento e categoria saíram do cadastro de produto para a compra

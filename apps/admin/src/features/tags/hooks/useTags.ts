@@ -1,9 +1,10 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useDebounce } from "@workspace/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@workspace/ui";
 import { generateRandomTagColor } from "@/lib/tag-colors";
 import { getTagReport } from "@/services/reports.service";
+import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import type { TagForm, EnrichedTag, TagReport } from "../types";
 import { describeApiError } from "@workspace/core";
 import {
@@ -37,16 +38,13 @@ export function useTags() {
   const { toast } = useToast();
 
   // Estados de busca, ordenação e paginação
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useScreenState("tags.search", "");
   const debouncedSearch = useDebounce(search, 300);
-  const [sortBy, setSortBy] = useState<SortBy>("createdAt");
-  const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(20);
+  const [sortBy, setSortBy] = useScreenState<SortBy>("tags.sortBy", "createdAt");
+  const [sortDir, setSortDir] = useScreenState<SortDir>("tags.sortDir", "desc");
+  const [limit, setLimit] = useScreenState("tags.limit", 20);
 
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
+  const [page, setPage] = useScreenPage("tags.page", [debouncedSearch]);
 
   // Estados dos Modais
   const [modalOpen, setModalOpen] = useState(false);
@@ -65,6 +63,7 @@ export function useTags() {
   // sob a qual o autocomplete do editor de produtos registra a busca dele — por
   // isso invalidar o prefixo aqui atualiza as duas.
   const { data: tagPage, isLoading } = useGetTags({ search: debouncedSearch, page, limit });
+  usePageInRange(page, setPage, tagPage?.totalPages);
 
   const createTag = useCreateTag();
   const updateTag = useUpdateTag();

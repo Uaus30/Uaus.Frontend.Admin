@@ -20,6 +20,7 @@ import {
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { periodFor } from "../lib/loyalty-form";
 import type { LoyaltyPeriodPreset } from "../types";
 
@@ -34,11 +35,14 @@ import type { LoyaltyPeriodPreset } from "../types";
 export function useLoyalty() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [preset, setPreset] = useState<LoyaltyPeriodPreset>("all");
+  const [preset, setPreset] = useScreenState<LoyaltyPeriodPreset>("loyalty.preset", "all");
   const [configOpen, setConfigOpen] = useState(false);
   const [confirmOffOpen, setConfirmOffOpen] = useState(false);
   const [openAction, setOpenAction] = useState<LoyaltyActionList | null>(null);
-  const [rewardStatus, setRewardStatus] = useState<LoyaltyRewardStatusFilter>("available");
+  const [rewardStatus, setRewardStatus] = useScreenState<LoyaltyRewardStatusFilter>(
+    "loyalty.rewardStatus",
+    "available",
+  );
 
   const settings = useGetLoyaltySettings();
   const period = periodFor(preset);

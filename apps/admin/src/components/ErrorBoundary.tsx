@@ -2,6 +2,7 @@ import React, { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button, isChunkLoadError, reloadOnChunkLoadError } from "@workspace/ui";
 import { AlertTriangle, RotateCcw, Home } from "lucide-react";
 import { reportClientError } from "../lib/clientLogger";
+import { clearScreenState } from "../lib/screen-state";
 import { HOME_PATH } from "@/features/home/home-route";
 
 interface ErrorBoundaryProps {
@@ -45,6 +46,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       this.setState({ reloading: true });
       return;
     }
+
+    // O que derrubou a tela pode ser um filtro guardado: recarregar traria ele de volta.
+    // Com `fallback` quem caiu foi um pedaço dela, e os filtros das outras ficam.
+    if (!this.props.fallback) clearScreenState();
 
     void reportClientError(error, {
       type: 4, // 4 = Critical

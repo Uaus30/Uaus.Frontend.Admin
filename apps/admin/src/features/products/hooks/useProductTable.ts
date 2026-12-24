@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useDebounce } from "@workspace/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@workspace/ui";
@@ -14,6 +14,7 @@ import { STALE_TIME, useGetProductTable, type EnumOptionDto } from "@workspace/a
 import { useAllCategories, useAllDepartments, CATALOG_KEYS, RESOURCE_KEYS } from "@/hooks/use-catalog";
 import { resolveShelfPromotion } from "@workspace/core";
 import { useShelfPrice } from "@/hooks/use-shelf-price";
+import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import { mapProductTableRow } from "./mapProductTableRow";
 import type { ProductTableRow } from "../types";
 
@@ -78,15 +79,17 @@ function initialSearchFromUrl(): string {
 export function useProductTable() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState(initialSearchFromUrl);
+  const [search, setSearch] = useScreenState("products.search", initialSearchFromUrl);
   const debouncedSearch = useDebounce(search, 300);
-  const [departmentId, setDepartmentId] = useState<number | undefined>(undefined);
-  const [categoryId, setCategoryId] = useState<number | undefined>(undefined);
+  const [departmentId, setDepartmentId] = useScreenState<number | undefined>(
+    "products.department",
+    undefined,
+  );
+  const [categoryId, setCategoryId] = useScreenState<number | undefined>("products.category", undefined);
   // Sem filtro de status (pedido do dono, 19/12/2026). Com o "Sem estoque"
   // automático, abrir em Ativo esconderia cada produto que acabasse.
-  const [status, setStatus] = useState<number | undefined>(undefined);
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const [status, setStatus] = useScreenState<number | undefined>("products.status", undefined);
+  const [limit, setLimit] = useScreenState("products.limit", 10);
 
   const { data: rawDepartments = [] } = useAllDepartments();
   const { data: rawCategories = [] } = useAllCategories();
@@ -129,9 +132,7 @@ export function useProductTable() {
     setPage(1);
   };
 
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, departmentId, categoryId, status]);
+  const [page, setPage] = useScreenPage("products.page", [debouncedSearch, departmentId, categoryId, status]);
 
   const { data: tablePage, isLoading } = useGetProductTable({
     search: debouncedSearch,
@@ -141,6 +142,7 @@ export function useProductTable() {
     page,
     limit,
   });
+  usePageInRange(page, setPage, tablePage?.totalPages);
 
   /**
    * As linhas da página, já no vocabulário da tela.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDebounce } from "@workspace/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
+import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import type { FixedCostForm } from "../types";
 
 /** Tamanho fixo da página da listagem. */
@@ -91,13 +92,10 @@ export function useFixedCosts() {
 
   // Busca com debounce de 300ms (padrão useSuppliers): o texto digitado só
   // vira filtro aplicado depois da pausa, e toda busca volta para a página 1.
-  const [searchInput, setSearchInput] = useState("");
+  const [searchInput, setSearchInput] = useScreenState("fixed-costs.search", "");
   const search = useDebounce(searchInput, 300);
-  const [page, setPage] = useState(1);
 
-  useEffect(() => {
-    setPage(1);
-  }, [search]);
+  const [page, setPage] = useScreenPage("fixed-costs.page", [search]);
 
   const { data: pagedData, isLoading } = useGetFixedCosts({
     search: search.trim() || undefined,
@@ -107,10 +105,7 @@ export function useFixedCosts() {
 
   // Excluir o último item da última página deixaria a tela presa numa página
   // vazia — quando a página atual deixa de existir, recua para a última.
-  useEffect(() => {
-    const totalPages = pagedData?.totalPages;
-    if (totalPages != null && totalPages >= 1 && page > totalPages) setPage(totalPages);
-  }, [pagedData?.totalPages, page]);
+  usePageInRange(page, setPage, pagedData?.totalPages);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useDebounce } from "@workspace/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@workspace/ui";
@@ -10,6 +10,7 @@ import {
   getGetPaymentMethodsQueryKey,
   type PaymentMethodDto,
 } from "@workspace/api-client-react";
+import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import type { PaymentMethodFormValues, InstallmentFormValue } from "../types";
 import { describeApiError } from "@workspace/core";
 
@@ -30,14 +31,11 @@ export function usePaymentMethods() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useScreenState("payment-methods.search", "");
   const debouncedSearch = useDebounce(search, 300);
-  const [isActiveFilter, setIsActiveFilter] = useState<string>("all");
+  const [isActiveFilter, setIsActiveFilter] = useScreenState<string>("payment-methods.status", "all");
 
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
+  const [page, setPage] = useScreenPage("payment-methods.page", [debouncedSearch]);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -59,6 +57,7 @@ export function usePaymentMethods() {
     page,
     size: PAGE_SIZE,
   });
+  usePageInRange(page, setPage, pagedData?.totalPages);
 
   const createMutation = useCreatePaymentMethod();
   const updateMutation = useUpdatePaymentMethod();

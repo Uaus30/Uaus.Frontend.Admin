@@ -116,7 +116,9 @@ function AreaPrivada() {
 export function Router() {
   return (
     <Switch>
-      <Route path="/" component={() => <Redirect to={HOME_PATH} />} />
+      {/* `replace`: com a raiz no histórico, o voltar da Início cairia nela e seria
+          mandado de volta para cá, sem saída. É por ela que o ícone do celular abre. */}
+      <Route path="/" component={() => <Redirect to={HOME_PATH} replace />} />
 
       {/* Públicas: sem sessão e sem casca. O fallback aqui é de tela cheia
           porque não há barra lateral para preservar. */}

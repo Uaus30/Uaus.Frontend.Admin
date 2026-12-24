@@ -7,6 +7,7 @@ import {
   useGetPurchaseBudget,
 } from "@workspace/api-client-react";
 import { monthKeyRange, toMonthKey } from "@workspace/core";
+import { useScreenState } from "@/hooks/use-screen-state";
 
 /** Quantos fechamentos o histórico mostra — um ano; o resto está na tela de Fechamentos. */
 export const HISTORY_SIZE = 12;
@@ -29,7 +30,7 @@ export const HISTORY_SIZE = 12;
  */
 export function useFinancialDashboard() {
   const [currentMonth] = useState(() => toMonthKey(new Date()));
-  const [month, setMonthState] = useState(currentMonth);
+  const [month, setMonthState] = useScreenState("financial-dashboard.month", currentMonth);
   const range = monthKeyRange(month);
 
   const budget = useGetPurchaseBudget({ month });

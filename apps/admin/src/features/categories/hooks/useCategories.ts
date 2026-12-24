@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@workspace/ui";
 import { useToast } from "@workspace/ui";
@@ -11,6 +11,7 @@ import {
   useGetCategories,
   useUpdateCategory,
 } from "@workspace/api-client-react";
+import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import type { CategoryForm, EnrichedCategory, CategoryReport } from "../types";
 import { useAllDepartments } from "@/hooks/use-catalog";
 import { describeApiError } from "@workspace/core";
@@ -39,14 +40,11 @@ export function useCategories() {
   const { toast } = useToast();
 
   // Search, Pagination, and Filters states
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useScreenState("categories.search", "");
   const debouncedSearch = useDebounce(search, 300);
-  const [departmentFilter, setDepartmentFilter] = useState("all");
+  const [departmentFilter, setDepartmentFilter] = useScreenState("categories.department", "all");
 
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
+  const [page, setPage] = useScreenPage("categories.page", [debouncedSearch]);
 
   // Modal Dialog states
   const [modalOpen, setModalOpen] = useState(false);
@@ -81,6 +79,7 @@ export function useCategories() {
     page,
     limit: 20,
   });
+  usePageInRange(page, setPage, categoriesPage?.totalPages);
 
   // O aviso de servidor fora do ar é o mesmo em toda tela — mora num hook só.
   useApiErrorToast(isError, error);

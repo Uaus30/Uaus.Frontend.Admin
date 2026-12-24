@@ -27,6 +27,7 @@ import {
   ClipboardList,
 } from "lucide-react";
 import type { CategoryDto, DepartmentDto, EnumOptionDto } from "@workspace/api-client-react";
+import { useScreenState } from "@/hooks/use-screen-state";
 import type { ProductTableRow, SpotlightBannerKind } from "../types";
 import { productDetailPathname } from "../product-detail-route";
 import { canCountStock } from "../hooks/useProductListStockCount";
@@ -169,7 +170,7 @@ export function ProductTable({
    * filtro fecha tudo, porque o componente remonta a lista — e uma linha aberta
    * de um grupo que saiu do filtro não teria onde aparecer.
    */
-  const [gruposAbertos, setGruposAbertos] = useState<number[]>([]);
+  const [gruposAbertos, setGruposAbertos] = useScreenState<number[]>("products.expandedGroups", []);
 
   function alternarVariacoes(productGroupId: number) {
     setGruposAbertos((atuais) =>

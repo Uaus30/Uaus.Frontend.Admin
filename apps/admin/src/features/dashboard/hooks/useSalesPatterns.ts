@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@workspace/ui";
 import { getDashboardPatterns, refreshDashboardPatterns } from "@/features/dashboard/api";
+import { useScreenState } from "@/hooks/use-screen-state";
 import type { DashboardPatterns } from "../types";
 import { describeApiError } from "@workspace/core";
 
@@ -32,8 +32,8 @@ export function useSalesPatterns() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const [enabled, setEnabled] = useState(false);
-  const [months, setMonths] = useState<PatternWindow>(12);
+  const [enabled, setEnabled] = useScreenState("dashboard.patterns.enabled", false);
+  const [months, setMonths] = useScreenState<PatternWindow>("dashboard.patterns.months", 12);
 
   const { data, isLoading, isFetching, isError } = useQuery<DashboardPatterns>({
     queryKey: getPatternsQueryKey(months),

@@ -12,6 +12,7 @@ import {
 import { Search, RotateCcw, ScanBarcode, SlidersHorizontal } from "lucide-react";
 import type { CategoryDto, DepartmentDto, EnumOptionDto } from "@workspace/api-client-react";
 import { BarcodeScannerDialog, canUseCamera } from "@workspace/ui";
+import { useScreenState } from "@/hooks/use-screen-state";
 
 export interface ProductTableFiltersProps {
   search: string;
@@ -61,7 +62,7 @@ export function ProductTableFilters({
   onResetFilters,
 }: ProductTableFiltersProps) {
   const [scannerOpen, setScannerOpen] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useScreenState("products.filtersOpen", false);
   const cameraAvailable = canUseCamera();
   const activeSelects =
     Number(departmentId !== undefined) + Number(categoryId !== undefined) + Number(status !== undefined);

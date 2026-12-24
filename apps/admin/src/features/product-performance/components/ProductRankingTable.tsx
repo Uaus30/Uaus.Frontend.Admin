@@ -5,6 +5,7 @@ import type { ProductPerformanceItemDto, ProductPerformanceParametersDto } from 
 import { formatInteger } from "@/features/supplier-performance/lib/format";
 import { BI_TONE_PILL } from "@/lib/bi-tone";
 import type { BiTone } from "@/lib/bi-tone";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { direcaoInicial, ordenarRanking, proximaOrdem } from "../lib/ranking-sort";
 import type { RankingSort, RankingSortColumn } from "../lib/ranking-sort";
 import { RankingHeader, type RankingVariant } from "./RankingHeader";
@@ -78,10 +79,15 @@ export function ProductRankingTable({
    * tabela da curva ABC. Sem isso, trocar o filtro mostraria "25 de 3".
    */
   const recorte = focusLabel ?? "";
-  const [paginacao, setPaginacao] = React.useState({ recorte, limite: PAGINA });
+  const [paginacao, setPaginacao] = useScreenState(`product-performance.${variant}.limit`, {
+    recorte,
+    limite: PAGINA,
+  });
   const melhores = variant === "best";
 
-  const [ordem, setOrdem] = React.useState<RankingSort>(() => ordemInicial(variant));
+  const [ordem, setOrdem] = useScreenState<RankingSort>(`product-performance.${variant}.sort`, () =>
+    ordemInicial(variant),
+  );
 
   const ordenados = React.useMemo(() => ordenarRanking(products, ordem), [products, ordem]);
 

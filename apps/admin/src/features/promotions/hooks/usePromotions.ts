@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useDebounce, useToast } from "@workspace/ui";
@@ -13,6 +13,7 @@ import {
 } from "@workspace/api-client-react";
 import { describeApiError } from "@workspace/core";
 import { screenHistory } from "@/lib/screen-history";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import {
   PROMOTIONS_PATH,
   promotionCreatePathname,
@@ -53,10 +54,13 @@ export function usePromotions() {
   const [location, setLocation] = useLocation();
   const screen = useMemo<PromotionScreen>(() => promotionScreenFromPathname(location), [location]);
 
-  const [page, setPage] = useState(1);
-  const [searchInput, setSearchInput] = useState("");
-  const [typeFilter, setTypeFilter] = useState<PromotionTypeCode | null>(null);
-  const [situationFilter, setSituationFilter] = useState<PromotionListFilter>("vigentes");
+  const [page, setPage] = useScreenState("promotions.page", 1);
+  const [searchInput, setSearchInput] = useScreenState("promotions.search", "");
+  const [typeFilter, setTypeFilter] = useScreenState<PromotionTypeCode | null>("promotions.type", null);
+  const [situationFilter, setSituationFilter] = useScreenState<PromotionListFilter>(
+    "promotions.situation",
+    "vigentes",
+  );
 
   const search = useDebounce(searchInput, 300);
 
@@ -69,6 +73,7 @@ export function usePromotions() {
     page,
     limit: PAGE_SIZE,
   });
+  usePageInRange(page, setPage, data?.totalPages);
 
   /**
    * A situação é calculada AQUI, e não na linha da tabela: a tabela é componente
@@ -88,12 +93,15 @@ export function usePromotions() {
    * tamanho da página. Não sobra nem um "Anterior" para voltar. É o mesmo
    * cuidado de `useCoupons` e `useCampaigns`.
    */
-  const comReset = useCallback(<T>(setter: (value: T) => void) => {
-    return (value: T) => {
-      setter(value);
-      setPage(1);
-    };
-  }, []);
+  const comReset = useCallback(
+    <T>(setter: (value: T) => void) => {
+      return (value: T) => {
+        setter(value);
+        setPage(1);
+      };
+    },
+    [setPage],
+  );
 
   // ------------------------------------------------------------- navegação
 

@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { useGetCustomerProfileReport } from "@workspace/api-client-react";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { periodFor } from "../lib/customer-profile";
 import type { CustomerProfilePreset } from "../types";
 
@@ -12,7 +12,7 @@ import type { CustomerProfilePreset } from "../types";
  * atrasaria a mensagem de "tente de novo".
  */
 export function useCustomerProfileReport() {
-  const [preset, setPreset] = useState<CustomerProfilePreset>("this-month");
+  const [preset, setPreset] = useScreenState<CustomerProfilePreset>("customer-profile.preset", "this-month");
   const period = periodFor(preset);
   const report = useGetCustomerProfileReport(period, { query: { retry: false } });
 

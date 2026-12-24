@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { useDebounce } from "@workspace/ui";
 import { useSearchTaskCards } from "@workspace/api-client-react";
+import { useScreenState } from "@/hooks/use-screen-state";
 
 /**
  * useTaskSearch
@@ -10,7 +10,7 @@ import { useSearchTaskCards } from "@workspace/api-client-react";
  * finalizados antigos — é o jeito de achar o que não está mais na tela.
  */
 export function useTaskSearch() {
-  const [input, setInput] = useState("");
+  const [input, setInput] = useScreenState("tasks.search", "");
   const term = useDebounce(input.trim(), 300);
 
   const { data, isFetching } = useSearchTaskCards(term);

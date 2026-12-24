@@ -18,6 +18,7 @@ import { BiColumnHeader } from "@/components/bi-column-header";
 import { BiCardHelp, BiCardHelpExample } from "@/components/bi-card-help";
 import { BI_TONE_PILL, BI_TONE_TEXT } from "@/lib/bi-tone";
 import { formatInteger, formatPercent } from "@/features/supplier-performance/lib/format";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { DIMENSION_LABELS, STATUS_LABELS, deltaTone, statusTone } from "../lib/comparison";
 import type { ChangeSort } from "../hooks/usePeriodComparison";
 
@@ -103,7 +104,7 @@ export function ChangeTable({
   onSort,
   periodKey,
 }: ChangeTableProps) {
-  const [limite, setLimite] = React.useState(PAGINA);
+  const [limite, setLimite] = useScreenState("period-comparison.limit", PAGINA);
   const rotulo = DIMENSION_LABELS[dimension];
 
   // A paginação carrega junto TODO recorte a que pertence — inclusive o período,

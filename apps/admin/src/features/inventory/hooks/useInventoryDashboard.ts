@@ -7,6 +7,7 @@ import {
   useGetPurchaseBudget,
   useGetStockCountSummary,
 } from "@workspace/api-client-react";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { buildInventoryCsv, inventoryCsvFileName } from "../lib/inventory-csv";
 import type { DashboardMonths } from "../types";
 
@@ -23,7 +24,7 @@ import type { DashboardMonths } from "../types";
  */
 export function useInventoryDashboard() {
   const { toast } = useToast();
-  const [months, setMonths] = useState<DashboardMonths>(6);
+  const [months, setMonths] = useScreenState<DashboardMonths>("inventory.months", 6);
   const [exporting, setExporting] = useState(false);
 
   const dashboard = useGetInventoryDashboard(months);

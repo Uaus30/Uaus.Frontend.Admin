@@ -6,6 +6,7 @@ import type { SupplierPerformanceDto } from "@workspace/api-client-react";
 // para trás no Brasil, e uma segunda implementação aqui divergiria calada.
 import { resolveCustom, resolvePreset } from "@/features/dashboard/utils";
 import type { PeriodMode, PeriodPreset } from "@/features/dashboard/types";
+import { useScreenState } from "@/hooks/use-screen-state";
 
 /** Como o ranking pode ser ordenado. A nota é o padrão — é a pergunta da tela. */
 export type SupplierSort = "score" | "revenue" | "margin" | "hitRate";
@@ -31,13 +32,16 @@ export const SUPPLIER_SORTS: Record<SupplierSort, string> = {
 export function useSupplierPerformance() {
   // 30 dias, e não os 7 do painel: fornecedor de compra mensal quase não aparece
   // numa janela de uma semana, e a nota sairia de uma amostra que não existe.
-  const [preset, setPreset] = React.useState<PeriodPreset>("30d");
-  const [periodMode, setPeriodMode] = React.useState<PeriodMode>("preset");
-  const [customStart, setCustomStart] = React.useState("");
-  const [customEnd, setCustomEnd] = React.useState("");
-  const [onlyRecurring, setOnlyRecurring] = React.useState(false);
-  const [showWithoutSales, setShowWithoutSales] = React.useState(true);
-  const [sort, setSort] = React.useState<SupplierSort>("score");
+  const [preset, setPreset] = useScreenState<PeriodPreset>("supplier-performance.preset", "30d");
+  const [periodMode, setPeriodMode] = useScreenState<PeriodMode>("supplier-performance.periodMode", "preset");
+  const [customStart, setCustomStart] = useScreenState("supplier-performance.customStart", "");
+  const [customEnd, setCustomEnd] = useScreenState("supplier-performance.customEnd", "");
+  const [onlyRecurring, setOnlyRecurring] = useScreenState("supplier-performance.onlyRecurring", false);
+  const [showWithoutSales, setShowWithoutSales] = useScreenState(
+    "supplier-performance.showWithoutSales",
+    true,
+  );
+  const [sort, setSort] = useScreenState<SupplierSort>("supplier-performance.sort", "score");
 
   const period = React.useMemo(
     () =>

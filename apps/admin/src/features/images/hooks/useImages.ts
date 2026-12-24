@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef } from "react";
 import { useDebounce } from "@workspace/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@workspace/ui";
@@ -10,6 +10,7 @@ import {
   getImagesPage,
   updateImageRecord,
 } from "@/services/images.service";
+import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import type { CatalogImage, ImageCatalogPage } from "../types";
 import { optimizeImage } from "@/lib/imageOptimizer";
 import { describeApiError } from "@workspace/core";
@@ -24,15 +25,12 @@ export function useImages() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useScreenState("images.search", "");
   const debouncedSearch = useDebounce(search, 300);
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(20);
+  const [typeFilter, setTypeFilter] = useScreenState("images.type", "all");
+  const [limit, setLimit] = useScreenState("images.limit", 20);
 
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
+  const [page, setPage] = useScreenPage("images.page", [debouncedSearch]);
 
   // Estados dos modais
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -112,6 +110,7 @@ export function useImages() {
   }, [filteredImages, limit, page, serverPage, typeFilterActive, typeFilteredImages.length]);
 
   const isLoading = typeFilterActive ? isLoadingAllImages : isLoadingServerPage;
+  usePageInRange(page, setPage, isLoading || !imagePage ? undefined : Math.ceil(imagePage.total / limit));
 
   /** Troca o tipo filtrado voltando para a primeira página (o recorte muda por inteiro). */
   function handleTypeFilterChange(value: string) {

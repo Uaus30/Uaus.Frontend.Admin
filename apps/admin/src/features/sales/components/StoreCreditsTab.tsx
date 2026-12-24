@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Loader2, Search } from "lucide-react";
 import {
   enumCode,
@@ -23,6 +23,7 @@ import {
   useDebounce,
   type DateRange,
 } from "@workspace/ui";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 
 const PAGE_SIZE = 15;
 
@@ -37,10 +38,13 @@ const STATUS_OPTIONS = [
 
 /** Os vales-troca emitidos, onde cada um foi usado e quanto a loja ainda deve. */
 export function StoreCreditsTab({ onViewSale }: { onViewSale: (saleId: number) => void }) {
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
-  const [period, setPeriod] = useState<DateRange>({ from: undefined, to: undefined });
+  const [page, setPage] = useScreenState("sales.credits.page", 1);
+  const [search, setSearch] = useScreenState("sales.credits.search", "");
+  const [status, setStatus] = useScreenState("sales.credits.status", "all");
+  const [period, setPeriod] = useScreenState<DateRange>("sales.credits.period", {
+    from: undefined,
+    to: undefined,
+  });
 
   const startDate = formatDateInput(period.from);
   const endDate = formatDateInput(period.to);
@@ -52,6 +56,7 @@ export function StoreCreditsTab({ onViewSale }: { onViewSale: (saleId: number) =
     page,
     limit: PAGE_SIZE,
   });
+  usePageInRange(page, setPage, data?.totalPages);
   const { data: summary } = useGetStoreCreditSummary();
   const credits = data?.data ?? [];
 

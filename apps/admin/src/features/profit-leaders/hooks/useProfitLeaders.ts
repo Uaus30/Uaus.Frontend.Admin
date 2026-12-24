@@ -5,6 +5,7 @@ import {
   type ProfitArchetypeName,
   type ProfitLeadersPeriod,
 } from "@workspace/api-client-react";
+import { useScreenState } from "@/hooks/use-screen-state";
 
 /** Intervalo escolhido à mão, em datas de calendário (aaaa-mm-dd). */
 export type CustomRange = { startDate: string; endDate: string };
@@ -22,10 +23,16 @@ export type CustomRange = { startDate: string; endDate: string };
  * linha filtrada continua sendo a 12ª, porque é isso que ela é.
  */
 export function useProfitLeaders() {
-  const [period, setPeriod] = React.useState<ProfitLeadersPeriod>(PROFIT_LEADERS_PERIOD.Last90Days);
-  const [custom, setCustom] = React.useState<CustomRange | null>(null);
-  const [search, setSearch] = React.useState("");
-  const [archetype, setArchetype] = React.useState<ProfitArchetypeName | null>(null);
+  const [period, setPeriod] = useScreenState<ProfitLeadersPeriod>(
+    "profit-leaders.period",
+    PROFIT_LEADERS_PERIOD.Last90Days,
+  );
+  const [custom, setCustom] = useScreenState<CustomRange | null>("profit-leaders.custom", null);
+  const [search, setSearch] = useScreenState("profit-leaders.search", "");
+  const [archetype, setArchetype] = useScreenState<ProfitArchetypeName | null>(
+    "profit-leaders.archetype",
+    null,
+  );
 
   /**
    * Muda a cada limpeza, para o calendário remontar.

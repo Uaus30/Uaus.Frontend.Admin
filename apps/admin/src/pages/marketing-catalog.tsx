@@ -12,6 +12,7 @@ import { useCatalogProductSearch } from "@/features/marketing-catalog/hooks/useC
 import { useCustomCatalog } from "@/features/marketing-catalog/hooks/useCustomCatalog";
 import { useSpotlightBanner } from "@/features/marketing-catalog/hooks/useSpotlightBanner";
 import { PIECE_SPECS } from "@/features/marketing-catalog/template/geometry";
+import { useScreenState } from "@/hooks/use-screen-state";
 
 /**
  * Catálogo de divulgação (rota `/marketing/catalogo`).
@@ -23,6 +24,7 @@ import { PIECE_SPECS } from "@/features/marketing-catalog/template/geometry";
  * entre elas não apagar a peça nem a lista da outra.
  */
 export default function MarketingCatalogPage() {
+  const [tab, setTab] = useScreenState("marketing-catalog.tab", "automatic");
   const generator = useCatalogGenerator();
   const custom = useCustomCatalog();
   const search = useCatalogProductSearch();
@@ -48,7 +50,7 @@ export default function MarketingCatalogPage() {
         </p>
       </div>
 
-      <Tabs defaultValue="automatic" className="flex flex-col gap-4">
+      <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-4">
         <TabsList className="w-fit">
           <TabsTrigger value="automatic">Automático</TabsTrigger>
           <TabsTrigger value="custom">Personalizado</TabsTrigger>

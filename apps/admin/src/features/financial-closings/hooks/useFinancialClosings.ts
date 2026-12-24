@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   deleteFinancialClosing,
@@ -11,6 +11,7 @@ import {
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import type { FinancialClosingDto } from "../types";
 
 /** Tamanho fixo da página da listagem. */
@@ -33,16 +34,13 @@ export function useFinancialClosings() {
   const { toast } = useToast();
 
   // ─── Listagem (todos os fechamentos, do mais recente para o mais antigo) ───
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useScreenState("financial-closings.page", 1);
 
   const { data: closingsPage, isLoading, refetch } = useGetFinancialClosings({ page, limit: PAGE_SIZE });
 
   // Excluir o último item da última página deixaria a tela presa numa página
   // vazia — quando a página atual deixa de existir, recua para a última.
-  useEffect(() => {
-    const totalPages = closingsPage?.totalPages;
-    if (totalPages != null && totalPages >= 1 && page > totalPages) setPage(totalPages);
-  }, [closingsPage?.totalPages, page]);
+  usePageInRange(page, setPage, closingsPage?.totalPages);
 
   // ─── Detalhe + exclusão ────────────────────────────────────────────────────
   const [detailsId, setDetailsId] = useState<number | null>(null);

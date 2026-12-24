@@ -5,6 +5,7 @@ import {
   type ProductAnomalyRowDto,
   type ProductAnomalyTypeName,
 } from "@workspace/api-client-react";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { isSingleUnitIdle, sortBySmallPhotoSales } from "../lib/anomalies";
 
 /**
@@ -28,9 +29,12 @@ import { isSingleUnitIdle, sortBySmallPhotoSales } from "../lib/anomalies";
  * sobrou. Ligado por padrão: é o caso comum da loja.
  */
 export function useProductAnomalies() {
-  const [search, setSearch] = React.useState("");
-  const [type, setType] = React.useState<ProductAnomalyTypeName | null>(null);
-  const [ignoreSingleUnits, setIgnoreSingleUnits] = React.useState(true);
+  const [search, setSearch] = useScreenState("product-anomalies.search", "");
+  const [type, setType] = useScreenState<ProductAnomalyTypeName | null>("product-anomalies.type", null);
+  const [ignoreSingleUnits, setIgnoreSingleUnits] = useScreenState(
+    "product-anomalies.ignoreSingleUnits",
+    true,
+  );
 
   const query = useGetProductAnomalies({ query: { refetchOnWindowFocus: true } });
   const report = query.data;

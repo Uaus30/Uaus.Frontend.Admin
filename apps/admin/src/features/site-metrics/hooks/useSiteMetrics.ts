@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useGetSiteApiAccess, useGetSiteMetricsOverview } from "@workspace/api-client-react";
+import { useScreenState } from "@/hooks/use-screen-state";
 import {
   DEFAULT_SITE_PERIOD,
   resolveSitePeriod,
@@ -20,7 +21,7 @@ export const SITE_METRICS_REFRESH_MS = 60_000;
  * aberta — como o cartão "hoje" do painel, porque aqui "agora" é a pergunta.
  */
 export function useSiteMetrics() {
-  const [days, setDays] = React.useState<SitePeriodDays>(DEFAULT_SITE_PERIOD);
+  const [days, setDays] = useScreenState<SitePeriodDays>("site-metrics.days", DEFAULT_SITE_PERIOD);
 
   const range = React.useMemo(() => resolveSitePeriod(days), [days]);
 

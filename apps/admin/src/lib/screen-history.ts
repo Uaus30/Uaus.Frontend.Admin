@@ -2,6 +2,16 @@
 // `pushState` e `replaceState` que este arquivo escuta.
 import "wouter/use-browser-location";
 import type { AroundNavHandler } from "wouter";
+import {
+  MARK_KEY,
+  newMark,
+  pathFromReferrer,
+  readEntry,
+  readState,
+  writeMark,
+  type Entry,
+  type EntryMark,
+} from "./screen-entry";
 
 /**
  * O histórico do navegador a serviço do "voltar" (23/12/2026, pedido do dono).
@@ -20,30 +30,15 @@ import type { AroundNavHandler } from "wouter";
  *
  * ## A marca em cada entrada
  *
- * O que se sabe de uma entrada mora no `history.state` DELA, e não em variável: o
- * F5 e o avançar continuam certos. Quem escreve no `history` sem conhecer a marca
- * (o wouter, os hooks que limpam parâmetro da URL) não a perde — os ouvintes a
- * repõem.
+ * O que se sabe de uma entrada mora no `history.state` dela (`screen-entry.ts`).
+ * Quem escreve no `history` sem conhecer a marca (o wouter, os hooks que limpam
+ * parâmetro da URL) não a perde: os ouvintes a repõem.
+ *
+ * ## A tela de cada entrada
+ *
+ * Toda entrada tem a identidade da sua tela (`getScreen`), e é ela que devolve os
+ * filtros e a rolagem de quem volta (`hooks/use-screen-state.ts`).
  */
-interface EntryMark {
-  /** Caminho da tela que levou a esta entrada. `null`: chegou por link ou aba nova. */
-  from: string | null;
-  /** Identidade da tela; as camadas abertas sobre ela têm a mesma. */
-  screen: string | null;
-  /** Quantas camadas estão empilhadas sobre a tela nesta entrada. */
-  overlays: number;
-}
-
-interface Entry {
-  href: string;
-  path: string;
-  /** O `history.state` inteiro, com o que as telas guardam nele. */
-  state: Record<string, unknown>;
-  mark: EntryMark;
-}
-
-const MARK_KEY = "uausScreen";
-const NO_MARK: EntryMark = { from: null, screen: null, overlays: 0 };
 
 /**
  * Quanto esperar o navegador confirmar um `history.go`. A entrada pedida sempre
@@ -52,44 +47,11 @@ const NO_MARK: EntryMark = { from: null, screen: null, overlays: 0 };
  */
 const TRAVEL_TIMEOUT_MS = 1_000;
 
-function readState(): Record<string, unknown> {
-  const state: unknown = window.history.state;
-  return typeof state === "object" && state !== null ? (state as Record<string, unknown>) : {};
-}
-
-function hasMark(): boolean {
-  return MARK_KEY in readState();
-}
-
-function readEntry(): Entry {
-  const state = readState();
-  return {
-    href: window.location.href,
-    path: window.location.pathname,
-    state,
-    mark: { ...NO_MARK, ...(state[MARK_KEY] as Partial<EntryMark> | undefined) },
-  };
-}
-
-/**
- * De onde veio quem chegou por link comum (`<a href>`), que recarrega o app em vez
- * de passar pelo roteador: é o caso de Anomalias e do ranking de lucro no app do
- * iPhone (`adminNewTabProps`). `null` em aba nova e para quem veio de fora.
- */
-function pathFromReferrer(): string | null {
-  if (window.history.length < 2 || document.referrer === "") return null;
-  const referrer = new URL(document.referrer);
-  return referrer.origin === window.location.origin ? referrer.pathname : null;
-}
-
 function createScreenHistory() {
   /** As camadas abertas, de baixo para cima. */
   let overlays: { close: () => void }[] = [];
-  let current = readEntry();
-  if (!hasMark()) {
-    writeMark({ ...NO_MARK, from: pathFromReferrer() });
-    current = readEntry();
-  }
+  let current = readEntry(newMark(pathFromReferrer()));
+  const screenListeners = new Set<() => void>();
 
   /** Um `history.go` nosso está no ar; o que chegar enquanto isso espera a vez. */
   let isTravelling = false;
@@ -97,8 +59,10 @@ function createScreenHistory() {
   let travelTimer: ReturnType<typeof setTimeout> | undefined;
   let syncTimer: ReturnType<typeof setTimeout> | undefined;
 
-  function writeMark(mark: EntryMark) {
-    window.history.replaceState({ ...readState(), [MARK_KEY]: mark }, "");
+  function enter(entry: Entry) {
+    const isNewScreen = entry.mark.screen !== current.mark.screen;
+    current = entry;
+    if (isNewScreen) screenListeners.forEach((listener) => listener());
   }
 
   function travel(delta: number) {
@@ -133,9 +97,6 @@ function createScreenHistory() {
       return;
     }
     for (let i = 0; i < missing; i += 1) {
-      if (current.mark.screen === null) {
-        writeMark({ ...current.mark, screen: Math.random().toString(36).slice(2) });
-      }
       const mark: EntryMark = { ...current.mark, overlays: current.mark.overlays + 1 };
       window.history.pushState({ ...readState(), [MARK_KEY]: mark }, "", window.location.href);
     }
@@ -152,25 +113,41 @@ function createScreenHistory() {
 
   // `pushState` nunca herda a marca: entrada nova é tela nova, vinda da anterior.
   function onPush() {
-    if (!hasMark()) writeMark({ ...NO_MARK, from: current.path });
-    current = readEntry();
+    enter(readEntry(newMark(current.path)));
   }
 
   // `replaceState` herda: é a mesma entrada com outro endereço.
   function onReplace() {
-    if (!hasMark()) writeMark(current.mark);
-    current = readEntry();
+    enter(readEntry(current.mark));
+  }
+
+  let isRelaying = false;
+
+  /**
+   * Entrega o voltar aos outros ouvintes (o wouter, o detalhe do produto) de uma vez.
+   *
+   * Entre um ouvinte e outro o navegador deixa o React desenhar, e por um instante a
+   * tela velha apareceria com a identidade da nova: a aba do produto ia parar na
+   * entrada da listagem, e a rolagem da lista era devolvida ao detalhe. Um evento
+   * disparado daqui passa por todos antes de qualquer desenho.
+   */
+  function relayPopState(event: PopStateEvent) {
+    isRelaying = true;
+    window.dispatchEvent(new PopStateEvent("popstate", { state: event.state }));
+    isRelaying = false;
   }
 
   function onPopState(event: PopStateEvent) {
+    if (isRelaying) return;
+    event.stopImmediatePropagation();
     const previous = current;
-    current = readEntry();
+    enter(readEntry(newMark(null)));
 
-    const isSameScreen = previous.mark.screen !== null && previous.mark.screen === current.mark.screen;
-    if (isSameScreen) {
+    if (previous.mark.screen !== current.mark.screen) {
+      relayPopState(event);
+    } else {
       // A tela não mudou: o wouter e o detalhe do produto não podem ler isto como
       // "voltei" — o detalhe se fecharia junto com o diálogo aberto dentro dele.
-      event.stopImmediatePropagation();
       // O endereço e o estado são da TELA. O que mudou com a camada aberta (o produto
       // novo que ganhou id, a compra que saiu da URL, o detalhe que virou listagem)
       // vale também na entrada de baixo.
@@ -234,12 +211,16 @@ function createScreenHistory() {
    */
   const aroundNav: AroundNavHandler = (navigate, to, options) => {
     whenSettled(() => {
-      const isSameAddress = new URL(to, window.location.href).href === window.location.href;
+      const target = new URL(to, window.location.href);
+      const isSameAddress = target.href === window.location.href;
       const replace = options?.replace === true || isSameAddress;
       const depth = current.mark.overlays;
 
       const go = () => {
-        const mark: EntryMark = { ...NO_MARK, from: replace ? current.mark.from : current.path };
+        const mark = newMark(replace ? current.mark.from : current.path);
+        // Limpar um parâmetro da URL ou tocar no menu em que já se está não abre outra
+        // tela: com a identidade nova, os filtros e a rolagem dela se perderiam.
+        if (replace && target.pathname === current.path) mark.screen = current.mark.screen;
         navigate(to, {
           ...options,
           replace: replace || depth > 0,
@@ -287,7 +268,22 @@ function createScreenHistory() {
     return true;
   }
 
-  return { registerOverlay, guardScreen, aroundNav, goBack, goBackTo };
+  /** Avisa quando a entrada atual passa a ser de OUTRA tela. */
+  function subscribe(listener: () => void): () => void {
+    screenListeners.add(listener);
+    return () => void screenListeners.delete(listener);
+  }
+
+  return {
+    registerOverlay,
+    guardScreen,
+    aroundNav,
+    goBack,
+    goBackTo,
+    subscribe,
+    /** A identidade da tela da entrada atual. */
+    getScreen: () => current.mark.screen,
+  };
 }
 
 /** Uma por aba: o histórico do navegador também é um só. */

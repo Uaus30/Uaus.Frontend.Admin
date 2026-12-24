@@ -60,7 +60,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   window.history.pushState({}, "", "/marketing/promocoes");
   mocks.useGetPromotions.mockReturnValue({
-    data: { data: [promocao()], page: 1, limit: 10, total: 1, totalPages: 1 },
+    data: { data: [promocao()], page: 1, limit: 10, total: 30, totalPages: 3 },
     isLoading: false,
   });
 });

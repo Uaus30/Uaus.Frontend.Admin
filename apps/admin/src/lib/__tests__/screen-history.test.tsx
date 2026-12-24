@@ -288,6 +288,22 @@ describe("voltar com diálogo aberto", () => {
   });
 });
 
+describe("voltar para outra tela", () => {
+  it("avisa os outros ouvintes de uma vez, por um evento só", async () => {
+    // O navegador desenha entre um ouvinte e outro do evento DELE, e a tela velha
+    // aparecia com a identidade da nova. O jsdom não faz isso; o que dá para provar é
+    // que o evento que chega aos outros é o repassado, que não tem esse intervalo.
+    const heard: boolean[] = [];
+    const listen = (event: Event) => heard.push(event.isTrusted);
+    window.addEventListener("popstate", listen);
+    act(() => window.history.pushState(null, "", "/outra"));
+    await pressBack();
+    window.removeEventListener("popstate", listen);
+
+    expect(heard).toEqual([false]);
+  });
+});
+
 describe("tela com alterações não salvas", () => {
   it("pergunta em vez de sair, e o diálogo aberto por cima fecha primeiro", async () => {
     await click("ir para a lista");

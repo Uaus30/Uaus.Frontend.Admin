@@ -112,7 +112,7 @@ describe("useCoupons", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mocks.useGetCoupons.mockReturnValue(paginaDeCupons([cupomSemUso, cupomResgatado]));
+    mocks.useGetCoupons.mockReturnValue(paginaDeCupons([cupomSemUso, cupomResgatado], 1, 3));
     mocks.useGetCampaigns.mockReturnValue({
       data: { data: [], page: 1, limit: 100, total: 0, totalPages: 1 },
       isLoading: false,

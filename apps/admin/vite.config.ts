@@ -239,6 +239,7 @@ export default defineConfig({
    */
   test: {
     globals: true,
+    setupFiles: ["./src/test-setup.ts"],
     pool: "vmForks",
     vmMemoryLimit: "1.5GB",
     coverage: createCoverageOptions("admin", ["src/main.tsx"]),

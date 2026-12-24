@@ -13,6 +13,7 @@ import {
 import { useToast } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
 import { useSessao } from "@/hooks/use-sessao";
+import { useScreenState } from "@/hooks/use-screen-state";
 import { countTasks, matchesWho, visibleTasks, type TaskView, type WhoFilter } from "../tasks";
 import type { NewTaskInput } from "../types";
 import { undoAction } from "../undo-action";
@@ -56,13 +57,13 @@ export function useTaskList() {
   const { data: me } = useSessao();
   const meId = me?.id ?? null;
 
-  const [allFinished, setAllFinished] = useState(false);
+  const [allFinished, setAllFinished] = useScreenState("tasks.allFinished", false);
   const { data, isLoading, isError, error } = useGetTaskBoard({ allFinished });
   const { data: users } = useGetTaskBoardMembers();
   const search = useTaskSearch();
 
-  const [view, setView] = useState<TaskView>("pending");
-  const [who, setWho] = useState<WhoFilter>("mine");
+  const [view, setView] = useScreenState<TaskView>("tasks.view", "pending");
+  const [who, setWho] = useScreenState<WhoFilter>("tasks.who", "mine");
   const [selectedCardId, setSelectedCardId] = useState<number | null>(null);
   const [isNewOpen, setNewOpen] = useState(false);
   /** Tarefas concluídas que ainda mostram o ✓ antes de sair da lista. */

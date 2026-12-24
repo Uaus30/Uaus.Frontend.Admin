@@ -13,6 +13,7 @@ import {
 import { useToast } from "@workspace/ui";
 import { getEnumOptions } from "@/services/core";
 import { getDisplayName, splitFullName, usernameFromEmail } from "@/services/mappers";
+import { usePageInRange, useScreenState } from "@/hooks/use-screen-state";
 import type { FirstAccessInfo, UserForm, UserRow } from "../types";
 import { describeApiError } from "@workspace/core";
 
@@ -33,7 +34,7 @@ export const emptyForm: UserForm = {
  */
 export function useUsers() {
   const { toast } = useToast();
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useScreenState("users.page", 1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -51,6 +52,7 @@ export function useUsers() {
 
   // Consulta paginada dos usuários
   const { data, isLoading, refetch } = useGetUsers({ page, limit: 50 });
+  usePageInRange(page, setPage, data?.totalPages);
 
   // Consulta das opções de enum
   const { data: statusOptions = [] } = useQuery({

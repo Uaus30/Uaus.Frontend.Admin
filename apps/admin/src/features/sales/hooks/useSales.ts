@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@workspace/ui";
 import {
@@ -21,6 +21,7 @@ import { getEnumOptions } from "@/services/core";
 import { orderCatalogByName } from "@/lib/select-options";
 
 import { getSaleItems } from "@/services/sales.service";
+import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import type { EnrichedSale, SaleToCancel } from "../types";
 import { useAllCustomers } from "@/hooks/use-catalog";
 import { cancelClosedPeriodNotice, closedPeriodToast } from "../lib/closed-periods";
@@ -47,22 +48,19 @@ export function useSales() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const [page, setPage] = useState(1);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [viewSaleId, setViewSaleId] = useState<number | null>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useScreenState("sales.search", "");
   const debouncedSearch = useDebounce(search, 300);
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [paymentMethodFilter, setPaymentMethodFilter] = useState<string>("all");
-  const [paymentStatusFilter, setPaymentStatusFilter] = useState<string>("all");
-  const [returnFilter, setReturnFilter] = useState<string>("all");
+  const [startDate, setStartDate] = useScreenState("sales.startDate", "");
+  const [endDate, setEndDate] = useScreenState("sales.endDate", "");
+  const [paymentMethodFilter, setPaymentMethodFilter] = useScreenState<string>("sales.paymentMethod", "all");
+  const [paymentStatusFilter, setPaymentStatusFilter] = useScreenState<string>("sales.paymentStatus", "all");
+  const [returnFilter, setReturnFilter] = useScreenState<string>("sales.return", "all");
   // A venda com a troca ou devolução aberta (22/12/2026).
   const [saleToReturn, setSaleToReturn] = useState<number | null>(null);
 
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
+  const [page, setPage] = useScreenPage("sales.page", [debouncedSearch]);
 
   // Query: Busca vendas paginadas com filtros
   // O backend compara `CreatedAt <= endDate` com hora; enviar só "yyyy-MM-dd"
@@ -78,6 +76,7 @@ export function useSales() {
     page,
     limit: SALES_PAGE_SIZE,
   });
+  usePageInRange(page, setPage, salesPage?.totalPages);
 
   // Query: Carrega formas de pagamento cadastradas
   const { data: dbPaymentMethodsData } = useGetPaymentMethods({ page: 1, size: 100 });

@@ -9,6 +9,7 @@ import { EditSaleHeaderModal } from "@/features/sales/components/EditSaleHeaderM
 import { CancelSaleDialog } from "@/features/sales/components/CancelSaleDialog";
 import { SaleReturnModal } from "@/features/sales/components/SaleReturnModal";
 import { StoreCreditsTab } from "@/features/sales/components/StoreCreditsTab";
+import { useScreenState } from "@/hooks/use-screen-state";
 
 /**
  * Sales Page Component
@@ -17,6 +18,7 @@ import { StoreCreditsTab } from "@/features/sales/components/StoreCreditsTab";
  * and checkout dialogs to the useSales state manager hook.
  */
 export default function Sales() {
+  const [tab, setTab] = useScreenState("sales.tab", "sales");
   const {
     page,
     setPage,
@@ -72,7 +74,7 @@ export default function Sales() {
           </Button>
         </div>
 
-        <Tabs defaultValue="sales" className="flex flex-col gap-4">
+        <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-4">
           <TabsList className="w-fit">
             <TabsTrigger value="sales">Vendas</TabsTrigger>
             <TabsTrigger value="credits">Vales-troca</TabsTrigger>
