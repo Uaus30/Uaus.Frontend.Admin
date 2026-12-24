@@ -3,10 +3,10 @@
   "geradoEm": "2026-12-23",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "f7a0021f7b3dcc5ba357423eb85d6a99a0d8b1d5",
-    "commitData": "2026-12-23T22:42:49-03:00",
+    "commit": "2242eb91cdc9dd8130a5e07d2082a8875d1bebe5",
+    "commitData": "2026-12-23T22:59:56-03:00",
     "pastas": ["Uaus.Application/DTOs"],
-    "arquivos": 131
+    "arquivos": 132
   },
   "serializacao": {
     "ignoreCondition": "WhenWritingNull",
@@ -86,6 +86,7 @@
     "StockWriteOffReason",
     "StockWriteOffStatus",
     "StoreCreditStatus",
+    "StoreTipEventType",
     "StoreTipKind",
     "StorefrontStockBadge",
     "SupplierProductClass",
@@ -34176,6 +34177,42 @@
           "nuloPerdoado": false,
           "somenteLeitura": false,
           "linha": 88
+        }
+      ]
+    },
+    {
+      "nome": "StoreTipEventDto",
+      "arquivo": "Uaus.Application/DTOs/StoreTips/StoreTipEventDto.cs",
+      "linha": 4,
+      "herda": null,
+      "abstrata": false,
+      "generica": false,
+      "campos": [
+        {
+          "nome": "id",
+          "nomeCSharp": "Id",
+          "tipo": "long",
+          "tipoBase": "long",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 6
+        },
+        {
+          "nome": "hiddenDays",
+          "nomeCSharp": "HiddenDays",
+          "tipo": "int",
+          "tipoBase": "int",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 9
         }
       ]
     },

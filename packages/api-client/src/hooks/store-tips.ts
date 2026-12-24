@@ -1,9 +1,10 @@
 /**
  * Sugestões do dia da tela inicial (`/StoreTips`), desde 23/12/2026.
  *
- * O servidor escolhe o tipo e manda os números; a frase é de quem mostra. Um
- * endpoint só, sem parâmetro, e nada é persistido: a sugestão some quando o
- * motivo dela deixa de existir.
+ * O servidor escolhe o tipo e manda os números; a frase é de quem mostra. A
+ * sugestão não tem id e some quando o motivo dela deixa de existir; o que se grava é
+ * o que o dono fez com ela: "Já fiz" e "Pular", que a escondem por alguns dias, e o
+ * clique no botão de ação.
  *
  * Enum de volta chega como NOME (`JsonStringEnumConverter`). Campo anulável é
  * declarado opcional: com `WhenWritingNull` o nulo não chega como `null`, o
@@ -11,7 +12,7 @@
  */
 
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
-import { apiGetOrThrow, ApiError } from "../client";
+import { apiDelete, apiGetOrThrow, apiPost, ApiError } from "../client";
 import type { QueryKey } from "../models";
 
 /** Os tipos de sugestão, na ordem em que o servidor os reveza. */
@@ -74,6 +75,19 @@ export interface StoreTipsDto {
   items: StoreTipDto[];
 }
 
+/** As respostas que escondem a sugestão: "Já fiz" e "Pular". */
+export type StoreTipAnswerName = "Done" | "Skipped";
+
+/** O que se registra de uma sugestão; `ActionOpened` é o clique no botão de ação. */
+export type StoreTipEventTypeName = StoreTipAnswerName | "ActionOpened";
+
+export interface StoreTipEventDto {
+  /** O que o "Desfazer" manda de volta. */
+  id: number;
+  /** Por quantos dias a sugestão fica escondida; zero em `ActionOpened`. */
+  hiddenDays: number;
+}
+
 /** Prefixo da chave. Não há parâmetro: a lista é a do dia, igual para todos. */
 export const getStoreTipsQueryKey = (): QueryKey => ["store-tips"];
 
@@ -89,4 +103,26 @@ export function useGetStoreTips(options?: {
     queryFn: () => getStoreTips(),
     ...options?.query,
   });
+}
+
+// ---------------------------------------------------------------------------
+// Mutações — funções puras; quem invalida o cache é o hook da feature.
+// ---------------------------------------------------------------------------
+
+/**
+ * Registra o que a pessoa fez com uma sugestão. A sugestão volta inteira, como veio do
+ * servidor: ele a identifica pelo tipo e pelo produto, e guarda no histórico os números
+ * que estavam na tela.
+ */
+export async function registerStoreTipEvent(
+  tip: StoreTipDto,
+  type: StoreTipEventTypeName,
+): Promise<StoreTipEventDto | null> {
+  const response = await apiPost<StoreTipEventDto>("/StoreTips/events", { type, tip });
+  return response.data;
+}
+
+/** Desfaz uma resposta. A que já foi desfeita não é erro. */
+export async function undoStoreTipEvent(id: number): Promise<void> {
+  await apiDelete<null>(`/StoreTips/events/${id}`);
 }

@@ -12,11 +12,11 @@ import {
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
+import { UNDO_TOAST_MS, undoAction } from "@/components/undo-action";
 import { useSessao } from "@/hooks/use-sessao";
 import { useScreenState } from "@/hooks/use-screen-state";
 import { countTasks, matchesWho, visibleTasks, type TaskView, type WhoFilter } from "../tasks";
 import type { NewTaskInput } from "../types";
-import { undoAction } from "../undo-action";
 import { useTaskSearch } from "./useTaskSearch";
 
 /**
@@ -26,12 +26,6 @@ import { useTaskSearch } from "./useTaskSearch";
  * ver resolve antes.
  */
 export const COMPLETE_FEEDBACK_MS = 450;
-
-/**
- * Quanto o aviso com "Desfazer" fica na tela. O padrão do aviso de sucesso é 3 s —
- * no smoke de 23/10/2026 ele sumia antes de dar tempo de ler e achar o botão.
- */
-export const UNDO_TOAST_MS = 8000;
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

@@ -4,7 +4,7 @@ import { ROUTES } from "@/routes";
 import { describeStoreTip } from "../store-tip-text";
 
 /**
- * As frases da caixa "Ideias para a loja" (23/12/2026). Os mocks OMITEM o campo que o
+ * As frases da caixa "Ideia inteligente…" (23/12/2026). Os mocks OMITEM o campo que o
  * tipo não tem, como a API faz (`WhenWritingNull`), em vez de mandar `null`.
  */
 

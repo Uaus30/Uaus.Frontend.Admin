@@ -4,7 +4,7 @@ A tela em que o admin abre, desde 05/10/2026: uma grade de botões que leva
 direto às telas do dia a dia. Pedido do dono, pensando no **celular** — no
 telefone a barra lateral fica escondida atrás do botão do topo, e as telas mais
 usadas moravam dois toques fundo, dentro de um grupo do menu. Desde 23/12/2026,
-acima da grade fica a caixa **"Ideias para a loja"**.
+acima da grade fica a caixa **"Ideia inteligente…"**.
 
 ## Quem manda para cá
 
@@ -46,12 +46,12 @@ lista inteira por igualdade estrita, que ela tem número par de botões e que
 **todo destino é uma rota visível do `routes.ts`** — renomear uma rota sem
 mexer aqui reprova o teste em vez de deixar um botão levando à 404.
 
-## A caixa "Ideias para a loja"
+## A caixa "Ideia inteligente…"
 
 Pedido do dono (23/12/2026): uma caixa laranja, animada e feliz, com sugestões
-como "coloque o produto X em promoção para recuperar o valor investido". Uma
-lâmpada sorridente fala uma ideia por vez, com o produto (link e foto), os números
-que a justificam e o botão que leva para onde ela se faz.
+como "coloque o produto X em promoção para recuperar o valor investido". Mostra uma
+ideia por vez, com o produto (link e foto), os números que a justificam e o botão que
+leva para onde ela se faz.
 
 **Quem decide o quê.** O servidor (`GET /StoreTips`, regras em `StoreTipRules` no
 backend) escolhe até oito ideias do dia, de tipos diferentes, e manda tipo e
@@ -71,16 +71,36 @@ pode ficar dias numa versão velha.
 
 **A troca** (`useTipRotation`): começa numa ideia sorteada, troca a cada dez
 segundos, espera com o mouse ou o foco na caixa e para de vez quando a pessoa
-escolhe à mão (setas ou toque na lâmpada). Para quem pediu menos movimento ao
+escolhe à mão (setas). Para quem pediu menos movimento ao
 aparelho, não troca sozinha nem anima.
 
+**"Já fiz" e "Pular"** (`useStoreTipAnswer`, pedido do dono, 23/12/2026). A resposta
+fica no servidor (`POST /StoreTips/events`): a ideia some em todos os aparelhos, por
+30 dias no primeiro e 7 no segundo, e outra entra no lugar. O prazo que o aviso diz
+vem na resposta, não está escrito aqui. A caixa comemora por pouco mais de um
+segundo enquanto a lista nova chega, e o aviso traz **Desfazer**. A resposta vale para
+a ideia, não para o produto: feito o "troque de lugar", a promoção ainda pode aparecer
+quando for a vez dela.
+
+**O histórico de uso** (pedido do dono, 23/12/2026). Além das respostas, o clique no
+botão de ação também é registrado (`trackAction`), sempre com os números que estavam na
+tela. É para medir depois se as ideias são usadas e se deram resultado. Se esse registro
+falhar, a tela não diz nada: a pessoa já está indo para outro lugar.
+
 **A grade não pula.** As ideias ficam todas montadas, empilhadas na mesma célula:
-a altura do balão é a da mais comprida. Carregando, sem ideia e sem rede ocupam o
-mesmo balão, com altura mínima. Só a ideia da vez baixa foto.
+a altura do cartão é a da mais comprida. Carregando, sem ideia e sem rede ocupam o
+mesmo cartão, com altura mínima. Só a ideia da vez baixa foto.
+
+**O desenho muda pela largura da caixa**, não da janela (`@container`): o menu lateral
+aberto tira 230px dela.
+
+**Sem mascote.** A primeira versão tinha uma lâmpada sorridente que "falava" as ideias.
+O dono tirou no mesmo dia: a caixa fica menor e com menos cara de IA. Por isso os textos
+também não falam em primeira pessoa.
 
 **As animações** (`tip-*` no `index.css`) são CSS, só `transform` e `opacity`. O
 framer-motion ficou de fora: a primeira tela do celular não deve baixar uma
-biblioteca de animação para piscar uma lâmpada.
+biblioteca de animação para piscar umas estrelinhas.
 
 ## Decisões
 

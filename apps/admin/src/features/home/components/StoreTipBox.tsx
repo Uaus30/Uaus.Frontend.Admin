@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
-import { useStoreTips } from "../hooks/useStoreTips";
+import type { StoreTipAnswerName } from "@workspace/api-client-react";
+import { useStoreTipAnswer } from "../hooks/useStoreTipAnswer";
+import { useStoreTips, type StoreTipView } from "../hooks/useStoreTips";
 import { useTipRotation } from "../hooks/useTipRotation";
 import { StoreTipCard } from "./StoreTipCard";
-import { StoreTipMascot } from "./StoreTipMascot";
+import { StoreTipThanks } from "./StoreTipThanks";
 
 /** As estrelinhas do fundo: posição, tamanho e atraso, para não piscarem juntas. */
 const SPARKLES = [
@@ -34,10 +36,10 @@ function TipBoxGlitter() {
   );
 }
 
-/** A fala da lâmpada quando não há ideia para mostrar. */
+/** O que o cartão diz quando não há ideia para mostrar. */
 function TipMessage({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col items-start justify-center gap-2">
+    <div className="flex flex-col items-start justify-center gap-2 [grid-area:1/1]">
       <p className="text-base font-semibold leading-snug text-orange-950 @xl:text-lg">{title}</p>
       {children}
     </div>
@@ -45,21 +47,30 @@ function TipMessage({ title, children }: { title: string; children: ReactNode })
 }
 
 /**
- * "Ideias para a loja": a caixa de sugestões no topo do Início (pedido do dono,
+ * "Ideia inteligente…": a caixa de sugestões no topo do Início (pedido do dono,
  * 23/12/2026) — laranja, animada e feliz, com uma ideia por vez.
  *
  * Nenhum estado tira a caixa do lugar: carregando, sem ideia e sem rede ocupam o
- * mesmo balão, porque a grade de botões logo abaixo não pode pular embaixo do dedo
+ * mesmo cartão, porque a grade de botões logo abaixo não pode pular embaixo do dedo
  * de quem abriu o admin para ir a outra tela.
  *
- * O desenho muda pela largura da CAIXA (`@xl`), e não da janela: num tablet com o
- * menu lateral aberto sobram 400px para ela, e com o corte da janela a frase descia
- * numa coluna de duas palavras.
+ * O desenho muda pela largura da CAIXA (`@xl`), e não da janela: num tablet com o menu
+ * lateral aberto sobram 330px para ela.
  */
 export function StoreTipBox() {
   const { tips, isLoading, isError, isRetrying, retry } = useStoreTips();
-  const { index, steps, isManual, next, previous, holdProps } = useTipRotation(tips.length);
-  const hasMany = tips.length > 1;
+  const { index, isManual, next, previous, stop, holdProps } = useTipRotation(tips.length);
+  const { answering, answer, trackAction } = useStoreTipAnswer();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const canSwitch = tips.length > 1 && !answering;
+
+  function handleAnswer(view: StoreTipView, type: StoreTipAnswerName) {
+    stop();
+    // O botão clicado some junto com a ideia: sem isto, quem usa o teclado voltaria ao
+    // começo da página a cada resposta.
+    cardRef.current?.focus({ preventScroll: true });
+    void answer(view.tip, type);
+  }
 
   return (
     <section
@@ -69,32 +80,17 @@ export function StoreTipBox() {
     >
       <TipBoxGlitter />
 
-      <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-2.5 @xl:gap-x-6">
-        <div className="@xl:row-span-2">
-          <button
-            type="button"
-            onClick={next}
-            disabled={!hasMany}
-            aria-label="Mostrar outra ideia"
-            className="block rounded-full transition-transform enabled:cursor-pointer enabled:hover:scale-105 enabled:active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-950"
-          >
-            {/* A chave remonta a lâmpada a cada ideia: é o que faz o pulo recomeçar. */}
-            <span key={steps} className="animate-tip-jump block">
-              <StoreTipMascot className="h-16 w-16 @xl:h-36 @xl:w-32" />
-            </span>
-          </button>
-        </div>
-
+      <div className="flex flex-col gap-2">
         <div className="flex min-h-11 items-center justify-between gap-2">
           <h2
             id="store-tips-title"
             className="font-display text-lg font-extrabold leading-tight text-orange-950 @xl:text-2xl"
           >
-            Ideias para a loja
+            Ideia inteligente…
           </h2>
-          {hasMany && (
+          {tips.length > 1 && (
             <div className="flex shrink-0 items-center text-orange-950">
-              <TipArrow label="Ideia anterior" onClick={previous}>
+              <TipArrow label="Ideia anterior" onClick={previous} disabled={!canSwitch}>
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </TipArrow>
               <span className="min-w-9 text-center text-sm font-bold tabular-nums">
@@ -103,7 +99,7 @@ export function StoreTipBox() {
                 <span aria-hidden="true">/</span>
                 {tips.length}
               </span>
-              <TipArrow label="Próxima ideia" onClick={next}>
+              <TipArrow label="Próxima ideia" onClick={next} disabled={!canSwitch}>
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </TipArrow>
             </div>
@@ -111,22 +107,26 @@ export function StoreTipBox() {
         </div>
 
         <div
+          ref={cardRef}
+          tabIndex={-1}
           // Só anuncia a troca que a pessoa pediu; a automática falaria por cima dela.
           aria-live={isManual ? "polite" : "off"}
-          className="relative col-span-2 grid min-h-[18.5rem] rounded-2xl bg-orange-50 p-4 shadow-lg shadow-orange-900/20 @xl:col-span-1 @xl:col-start-2 @xl:min-h-[16.5rem] @xl:p-5 @4xl:min-h-[13.5rem]"
+          className="grid min-h-[22rem] rounded-2xl bg-orange-50 p-4 shadow-lg shadow-orange-900/20 outline-none @xs:min-h-[20.5rem] @[23rem]:min-h-[19rem] @sm:min-h-[16rem] @xl:min-h-[13.5rem] @4xl:min-h-[12rem]"
         >
-          {/* A ponta do balão: para cima no celular, para a lâmpada no computador. */}
-          <span
-            aria-hidden="true"
-            className="absolute -top-1.5 left-6 h-4 w-4 rotate-45 rounded-sm bg-orange-50 @xl:-left-1.5 @xl:top-1/2 @xl:-translate-y-1/2"
-          />
-
           {tips.map((view, i) => (
-            <StoreTipCard key={view.key} view={view} isActive={i === index} />
+            <StoreTipCard
+              key={view.key}
+              view={view}
+              isActive={i === index && !answering}
+              onAnswer={(type) => handleAnswer(view, type)}
+              onOpenAction={() => trackAction(view.tip)}
+            />
           ))}
 
+          {answering && <StoreTipThanks answer={answering} />}
+
           {isLoading && (
-            <TipMessage title="Pensando em ideias para a loja…">
+            <TipMessage title="Buscando ideias para a loja…">
               <span aria-hidden="true" className="flex gap-1.5 pt-1">
                 {["0s", "0.15s", "0.3s"].map((delay) => (
                   <span
@@ -140,7 +140,7 @@ export function StoreTipBox() {
           )}
 
           {isError && (
-            <TipMessage title="Não consegui buscar as ideias agora.">
+            <TipMessage title="Não deu para buscar as ideias agora.">
               <p className="text-sm text-orange-900">Os botões abaixo continuam funcionando.</p>
               <button
                 type="button"
@@ -154,11 +154,9 @@ export function StoreTipBox() {
             </TipMessage>
           )}
 
-          {!isLoading && !isError && tips.length === 0 && (
+          {!isLoading && !isError && !answering && tips.length === 0 && (
             <TipMessage title="Tudo em ordem por aqui!">
-              <p className="text-sm text-orange-900">
-                Hoje não encontrei nada para sugerir. Amanhã eu olho a loja de novo.
-              </p>
+              <p className="text-sm text-orange-900">Nenhuma ideia a mais para hoje. Amanhã tem outras.</p>
             </TipMessage>
           )}
         </div>
@@ -167,11 +165,19 @@ export function StoreTipBox() {
   );
 }
 
-function TipArrow({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+interface TipArrowProps {
+  label: string;
+  onClick: () => void;
+  disabled: boolean;
+  children: ReactNode;
+}
+
+function TipArrow({ label, onClick, disabled, children }: TipArrowProps) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       aria-label={label}
       className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-950 active:scale-90"
     >

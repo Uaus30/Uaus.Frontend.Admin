@@ -11,7 +11,7 @@ import { HOME_SHORTCUTS } from "@/features/home/shortcuts";
  * celular: no telefone, a barra lateral fica escondida atrás do botão do topo e
  * as telas mais usadas moram dois toques fundo, dentro de um grupo do menu.
  *
- * Acima dela, desde 23/12/2026, a caixa "Ideias para a loja". É a única consulta
+ * Acima dela, desde 23/12/2026, a caixa "Ideia inteligente…". É a única consulta
  * da tela, e os botões não esperam por ela: aparecem na hora, e a caixa já nasce do
  * tamanho dela. Se a caixa quebrar, some sozinha (o `ErrorBoundary` em volta), porque
  * o Início é o destino da tela de erro e ali não pode haver o que cair de novo.

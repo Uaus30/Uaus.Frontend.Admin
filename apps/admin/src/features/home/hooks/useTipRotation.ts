@@ -11,8 +11,8 @@ export const TIP_INTERVAL_MS = 10_000;
  * - Troca sozinha a cada {@link TIP_INTERVAL_MS}, mas **espera** enquanto o mouse ou
  *   o foco estão na caixa — trocar a frase no meio da leitura, ou o botão embaixo do
  *   cursor, é o defeito clássico de carrossel.
- * - **Para de vez** quando a pessoa escolhe uma ideia à mão, e nem começa se o
- *   aparelho pede menos movimento.
+ * - **Para de vez** quando a pessoa escolhe uma ideia à mão ou responde a uma, e nem
+ *   começa se o aparelho pede menos movimento.
  */
 export function useTipRotation(count: number) {
   const [seed] = useState(Math.random);
@@ -45,10 +45,11 @@ export function useTipRotation(count: number) {
   return {
     // O resto do JavaScript é negativo para número negativo; a soma o corrige.
     index: count > 0 ? ((position % count) + count) % count : 0,
-    steps,
     isManual,
     next: () => move(1),
     previous: () => move(-1),
+    /** A pessoa assumiu a caixa sem trocar de ideia: a troca sozinha para. */
+    stop: () => setIsManual(true),
     /** Vai no elemento da caixa: segura a troca enquanto a pessoa lê. */
     holdProps: {
       onMouseEnter: () => setIsHovered(true),

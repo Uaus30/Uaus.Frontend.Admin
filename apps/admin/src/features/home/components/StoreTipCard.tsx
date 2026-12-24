@@ -3,10 +3,12 @@ import { Link } from "wouter";
 import {
   ArrowRight,
   ArrowRightLeft,
+  Check,
   Handshake,
   Megaphone,
   PackageSearch,
   Rocket,
+  SkipForward,
   Sparkles,
   Tag,
   type LucideIcon,
@@ -14,6 +16,7 @@ import {
 import { cn } from "@workspace/ui";
 import {
   buildPublicImageUrl,
+  type StoreTipAnswerName,
   type StoreTipKindName,
   type StoreTipProductDto,
 } from "@workspace/api-client-react";
@@ -52,17 +55,26 @@ function TipPhotos({ products }: { products: StoreTipProductDto[] }) {
 interface StoreTipCardProps {
   view: StoreTipView;
   isActive: boolean;
+  onAnswer: (answer: StoreTipAnswerName) => void;
+  /** Clicou no que leva para onde a ideia se faz. */
+  onOpenAction: () => void;
 }
 
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-950 focus-visible:ring-offset-2";
+
 /**
- * Uma ideia dentro do balão. Todas ficam montadas, uma em cima da outra na mesma
- * célula: a altura do balão é a da mais comprida, e a grade de botões embaixo não
+ * Uma ideia dentro da caixa. Todas ficam montadas, uma em cima da outra na mesma
+ * célula: a altura é a da mais comprida, e a grade de botões embaixo não
  * pula a cada troca. As que não estão na vez somem também do teclado e do leitor de
  * tela, e não baixam foto.
  */
-export function StoreTipCard({ view: { tip, text }, isActive }: StoreTipCardProps) {
+export function StoreTipCard({ view: { tip, text }, isActive, onAnswer, onOpenAction }: StoreTipCardProps) {
   const Icon = KIND_ICONS[tip.kind];
   const products = tip.companion ? [tip.product, tip.companion] : [tip.product];
+  // Quando o botão é "Ver produto", o nome leva ao mesmo lugar: vale como o botão, ou
+  // essas ideias pareceriam menos usadas do que são no histórico.
+  const nameIsAction = text.action.href === tipProductPath(tip.product);
 
   return (
     <article
@@ -90,6 +102,7 @@ export function StoreTipCard({ view: { tip, text }, isActive }: StoreTipCardProp
               ) : (
                 <Link
                   href={tipProductPath(part)}
+                  onClick={nameIsAction ? onOpenAction : undefined}
                   className="rounded font-extrabold text-orange-700 underline decoration-orange-300 decoration-2 underline-offset-2 hover:decoration-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
                 >
                   {part.name}
@@ -99,16 +112,47 @@ export function StoreTipCard({ view: { tip, text }, isActive }: StoreTipCardProp
           ))}
         </p>
         <p className="text-sm leading-snug text-orange-900">{text.reason}</p>
-        <Link
-          href={text.action.href}
-          className="group/action inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-orange-700 px-5 text-sm font-bold text-white shadow-md shadow-orange-700/30 transition hover:-translate-y-0.5 hover:bg-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-950 focus-visible:ring-offset-2 active:scale-95"
-        >
-          {text.action.label}
-          <ArrowRight
-            className="h-4 w-4 transition-transform group-hover/action:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </Link>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <Link
+            href={text.action.href}
+            onClick={onOpenAction}
+            className={cn(
+              "group/action inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-orange-700 px-5 text-sm font-bold text-white shadow-md shadow-orange-700/30 transition hover:-translate-y-0.5 hover:bg-orange-800 active:scale-95",
+              FOCUS_RING,
+            )}
+          >
+            {text.action.label}
+            <ArrowRight
+              className="h-4 w-4 transition-transform group-hover/action:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+          {/* Os dois juntos: se não couberem ao lado da ação, descem em par. */}
+          <span className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => onAnswer("Done")}
+              className={cn(
+                "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-orange-300 bg-white px-4 text-sm font-bold text-orange-800 transition hover:-translate-y-0.5 hover:border-orange-500 active:scale-95",
+                FOCUS_RING,
+              )}
+            >
+              <Check className="h-4 w-4" aria-hidden="true" />
+              Já fiz
+            </button>
+            <button
+              type="button"
+              onClick={() => onAnswer("Skipped")}
+              className={cn(
+                "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-bold text-orange-800 transition hover:bg-orange-200/60 active:scale-95",
+                FOCUS_RING,
+              )}
+            >
+              <SkipForward className="h-4 w-4" aria-hidden="true" />
+              Pular
+            </button>
+          </span>
+        </div>
       </div>
     </article>
   );
