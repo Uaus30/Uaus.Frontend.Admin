@@ -68,3 +68,4 @@ export * from "./hooks/use-mobile";
 export * from "./hooks/use-toast";
 export * from "./hooks/use-debounce";
 export * from "./hooks/use-page-title";
+export { OverlayBackProvider, type RegisterOverlay } from "./hooks/use-overlay-back";

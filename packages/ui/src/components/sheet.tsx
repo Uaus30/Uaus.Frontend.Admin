@@ -6,8 +6,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { cn } from "../lib/utils";
+import { useOverlayRoot } from "../hooks/use-overlay-back";
 
-const Sheet = SheetPrimitive.Root;
+/** A gaveta lateral, que também atende ao voltar do aparelho (ver `OverlayBackProvider`). */
+function Sheet({
+  open,
+  defaultOpen,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.Root>) {
+  return <SheetPrimitive.Root {...props} {...useOverlayRoot({ open, defaultOpen, onOpenChange })} />;
+}
 
 const SheetTrigger = SheetPrimitive.Trigger;
 

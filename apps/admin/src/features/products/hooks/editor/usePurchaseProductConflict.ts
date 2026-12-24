@@ -60,9 +60,8 @@ export function usePurchaseProductConflict({ limparCodigo }: UsePurchaseProductC
    * "Ajustar a compra": vai para a tela de Compras com a modal desta compra
    * aberta (`/estoque/compras?compra=<id>`).
    *
-   * Sem fechar o detalhe antes: a navegação desmonta a página inteira, e um
-   * `setDetailOpen(false)` no mesmo tick faria o `useProductDetailHistory`
-   * disparar um `history.back()` correndo com o `pushState` do wouter.
+   * Sem fechar o detalhe antes: a navegação desmonta a página inteira, e fechar no
+   * mesmo tick mostraria a listagem por um instante, no meio do caminho.
    */
   function goToPurchase() {
     if (conflict === null) return;

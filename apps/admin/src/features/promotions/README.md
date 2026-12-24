@@ -112,10 +112,13 @@ mão com `pushState` + um ouvinte de `popstate` — e faltava metade: **o wouter
 navega por `pushState`, que não dispara `popstate`**. Clicar em "Promoções" no
 menu estando no detalhe trocava a URL e deixava o detalhe na tela.
 
-Salvar volta para a listagem com `{ replace: true }`. Com `push`, o voltar do
-navegador reabriria o formulário recém-salvo — e era isso que obrigava a clicar
-duas vezes em "Voltar", porque o primeiro clique desempilhava para uma tela
+Salvar vai para a listagem sem deixar o formulário no histórico. Com `push`, o
+voltar do navegador reabriria o formulário recém-salvo — e era isso que obrigava a
+clicar duas vezes em "Voltar", porque o primeiro clique desempilhava para uma tela
 igual à que estava na frente.
+
+O "Voltar" da tela é o do navegador (23/12/2026, `lib/screen-history.ts`): devolve
+à listagem ou ao produto de onde a pessoa veio pelo "Cadastrar promoção".
 
 ### 11. O horário só existe no Relâmpago
 

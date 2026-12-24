@@ -103,4 +103,18 @@ describe("useLogDetails", () => {
     expect(queryClient.getQueryData([...getGetLogQueryKey(), 188])).toBeUndefined();
     expect(result.current.log?.requiresVerification).toBe(true);
   });
+
+  it("log que não abre devolve à lista sem ficar no caminho do voltar", () => {
+    mocks.useGetLog.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: new Error("404"),
+    });
+    const { wrapper } = createHarness();
+
+    renderHook(() => useLogDetails("999"), { wrapper });
+
+    expect(mocks.setLocation).toHaveBeenCalledWith("/sistema/logs", { replace: true });
+  });
 });

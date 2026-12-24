@@ -103,7 +103,7 @@ describe("useLoginFeature Hook", () => {
       opcoesDaMutation.mutation.onSuccess({ user: { id: 1 } });
     });
 
-    expect(mockSetLocation).toHaveBeenCalledWith("/produtos?busca=Caneca&editar=10");
+    expect(mockSetLocation).toHaveBeenCalledWith("/produtos?busca=Caneca&editar=10", { replace: true });
   });
 
   it("deve cair na tela inicial quando não há destino carimbado", () => {
@@ -114,7 +114,7 @@ describe("useLoginFeature Hook", () => {
       opcoesDaMutation.mutation.onSuccess({ user: { id: 1 } });
     });
 
-    expect(mockSetLocation).toHaveBeenCalledWith("/inicio");
+    expect(mockSetLocation).toHaveBeenCalledWith("/inicio", { replace: true });
   });
 
   it("deve ignorar destino externo carimbado à mão na URL", () => {
@@ -127,6 +127,6 @@ describe("useLoginFeature Hook", () => {
       opcoesDaMutation.mutation.onSuccess({ user: { id: 1 } });
     });
 
-    expect(mockSetLocation).toHaveBeenCalledWith("/inicio");
+    expect(mockSetLocation).toHaveBeenCalledWith("/inicio", { replace: true });
   });
 });

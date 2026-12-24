@@ -12,6 +12,12 @@ cinco telas do admin apareciam no histórico como "Painel Administrativo", todas
 iguais. Passar `undefined` mantém o título anterior em vez de piscar um genérico
 enquanto o dado carrega.
 
+`Dialog`, `AlertDialog` e `Sheet` anunciam que abriram e fecharam ao
+`OverlayBackProvider`, se o app o montar. É o que faz o **voltar do celular** fechar
+o diálogo no Admin (`apps/admin/src/lib/screen-history.ts`), onde ele ocupa a tela
+toda e parece uma página. O PDV e a loja não montam o provider, e neles nada muda.
+O kit não conhece histórico nem roteador: quem decide o que fazer é o app.
+
 Os apps importam **sempre** de `@workspace/ui`. Nenhum dos dois mantém uma pasta
 `components/ui` própria: alterou aqui, valeu para os dois.
 

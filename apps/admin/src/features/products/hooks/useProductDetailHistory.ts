@@ -1,5 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { screenHistory } from "@/lib/screen-history";
 import {
+  isProductDetailEntry,
+  PRODUCT_DETAIL_ENTRY_STATE,
   productDetailPathname,
   productGroupIdFromPathname,
   productsListPathname,
@@ -18,23 +21,28 @@ import {
  *
  * - abrir **empurra** uma entrada de histórico com o caminho do detalhe; o id
  *   que nasce de um salvar apenas **substitui** a entrada corrente;
- * - fechar pela interface devolve a entrada empurrada (`history.back()`), então
- *   o próximo voltar segue para onde o usuário estava antes de abrir;
- * - fechar pelo voltar do navegador é o `popstate` chegando: só fecha;
- * - a entrada de quem CHEGA por link já é a do detalhe, então nada é empurrado
- *   — e voltar dela sai da página, como em qualquer link direto.
+ * - a entrada de quem CHEGA por link (de Anomalias, do recebimento da compra) já
+ *   é a do detalhe, então nada é empurrado;
+ * - o "Voltar" da tela e o do aparelho são o MESMO passo (23/12/2026): o
+ *   navegador volta uma entrada e o `popstate` fecha. Por isso quem veio de
+ *   Anomalias volta para Anomalias, e não para a lista de Produtos;
+ * - com alterações não salvas, o voltar pergunta antes, venha a pessoa de onde
+ *   vier (`screenHistory.guardScreen`).
  *
  * As escritas são de `history` direto, e não do `setLocation` do wouter, porque
- * o que está sendo manipulado é a PILHA (empurrar, substituir, voltar), não a
- * rota corrente. O wouter observa `pushState`/`replaceState`, então ele
- * acompanha de qualquer jeito.
+ * o que está sendo manipulado é a PILHA, não a rota corrente. O wouter observa
+ * `pushState`/`replaceState`, então ele acompanha de qualquer jeito.
  */
 
-/** Marca da entrada de histórico empurrada por esta tela. */
-const ESTADO_DETALHE = { uausDetalheProduto: true } as const;
-
-function hrefDa(url: URL): string {
+function hrefOf(url: URL): string {
   return `${url.pathname}${url.search}${url.hash}`;
+}
+
+/** Leva a barra de endereços de volta à listagem, sem mexer na pilha. */
+function restoreListUrl(): void {
+  const url = new URL(window.location.href);
+  url.pathname = productsListPathname();
+  window.history.replaceState(null, "", hrefOf(url));
 }
 
 type UseProductDetailHistoryParams = {
@@ -50,109 +58,91 @@ type UseProductDetailHistoryParams = {
   interceptClose: () => void;
 };
 
+type UseProductDetailHistoryResult = {
+  /**
+   * Sai do detalhe para onde a pessoa estava, sem perguntar.
+   *
+   * Quem fecha é o `popstate`: fechar aqui, antes dele, mostraria a listagem por
+   * um instante a quem vai voltar para Anomalias. Sem tela anterior (link colado,
+   * aba nova), só fecha, e a listagem aparece.
+   */
+  leaveDetail: () => void;
+};
+
 export function useProductDetailHistory({
   open,
   productId,
   isDirty,
   close,
   interceptClose,
-}: UseProductDetailHistoryParams): void {
-  /** A entrada corrente foi empurrada por esta tela? */
-  const pushedRef = useRef(false);
+}: UseProductDetailHistoryParams): UseProductDetailHistoryResult {
   /** `open` da última vez que o efeito da URL rodou. */
-  const eraAbertaRef = useRef(false);
-  // Espelhos legíveis dentro do listener de popstate, que não re-assina a cada
-  // render.
+  const wasOpenRef = useRef(false);
+  // Espelhos legíveis dentro dos ouvintes, que não re-assinam a cada render.
   const openRef = useRef(open);
-  const dirtyRef = useRef(isDirty);
-  const productIdRef = useRef(productId);
   const closeRef = useRef(close);
   const interceptRef = useRef(interceptClose);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     openRef.current = open;
-    dirtyRef.current = isDirty;
-    productIdRef.current = productId;
     closeRef.current = close;
     interceptRef.current = interceptClose;
   });
 
-  /**
-   * URL de agora com o CAMINHO refletindo o produto aberto.
-   *
-   * Cadastro novo ainda não salvo não tem id, e por isso fica no caminho da
-   * listagem: uma rota `/produtos/null/detalhes` seria mentira, e o id aparece
-   * sozinho no primeiro salvar, que só substitui esta entrada.
-   */
-  function urlDoDetalhe(): URL {
-    const url = new URL(window.location.href);
-    url.pathname =
-      productIdRef.current != null ? productDetailPathname(productIdRef.current) : productsListPathname();
-    return url;
-  }
-
   // URL: espelha abrir/fechar e o id que nasce do primeiro salvar.
   useEffect(() => {
     if (open) {
-      const url = urlDoDetalhe();
+      // Cadastro novo ainda não salvo não tem id, e por isso fica no caminho da
+      // listagem: uma rota `/produtos/null/detalhes` seria mentira, e o id aparece
+      // sozinho no primeiro salvar.
+      const url = new URL(window.location.href);
+      url.pathname = productId !== null ? productDetailPathname(productId) : productsListPathname();
 
-      if (eraAbertaRef.current) {
-        // Já estava aberto: é o id que acabou de nascer de um salvar — a entrada
-        // é a mesma, só ganha o id no caminho.
-        window.history.replaceState(ESTADO_DETALHE, "", hrefDa(url));
-      } else if (productId != null && productGroupIdFromPathname(window.location.pathname) === productId) {
-        // Chegou por link/recarga: a entrada corrente JÁ é a do detalhe. Empurrar
-        // outra criaria um voltar que não sai de lugar nenhum.
-        pushedRef.current = false;
+      // Já aberto: é o id que acabou de nascer. Chegou por link ou recarga: a
+      // entrada corrente JÁ é a do detalhe, e empurrar outra criaria um voltar que
+      // não sai de lugar nenhum.
+      if (wasOpenRef.current || isProductDetailEntry(productId)) {
+        window.history.replaceState(PRODUCT_DETAIL_ENTRY_STATE, "", hrefOf(url));
       } else {
-        window.history.pushState(ESTADO_DETALHE, "", hrefDa(url));
-        pushedRef.current = true;
+        window.history.pushState(PRODUCT_DETAIL_ENTRY_STATE, "", hrefOf(url));
       }
-    } else if (eraAbertaRef.current) {
-      if (pushedRef.current) {
-        // Fechada pela interface: devolve a entrada da listagem que ficou embaixo.
-        // O popstate que isso dispara encontra a tela já fechada e não faz nada.
-        pushedRef.current = false;
-        window.history.back();
-      } else {
-        const url = new URL(window.location.href);
-        url.pathname = productsListPathname();
-        window.history.replaceState(null, "", hrefDa(url));
-      }
+    } else if (isProductDetailEntry()) {
+      // Fechou sem voltar no histórico: não havia tela anterior.
+      if (wasOpenRef.current) restoreListUrl();
+      // A página montou numa entrada marcada (F5 num cadastro sem salvar, ou a volta
+      // de outro menu para ele): o que aparece é a listagem. Com a marca, o próximo
+      // produto aberto tomaria o lugar dela, e o voltar a pularia. O endereço fica: se
+      // for o de um detalhe, `useProductDetailFromUrl` está a caminho de abri-lo.
+      else window.history.replaceState(null, "");
     }
 
-    eraAbertaRef.current = open;
+    wasOpenRef.current = open;
   }, [open, productId]);
 
-  // Voltar do navegador: fecha a tela — ou segura a saída se há alterações.
+  // Alterações não salvas: o voltar do navegador pergunta em vez de sair.
+  const isGuarded = open && isDirty;
+  useLayoutEffect(() => {
+    if (!isGuarded) return;
+    return screenHistory.guardScreen(() => interceptRef.current());
+  }, [isGuarded]);
+
+  // O navegador voltou (ou avançou) uma tela. O voltar que fecha um diálogo do
+  // detalhe não chega aqui: o `screenHistory` o consome.
   useEffect(() => {
     function onPopState() {
-      if (!openRef.current) {
-        // Entrada órfã no caminho do detalhe (avançar depois de fechar, por
-        // exemplo): devolve para a listagem, senão a barra de endereços promete
-        // um detalhe que a tela não está mostrando.
-        if (productGroupIdFromPathname(window.location.pathname) === null) return;
-        const url = new URL(window.location.href);
-        url.pathname = productsListPathname();
-        window.history.replaceState(null, "", hrefDa(url));
+      if (openRef.current) {
+        closeRef.current();
         return;
       }
-
-      if (dirtyRef.current) {
-        // O navegador já pulou; reempurra a entrada do detalhe para a URL não
-        // ficar na da listagem com a tela aberta, e deixa a confirmação decidir.
-        window.history.pushState(ESTADO_DETALHE, "", hrefDa(urlDoDetalhe()));
-        pushedRef.current = true;
-        interceptRef.current();
-        return;
-      }
-
-      // O próprio navegador já caiu na entrada da listagem — só fecha.
-      pushedRef.current = false;
-      closeRef.current();
+      // Entrada órfã no caminho do detalhe (avançar depois de fechar, por exemplo):
+      // devolve para a listagem, senão a barra de endereços promete um detalhe que
+      // a tela não está mostrando.
+      if (productGroupIdFromPathname(window.location.pathname) !== null) restoreListUrl();
     }
 
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+
+  return { leaveDetail: () => screenHistory.goBack(() => closeRef.current()) };
 }

@@ -67,6 +67,24 @@ export function productGroupIdFromPathname(pathname: string): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+/** Marca, no `history.state`, a entrada do histórico que pertence ao detalhe. */
+export const PRODUCT_DETAIL_ENTRY_STATE = { uausDetalheProduto: true } as const;
+
+/**
+ * A entrada corrente do histórico já é a do detalhe?
+ *
+ * O caminho responde pelo produto salvo; a marca, pelo cadastro NOVO, que ainda
+ * não tem id e fica no caminho da listagem.
+ *
+ * @param productId Exige que seja o detalhe DESTE grupo. Sem ele, qualquer um.
+ */
+export function isProductDetailEntry(productId?: number | null): boolean {
+  const state: unknown = window.history.state;
+  if (typeof state === "object" && state !== null && "uausDetalheProduto" in state) return true;
+  const fromPath = productGroupIdFromPathname(window.location.pathname);
+  return fromPath !== null && (productId === undefined || fromPath === productId);
+}
+
 /** Aba em que o detalhe abre. Só estas duas são endereçáveis. */
 export type DetailTab = "dados" | "estoque";
 

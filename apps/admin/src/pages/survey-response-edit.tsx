@@ -1,8 +1,10 @@
 import { useRef } from "react";
 import { ArrowLeft, Lock, RefreshCw } from "lucide-react";
-import { Link, Redirect, useLocation, useParams } from "wouter";
+import { Redirect, useLocation, useParams } from "wouter";
 import { Button, Skeleton, usePageTitle } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
+import { BackLink } from "@/components/back-link";
+import { screenHistory } from "@/lib/screen-history";
 import {
   useSurveyResponseEdit,
   useSurveyResponseToEdit,
@@ -35,7 +37,9 @@ function EditForm({
     // 11/12/2026).
     onSaved: () => {
       scrollToTop();
-      navigate(surveyResultsPath(survey.key));
+      // Sem empilhar: o voltar reabriria a correção que acabou de ser gravada.
+      const results = surveyResultsPath(survey.key);
+      if (!screenHistory.goBackTo(results)) navigate(results, { replace: true });
     },
   });
 
@@ -87,13 +91,13 @@ export default function SurveyResponseEditPage() {
   usePageTitle(response ? `Corrigir resposta nº ${response.number}` : "Corrigir resposta");
 
   const back = (
-    <Link
+    <BackLink
       href={surveyResultsPath(key)}
       className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden />
       Resultados
-    </Link>
+    </BackLink>
   );
 
   if (page.isLoading) {

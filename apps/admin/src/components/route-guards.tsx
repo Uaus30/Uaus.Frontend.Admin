@@ -58,7 +58,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const caminho = useCaminhoAtual();
 
   if (isLoading) return <TelaCarregando />;
-  if (!user) return <Redirect to={urlLoginCom(caminho)} />;
+  // `replace`: o login não é uma tela do caminho — o voltar não pode parar nele.
+  if (!user) return <Redirect to={urlLoginCom(caminho)} replace />;
 
   // Primeiro acesso: quem está Pendente entrou com a senha padrão do sistema, que
   // é a mesma para todo cadastro novo. A troca vem antes de qualquer tela, e no

@@ -25,7 +25,8 @@ export function useLoginFeature() {
         queryClient.setQueryData(getGetMeQueryKey(), (data as any).user ?? data);
         // O guard de rota carimba o caminho pedido em `?redirect=`. Sem ele o
         // destino é a tela inicial (o dashboard até 05/10/2026).
-        setLocation(destinoAposLogin(search) ?? HOME_PATH);
+        // `replace`: depois de entrar, o voltar não pode cair no login.
+        setLocation(destinoAposLogin(search) ?? HOME_PATH, { replace: true });
       },
       onError: (err: unknown) => {
         toast({

@@ -479,7 +479,7 @@ export function ProductDetailScreen({
               size="icon"
               className="hover-elevate shrink-0 border border-border bg-card"
               onClick={fecharTela}
-              aria-label="Voltar para a lista de produtos"
+              aria-label="Voltar"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>

@@ -68,9 +68,9 @@ export default function Products() {
   const [historyProductGroupName, setHistoryProductGroupName] = useState("");
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [searchImageProduct, setSearchImageProduct] = useState<ProductTableRow | null>(null);
-  // Saída suspensa esperando a confirmação de descartar alterações. `"history"`
-  // é o voltar do navegador; `"ui"`, os botões da própria tela.
-  const [pendingClose, setPendingClose] = useState<null | "ui" | "history">(null);
+  // Saída suspensa esperando a confirmação de descartar alterações — pedida pelo
+  // voltar do navegador ou pelos botões da própria tela.
+  const [discardOpen, setDiscardOpen] = useState(false);
   // Aba em que o detalhe abre. Quem chega por `?aba=estoque` (o recebimento de
   // uma compra) abre direto nas entradas; os demais caminhos abrem em Dados. O
   // menu "Estoque" da listagem, que também caía ali, saiu em 23/09/2026.
@@ -104,26 +104,26 @@ export default function Products() {
   usePageTitle(editor.detailOpen ? editor.form.productGroupName.trim() || "Novo produto" : undefined);
 
   function fecharDetalhe() {
-    setPendingClose(null);
+    setDiscardOpen(false);
     editor.setDetailOpen(false);
     editor.resetForm();
   }
 
-  function pedirParaFechar() {
-    if (editor.isDirty) {
-      setPendingClose("ui");
-      return;
-    }
-    fecharDetalhe();
-  }
-
-  useProductDetailHistory({
+  const { leaveDetail } = useProductDetailHistory({
     open: editor.detailOpen,
     productId: editor.editingGroupId,
     isDirty: editor.isDirty,
     close: fecharDetalhe,
-    interceptClose: () => setPendingClose("history"),
+    interceptClose: () => setDiscardOpen(true),
   });
+
+  function pedirParaFechar() {
+    if (editor.isDirty) {
+      setDiscardOpen(true);
+      return;
+    }
+    leaveDetail();
+  }
 
   // A URL prometeu um detalhe: desenhar a listagem aqui seria mostrar por um
   // instante a tela que já se sabe que vai ser substituída.
@@ -146,15 +146,15 @@ export default function Products() {
           initialStockProductId={detailStockProductId}
           initialStockCount={detailOpenStockCount && detailInitialTab === "estoque"}
           onRequestClose={pedirParaFechar}
-          onDeleted={fecharDetalhe}
+          onDeleted={leaveDetail}
           onSpotlight={(productGroupId, name, kind) => spotlight.openFor({ productGroupId, name }, kind)}
         />
         {/* O menu de ações do detalhe também abre os banners de destaque. */}
         <SpotlightDialog state={spotlight} />
         <ProductDetailDiscardDialog
-          open={pendingClose !== null}
-          onCancel={() => setPendingClose(null)}
-          onConfirm={fecharDetalhe}
+          open={discardOpen}
+          onCancel={() => setDiscardOpen(false)}
+          onConfirm={leaveDetail}
         />
       </>
     );

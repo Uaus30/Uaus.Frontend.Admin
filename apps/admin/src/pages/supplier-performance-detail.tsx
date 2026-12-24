@@ -1,7 +1,8 @@
 import { AlertCircle, ArrowLeft, ShoppingCart } from "lucide-react";
-import { Link, useRoute } from "wouter";
+import { useRoute } from "wouter";
 import { Badge, Card, Spinner } from "@workspace/ui";
 import { formatCurrency } from "@workspace/core";
+import { BackLink } from "@/components/back-link";
 import { useSupplierDetail } from "@/features/supplier-performance/hooks/useSupplierDetail";
 import { SupplierScoreRing } from "@/features/supplier-performance/components/SupplierScoreRing";
 import { SupplierScoreBreakdown } from "@/features/supplier-performance/components/SupplierScoreBreakdown";
@@ -32,13 +33,13 @@ export default function SupplierPerformanceDetailPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link
+      <BackLink
         href="/bi/fornecedores"
         className="flex w-fit items-center gap-1.5 text-[12.5px] text-muted-foreground hover:text-primary"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Voltar ao ranking
-      </Link>
+      </BackLink>
 
       {tela.isError && (
         <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">

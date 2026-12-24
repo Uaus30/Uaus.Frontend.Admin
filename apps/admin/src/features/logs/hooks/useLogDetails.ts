@@ -30,7 +30,8 @@ export function useLogDetails(idParam: string | undefined) {
       error: query.error,
       variant: "destructive",
     });
-    setLocation("/sistema/logs");
+    // `replace`: o log que não abre ficaria no caminho do voltar, e cairia aqui de novo.
+    setLocation("/sistema/logs", { replace: true });
   }, [query.isError, query.error, toast, setLocation]);
 
   const verifyMutation = useMutation({

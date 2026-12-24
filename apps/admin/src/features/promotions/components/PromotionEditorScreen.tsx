@@ -92,7 +92,7 @@ export function PromotionEditorScreen({ promotionId, onBack, onSaved }: Promotio
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={onBack} title="Voltar para a listagem">
+          <Button variant="ghost" size="icon" onClick={onBack} title="Voltar">
             <ArrowLeft className="h-4 w-4" />
           </Button>
 

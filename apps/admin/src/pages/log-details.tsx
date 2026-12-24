@@ -4,6 +4,7 @@ import { Button } from "@workspace/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui";
 import { ArrowLeft, Copy, Check, Loader2, Terminal, Calendar, Hash, Globe, Tag } from "lucide-react";
 import { useToast } from "@workspace/ui";
+import { screenHistory } from "@/lib/screen-history";
 import { LogTypeBadge } from "@/features/logs/components/LogTypeBadge";
 import { LogVerificationBanner } from "@/features/logs/components/LogVerificationBanner";
 import { formatDateTime } from "@/features/logs/hooks/useLogs";
@@ -60,7 +61,8 @@ export default function LogDetails() {
             variant="ghost"
             size="icon"
             className="hover-elevate bg-card border border-border"
-            onClick={() => setLocation("/sistema/logs")}
+            onClick={() => screenHistory.goBack(() => setLocation("/sistema/logs"))}
+            aria-label="Voltar"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>

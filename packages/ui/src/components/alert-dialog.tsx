@@ -2,9 +2,18 @@ import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 
 import { cn } from "../lib/utils";
+import { useOverlayRoot } from "../hooks/use-overlay-back";
 import { buttonVariants } from "./button";
 
-const AlertDialog = AlertDialogPrimitive.Root;
+/** A confirmação do Radix, com o voltar do aparelho valendo como "cancelar" (ver `OverlayBackProvider`). */
+function AlertDialog({
+  open,
+  defaultOpen,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
+  return <AlertDialogPrimitive.Root {...props} {...useOverlayRoot({ open, defaultOpen, onOpenChange })} />;
+}
 
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 

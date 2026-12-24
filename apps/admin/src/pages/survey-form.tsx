@@ -3,6 +3,7 @@ import { ArrowLeft, BarChart3, Lock, RefreshCw, RotateCcw } from "lucide-react";
 import { Link, Redirect, useParams } from "wouter";
 import { Button, Skeleton, usePageTitle } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
+import { BackLink } from "@/components/back-link";
 import { useSurveyForm } from "@/features/surveys/hooks/useSurveyForm";
 import { gapCount } from "@/features/surveys/lib/survey-rules";
 import { SURVEYS_PATH, surveyResultsPath } from "@/features/surveys/surveys-route";
@@ -59,7 +60,7 @@ export default function SurveyFormPage() {
             Tentar de novo
           </Button>
           <Button asChild variant="ghost">
-            <Link href={SURVEYS_PATH}>Voltar às pesquisas</Link>
+            <BackLink href={SURVEYS_PATH}>Voltar às pesquisas</BackLink>
           </Button>
         </div>
       </div>
@@ -75,13 +76,13 @@ export default function SurveyFormPage() {
     <div ref={top} className="mx-auto flex w-full max-w-xl scroll-mt-4 flex-col gap-4">
       <div>
         <div className="flex items-center justify-between gap-3">
-          <Link
+          <BackLink
             href={SURVEYS_PATH}
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
             Pesquisas
-          </Link>
+          </BackLink>
           {/* Os gráficos e a correção da última entrevista (11/12/2026). No canto de cima, a pedido do dono:
               longe do "Salvar", para não ser tocado no meio de uma entrevista. */}
           <Button asChild variant="outline" size="sm" className="h-10">

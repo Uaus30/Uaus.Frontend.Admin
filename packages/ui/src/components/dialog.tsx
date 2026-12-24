@@ -3,8 +3,17 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { cn } from "../lib/utils";
+import { useOverlayRoot } from "../hooks/use-overlay-back";
 
-const Dialog = DialogPrimitive.Root;
+/** O diálogo do Radix, que também atende ao voltar do aparelho quando o app liga o `OverlayBackProvider`. */
+function Dialog({
+  open,
+  defaultOpen,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Root>) {
+  return <DialogPrimitive.Root {...props} {...useOverlayRoot({ open, defaultOpen, onOpenChange })} />;
+}
 
 const DialogTrigger = DialogPrimitive.Trigger;
 

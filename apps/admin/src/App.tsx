@@ -1,7 +1,7 @@
 import { Switch, Route, Router as WouterRouter, Redirect, matchRoute, useLocation, useRouter } from "wouter";
 import { PageTitleProvider } from "@/components/page-title";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@workspace/ui";
+import { OverlayBackProvider, Toaster } from "@workspace/ui";
 import { TooltipProvider } from "@workspace/ui";
 import { useState, useEffect, useRef, Suspense } from "react";
 import { checkHealth, createQueryClient } from "@workspace/api-client-react";
@@ -15,6 +15,7 @@ import { AppLayout } from "@/components/layout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ProductReactivationDialog } from "@/components/product-reactivation-dialog";
 import { AppUpdateBanner } from "@/components/app-update-banner";
+import { screenHistory } from "@/lib/screen-history";
 
 const queryClient = createQueryClient();
 
@@ -258,30 +259,36 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <SidebarTopOffset height={topBannersHeight} />
-        {/* `h-dvh`, não `h-screen`: no Safari do iPhone 100vh é a altura SEM as
-            barras do navegador, e o fim da tela (a paginação) ficava por baixo delas. */}
-        <div className="flex flex-col h-dvh w-full overflow-hidden bg-background">
-          <OfflineBanner onOfflineChange={setIsOffline} />
-          <AppUpdateBanner onVisibleChange={setHasUpdate} />
-          <DevEnvironmentBanner />
-          <div className="flex-1 flex flex-col min-h-0 w-full overflow-hidden">
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              {/* Dentro do Router: o título sai da rota corrente. */}
-              <PageTitleProvider>
-                <ErrorBoundary>
-                  <Router />
-                </ErrorBoundary>
-              </PageTitleProvider>
-            </WouterRouter>
+        {/* Por fora de tudo: o aviso de reativação, fora das rotas, também fecha pelo voltar. */}
+        <OverlayBackProvider value={screenHistory.registerOverlay}>
+          <SidebarTopOffset height={topBannersHeight} />
+          {/* `h-dvh`, não `h-screen`: no Safari do iPhone 100vh é a altura SEM as
+              barras do navegador, e o fim da tela (a paginação) ficava por baixo delas. */}
+          <div className="flex flex-col h-dvh w-full overflow-hidden bg-background">
+            <OfflineBanner onOfflineChange={setIsOffline} />
+            <AppUpdateBanner onVisibleChange={setHasUpdate} />
+            <DevEnvironmentBanner />
+            <div className="flex-1 flex flex-col min-h-0 w-full overflow-hidden">
+              <WouterRouter
+                base={import.meta.env.BASE_URL.replace(/\/$/, "")}
+                aroundNav={screenHistory.aroundNav}
+              >
+                {/* Dentro do Router: o título sai da rota corrente. */}
+                <PageTitleProvider>
+                  <ErrorBoundary>
+                    <Router />
+                  </ErrorBoundary>
+                </PageTitleProvider>
+              </WouterRouter>
+            </div>
           </div>
-        </div>
-        {/* A versão entra no relatório que o clique no toast copia: separa "já
-            corrigi" de "a loja está num build antigo". */}
-        <Toaster appVersion={import.meta.env.VITE_APP_VERSION} />
-        {/* Fora das rotas: o recebimento de compra navega logo depois de gravar,
-            e o aviso de reativação tem que sobreviver à troca de tela. */}
-        <ProductReactivationDialog />
+          {/* A versão entra no relatório que o clique no toast copia: separa "já
+              corrigi" de "a loja está num build antigo". */}
+          <Toaster appVersion={import.meta.env.VITE_APP_VERSION} />
+          {/* Fora das rotas: o recebimento de compra navega logo depois de gravar,
+              e o aviso de reativação tem que sobreviver à troca de tela. */}
+          <ProductReactivationDialog />
+        </OverlayBackProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

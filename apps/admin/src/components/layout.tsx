@@ -74,14 +74,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
     mutation: {
       onSuccess: () => {
         queryClient.setQueryData(getGetMeQueryKey(), null);
-        setLocation("/login");
+        setLocation("/login", { replace: true });
       },
     },
   });
 
   useEffect(() => {
     if (!isLoading && !user) {
-      setLocation("/login");
+      setLocation("/login", { replace: true });
     }
   }, [isLoading, user, setLocation]);
 

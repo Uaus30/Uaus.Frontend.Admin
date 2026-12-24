@@ -12,6 +12,7 @@ import {
   type PromotionTypeCode,
 } from "@workspace/api-client-react";
 import { describeApiError } from "@workspace/core";
+import { screenHistory } from "@/lib/screen-history";
 import {
   PROMOTIONS_PATH,
   promotionCreatePathname,
@@ -109,17 +110,25 @@ export function usePromotions() {
    */
   const repetir = useCallback((id: number) => setLocation(promotionRepeatPathname(id)), [setLocation]);
 
-  const voltarParaLista = useCallback(() => setLocation(PROMOTIONS_PATH), [setLocation]);
+  /**
+   * O "Voltar" da tela: para onde a pessoa estava — a lista, ou o produto de onde
+   * veio pelo "Cadastrar promoção". Navegar para a lista empilharia mais uma cópia
+   * dela, e o voltar do celular reabriria o cadastro que acabou de fechar.
+   */
+  const voltar = useCallback(() => screenHistory.goBack(() => setLocation(PROMOTIONS_PATH)), [setLocation]);
 
   /**
-   * Fim do salvamento: volta para a listagem SUBSTITUINDO a entrada do histórico.
+   * Fim do salvamento: vai para a listagem sem deixar o formulário no histórico.
    *
    * `replace` e não `push` porque o formulário já cumpriu o papel dele: com
    * `push`, o voltar do navegador reabriria o cadastro que acabou de ser salvo —
    * e era isso que fazia o botão "Voltar" da tela precisar de dois cliques,
    * porque o primeiro desempilhava para uma tela igual à que estava na frente.
+   * Vindo da própria listagem, volta para ela em vez de duplicá-la.
    */
-  const aoSalvar = useCallback(() => setLocation(PROMOTIONS_PATH, { replace: true }), [setLocation]);
+  const aoSalvar = useCallback(() => {
+    if (!screenHistory.goBackTo(PROMOTIONS_PATH)) setLocation(PROMOTIONS_PATH, { replace: true });
+  }, [setLocation]);
 
   // ---------------------------------------------------------------- ações
 
@@ -186,7 +195,7 @@ export function usePromotions() {
     abrirNova,
     abrirDetalhe,
     repetir,
-    voltarParaLista,
+    voltar,
     aoSalvar,
     /** Encerra agora, preservando a janela em que a promoção valeu. */
     encerrar: (id: number) => endMutation.mutateAsync(id),

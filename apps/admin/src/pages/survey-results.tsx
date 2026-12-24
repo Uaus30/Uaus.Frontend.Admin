@@ -1,7 +1,8 @@
 import { ArrowLeft, RefreshCw } from "lucide-react";
-import { Link, useParams } from "wouter";
+import { useParams } from "wouter";
 import { Button, Skeleton, usePageTitle } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
+import { BackLink } from "@/components/back-link";
 import { useSurveyResults } from "@/features/surveys/hooks/useSurveyResults";
 import { describePeriod } from "@/features/surveys/lib/survey-results";
 import { surveySiteUrl } from "@/features/surveys/lib/survey-link";
@@ -37,13 +38,13 @@ export default function SurveyResultsPage() {
   usePageTitle(results ? `Resultados · ${results.title}` : "Resultados");
 
   const back = (
-    <Link
+    <BackLink
       href={results?.isPublic ? SURVEYS_PATH : surveyFormPath(key)}
       className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden />
       {results?.isPublic ? "Pesquisas" : "Formulário"}
-    </Link>
+    </BackLink>
   );
 
   if (page.isLoading) {

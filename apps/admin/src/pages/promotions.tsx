@@ -37,7 +37,7 @@ export default function PromotionsPage() {
     abrirNova,
     abrirDetalhe,
     repetir,
-    voltarParaLista,
+    voltar,
     aoSalvar,
     encerrar,
     excluir,
@@ -58,7 +58,7 @@ export default function PromotionsPage() {
     return (
       <PromotionEditorScreen
         promotionId={screen.kind === "detalhe" ? screen.id : undefined}
-        onBack={voltarParaLista}
+        onBack={voltar}
         onSaved={aoSalvar}
       />
     );

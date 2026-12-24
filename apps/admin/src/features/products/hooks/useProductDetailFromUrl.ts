@@ -17,6 +17,7 @@ import {
   DETAIL_STOCK_COUNT_PARAM,
   DETAIL_STOCK_PRODUCT_PARAM,
   DETAIL_TAB_PARAM,
+  PRODUCT_DETAIL_ENTRY_STATE,
   productDetailPathname,
   productGroupIdFromPathname,
 } from "../product-detail-route";
@@ -218,6 +219,10 @@ export function useProductDetailFromUrl({
           return;
         }
 
+        // Esta entrada é a do cadastro, e não a da listagem: sem a marca, o
+        // "Voltar" pararia na lista de Produtos, onde a pessoa nem esteve, em vez
+        // de devolvê-la a Compras.
+        window.history.replaceState(PRODUCT_DETAIL_ENTRY_STATE, "");
         openDetailFromPurchase(compra);
         return;
       }

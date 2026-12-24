@@ -72,8 +72,9 @@ export function purchaseIdFromSearch(search: string): number | null {
 /**
  * Escreve (ou tira, com `null`) o id da compra aberta na barra de endereços.
  *
- * Só o parâmetro muda: o resto da URL fica. E sem entrada nova no histórico —
- * a modal não é uma página, e "voltar" continua saindo da tela, como antes.
+ * Só o parâmetro muda: o resto da URL fica. A entrada do histórico que faz o
+ * voltar fechar a modal não é daqui: todo diálogo do Admin tem a sua
+ * (`lib/screen-history.ts`).
  */
 export function syncPurchaseDetailParam(purchaseId: number | null): void {
   if (typeof window === "undefined") return;

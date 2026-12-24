@@ -131,7 +131,7 @@ describe("usePromotions", () => {
 
     // `history.back()`, e não um terceiro `pushState`: empilhar mais uma entrada
     // faria o "voltar" do navegador reabrir o cadastro que acabou de fechar.
-    act(() => result.current.voltarParaLista());
+    act(() => result.current.voltar());
 
     await waitFor(() => expect(result.current.screen).toEqual({ kind: "lista" }));
     expect(window.location.pathname).toMatch(/promocoes$/);

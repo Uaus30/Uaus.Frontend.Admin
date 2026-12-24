@@ -436,14 +436,15 @@ fiados entre `pages/products.tsx` e dois hooks:
 
 - **`?id=` na barra de endereços** (`hooks/useProductDetailHistory.ts`): abrir
   o detalhe empurra uma entrada de histórico com `/produtos?id=<grupo>`, e o id
-  que nasce de um primeiro salvar entra por `replaceState`. Fechar pela
-  interface devolve a entrada da listagem (`history.back()`), então o próximo
-  voltar continua indo para onde o usuário estava antes.
-- **O voltar do navegador fecha o detalhe** (mesmo hook): o `popstate` chega e
-  só fecha, sem sair de `/produtos`. Com alterações não salvas, o voltar é
-  interceptado — a entrada é reempurrada e a confirmação de descarte pergunta
-  antes. Quem CHEGA por link (`?id=` colado na barra) não tem entrada empurrada:
-  voltar sai da página, como em qualquer link direto.
+  que nasce de um primeiro salvar entra por `replaceState`.
+- **O "Voltar" da tela e o do aparelho são o mesmo passo** (mesmo hook, desde
+  23/12/2026): o navegador volta uma entrada e o `popstate` fecha o detalhe. Quem
+  abriu pela listagem volta para ela; quem veio de Anomalias, do ranking de lucro
+  ou do recebimento de uma compra volta para LÁ. Sem tela anterior (link colado,
+  aba nova), o botão mostra a listagem.
+- **Com alterações não salvas, o voltar pergunta antes**, venha a pessoa de onde
+  vier (`screenHistory.guardScreen`). Antes, quem chegava por link perdia o que
+  digitou, porque o voltar saía da página sem passar pela confirmação.
 - **`?id=` reabre o produto** (`hooks/useProductDetailFromUrl.ts`): recarregar
   a página ou compartilhar o link cai direto no detalhe — o hook busca o grupo
   no servidor (`/Products?productGroupId=`, primeiro resultado = representante)
@@ -555,9 +556,8 @@ Três detalhes que valem a pena conhecer:
   caixa errada. "Corrigir o código" fica na tela e **limpa o campo** — deixar o
   código duplicado ali só adiaria a recusa para o salvar, e o leitor de código
   ACRESCENTA ao que já está no campo.
-- **A navegação não fecha a tela antes.** Ela desmonta a página inteira; um
-  `setDetailOpen(false)` no mesmo tick faria o `useProductDetailHistory` disparar
-  um `history.back()` correndo com o `pushState` do wouter.
+- **A navegação não fecha a tela antes.** Ela desmonta a página inteira; fechar no
+  mesmo tick mostraria a listagem por um instante, no meio do caminho.
 
 ### 4.3. Cadastro a partir de uma compra (`/produtos?compra=<id>`, 05/09/2026)
 

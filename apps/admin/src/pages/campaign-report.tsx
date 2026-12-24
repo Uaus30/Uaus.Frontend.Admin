@@ -2,6 +2,7 @@ import { AlertTriangle, ArrowLeft, BarChart3, Megaphone, RefreshCw } from "lucid
 import { useLocation, useParams } from "wouter";
 import { Button, cn } from "@workspace/ui";
 import { describeApiError } from "@workspace/core";
+import { screenHistory } from "@/lib/screen-history";
 import { useCampaignReport } from "@/features/campaigns/hooks/useCampaignReport";
 import { CampaignReportCards } from "@/features/campaigns/components/campaign-report-cards";
 import { CampaignReportDailyChart } from "@/features/campaigns/components/campaign-report-daily-chart";
@@ -53,8 +54,8 @@ export default function CampaignReportPage() {
             variant="ghost"
             size="icon"
             className="hover-elevate border border-border bg-card"
-            onClick={() => setLocation("/marketing/campanhas")}
-            aria-label="Voltar para as campanhas"
+            onClick={() => screenHistory.goBack(() => setLocation("/marketing/campanhas"))}
+            aria-label="Voltar"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
