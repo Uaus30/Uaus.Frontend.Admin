@@ -1,14 +1,22 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  getCustomerProfileReportQueryKey,
   getGetProductSalesQueryKey,
   getGetSaleDetailsQueryKey,
   getGetSalesQueryKey,
+  saleBuyerAnswers,
+  updateSaleBuyerAnswers,
   updateSaleHeader,
   type SaleDto,
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
-import { describeApiError } from "@workspace/core";
+import {
+  buyerAnswersChanges,
+  buyerAnswersProblem,
+  describeApiError,
+  type BuyerAnswers,
+} from "@workspace/core";
 import { closedPeriodNotice, closedPeriodToast, type ClosedPeriod } from "../lib/closed-periods";
 import { isSaleInFuture, joinSaleWhen, splitApiDateTime, type SaleWhen } from "../lib/sale-when";
 import { useClosingFor } from "./useClosingFor";
@@ -26,6 +34,10 @@ import { paymentsProblem, usePaymentSplits } from "./usePaymentSplits";
  * As formas que vieram da venda voltam com parcelas, parcelamento e taxa: sem
  * eles o servidor entenderia que mudaram — e numa venda de caixa fechado
  * recusaria a correção só da observação.
+ *
+ * As respostas sobre quem comprou (23/12/2026) vão por rota própria, e corrigir
+ * só elas não regrava o resto da venda: nem o pagamento nem a data são motivo
+ * para barrar a troca de um "primeira compra" marcado sem querer.
  */
 export function useEditSaleHeader(
   sale: SaleDto,
@@ -69,6 +81,37 @@ export function useEditSaleHeader(
     })),
   );
 
+  const [recordedAnswers] = useState<BuyerAnswers>(() => saleBuyerAnswers(sale));
+  const [answers, setAnswers] = useState<BuyerAnswers>(recordedAnswers);
+  // O cliente que está NO FORMULÁRIO: escolher um cadastro tira o perfil da tela, e
+  // tirar o cliente o devolve, antes mesmo de salvar.
+  const hasCustomer = customerId !== null;
+  const answersChanges = buyerAnswersChanges(recordedAnswers, answers, hasCustomer);
+  const answersProblem = buyerAnswersProblem(answersChanges);
+
+  const [recordedPayments] = useState(() => JSON.stringify(splits.payments));
+  const headerChanged =
+    dateChanged ||
+    customerId !== (sale.customerId ?? null) ||
+    notes.trim() !== (sale.notes ?? "").trim() ||
+    JSON.stringify(splits.payments) !== recordedPayments;
+  const savesHeader = headerChanged || answersChanges === null;
+
+  /** Relê o que a correção muda: a venda, as listas e o relatório que lê as respostas. */
+  async function refresh() {
+    // O detalhe da venda é DESCARTADO, e não só invalidado: ele fechou quando a
+    // correção abriu, e a consulta inativa invalidada continuaria mostrando a
+    // versão velha ao reabrir, até a releitura chegar. Tocando em "Corrigir
+    // venda" nesse intervalo, o formulário nasceria do antigo — e salvar
+    // desfaria a correção.
+    queryClient.removeQueries({ queryKey: [...getGetSaleDetailsQueryKey(), sale.id] });
+    await Promise.all(
+      [getGetSalesQueryKey(), getGetProductSalesQueryKey(), getCustomerProfileReportQueryKey()].map(
+        (queryKey) => queryClient.invalidateQueries({ queryKey }),
+      ),
+    );
+  }
+
   async function submit() {
     // Só a data MEXIDA passa pelo "futuro": com o relógio do celular atrasado em
     // relação ao servidor, a venda recém-feita no PDV parecia futura e ficava
@@ -76,38 +119,42 @@ export function useEditSaleHeader(
     const recusa =
       dateChanged && isSaleInFuture(when)
         ? "A data da venda não pode ser no futuro."
-        : paymentsProblem(splits.payments, total, splits.remainingAmount);
+        : ((savesHeader ? paymentsProblem(splits.payments, total, splits.remainingAmount) : null) ??
+          answersProblem);
     if (recusa) {
       toast({ title: "Não dá para salvar ainda", description: recusa, variant: "destructive" });
       return;
     }
 
     setSaving(true);
+    let headerSaved = false;
     try {
-      await updateSaleHeader(sale.id, {
-        occurredAt: joinSaleWhen(when),
-        customerId,
-        notes: notes.trim() || null,
-        payments: splits.payments,
-      });
-      // O detalhe da venda é DESCARTADO, e não só invalidado: ele fechou quando a
-      // correção abriu, e a consulta inativa invalidada continuaria mostrando a
-      // versão velha ao reabrir, até a releitura chegar. Tocando em "Corrigir
-      // venda" nesse intervalo, o formulário nasceria do antigo — e salvar
-      // desfaria a correção.
-      queryClient.removeQueries({ queryKey: [...getGetSaleDetailsQueryKey(), sale.id] });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: getGetSalesQueryKey() }),
-        queryClient.invalidateQueries({ queryKey: getGetProductSalesQueryKey() }),
-      ]);
+      if (savesHeader) {
+        await updateSaleHeader(sale.id, {
+          occurredAt: joinSaleWhen(when),
+          customerId,
+          notes: notes.trim() || null,
+          payments: splits.payments,
+        });
+        headerSaved = true;
+      }
+      // Depois do cabeçalho: é ele que põe ou tira o cliente, e o servidor recusa
+      // perfil em venda com cliente.
+      if (answersChanges) await updateSaleBuyerAnswers(sale.id, answersChanges);
+      await refresh();
       toast({
         title: "Venda corrigida.",
         description: closings.length > 0 ? closings.map(closedPeriodToast).join(" ") : undefined,
       });
       onSaved();
     } catch (error) {
+      if (headerSaved) await refresh();
       toast({
-        title: "Não foi possível corrigir a venda",
+        // Metade gravada se diz: "não foi possível" faria o dono refazer a data que
+        // já mudou. Salvar de novo com a modal aberta repete tudo sem estrago.
+        title: headerSaved
+          ? "A venda foi corrigida, mas as respostas não"
+          : "Não foi possível corrigir a venda",
         description: describeApiError(error, "Tente novamente."),
         error,
         variant: "destructive",
@@ -129,6 +176,10 @@ export function useEditSaleHeader(
     setNotes,
     total,
     ...splits,
+    answers,
+    setAnswers,
+    answersProblem,
+    hasCustomer,
     saving,
     submit,
   };

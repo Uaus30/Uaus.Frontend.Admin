@@ -14,6 +14,7 @@
 
 export * from "./api-error";
 export * from "./barcode";
+export * from "./buyer-answers";
 export * from "./customer";
 export * from "./discount";
 export * from "./format";

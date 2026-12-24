@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Loader2, MoreVertical, Printer, RotateCcw } from "lucide-react";
-import type { SaleDto } from "@workspace/api-client-react";
+import { Loader2, MoreVertical, Pencil, Printer, RotateCcw } from "lucide-react";
+import { describeSaleBuyerAnswers, type SaleDto } from "@workspace/api-client-react";
 import { computeSaleDiscountTotal, formatBrasiliaDateTime, formatCurrency } from "@workspace/core";
 import { Button } from "@workspace/ui";
 import { Hint } from "@/components/hint";
@@ -16,6 +16,8 @@ export interface SaleHistoryHandlers {
   onCancelSale: (sale: SaleDto) => void;
   /** Trocar ou devolver itens. */
   onReturnSale: (sale: SaleDto) => void;
+  /** Corrigir "primeira compra?" e "quem comprou?" (23/12/2026). */
+  onEditBuyerAnswers: (sale: SaleDto) => void;
 }
 
 const MENU_ITEM =
@@ -37,6 +39,7 @@ export function SaleHistoryRow({
   onEditSale,
   onCancelSale,
   onReturnSale,
+  onEditBuyerAnswers,
 }: SaleHistoryRowProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { cancelled, returnLabel, editBlock, cancelBlock } = describeSaleHistory(sale, { currentUserId });
@@ -196,6 +199,21 @@ export function SaleHistoryRow({
             </Button>
           )}
         </div>
+      )}
+
+      {/* Fora do menu ⋮ de propósito: ele fica travado na venda de outro operador e
+          na que não se edita mais, e corrigir uma resposta vale para as duas. */}
+      {!cancelled && (
+        <button
+          type="button"
+          onClick={() => onEditBuyerAnswers(sale)}
+          disabled={busy}
+          aria-label={`Corrigir as respostas da venda #${sale.id}`}
+          className="-mx-1.5 flex min-h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Pencil aria-hidden className="h-3.5 w-3.5 shrink-0" />
+          {describeSaleBuyerAnswers(sale) ?? "Sem respostas do cliente"}
+        </button>
       )}
     </div>
   );

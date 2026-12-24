@@ -18,6 +18,7 @@ import type { CashRegisterMode } from "@/lib/cash-register-mode";
 import { useCouponDialog } from "../hooks/use-coupon";
 import type { PdvDialogs as PdvDialogControls } from "../hooks/use-pdv-dialogs";
 import type { useSaleHistoryActions } from "../hooks/use-sale-history-actions";
+import { BuyerAnswersDialog } from "./buyer-answers-dialog";
 import { CancelSaleDialog } from "./cancel-sale-dialog";
 import { ConfirmDiscardDialog } from "./confirm-discard-dialog";
 import { CartWriteOffDialog } from "./cart-write-off-dialog";
@@ -32,6 +33,7 @@ import { ReceiptShareDialog } from "./receipt-share-dialog";
 import { SaleClosingDialog } from "./sale-closing-dialog";
 import { SaleReturnDialog } from "./sale-return-dialog";
 import { StoreCreditRefundDialog } from "./store-credit-refund-dialog";
+import { useBuyerAnswersDialog } from "../hooks/use-buyer-answers";
 import { useSaleReturnDialog } from "../hooks/use-store-credit";
 
 type PdvDialogsProps = {
@@ -230,6 +232,7 @@ export function PdvDialogs({
         onEditSale={history.editSale}
         onCancelSale={history.cancelSale}
         onReturnSale={(sale) => useSaleReturnDialog.getState().show(sale.id)}
+        onEditBuyerAnswers={(sale) => useBuyerAnswersDialog.getState().show(sale)}
         onPrintSalesReport={report.printReport}
       />
 
@@ -247,6 +250,9 @@ export function PdvDialogs({
         onDismiss={history.dismissCancelSale}
         onConfirm={(refundPaymentMethodId) => void history.confirmCancelSale(refundPaymentMethodId)}
       />
+
+      {/* Corrigir "primeira compra?" e "quem comprou?" pelo histórico (23/12/2026). */}
+      <BuyerAnswersDialog />
 
       {/* Trocas e devoluções (22/12/2026): a devolução sai do histórico, e o vale
           sem produto no carrinho volta em dinheiro. */}

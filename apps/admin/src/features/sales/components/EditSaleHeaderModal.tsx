@@ -1,6 +1,7 @@
 import React from "react";
 import { Loader2, Pencil } from "lucide-react";
 import {
+  BuyerAnswersForm,
   Button,
   Dialog,
   DialogContent,
@@ -10,7 +11,7 @@ import {
   Textarea,
 } from "@workspace/ui";
 import { formatCurrency } from "@workspace/core";
-import type { SaleDto } from "@workspace/api-client-react";
+import { BUYER_AGE_OPTIONS, BUYER_GENDER_OPTIONS, type SaleDto } from "@workspace/api-client-react";
 import { blockImplicitSubmit } from "@/lib/block-implicit-submit";
 import { useEditSaleHeader } from "../hooks/useEditSaleHeader";
 import type { PaymentMethodOption } from "../lib/payment-method-options";
@@ -32,6 +33,9 @@ type EditSaleHeaderModalProps = {
  * Corrigir a venda já registrada: data, cliente, observação e formas de pagamento
  * (06/10/2026). Itens e total não mudam aqui — está escrito na tela, para
  * ninguém procurar onde trocar o produto.
+ *
+ * As perguntas do balcão ficam numa parte separada, no fim (pedido do dono,
+ * 23/12/2026): não são dado da venda, e corrigir só elas não regrava o resto.
  */
 export function EditSaleHeaderModal({ sale, onClose, customers, paymentMethods }: EditSaleHeaderModalProps) {
   return (
@@ -123,6 +127,27 @@ function EditSaleHeaderForm({
           onRemove={edit.removePayment}
           onUpdate={edit.updatePayment}
         />
+
+        <section
+          aria-labelledby="edit-sale-answers-title"
+          className="space-y-4 rounded-xl border border-border/60 bg-background/50 p-4"
+        >
+          <div>
+            <h3 id="edit-sale-answers-title" className="text-sm font-semibold">
+              Perguntas respondidas no balcão
+            </h3>
+            <p className="text-xs text-muted-foreground">Toque na resposta certa para corrigir.</p>
+          </div>
+          <BuyerAnswersForm
+            value={edit.answers}
+            onChange={edit.setAnswers}
+            genderOptions={BUYER_GENDER_OPTIONS}
+            ageOptions={BUYER_AGE_OPTIONS}
+            hasCustomer={edit.hasCustomer}
+            problem={edit.answersProblem}
+            disabled={edit.saving}
+          />
+        </section>
       </form>
 
       <div className="flex gap-2 border-t border-border/40 px-4 py-3 sm:justify-end sm:px-6 sm:py-4 max-sm:[&>button]:flex-1">

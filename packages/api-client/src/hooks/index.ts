@@ -12,6 +12,7 @@ export * from "./customers";
 export * from "./products";
 export * from "./sales";
 export * from "./sale-returns";
+export * from "./buyer-answers";
 export * from "./categories";
 export * from "./tags";
 export * from "./suppliers";

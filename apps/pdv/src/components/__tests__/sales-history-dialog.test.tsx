@@ -54,6 +54,7 @@ function makeSale(overrides: Partial<SaleDto> = {}): SaleDto {
 }
 
 const onReturnSale = vi.fn();
+const onEditBuyerAnswers = vi.fn();
 
 function renderDialog(sales: SaleDto[]) {
   return renderWithHints(
@@ -72,6 +73,7 @@ function renderDialog(sales: SaleDto[]) {
       onEditSale={vi.fn()}
       onCancelSale={vi.fn()}
       onReturnSale={onReturnSale}
+      onEditBuyerAnswers={onEditBuyerAnswers}
       onPrintSalesReport={vi.fn()}
     />,
   );
@@ -125,5 +127,25 @@ describe("SalesHistoryDialog", () => {
 
     expect(screen.queryByText(/Desconto/)).toBeNull();
     expect(screen.getByText(/Vale-troca$/)).toBeDefined();
+  });
+
+  it("mostra as respostas do cliente e deixa corrigir até a venda de outro operador", () => {
+    // O menu ⋮ fica travado nela; a correção da resposta não pode ficar junto.
+    const sale = makeSale({ userId: 99, firstPurchase: true, observedGender: 2, observedAgeRange: 2 });
+    renderDialog([sale]);
+
+    const button = screen.getByRole("button", { name: "Corrigir as respostas da venda #1945" });
+    expect(button.textContent).toBe("Primeira compra · Masculino · 18–34");
+    fireEvent.click(button);
+    expect(onEditBuyerAnswers).toHaveBeenCalledWith(sale);
+  });
+
+  it("a venda sem resposta também pode ganhar uma; a cancelada, não", () => {
+    renderDialog([makeSale(), makeSale({ id: 1946, paymentStatus: PAYMENT_STATUS.Cancelled })]);
+
+    expect(screen.getByRole("button", { name: "Corrigir as respostas da venda #1945" }).textContent).toBe(
+      "Sem respostas do cliente",
+    );
+    expect(screen.queryByRole("button", { name: "Corrigir as respostas da venda #1946" })).toBeNull();
   });
 });

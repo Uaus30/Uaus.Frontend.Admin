@@ -7,6 +7,7 @@ import { useEditSaleHeader } from "../useEditSaleHeader";
 
 const mocks = vi.hoisted(() => ({
   updateSaleHeader: vi.fn(() => Promise.resolve(null)),
+  updateSaleBuyerAnswers: vi.fn(() => Promise.resolve()),
   toast: vi.fn(),
   closings: [] as Array<{ id: number; periodStart: string; periodEnd: string }>,
 }));
@@ -14,6 +15,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@workspace/api-client-react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@workspace/api-client-react")>()),
   updateSaleHeader: mocks.updateSaleHeader,
+  updateSaleBuyerAnswers: mocks.updateSaleBuyerAnswers,
   useGetFinancialClosings: () => ({ data: { data: mocks.closings } }),
 }));
 
@@ -187,5 +189,92 @@ describe("useEditSaleHeader — corrigir a venda registrada (06/10/2026)", () =>
 
     expect(onSaved).not.toHaveBeenCalled();
     expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ variant: "destructive" }));
+  });
+});
+
+describe("useEditSaleHeader — corrigir as perguntas do balcão (23/12/2026)", () => {
+  /** Venda sem cliente, com a resposta errada marcada no caixa. */
+  const anonima = {
+    ...venda,
+    customerId: null,
+    firstPurchase: true,
+    observedGender: "Male",
+    observedAgeRange: "From18To34",
+  } as unknown as SaleDto;
+
+  it("corrigir só a resposta não regrava a venda, e o relatório de perfil é relido", async () => {
+    // Regravar o cabeçalho junto faria uma trava de pagamento barrar a correção
+    // de um "primeira compra" marcado sem querer.
+    const { result, onSaved, client } = renderEdit(undefined, anonima);
+    expect(result.current.answers).toEqual({ firstPurchase: true, gender: 2, ageRange: 2 });
+    client.setQueryData(["sale-details", 1945], anonima);
+    client.setQueryData(["CustomerProfileReport", "2026-10-01", "2026-10-31"], {});
+
+    act(() => result.current.setAnswers({ ...result.current.answers, firstPurchase: false }));
+    await act(() => result.current.submit());
+
+    expect(mocks.updateSaleHeader).not.toHaveBeenCalled();
+    expect(mocks.updateSaleBuyerAnswers).toHaveBeenCalledWith(1945, { firstPurchase: false });
+    expect(client.getQueryData(["sale-details", 1945])).toBeUndefined();
+    expect(client.getQueryState(["CustomerProfileReport", "2026-10-01", "2026-10-31"])?.isInvalidated).toBe(
+      true,
+    );
+    expect(onSaved).toHaveBeenCalled();
+  });
+
+  it("sem mexer nas respostas, a correção da venda não as manda", async () => {
+    const { result } = renderEdit(undefined, anonima);
+
+    act(() => result.current.setNotes("outra observação"));
+    await act(() => result.current.submit());
+
+    expect(mocks.updateSaleHeader).toHaveBeenCalledTimes(1);
+    expect(mocks.updateSaleBuyerAnswers).not.toHaveBeenCalled();
+  });
+
+  it("tirando o cliente e marcando o perfil, a venda é salva antes das respostas", async () => {
+    // Na ordem contrária o servidor recusaria: a venda ainda teria cliente.
+    const { result } = renderEdit(undefined, { ...venda, firstPurchase: true } as SaleDto);
+    expect(result.current.hasCustomer).toBe(true);
+
+    act(() => result.current.setCustomerId(null));
+    act(() => result.current.setAnswers({ firstPurchase: true, gender: 1, ageRange: 3 }));
+    await act(() => result.current.submit());
+
+    expect(mocks.updateSaleBuyerAnswers).toHaveBeenCalledWith(1945, {
+      observedGender: 1,
+      observedAgeRange: 3,
+    });
+    expect(mocks.updateSaleHeader.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.updateSaleBuyerAnswers.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("perfil pela metade não é enviado", async () => {
+    const { result } = renderEdit(undefined, anonima);
+
+    act(() => result.current.setAnswers({ firstPurchase: true, gender: 0, ageRange: 2 }));
+    await act(() => result.current.submit());
+
+    expect(mocks.updateSaleBuyerAnswers).not.toHaveBeenCalled();
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: expect.stringContaining("sexo e a idade") }),
+    );
+  });
+
+  it("venda salva e respostas recusadas: o toast diz qual metade ficou, e o detalhe velho sai do cache", async () => {
+    const { result, onSaved, client } = renderEdit(undefined, anonima);
+    client.setQueryData(["sale-details", 1945], anonima);
+    mocks.updateSaleBuyerAnswers.mockRejectedValueOnce(new Error("sem rede"));
+
+    act(() => result.current.setNotes("outra observação"));
+    act(() => result.current.setAnswers({ ...result.current.answers, firstPurchase: false }));
+    await act(() => result.current.submit());
+
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "A venda foi corrigida, mas as respostas não" }),
+    );
+    expect(client.getQueryData(["sale-details", 1945])).toBeUndefined();
   });
 });

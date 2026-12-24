@@ -71,6 +71,14 @@ decisões estão no histórico da base (`historico/2026-10-06-venda-retroativa-e
   recusa em caixa fechado. O formulário é montado com `key` da venda. Salvou?
   O detalhe da venda é DESCARTADO do cache, não só invalidado: reaberto com a
   versão velha, "Corrigir venda" nela desfaria a correção.
+- **Perguntas respondidas no balcão** (23/12/2026, pedido do dono), numa parte
+  separada no fim de "Corrigir venda": "É sua primeira compra aqui?" e "Quem
+  comprou?", com o que foi respondido já marcado. Vão por rota própria
+  (`PATCH /Sales/{id}/buyer-answers`), e **corrigir só elas não regrava a venda**:
+  nenhuma trava de data, caixa ou pagamento barra a troca de uma resposta. Mudando
+  as duas coisas, a venda é salva primeiro, porque é ela que põe ou tira o cliente, e
+  o perfil só se marca em venda sem cliente. Se só a segunda gravação falhar, o
+  aviso diz que a venda ficou corrigida e as respostas não.
 - **Os avisos da data são dois** (`lib/sale-when.ts`): a venda NOVA de outro dia
   avisa de caixa e estoque; a correção, só quando a data foi mexida, avisa que
   só os relatórios mudam — ela não baixa estoque nem mexe em caixa.

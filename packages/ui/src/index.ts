@@ -3,6 +3,7 @@ export * from "./components/alert";
 export * from "./components/badge";
 export * from "./components/barcode-scanner-dialog";
 export * from "./components/button";
+export * from "./components/buyer-answers";
 export * from "./components/calendar";
 export * from "./components/card";
 export * from "./components/chart";

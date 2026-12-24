@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SaleDto } from "@workspace/api-client-react";
@@ -89,5 +89,29 @@ describe("EditSaleHeaderModal — corrigir a venda registrada (06/10/2026)", () 
     expect(screen.getByRole("combobox", { name: "Forma de pagamento 1" }).textContent).toContain(
       "Cheque (desativada)",
     );
+  });
+
+  it("as perguntas do balcão ficam numa parte separada, com o que foi respondido marcado", () => {
+    renderModal({
+      ...venda,
+      firstPurchase: false,
+      observedGender: "Female",
+      observedAgeRange: "From35To59",
+    } as SaleDto);
+
+    const answers = within(screen.getByRole("region", { name: "Perguntas respondidas no balcão" }));
+    const checked = answers
+      .getAllByRole("radio")
+      .filter((radio) => radio.getAttribute("aria-checked") === "true")
+      .map((radio) => radio.textContent);
+    expect(checked).toEqual(["Já comprou aqui", "Feminino", "35–59"]);
+  });
+
+  it("venda com cliente: a primeira compra se corrige, o perfil vem do cadastro", () => {
+    renderModal({ ...venda, customerId: 7, firstPurchase: true } as SaleDto);
+
+    expect(screen.getByRole("radio", { name: "Primeira compra" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.queryByRole("radio", { name: "Feminino" })).toBeNull();
+    expect(screen.getByText(/vêm do cadastro/)).toBeTruthy();
   });
 });
