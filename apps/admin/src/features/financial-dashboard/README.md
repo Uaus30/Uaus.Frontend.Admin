@@ -20,8 +20,8 @@ O financeiro do mês numa tela só (rota `/financeiro/painel`, primeiro item do 
 - `components/StockAtCostCard.tsx`: estoque de hoje a custo e dias de estoque.
 - `components/ContributionsCard.tsx`: aportes do mês, acumulado por sócio e o atalho "Lançar aporte".
 - `components/ClosingsHistoryCard.tsx`: os meses fechados, um por linha.
-- `financial-dashboard-route.ts`: o caminho da tela, usado pelo menu, pela faixa de Compras e pelo cartão do Dashboard.
-- O seletor de mês é o `components/month-switcher.tsx` do app (também usado em Aportes); a cor, o ícone e as frases da faixa moram em `lib/purchase-band.ts`, os mesmos de Compras e do Dashboard.
+- `financial-dashboard-route.ts`: o caminho da tela, usado pelo menu e pela faixa de Compras.
+- O seletor de mês é o `components/month-switcher.tsx` do app (também usado em Aportes); a cor, o ícone e as frases da faixa moram em `lib/purchase-band.ts`, os mesmos de Compras.
 
 ## Regras de Negócio
 

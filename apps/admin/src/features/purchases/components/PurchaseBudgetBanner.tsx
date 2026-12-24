@@ -18,16 +18,16 @@ interface PurchaseBudgetBannerProps {
 }
 
 /**
- * A faixa de compras no topo da listagem de Compras, no estilo do
- * `OpenPurchasesAlert`: "Novembro está verde: pode comprar R$ 439,00 no verde,
- * R$ 1.712,00 até o vermelho", com link para o Painel Financeiro.
+ * A faixa de compras no topo da listagem de Compras: "Novembro está verde: pode
+ * comprar R$ 439,00 no verde, R$ 1.712,00 até o vermelho", com link para o
+ * Painel Financeiro.
  *
  * Com pendentes que têm valor, simula: "Se fizer as pendentes (R$ 600,00), o
  * mês vai para amarelo" — Pendente não conta como dinheiro que saiu, mas é a
  * compra que está para acontecer. Provisória, diz que é e qual mês falta fechar.
  *
- * Ao contrário do alerta de compras em aberto, a faixa não some no verde: o
- * verde também é informação ("dá para comprar mais R$ 439").
+ * A faixa não some no verde: o verde também é informação ("dá para comprar mais
+ * R$ 439").
  */
 export function PurchaseBudgetBanner({ budget }: PurchaseBudgetBannerProps) {
   if (!budget) return null;

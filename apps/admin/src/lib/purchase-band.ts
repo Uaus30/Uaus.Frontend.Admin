@@ -4,7 +4,7 @@ import { formatCurrency, monthNameOf, type PurchaseBand } from "@workspace/core"
 
 /**
  * A faixa de compras na tela: cor, ícone e as frases — iguais no Painel
- * Financeiro, na listagem e no editor de Compras e no cartão do Dashboard.
+ * Financeiro, na listagem e no editor de Compras.
  *
  * A FAIXA é regra de negócio: a do mês vem do backend, e a de uma compra
  * simulada sai de `purchaseBandFor` (`packages/core`). Aqui fica só a tradução
@@ -25,7 +25,7 @@ export interface PurchaseBandLook {
   icon: LucideIcon;
   /** Cor do texto e do ícone. */
   textClass: string;
-  /** Borda e fundo de painel (o estilo do `OpenPurchasesAlert`). */
+  /** Borda e fundo de painel. */
   panelClass: string;
 }
 
