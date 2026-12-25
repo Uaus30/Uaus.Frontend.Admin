@@ -18,12 +18,16 @@ export function StockCountShortcut() {
   const pendentes = data?.pendingGroups;
 
   return (
-    <Button asChild variant="outline">
+    <Button
+      asChild
+      variant="outline"
+      className="min-h-10 gap-1.5 px-2 text-[13px] sm:min-h-9 sm:gap-2 sm:px-4 sm:text-sm"
+    >
       <Link href={STOCK_COUNT_PATH} data-testid="stock-count-shortcut">
-        <ClipboardCheck className="mr-2 h-4 w-4" />
+        <ClipboardCheck className="h-4 w-4" />
         Conferir estoque
         {pendentes !== undefined && pendentes > 0 && (
-          <span className="ml-1.5 rounded-full bg-amber-500/15 px-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
+          <span className="rounded-full bg-amber-500/15 px-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
             {pendentes}
           </span>
         )}

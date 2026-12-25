@@ -44,10 +44,14 @@ export function LowStockAlert({ variant = "banner" }: LowStockAlertProps) {
       <Link
         href={LOW_STOCK_REPORT_PATH}
         data-testid="low-stock-alert"
-        className="inline-flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/20"
+        className="inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-destructive/40 bg-destructive/10 px-2 text-[13px] font-semibold text-destructive transition-colors hover:bg-destructive/20 sm:min-h-9 sm:gap-2 sm:px-3 sm:text-sm"
       >
         <AlertTriangle className="h-4 w-4 shrink-0" />
-        {quantos} para repor
+        {/* No celular o botão divide a linha com outro, e a tela já se chama Produtos. */}
+        <span>
+          {restock}
+          <span className="max-sm:hidden"> {restock === 1 ? "produto" : "produtos"}</span> para repor
+        </span>
         <ArrowRight className="h-3.5 w-3.5 shrink-0" />
       </Link>
     );

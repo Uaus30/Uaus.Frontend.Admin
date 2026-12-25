@@ -167,7 +167,11 @@ export default function Products() {
           <div>
             <h1 className="text-3xl font-display font-bold text-foreground">Produtos</h1>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          {/* No celular, dois por linha (pedido do dono, 25/12/2026): cada um na sua,
+              os quatro empurravam a listagem para baixo da dobra. `1fr`, e não
+              `grid-cols-2`, deixa a coluna do texto maior passar da metade num aparelho
+              estreito. Sem nada para repor sobram três, e o último ocupa a linha. */}
+          <div className="grid grid-cols-[1fr_1fr] gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
             {/* Vermelho só com pendência; leva ao relatório de estoque baixo. */}
             <LowStockAlert variant="compact" />
             {/* Atalho para BI › Anomalias: corrigir cadastro parte daqui. */}
@@ -176,9 +180,9 @@ export default function Products() {
             <StockCountShortcut />
             <Button
               onClick={() => abrirDetalhe()}
-              className="bg-primary text-primary-foreground hover-elevate"
+              className="min-h-10 bg-primary px-2 text-[13px] text-primary-foreground hover-elevate odd:last:col-span-2 sm:min-h-9 sm:px-4 sm:text-sm"
             >
-              <Plus className="mr-2 h-4 w-4" /> Adicionar
+              <Plus className="h-4 w-4" /> Adicionar
             </Button>
           </div>
         </div>

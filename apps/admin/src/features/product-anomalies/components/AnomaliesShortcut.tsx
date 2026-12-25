@@ -16,9 +16,9 @@ import { PRODUCT_ANOMALIES_PATH } from "../anomalies-route";
  */
 export function AnomaliesShortcut() {
   return (
-    <Button asChild variant="outline">
+    <Button asChild variant="outline" className="min-h-10 px-2 text-[13px] sm:min-h-9 sm:px-4 sm:text-sm">
       <Link href={PRODUCT_ANOMALIES_PATH} data-testid="anomalies-shortcut">
-        <ScanSearch className="mr-2 h-4 w-4" />
+        <ScanSearch className="h-4 w-4" />
         Anomalias
       </Link>
     </Button>
