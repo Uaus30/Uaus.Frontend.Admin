@@ -1,5 +1,6 @@
 import { formatCurrency, formatQuantity } from "@workspace/core";
 import type { StoreTipDto, StoreTipProductDto, StoreTipsDto } from "@workspace/api-client-react";
+import { catalogForProductPath } from "@/features/marketing-catalog/catalog-route";
 import { promotionCreateForProductPathname } from "@/features/promotions/promotion-route";
 import { newPurchaseForProductPath } from "@/features/purchases/purchases-route";
 import { stockCountPathname } from "@/features/stock-count/stock-count-route";
@@ -121,7 +122,10 @@ export function describeStoreTip(tip: StoreTipDto, windows: TipWindows): StoreTi
         reason:
           `${tip.daysInStore ? `Chegou há ${days(tip.daysInStore)}` : "Chegou hoje"}, com ${units(stock)}. ` +
           "Que tal colocar no próximo catálogo?",
-        action: { label: "Montar catálogo", href: "/marketing/catalogo" },
+        action: {
+          label: "Montar catálogo",
+          href: catalogForProductPath(product.productGroupId, product.name),
+        },
       };
 
     case "RestockChampion":

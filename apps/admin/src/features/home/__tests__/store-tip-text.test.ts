@@ -4,7 +4,7 @@ import { ROUTES } from "@/routes";
 import { describeStoreTip } from "../store-tip-text";
 
 /**
- * As frases da caixa "Ideia inteligente…" (23/12/2026). Os mocks OMITEM o campo que o
+ * As frases da caixa "Sugestão inteligente" (23/12/2026). Os mocks OMITEM o campo que o
  * tipo não tem, como a API faz (`WhenWritingNull`), em vez de mandar `null`.
  */
 
@@ -115,6 +115,13 @@ describe("describeStoreTip", () => {
   it("novidade: a que chegou hoje não 'chegou há 0 dias'", () => {
     expect(read(TIPS.NewArrival).reason).toContain("Chegou há 5 dias, com 6 unidades.");
     expect(read({ ...TIPS.NewArrival, daysInStore: 0 }).reason).toContain("Chegou hoje, com 6 unidades.");
+  });
+
+  it("novidade: o catálogo abre com o produto garantido na peça", () => {
+    expect(read(TIPS.NewArrival).action).toEqual({
+      label: "Montar catálogo",
+      href: "/marketing/catalogo?produto=7&nome=POTE+OVAL",
+    });
   });
 
   it("campeão: acabando ou acabou, e o pedido abre na variação indicada", () => {

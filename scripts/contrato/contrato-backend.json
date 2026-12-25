@@ -1,10 +1,10 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-23",
+  "geradoEm": "2026-12-25",
   "origem": {
     "repositorio": "Uaus.Backend.Api",
-    "commit": "2242eb91cdc9dd8130a5e07d2082a8875d1bebe5",
-    "commitData": "2026-12-23T22:59:56-03:00",
+    "commit": "ca6ee54692f33bea4b25d7b10459e98e970d2759",
+    "commitData": "2026-12-23T23:47:49-03:00",
     "pastas": ["Uaus.Application/DTOs"],
     "arquivos": 132
   },
@@ -3364,7 +3364,7 @@
     {
       "nome": "CatalogDrawDto",
       "arquivo": "Uaus.Application/DTOs/Catalogs/CatalogDtos.cs",
-      "linha": 49,
+      "linha": 57,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -3380,7 +3380,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 52
+          "linha": 60
         },
         {
           "nome": "items",
@@ -3393,7 +3393,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 55
+          "linha": 63
         },
         {
           "nome": "reserves",
@@ -3406,7 +3406,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 58
+          "linha": 66
         }
       ]
     },
@@ -3432,6 +3432,19 @@
           "linha": 38
         },
         {
+          "nome": "isUausPlus",
+          "nomeCSharp": "IsUausPlus",
+          "tipo": "bool",
+          "tipoBase": "bool",
+          "anulavel": false,
+          "colecao": false,
+          "elemento": null,
+          "dicionario": false,
+          "nuloPerdoado": false,
+          "somenteLeitura": false,
+          "linha": 46
+        },
+        {
           "nome": "product",
           "nomeCSharp": "Product",
           "tipo": "StorefrontProductDto",
@@ -3442,7 +3455,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 45
+          "linha": 53
         }
       ]
     },
@@ -4055,7 +4068,7 @@
     {
       "nome": "CatalogSearchItemDto",
       "arquivo": "Uaus.Application/DTOs/Catalogs/CatalogDtos.cs",
-      "linha": 66,
+      "linha": 74,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -4071,7 +4084,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 68
+          "linha": 76
         },
         {
           "nome": "name",
@@ -4084,7 +4097,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 71
+          "linha": 79
         },
         {
           "nome": "imageUrl",
@@ -4097,7 +4110,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 74
+          "linha": 82
         },
         {
           "nome": "unavailable",
@@ -4110,7 +4123,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 76
+          "linha": 84
         },
         {
           "nome": "card",
@@ -4123,14 +4136,14 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 83
+          "linha": 91
         }
       ]
     },
     {
       "nome": "CatalogSelectionDto",
       "arquivo": "Uaus.Application/DTOs/Catalogs/CatalogDtos.cs",
-      "linha": 95,
+      "linha": 103,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -4146,7 +4159,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 101
+          "linha": 109
         },
         {
           "nome": "unavailable",
@@ -4159,7 +4172,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 107
+          "linha": 115
         }
       ]
     },
@@ -4368,7 +4381,7 @@
     {
       "nome": "CatalogUnavailableDto",
       "arquivo": "Uaus.Application/DTOs/Catalogs/CatalogDtos.cs",
-      "linha": 87,
+      "linha": 95,
       "herda": null,
       "abstrata": false,
       "generica": false,
@@ -4384,7 +4397,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 89
+          "linha": 97
         },
         {
           "nome": "reason",
@@ -4397,7 +4410,7 @@
           "dicionario": false,
           "nuloPerdoado": false,
           "somenteLeitura": false,
-          "linha": 91
+          "linha": 99
         }
       ]
     },

@@ -4040,6 +4040,12 @@ export interface CatalogThemeDto {
  */
 export interface CatalogItemDto {
   role: EnumValue;
+  /**
+   * O cadastro é da Uaus+: basta uma variação com a etiqueta. As `tags` do card não
+   * servem para isso, porque trazem as de uma variação só. Ausente numa API anterior a
+   * 25/12/2026.
+   */
+  isUausPlus?: boolean;
   product: StorefrontProductDto;
 }
 

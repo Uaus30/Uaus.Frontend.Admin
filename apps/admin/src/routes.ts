@@ -23,6 +23,7 @@ import { PRODUCT_ANOMALIES_PATH } from "@/features/product-anomalies/anomalies-r
 import { FINANCIAL_DASHBOARD_PATH } from "@/features/financial-dashboard/financial-dashboard-route";
 import { CAPITAL_CONTRIBUTIONS_PATH } from "@/features/capital-contributions/capital-contributions-route";
 import { FINANCIAL_CLOSINGS_PATH } from "@/features/financial-closings/financial-closings-route";
+import { MARKETING_CATALOG_PATH } from "@/features/marketing-catalog/catalog-route";
 import { STOCK_COUNT_PATH } from "@/features/stock-count/stock-count-route";
 import {
   SURVEY_FORM_PATH,
@@ -292,7 +293,7 @@ export const ROUTES: AppRoute[] = [
   { path: "/marketing/campanhas/:id/relatorio", component: CampaignReport, hidden: true },
   // Catálogo de divulgação (03/10/2026). Por último: não tem sequência de
   // trabalho com cupom nem com campanha.
-  { path: "/marketing/catalogo", label: "Catálogo", group: "Marketing", component: MarketingCatalog },
+  { path: MARKETING_CATALOG_PATH, label: "Catálogo", group: "Marketing", component: MarketingCatalog },
   // O histórico das peças mostra unidades vendidas (o antes e depois de cada
   // peça), que são número de BI.
   {

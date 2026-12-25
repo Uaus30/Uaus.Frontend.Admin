@@ -129,6 +129,25 @@ export async function getCatalogSelection(productGroupIds: number[]): Promise<Ca
   return response.data;
 }
 
+/** Prefixo da seleção. Quem consulta acrescenta os cadastros. */
+export const getGetCatalogSelectionQueryKey = (): QueryKey => ["catalog-selection"];
+
+/**
+ * A seleção como query, para a TELA dizer antes de gerar se um produto pode entrar e
+ * por quê não. A peça não usa este card: na hora de gerar, o preço é pedido de novo.
+ *
+ * Desligada com a lista vazia. `staleTime` de operação, como a busca: "sem saldo" muda
+ * com a venda do balcão.
+ */
+export function useGetCatalogSelection(productGroupIds: number[]) {
+  return useQuery<CatalogSelectionDto, ApiError>({
+    queryKey: [...getGetCatalogSelectionQueryKey(), productGroupIds],
+    queryFn: () => getCatalogSelection(productGroupIds),
+    enabled: productGroupIds.length > 0,
+    staleTime: STALE_TIME.operacao,
+  });
+}
+
 /**
  * Um produto para o banner de destaque (04/11/2026): o card de agora (ou o
  * motivo de não poder entrar) e se ele é novidade ou reposição.

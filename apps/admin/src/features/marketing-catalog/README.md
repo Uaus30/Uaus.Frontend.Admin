@@ -323,6 +323,26 @@ A conta é toda do servidor (`CatalogPieceRules`); a tela mostra e avisa que é
 **pista, não prova** — ela não separa a divulgação do dia de pagamento ou de uma
 reposição. A queda aparece em âmbar, e não em vermelho, pelo mesmo motivo.
 
+### 20. O produto da "Sugestão inteligente" vai garantido na peça
+
+Pedido do dono (25/12/2026): a sugestão "apresente a novidade" do Início leva para cá, e
+o sorteio podia não trazer a novidade. O link carrega o produto
+(`/marketing/catalogo?produto=<id>&nome=<nome>`, `catalog-route.ts`), a tela o mostra acima
+dos campos e a peça do Automático sai com ele **em primeiro lugar**; os outros são
+sorteados, um a menos e sem ele (`excludeGroupIds`). Vale para o "Sortear de novo", até a
+pessoa tirá-lo no "x".
+
+- **Se ele não pode entrar, a peça não sai.** O servidor é consultado ao abrir
+  (`POST /Catalogs/selection`), e a tela diz o motivo antes de gerar; na hora de gerar ele
+  é conferido de novo, com o preço de agora. Foto que não carrega, ou pequena demais para
+  o PDF, também para a geração. Sair sem ele calado seria a falha que a pessoa não vê: são
+  nove cards.
+- **Produto da Uaus+ abre no tema Uaus+**, e só entra nele (`lib/includedProduct.ts`). O
+  cabeçalho dos outros temas diz "Máximo 30". Quem diz que é da Uaus+ é o servidor
+  (`isUausPlus` do item): basta uma variação etiquetada, e o card só traz as etiquetas de
+  uma. Nos demais recortes (Natal, departamento)
+  quem decide é a pessoa: o produto está à vista, com o "x" ao lado.
+
 ## Aba Personalizado (15/10/2026)
 
 Pedido do dono: montar banners direcionados a um momento (Dia das Crianças,

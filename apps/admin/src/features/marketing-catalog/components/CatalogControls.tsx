@@ -29,6 +29,8 @@ interface CatalogControlsProps {
   /** Já existe na tela uma peça deste formato: o botão principal vira "Sortear de novo". */
   hasPiece: boolean;
   isGenerating: boolean;
+  /** O produto da sugestão ainda está sendo conferido, ou não pode entrar neste tema. */
+  isBlocked?: boolean;
   /** O título do campo difere do impresso na peça. */
   titleChanged: boolean;
   onGenerate: () => void;
@@ -55,11 +57,13 @@ export function CatalogControls({
   onTitleChange,
   hasPiece,
   isGenerating,
+  isBlocked = false,
   titleChanged,
   onGenerate,
   onApplyTitle,
 }: CatalogControlsProps) {
-  const canGenerate = theme !== undefined && availableProducts(theme, format) > 0 && !isGenerating;
+  const canGenerate =
+    theme !== undefined && availableProducts(theme, format) > 0 && !isGenerating && !isBlocked;
 
   return (
     <div className="space-y-4 rounded-xl border bg-card p-4 shadow-sm">

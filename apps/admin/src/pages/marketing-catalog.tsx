@@ -5,11 +5,13 @@ import { CatalogProductList } from "@/features/marketing-catalog/components/Cata
 import { CatalogProductPicker } from "@/features/marketing-catalog/components/CatalogProductPicker";
 import { CustomCatalogControls } from "@/features/marketing-catalog/components/CustomCatalogControls";
 import { CustomSelectionList } from "@/features/marketing-catalog/components/CustomSelectionList";
+import { IncludedProductNotice } from "@/features/marketing-catalog/components/IncludedProductNotice";
 import { PieceOutput } from "@/features/marketing-catalog/components/PieceOutput";
 import { SpotlightControls } from "@/features/marketing-catalog/components/SpotlightControls";
 import { useCatalogGenerator } from "@/features/marketing-catalog/hooks/useCatalogGenerator";
 import { useCatalogProductSearch } from "@/features/marketing-catalog/hooks/useCatalogProductSearch";
 import { useCustomCatalog } from "@/features/marketing-catalog/hooks/useCustomCatalog";
+import { useIncludedProduct } from "@/features/marketing-catalog/hooks/useIncludedProduct";
 import { useSpotlightBanner } from "@/features/marketing-catalog/hooks/useSpotlightBanner";
 import { PIECE_SPECS } from "@/features/marketing-catalog/template/geometry";
 import { useScreenState } from "@/hooks/use-screen-state";
@@ -22,10 +24,14 @@ import { useScreenState } from "@/hooks/use-screen-state";
  * Destaque (um produto só, como promoção, novidade ou reposição, desde
  * 04/11/2026). Os hooks moram na página, e não dentro das abas, para alternar
  * entre elas não apagar a peça nem a lista da outra.
+ *
+ * Com `?produto=<id>` (a "Sugestão inteligente" do Início, 25/12/2026), a peça do
+ * Automático leva aquele produto.
  */
 export default function MarketingCatalogPage() {
   const [tab, setTab] = useScreenState("marketing-catalog.tab", "automatic");
-  const generator = useCatalogGenerator();
+  const included = useIncludedProduct();
+  const generator = useCatalogGenerator(included);
   const custom = useCustomCatalog();
   const search = useCatalogProductSearch();
   const spotlight = useSpotlightBanner();
@@ -64,7 +70,17 @@ export default function MarketingCatalogPage() {
               `min-w-0`: item de grid não encolhe abaixo do próprio conteúdo, e o
               nome comprido da lista alargava a coluna além da tela do celular. */}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-            <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+            <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
+              {included.product && (
+                <IncludedProductNotice
+                  name={included.product.name}
+                  imageUrl={included.imageUrl}
+                  noun={generator.format.noun}
+                  blocker={generator.blocker}
+                  isGenerating={isGenerating}
+                  onRemove={included.remove}
+                />
+              )}
               <CatalogControls
                 formats={generator.formats}
                 format={generator.format}
@@ -78,6 +94,7 @@ export default function MarketingCatalogPage() {
                 onTitleChange={generator.setTitle}
                 hasPiece={generator.pieceMatchesFormat}
                 isGenerating={isGenerating}
+                isBlocked={included.isChecking || generator.blocker !== null}
                 titleChanged={generator.titleChanged}
                 onGenerate={generator.generate}
                 onApplyTitle={generator.applyTitle}

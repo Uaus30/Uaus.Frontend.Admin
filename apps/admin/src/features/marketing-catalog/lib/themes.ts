@@ -50,6 +50,9 @@ const FIXED_THEMES: Record<number, { label: string; title: string }> = {
 /** O tema que a tela abre selecionado. */
 export const DEFAULT_THEME_KEY = String(CATALOG_THEME.General);
 
+/** O tema em que a tela abre quando o produto da sugestão é da Uaus+: só ele a leva. */
+export const UAUS_PLUS_THEME_KEY = String(CATALOG_THEME.UausPlus);
+
 /**
  * O "tema" da peça personalizada (15/10/2026). Não está no seletor — a aba
  * Personalizado não sorteia —, mas é com ele que a peça vai ao histórico. O

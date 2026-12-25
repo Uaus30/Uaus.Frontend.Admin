@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { drawCatalog, useGetCatalogThemes } from "@workspace/api-client-react";
+import { drawCatalog, getCatalogSelection, useGetCatalogThemes } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
 import { preloadPiece } from "../lib/buildPiece";
 import { ROLE_CODE, toCatalogProducts } from "../lib/catalogProducts";
 import { CATALOG_FORMATS, DEFAULT_FORMAT, FORMAT_ORDER } from "../lib/formats";
+import { includedBlocker } from "../lib/includedProduct";
 import { groupSwapsByRole, matchReplacements } from "../lib/swapPlan";
-import { buildThemeOptions, DEFAULT_THEME_KEY } from "../lib/themes";
+import { buildThemeOptions, DEFAULT_THEME_KEY, UAUS_PLUS_THEME_KEY } from "../lib/themes";
 import { normalizeTitle } from "../template/text";
 import type { CatalogFormat, CatalogProduct } from "../types";
+import type { IncludedProduct } from "./useIncludedProduct";
 import { usePieceSession } from "./usePieceSession";
 
 export type { GeneratedPiece, GeneratorStatus } from "./usePieceSession";
@@ -24,8 +26,11 @@ const FORMATS = FORMAT_ORDER.map((key) => CATALOG_FORMATS[key]);
  *
  * Gerar, prévia, compartilhar e histórico são de `usePieceSession`, o mesmo
  * caminho da aba Personalizado.
+ *
+ * @param included O produto que veio da "Sugestão inteligente" (25/12/2026). Ele abre a
+ *   peça e os outros são sorteados; se não puder entrar, a peça não sai.
  */
-export function useCatalogGenerator() {
+export function useCatalogGenerator(included?: IncludedProduct) {
   const { toast } = useToast();
   const themesQuery = useGetCatalogThemes();
   const session = usePieceSession();
@@ -34,14 +39,18 @@ export function useCatalogGenerator() {
   const themes = useMemo(() => buildThemeOptions(themesQuery.data ?? []), [themesQuery.data]);
 
   const [formatKey, setFormatKey] = useState<CatalogFormat>(DEFAULT_FORMAT);
-  const [themeKey, setThemeKey] = useState(DEFAULT_THEME_KEY);
+  // `null` = a pessoa não mexeu: vale o tema de abertura.
+  const [chosenThemeKey, setChosenThemeKey] = useState<string | null>(null);
   // `null` = a pessoa não mexeu: vale o título sugerido pelo tema.
   const [typedTitle, setTypedTitle] = useState<string | null>(null);
   // Quem a pessoa marcou na lista para trocar, na ordem dos toques.
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const format = CATALOG_FORMATS[formatKey];
+  const pinned = included?.product ?? null;
+  const themeKey = chosenThemeKey ?? (included?.isUausPlus ? UAUS_PLUS_THEME_KEY : DEFAULT_THEME_KEY);
   const theme = themes.find((option) => option.key === themeKey) ?? themes[0];
+  const blocker = pinned && included?.selection ? includedBlocker(pinned, included.selection, theme) : null;
   const title = typedTitle ?? theme?.title ?? "";
 
   // Quem já foi trocado nesta peça não volta na troca seguinte.
@@ -54,7 +63,7 @@ export function useCatalogGenerator() {
   }, [format]);
 
   const selectTheme = useCallback((key: string) => {
-    setThemeKey(key);
+    setChosenThemeKey(key);
     // Tema novo, título sugerido novo: o que a pessoa digitou era do outro tema.
     setTypedTitle(null);
   }, []);
@@ -65,25 +74,48 @@ export function useCatalogGenerator() {
 
     const done = await run(format.noun, async (report) => {
       // Sem cache de propósito: o preço vai IMPRESSO na peça e tem de ser o de agora.
-      const drawn = await drawCatalog({
-        theme: theme.theme,
-        departmentId: theme.departmentId,
-        count: format.count,
-        spare: format.spare,
-        largePhotosOnly: format.minPhotoSide > 0 || undefined,
-      });
+      const [drawn, selection] = await Promise.all([
+        drawCatalog({
+          theme: theme.theme,
+          departmentId: theme.departmentId,
+          count: format.count - (pinned ? 1 : 0),
+          spare: format.spare,
+          excludeGroupIds: pinned ? [pinned.productGroupId] : undefined,
+          largePhotosOnly: format.minPhotoSide > 0 || undefined,
+        }),
+        pinned && getCatalogSelection([pinned.productGroupId]),
+      ]);
 
-      const products = toCatalogProducts(drawn.items);
+      // De novo com a resposta de agora: pode ter vendido a última desde que a tela abriu.
+      const refusal = pinned && selection && includedBlocker(pinned, selection, theme);
+      if (refusal) throw new Error(refusal);
+
+      const products = toCatalogProducts([...(selection?.items ?? []), ...drawn.items]);
       if (products.length === 0) {
         throw new Error(`Este tema não tem produto com foto e saldo para montar o ${format.noun}.`);
       }
 
       swappedOutRef.current = [];
-      return draw({ theme, format }, title, products, toCatalogProducts(drawn.reserves), report);
+      const result = await draw(
+        { theme, format },
+        title,
+        products,
+        toCatalogProducts(drawn.reserves),
+        report,
+      );
+      // O montador troca pela reserva quem está sem foto; o da sugestão não pode sumir calado.
+      if (pinned && !result.products.some((item) => item.productGroupId === pinned.productGroupId)) {
+        throw new Error(
+          format.minPhotoSide > 0
+            ? `A foto de ${pinned.name} não carregou ou é pequena demais para o PDF. Escolha um banner ou tire o produto.`
+            : `A foto de ${pinned.name} não carregou. Tente de novo ou tire o produto.`,
+        );
+      }
+      return result;
     });
     // Peça nova, produtos novos: a marcação era da outra.
     if (done) setSelectedIds([]);
-  }, [draw, format, run, theme, title]);
+  }, [draw, format, pinned, run, theme, title]);
 
   /** Marca ou desmarca um produto da peça para a próxima troca. */
   const toggleSelected = useCallback((productGroupId: number) => {
@@ -198,6 +230,8 @@ export function useCatalogGenerator() {
     themesFailed: themesQuery.isError,
     theme,
     selectTheme,
+    /** Por que a peça não pode sair com o produto da sugestão, ou `null`. */
+    blocker,
     title,
     setTitle: setTypedTitle,
     /** A peça da tela foi gerada com o formato dos campos: o botão principal vira "Sortear de novo". */
