@@ -384,8 +384,8 @@
 }
 
 /*
- * A caixa "Ideia inteligente…" da tela inicial (23/12/2026): brilha, pisca estrelinhas
- * e solta confete no "Já fiz". Só `transform` e `opacity`, que o navegador anima na
+ * A caixa "Sugestão inteligente" da tela inicial (23/12/2026): recolhida, a lâmpada
+ * pulsa; aberta, brilha, pisca estrelinhas e solta confete no "Já fiz". Só `transform` e `opacity`, que o navegador anima na
  * placa de vídeo: o Início é a primeira tela do celular. Quem pediu menos movimento ao
  * sistema operacional vê o desenho parado.
  */
@@ -427,6 +427,26 @@
     transform: scale(1.1) rotate(45deg);
   }
 }
+@keyframes tip-lamp {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.22);
+  }
+}
+@keyframes tip-lamp-glow {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
 @keyframes tip-shine {
   0%,
   55% {
@@ -444,6 +464,12 @@
 }
 .animate-tip-twinkle {
   animation: tip-twinkle 2.8s ease-in-out infinite;
+}
+.animate-tip-lamp {
+  animation: tip-lamp 1.8s ease-in-out infinite;
+}
+.animate-tip-lamp-glow {
+  animation: tip-lamp-glow 1.8s ease-in-out infinite;
 }
 .animate-tip-shine {
   animation: tip-shine 7s ease-in-out infinite;
@@ -508,10 +534,15 @@
     inset: -1px;
   }
 
-  .hover-elevate:not(.no-default-hover-elevate),
-  .active-elevate:not(.no-default-active-elevate),
-  .hover-elevate-2:not(.no-default-hover-elevate),
-  .active-elevate-2:not(.no-default-active-elevate) {
+  /* Dentro de `:where()` a regra não pesa nada, e o `absolute` ou o `z-10` de quem usa
+     o botão vence. Com o peso das classes ela vencia: o "x" de limpar a busca caía
+     para baixo do campo e levava a lupa junto (25/12/2026). */
+  :where(
+    .hover-elevate:not(.no-default-hover-elevate),
+    .active-elevate:not(.no-default-active-elevate),
+    .hover-elevate-2:not(.no-default-hover-elevate),
+    .active-elevate-2:not(.no-default-active-elevate)
+  ) {
     position: relative;
     z-index: 0;
   }

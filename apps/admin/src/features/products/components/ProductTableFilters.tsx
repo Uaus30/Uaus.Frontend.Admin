@@ -82,9 +82,6 @@ export function ProductTableFilters({
               className="h-10 bg-background pl-9 text-sm sm:h-9"
             />
           </div>
-          {/* Ao lado do campo, e não dentro dele: o `hover-elevate` do botão do
-              kit força `position: relative` e desmonta o posicionamento
-              absoluto — o botão caía embaixo do campo. */}
           {cameraAvailable && (
             <Button
               type="button"
