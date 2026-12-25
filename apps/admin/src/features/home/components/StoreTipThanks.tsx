@@ -15,11 +15,11 @@ const CONFETTI = [
 ];
 
 const TEXTS: Record<StoreTipAnswerName, { title: string; detail: string }> = {
-  Done: { title: "Boa! Mais uma ideia feita.", detail: "Buscando a próxima…" },
+  Done: { title: "Boa! Mais uma sugestão feita.", detail: "Buscando a próxima…" },
   Skipped: { title: "Certo, essa fica para depois.", detail: "Buscando a próxima…" },
 };
 
-/** O que aparece entre a resposta e a próxima ideia. Só o "Já fiz" solta confete. */
+/** O que aparece entre a resposta e a próxima sugestão. Só o "Já fiz" solta confete. */
 export function StoreTipThanks({ answer }: { answer: StoreTipAnswerName }) {
   const { title, detail } = TEXTS[answer];
 

@@ -77,14 +77,14 @@ export function useStoreTipAnswer() {
     try {
       const [saved] = await Promise.all([save(tip, type), pause(THANKS_MS)]);
       toast({
-        title: type === "Done" ? "Ideia feita!" : "Ideia pulada.",
+        title: type === "Done" ? "Sugestão feita!" : "Sugestão pulada.",
         description: saved
           ? type === "Done"
             ? `Se ainda fizer sentido, ela volta daqui a ${saved.hiddenDays} dias.`
             : `Ela pode voltar daqui a ${saved.hiddenDays} dias.`
           : undefined,
         duration: UNDO_TOAST_MS,
-        action: saved ? undoAction("Trazer a ideia de volta", () => void undo(saved.id)) : undefined,
+        action: saved ? undoAction("Trazer a sugestão de volta", () => void undo(saved.id)) : undefined,
       });
     } catch (error) {
       toast({

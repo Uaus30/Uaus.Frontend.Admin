@@ -4,13 +4,14 @@ import { act, cleanup, fireEvent, render as renderBare, screen } from "@testing-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getStoreTipsQueryKey, type StoreTipDto, type StoreTipsDto } from "@workspace/api-client-react";
 import { Toaster } from "@workspace/ui";
+import { clearScreenState } from "@/lib/screen-state";
 import HomePage from "@/pages/home";
 import { StoreTipBox } from "../components/StoreTipBox";
 import { THANKS_MS } from "../hooks/useStoreTipAnswer";
 import { TIP_INTERVAL_MS } from "../hooks/useTipRotation";
 
 /**
- * A caixa "Ideia inteligente…" do Início (23/12/2026). O que se trava é o que um
+ * A caixa "Sugestão inteligente" do Início (23/12/2026). O que se trava é o que um
  * carrossel costuma errar — trocar no meio da leitura, esconder só dos olhos — e a
  * promessa da tela: os botões não dependem dela.
  */
@@ -21,7 +22,7 @@ const undoStoreTipEvent = vi.fn();
 
 vi.mock("@workspace/api-client-react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@workspace/api-client-react")>()),
-  useGetStoreTips: () => useGetStoreTips(),
+  useGetStoreTips: (...args: unknown[]) => useGetStoreTips(...args),
   registerStoreTipEvent: (...args: unknown[]) => registerStoreTipEvent(...args),
   undoStoreTipEvent: (...args: unknown[]) => undoStoreTipEvent(...args),
 }));
@@ -30,6 +31,15 @@ let queryClient: QueryClient;
 
 const render = (ui: ReactElement) =>
   renderBare(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+
+const toggle = () => screen.getByRole("button", { name: "Sugestão inteligente" });
+
+/** A caixa nasce recolhida: quase todo teste começa abrindo. */
+function renderOpen(ui: ReactElement) {
+  const rendered = render(ui);
+  if (toggle().getAttribute("aria-expanded") === "false") fireEvent.click(toggle());
+  return rendered;
+}
 
 const refetch = vi.fn();
 
@@ -58,6 +68,7 @@ const tick = (ms = TIP_INTERVAL_MS) => act(() => vi.advanceTimersByTime(ms));
 
 beforeEach(() => {
   queryClient = new QueryClient();
+  clearScreenState();
   vi.useFakeTimers();
   vi.spyOn(Math, "random").mockReturnValue(0);
 });
@@ -74,9 +85,55 @@ afterEach(() => {
 });
 
 describe("StoreTipBox", () => {
+  it("nasce recolhida numa linha, com a lâmpada pulsando, e não busca nada", () => {
+    givenTips([tip(1), tip(2)]);
+    const { container } = render(<StoreTipBox />);
+
+    expect(toggle().getAttribute("aria-expanded")).toBe("false");
+    expect(container.querySelector(".animate-tip-lamp")).toBeTruthy();
+    expect(container.querySelector(".animate-tip-lamp-glow")).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Próxima sugestão" })).toBeNull();
+    expect(useGetStoreTips).toHaveBeenLastCalledWith({ query: expect.objectContaining({ enabled: false }) });
+  });
+
+  it("o toque abre, a lâmpada para, e outro toque recolhe", () => {
+    givenTips([tip(1), tip(2)]);
+    const { container } = render(<StoreTipBox />);
+
+    fireEvent.click(toggle());
+    expect(toggle().getAttribute("aria-expanded")).toBe("true");
+    expect(shown()).toBe("PRODUTO 1");
+    expect(container.querySelector(".animate-tip-lamp")).toBeNull();
+    expect(useGetStoreTips).toHaveBeenLastCalledWith({ query: expect.objectContaining({ enabled: true }) });
+
+    fireEvent.click(toggle());
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("quem volta para o Início a encontra aberta, como deixou", () => {
+    givenTips([tip(1)]);
+    renderOpen(<StoreTipBox />);
+    cleanup();
+    render(<StoreTipBox />);
+
+    expect(toggle().getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("recolhida, o tempo não passa: reabre na mesma sugestão", () => {
+    givenTips([tip(1), tip(2)]);
+    renderOpen(<StoreTipBox />);
+
+    fireEvent.click(toggle());
+    tick(TIP_INTERVAL_MS);
+    fireEvent.click(toggle());
+
+    expect(shown()).toBe("PRODUTO 1");
+  });
+
   it("mostra uma ideia por vez, com o produto e a ação como links", () => {
     givenTips([tip(1), tip(2)]);
-    render(<StoreTipBox />);
+    renderOpen(<StoreTipBox />);
 
     expect(screen.getByRole("link", { name: "PRODUTO 1" }).getAttribute("href")).toBe("/produtos/1/detalhes");
     expect(screen.getAllByRole("link", { name: "Ver produto" })).toHaveLength(1);
@@ -85,7 +142,7 @@ describe("StoreTipBox", () => {
 
   it("só baixa a foto da ideia da vez", () => {
     givenTips([tip(1), tip(2)]);
-    const { container } = render(<StoreTipBox />);
+    const { container } = renderOpen(<StoreTipBox />);
 
     expect([...container.querySelectorAll("img")].map((img) => img.getAttribute("src"))).toEqual([
       expect.stringContaining("/img/1.jpg"),
@@ -95,14 +152,14 @@ describe("StoreTipBox", () => {
   it("começa numa ideia sorteada, e o sorteio mais alto ainda cai na lista", () => {
     vi.mocked(Math.random).mockReturnValue(0.999);
     givenTips([tip(1), tip(2), tip(3)]);
-    render(<StoreTipBox />);
+    renderOpen(<StoreTipBox />);
 
     expect(shown()).toBe("PRODUTO 3");
   });
 
   it("troca sozinha, e dá a volta", () => {
     givenTips([tip(1), tip(2)]);
-    render(<StoreTipBox />);
+    renderOpen(<StoreTipBox />);
 
     tick();
     expect(shown()).toBe("PRODUTO 2");
@@ -112,8 +169,14 @@ describe("StoreTipBox", () => {
 
   it("espera enquanto o mouse ou o foco estão nela", () => {
     givenTips([tip(1), tip(2)]);
-    render(<StoreTipBox />);
-    const box = screen.getByRole("region", { name: "Ideia inteligente…" });
+    renderOpen(<StoreTipBox />);
+    const box = screen.getByRole("link", { name: "Ver produto" }).closest("[aria-live]")!;
+
+    // O foco que ficou no próprio botão de abrir não segura a troca.
+    fireEvent.focus(toggle());
+    tick();
+    expect(shown()).toBe("PRODUTO 2");
+    tick();
 
     fireEvent.mouseEnter(box);
     tick(TIP_INTERVAL_MS * 3);
@@ -131,12 +194,12 @@ describe("StoreTipBox", () => {
 
   it("depois de escolher à mão, não troca mais sozinha", () => {
     givenTips([tip(1), tip(2), tip(3)]);
-    render(<StoreTipBox />);
+    renderOpen(<StoreTipBox />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Ideia anterior" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sugestão anterior" }));
     expect(shown()).toBe("PRODUTO 3");
-    fireEvent.click(screen.getByRole("button", { name: "Próxima ideia" }));
-    fireEvent.click(screen.getByRole("button", { name: "Próxima ideia" }));
+    fireEvent.click(screen.getByRole("button", { name: "Próxima sugestão" }));
+    fireEvent.click(screen.getByRole("button", { name: "Próxima sugestão" }));
     expect(shown()).toBe("PRODUTO 2");
 
     tick(TIP_INTERVAL_MS * 5);
@@ -146,14 +209,14 @@ describe("StoreTipBox", () => {
   it("não troca sozinha para quem pediu menos movimento, nem com a aba oculta", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     givenTips([tip(1), tip(2)]);
-    render(<StoreTipBox />);
+    renderOpen(<StoreTipBox />);
     tick(TIP_INTERVAL_MS * 2);
     expect(shown()).toBe("PRODUTO 1");
     cleanup();
 
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
     const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
-    render(<StoreTipBox />);
+    renderOpen(<StoreTipBox />);
     tick(TIP_INTERVAL_MS * 2);
     expect(shown()).toBe("PRODUTO 1");
 
@@ -164,25 +227,25 @@ describe("StoreTipBox", () => {
 
   it("com uma ideia só, não há o que trocar", () => {
     givenTips([tip(1)]);
-    render(<StoreTipBox />);
+    renderOpen(<StoreTipBox />);
 
-    expect(screen.queryByRole("button", { name: "Próxima ideia" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Ideia anterior" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Próxima sugestão" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Sugestão anterior" })).toBeNull();
   });
 
   it("carregando, sem ideia e sem rede ficam na mesma caixa", () => {
     useGetStoreTips.mockReturnValue({ isPending: true, isError: false, isFetching: true, refetch });
-    render(<StoreTipBox />);
-    expect(screen.getByText("Buscando ideias para a loja…")).toBeTruthy();
+    renderOpen(<StoreTipBox />);
+    expect(screen.getByText("Buscando sugestões para a loja…")).toBeTruthy();
     cleanup();
 
     givenTips([]);
-    render(<StoreTipBox />);
+    renderOpen(<StoreTipBox />);
     expect(screen.getByText("Tudo em ordem por aqui!")).toBeTruthy();
     cleanup();
 
     useGetStoreTips.mockReturnValue({ isPending: false, isError: true, isFetching: false, refetch });
-    render(<StoreTipBox />);
+    renderOpen(<StoreTipBox />);
     fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
     expect(refetch).toHaveBeenCalledOnce();
   });
@@ -190,7 +253,7 @@ describe("StoreTipBox", () => {
   it("a atualização que falha não apaga as ideias que já estavam na tela", () => {
     givenTips([tip(1)]);
     useGetStoreTips.mockReturnValue({ ...useGetStoreTips(), isError: true });
-    render(<StoreTipBox />);
+    renderOpen(<StoreTipBox />);
 
     expect(shown()).toBe("PRODUTO 1");
     expect(screen.queryByText(/Não deu para buscar/)).toBeNull();
@@ -208,7 +271,7 @@ describe("responder uma ideia", () => {
   }
 
   const renderBox = () =>
-    render(
+    renderOpen(
       <>
         <StoreTipBox />
         <Toaster />
@@ -221,16 +284,16 @@ describe("responder uma ideia", () => {
     renderBox();
 
     click("Já fiz");
-    expect(screen.getByText("Boa! Mais uma ideia feita.")).toBeTruthy();
+    expect(screen.getByText("Boa! Mais uma sugestão feita.")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "PRODUTO 1" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Próxima ideia" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Próxima sugestão" })).toHaveProperty("disabled", true);
 
     await settle();
     // A ideia vai inteira: os números que estavam na tela ficam no histórico.
     expect(registerStoreTipEvent).toHaveBeenCalledExactlyOnceWith(tip(1), "Done");
     expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: getStoreTipsQueryKey() });
     expect(shown()).toBe("PRODUTO 3");
-    expect(screen.queryByText("Boa! Mais uma ideia feita.")).toBeNull();
+    expect(screen.queryByText("Boa! Mais uma sugestão feita.")).toBeNull();
     expect(screen.getByText("Se ainda fizer sentido, ela volta daqui a 30 dias.")).toBeTruthy();
   });
 
@@ -346,7 +409,7 @@ describe("Início com a caixa de ideias", () => {
     render(<HomePage />);
 
     expect(screen.getByRole("navigation", { name: "Atalhos" })).toBeTruthy();
-    expect(screen.queryByText("Ideia inteligente…")).toBeNull();
+    expect(screen.queryByText("Sugestão inteligente")).toBeNull();
     expect(screen.queryByText("Algo deu errado")).toBeNull();
   });
 });

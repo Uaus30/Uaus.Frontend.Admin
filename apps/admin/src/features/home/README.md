@@ -4,7 +4,7 @@ A tela em que o admin abre, desde 05/10/2026: uma grade de botões que leva
 direto às telas do dia a dia. Pedido do dono, pensando no **celular** — no
 telefone a barra lateral fica escondida atrás do botão do topo, e as telas mais
 usadas moravam dois toques fundo, dentro de um grupo do menu. Desde 23/12/2026,
-acima da grade fica a caixa **"Ideia inteligente…"**.
+acima da grade fica a caixa **"Sugestão inteligente"**, recolhida numa linha.
 
 ## Quem manda para cá
 
@@ -46,12 +46,19 @@ lista inteira por igualdade estrita, que ela tem número par de botões e que
 **todo destino é uma rota visível do `routes.ts`** — renomear uma rota sem
 mexer aqui reprova o teste em vez de deixar um botão levando à 404.
 
-## A caixa "Ideia inteligente…"
+## A caixa "Sugestão inteligente"
 
 Pedido do dono (23/12/2026): uma caixa laranja, animada e feliz, com sugestões
 como "coloque o produto X em promoção para recuperar o valor investido". Mostra uma
 ideia por vez, com o produto (link e foto), os números que a justificam e o botão que
-leva para onde ela se faz.
+leva para onde ela se faz. Chamava-se "Ideia inteligente…" até 25/12/2026.
+
+**Nasce recolhida** (pedido do dono, 25/12/2026): uma linha com o nome e uma lâmpada que
+pulsa em brilho e tamanho; o toque abre, outro toque recolhe. Quem entra para ir a outra
+tela não rola mais por cima dela. Recolhida ela **não consulta nada**: a busca só sai
+quando a pessoa abre. O estado é o da tela (`useScreenState`): pelo menu ela abre
+recolhida, e pelo voltar, como a pessoa a deixou. A linha de abrir fica no mesmo lugar
+nos dois estados, e as setas moram no pé da caixa, para não espremer o nome no celular.
 
 **Quem decide o quê.** O servidor (`GET /StoreTips`, regras em `StoreTipRules` no
 backend) escolhe até oito ideias do dia, de tipos diferentes, e manda tipo e
@@ -66,11 +73,11 @@ pode ficar dias numa versão velha.
 | `MoveShelf`       | parado há 31 a 60 dias: troque de lugar  | produto                   |
 | `Promotion`       | parado há mais de 60 dias: promoção      | cadastro com o produto    |
 | `Advertise`       | vende pouco, com margem: divulgue        | produto                   |
-| `NewArrival`      | novidade sem a primeira venda            | catálogo                  |
+| `NewArrival`      | novidade sem a primeira venda            | catálogo com o produto    |
 | `RestockChampion` | campeão de lucro acabando: reponha       | pedido de compra começado |
 
 **A troca** (`useTipRotation`): começa numa ideia sorteada, troca a cada dez
-segundos, espera com o mouse ou o foco na caixa e para de vez quando a pessoa
+segundos, espera com o mouse ou o foco no cartão e para de vez quando a pessoa
 escolhe à mão (setas). Para quem pediu menos movimento ao
 aparelho, não troca sozinha nem anima.
 
@@ -87,7 +94,7 @@ botão de ação também é registrado (`trackAction`), sempre com os números q
 tela. É para medir depois se as ideias são usadas e se deram resultado. Se esse registro
 falhar, a tela não diz nada: a pessoa já está indo para outro lugar.
 
-**A grade não pula.** As ideias ficam todas montadas, empilhadas na mesma célula:
+**Aberta, a grade não pula.** As ideias ficam todas montadas, empilhadas na mesma célula:
 a altura do cartão é a da mais comprida. Carregando, sem ideia e sem rede ocupam o
 mesmo cartão, com altura mínima. Só a ideia da vez baixa foto.
 
@@ -96,7 +103,7 @@ aberto tira 230px dela.
 
 **Sem mascote.** A primeira versão tinha uma lâmpada sorridente que "falava" as ideias.
 O dono tirou no mesmo dia: a caixa fica menor e com menos cara de IA. Por isso os textos
-também não falam em primeira pessoa.
+também não falam em primeira pessoa. A lâmpada de hoje é só o ícone ao lado do nome.
 
 **As animações** (`tip-*` no `index.css`) são CSS, só `transform` e `opacity`. O
 framer-motion ficou de fora: a primeira tela do celular não deve baixar uma
@@ -106,7 +113,7 @@ biblioteca de animação para piscar umas estrelinhas.
 
 - **Os botões não esperam dado.** É a primeira tela depois do login, e no 4G uma
   consulta antes da grade atrasaria o primeiro toque. A única consulta é a da
-  caixa de ideias, que corre por fora. Número (faturamento, reposição) é do
+  caixa de sugestões, e só depois que a pessoa a abre. Número (faturamento, reposição) é do
   Dashboard, a um toque daqui. A tela também é o destino do "Início" da tela de
   erro: por isso a caixa tem um `ErrorBoundary` só dela e, se quebrar, some e
   deixa os botões.

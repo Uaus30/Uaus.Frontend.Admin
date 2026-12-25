@@ -16,9 +16,16 @@ export interface StoreTipView {
  */
 const KEEP_MS = 30 * 60_000;
 
-/** As sugestões do dia para a caixa da tela inicial. */
-export function useStoreTips() {
-  const { data, isPending, isError, isFetching, refetch } = useGetStoreTips({ query: { gcTime: KEEP_MS } });
+/**
+ * As sugestões do dia para a caixa da tela inicial.
+ *
+ * @param isOpen A caixa está aberta. Recolhida não busca: o Início é a primeira tela do
+ *   celular, e a maioria das visitas só passa por ele.
+ */
+export function useStoreTips(isOpen: boolean) {
+  const { data, isPending, isError, isFetching, refetch } = useGetStoreTips({
+    query: { gcTime: KEEP_MS, enabled: isOpen },
+  });
 
   const tips = useMemo<StoreTipView[]>(() => {
     if (!data) return [];
