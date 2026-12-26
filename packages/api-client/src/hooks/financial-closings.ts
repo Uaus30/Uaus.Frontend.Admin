@@ -132,8 +132,8 @@ export function useGetFinancialClosingNext(options?: {
 
 /**
  * Calcula a prévia de um fechamento SEM persistir nada.
- * Soma de percentuais ≠ 100, período parcial de mês, retirada acima do lucro e
- * saldo negativo viram warnings — a prévia só avisa.
+ * Soma de percentuais ≠ 100, período parcial de mês e saldo negativo viram
+ * warnings — a prévia só avisa.
  */
 export async function previewFinancialClosing(
   data: PreviewFinancialClosingPayload,
@@ -146,8 +146,8 @@ export async function previewFinancialClosing(
  * Confirma o fechamento: o servidor RECALCULA tudo e congela números e rateio.
  *
  * @throws {ApiError} Período que não começa depois do último fechamento, mês
- * anterior sem fechamento no fluxo novo (fora da implantação), saldo confirmado
- * ausente, diferença acima de R$ 1,00 sem observação ou soma dos percentuais ≠ 100.
+ * anterior sem fechamento no fluxo novo (fora da implantação), contagem de caixa
+ * com diferença acima de R$ 1,00 sem observação ou soma dos percentuais ≠ 100.
  * @returns O ID criado (do header Location) ou null se o header não vier.
  */
 export async function createFinancialClosing(data: CreateFinancialClosingPayload): Promise<number | null> {

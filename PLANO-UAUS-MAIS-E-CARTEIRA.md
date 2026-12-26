@@ -477,6 +477,13 @@ Uma contagem opcional, quando o dono quiser (não é rotina diária):
 
 ### 7.3 Etapa B — Fechamento com a carteira (versão 3; antes de 01/01)
 
+> **Substituída em 26/12/2026 (versão 4).** O dono pediu o fechamento sem campo a
+> preencher: o lucro é distribuído inteiro, quem reinvestir lança aporte, o que fica
+> na loja é calculado e a conferência de caixa é opcional. Do texto abaixo valeram os
+> custos lançados, as taxas e a faixa pela conta da carteira; retiradas digitadas,
+> saldo confirmado e divisão do saldo não foram feitos. Ver
+> `apps/admin/src/features/financial-closings/README.md`.
+
 - **Passo 2:** os custos variáveis passam a vir dos lançamentos do mês (dá para
   lançar ali também), e as taxas de cartão entram no resultado.
 - **Passo 3:** retiradas (aviso acima do lucro disponível); a parte do

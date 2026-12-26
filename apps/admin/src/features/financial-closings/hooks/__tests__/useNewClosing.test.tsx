@@ -3,11 +3,13 @@ import { renderHook, act, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  EXPENSE_CATEGORY,
+  getFinancialReportSummaryQueryKey,
   getGetCapitalContributionsQueryKey,
+  getGetExpensesQueryKey,
   getGetFinancialClosingsQueryKey,
   getGetPurchaseBudgetQueryKey,
   type FinancialClosingNextDto,
-  type PreviewFinancialClosingPayload,
 } from "@workspace/api-client-react";
 import { closingFixture, previewFixture } from "../../__tests__/fixtures";
 
@@ -16,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   useGetFinancialClosingNext: vi.fn(),
   previewFinancialClosing: vi.fn(),
   createFinancialClosing: vi.fn(),
+  createExpense: vi.fn(),
   toast: vi.fn(),
 }));
 
@@ -26,6 +29,7 @@ vi.mock("@workspace/api-client-react", async (importOriginal) => ({
   useGetFinancialClosingNext: mocks.useGetFinancialClosingNext,
   previewFinancialClosing: mocks.previewFinancialClosing,
   createFinancialClosing: mocks.createFinancialClosing,
+  createExpense: mocks.createExpense,
 }));
 
 vi.mock("@workspace/ui", async (importOriginal) => ({
@@ -37,7 +41,7 @@ const { useNewClosing } = await import("../useNewClosing");
 
 type Hook = { current: ReturnType<typeof useNewClosing> };
 
-const freezer = { description: "Conserto do freezer", amount: 300 };
+const freezer = { description: "Conserto do freezer", amount: "300,00" };
 
 /** Outubro aguarda fechamento; setembro (o último) deixou R$ 1.000. */
 const nextOctober: FinancialClosingNextDto = {
@@ -47,35 +51,6 @@ const nextOctober: FinancialClosingNextDto = {
   isImplantation: false,
   previousClosingBalance: 1000,
 };
-
-/**
- * O servidor da prévia: ecoa gastos e retiradas e refaz o caixa. Na implantação
- * o saldo inicial é o enviado (ou nenhum); fora dela, o do fechamento anterior.
- */
-function fakePreview(implantation: boolean) {
-  return async (input: PreviewFinancialClosingPayload) => {
-    const variableCosts = input.variableCosts ?? [];
-    const variableCostsTotal = variableCosts.reduce((sum, cost) => sum + cost.amount, 0);
-    const withdrawalsTotal = input.withdrawals.reduce((sum, item) => sum + item.amount, 0);
-    const openingBalance = implantation ? (input.openingBalance ?? undefined) : 1000;
-    const monthCash = 3727 - variableCostsTotal;
-    return {
-      ...previewFixture,
-      isImplantation: implantation,
-      variableCosts,
-      variableCostsTotal,
-      netProfit: previewFixture.netProfit - variableCostsTotal,
-      monthCash,
-      withdrawalsTotal,
-      openingBalance,
-      calculatedBalance: openingBalance == null ? undefined : openingBalance + monthCash - withdrawalsTotal,
-      shares: previewFixture.shares.map((share) => ({
-        ...share,
-        withdrawnAmount: input.withdrawals.find((item) => item.partnerId === share.partnerId)?.amount ?? 0,
-      })),
-    };
-  };
-}
 
 function createWrapper(queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   return ({ children }: { children: React.ReactNode }) => (
@@ -90,7 +65,15 @@ async function previewSuggested(result: Hook) {
   await act(async () => {
     result.current.handleCalculatePreview();
   });
-  await waitFor(() => expect(result.current.step).toBe("resultado"));
+  await waitFor(() => expect(result.current.step).toBe("conferencia"));
+}
+
+/** Digita o custo esquecido e clica em lançar. */
+async function addFreezer(result: Hook) {
+  act(() => result.current.costEntry.onDraftChange(freezer));
+  await act(async () => {
+    result.current.costEntry.onAdd();
+  });
 }
 
 describe("useNewClosing", () => {
@@ -103,7 +86,8 @@ describe("useNewClosing", () => {
       isLoading: false,
     });
     mocks.useGetFinancialClosingNext.mockReturnValue({ data: nextOctober, isLoading: false, isError: false });
-    mocks.previewFinancialClosing.mockImplementation(fakePreview(false));
+    mocks.previewFinancialClosing.mockResolvedValue(previewFixture);
+    mocks.createExpense.mockResolvedValue(31);
     mocks.createFinancialClosing.mockResolvedValue(9);
   });
 
@@ -142,7 +126,7 @@ describe("useNewClosing", () => {
     );
   });
 
-  it("calcula a prévia do mês cheio, sem retiradas ainda, e vai para o resultado", async () => {
+  it("calcula a prévia só com o mês, e já dá para fechar sem digitar nada", async () => {
     const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
 
     await previewSuggested(result);
@@ -150,165 +134,164 @@ describe("useNewClosing", () => {
     expect(mocks.previewFinancialClosing).toHaveBeenCalledWith({
       periodStart: "2026-10-01",
       periodEnd: "2026-10-31",
-      variableCosts: [],
-      withdrawals: [],
     });
-    // Uma linha de retirada por sócio do rateio, em branco.
-    expect(result.current.withdrawalDrafts).toEqual({ 1: "", 2: "" });
-  });
-
-  it("recalcula no servidor ao lançar um custo variável, com o mesmo período", async () => {
-    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
-
-    await previewSuggested(result);
-    await act(async () => {
-      result.current.handleAddVariableCost(freezer);
-    });
-
-    await waitFor(() => expect(result.current.preview?.variableCosts).toEqual([freezer]));
-    expect(mocks.previewFinancialClosing).toHaveBeenLastCalledWith(
-      expect.objectContaining({ periodStart: "2026-10-01", variableCosts: [freezer] }),
-    );
-    expect(result.current.preview?.netProfit).toBe(previewFixture.netProfit - 300);
-  });
-
-  it("a retirada digitada vai à conta ao sair do campo; confirmar antes disso só recalcula", async () => {
-    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
-
-    await previewSuggested(result);
-    act(() => result.current.goToBalance());
-    act(() => result.current.setWithdrawal(1, "2000"));
-
-    expect(result.current.inputsDirty).toBe(true);
-    expect(result.current.canConfirm).toBe(false);
-
-    await act(async () => {
-      result.current.handleConfirmClosing();
-    });
-
-    expect(mocks.createFinancialClosing).not.toHaveBeenCalled();
-    await waitFor(() => expect(result.current.inputsDirty).toBe(false));
-    expect(mocks.previewFinancialClosing).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        withdrawals: [
-          { partnerId: 1, amount: 2000 },
-          { partnerId: 2, amount: 0 },
-        ],
-      }),
-    );
-    // 1.000 de saldo inicial + 3.727 de caixa − 2.000 de retirada.
-    expect(result.current.closingBalanceText).toBe("2727");
-  });
-
-  it("retirada negativa não vai à conta e trava a confirmação", async () => {
-    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
-
-    await previewSuggested(result);
-    act(() => result.current.goToBalance());
-    act(() => result.current.setWithdrawal(2, "-5"));
-    act(() => result.current.commitBalanceInputs());
-
-    expect(result.current.inputsInvalid).toBe(true);
-    expect(result.current.canConfirm).toBe(false);
-    expect(mocks.previewFinancialClosing).toHaveBeenCalledTimes(1);
-  });
-
-  it("o saldo confirmado nasce com o calculado; a diferença acima de R$ 1,00 exige observação", async () => {
-    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
-
-    await previewSuggested(result);
-    act(() => result.current.goToBalance());
-    expect(result.current.closingBalanceText).toBe("4727");
-    expect(result.current.canConfirm).toBe(true);
-
-    act(() => result.current.setClosingBalance("4700"));
-    expect(result.current.balance).toMatchObject({ difference: -27, notesRequired: true });
-    expect(result.current.canConfirm).toBe(false);
-
-    await act(async () => {
-      result.current.handleConfirmClosing();
-    });
-    expect(mocks.createFinancialClosing).not.toHaveBeenCalled();
-    expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Confira o saldo" }));
-
-    act(() => result.current.setBalanceNotes("  Taxa da maquininha "));
-    expect(result.current.canConfirm).toBe(true);
-    await act(async () => {
-      result.current.handleConfirmClosing();
-    });
-
-    await waitFor(() =>
-      expect(mocks.createFinancialClosing).toHaveBeenCalledWith({
-        periodStart: "2026-10-01",
-        periodEnd: "2026-10-31",
-        variableCosts: [],
-        withdrawals: [
-          { partnerId: 1, amount: 0 },
-          { partnerId: 2, amount: 0 },
-        ],
-        closingBalance: 4700,
-        balanceNotes: "Taxa da maquininha",
-        notes: null,
-      }),
-    );
-  });
-
-  it("diferença de até R$ 1,00 não pede observação", async () => {
-    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
-
-    await previewSuggested(result);
-    act(() => result.current.goToBalance());
-    act(() => result.current.setClosingBalance("4726.00"));
-
-    expect(result.current.balance).toMatchObject({ difference: -1, notesRequired: false, problem: null });
     expect(result.current.canConfirm).toBe(true);
   });
 
-  it("implantação: o saldo inicial é opcional; sem ele não há calculado e o confirmado é digitado", async () => {
-    mocks.useGetFinancialClosingNext.mockReturnValue({
-      data: { ...nextOctober, isImplantation: true, previousClosingBalance: undefined },
-      isLoading: false,
-      isError: false,
-    });
-    mocks.previewFinancialClosing.mockImplementation(fakePreview(true));
-    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
-
-    await previewSuggested(result);
-    act(() => result.current.goToBalance());
-
-    expect(result.current.isImplantation).toBe(true);
-    expect(result.current.closingBalanceText).toBe("");
-    expect(result.current.balance.problem).toMatch(/Informe o saldo confirmado/);
-    expect(result.current.canConfirm).toBe(false);
-
-    act(() => result.current.setOpeningBalanceText("1727"));
-    act(() => result.current.commitBalanceInputs());
-
-    await waitFor(() => expect(result.current.closingBalanceText).toBe("5454"));
-    expect(mocks.previewFinancialClosing).toHaveBeenLastCalledWith(
-      expect.objectContaining({ openingBalance: 1727 }),
-    );
-  });
-
-  it("confirma, invalida fechamentos (e o next), faixa e aportes, e fecha o diálogo", async () => {
+  it("fecha sem contagem: vai saldo nulo, e quem calcula é o servidor", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
     const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper(queryClient) });
 
     await previewSuggested(result);
-    act(() => result.current.goToBalance());
     act(() => result.current.setNotes("  Primeiro mês com saldo  "));
     await act(async () => {
       result.current.handleConfirmClosing();
     });
 
     await waitFor(() => expect(result.current.open).toBe(false));
-    expect(mocks.createFinancialClosing).toHaveBeenCalledWith(
-      expect.objectContaining({ closingBalance: 4727, balanceNotes: null, notes: "Primeiro mês com saldo" }),
+    expect(mocks.createFinancialClosing).toHaveBeenCalledWith({
+      periodStart: "2026-10-01",
+      periodEnd: "2026-10-31",
+      closingBalance: null,
+      balanceNotes: null,
+      notes: "Primeiro mês com saldo",
+    });
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Mês fechado",
+        description: expect.stringContaining("aporte em novembro"),
+      }),
     );
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: getGetFinancialClosingsQueryKey() });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: getGetPurchaseBudgetQueryKey() });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: getGetCapitalContributionsQueryKey() });
+    for (const queryKey of [
+      getGetFinancialClosingsQueryKey(),
+      getGetPurchaseBudgetQueryKey(),
+      getGetCapitalContributionsQueryKey(),
+      getGetExpensesQueryKey(),
+    ]) {
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey });
+    }
+  });
+
+  it("quem conta o caixa vê o contado, e explica a diferença acima de R$ 1,00", async () => {
+    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
+
+    await previewSuggested(result);
+    act(() => result.current.setCountedText("850"));
+    expect(result.current.preview).toMatchObject({ closingBalance: 850, balanceDifference: -22 });
+    expect(result.current.canConfirm).toBe(false);
+
+    await act(async () => {
+      result.current.handleConfirmClosing();
+    });
+    expect(mocks.createFinancialClosing).not.toHaveBeenCalled();
+
+    act(() => result.current.setBalanceNotes("  Venda que não caiu "));
+    await act(async () => {
+      result.current.handleConfirmClosing();
+    });
+    await waitFor(() =>
+      expect(mocks.createFinancialClosing).toHaveBeenCalledWith(
+        expect.objectContaining({ closingBalance: 850, balanceNotes: "Venda que não caiu" }),
+      ),
+    );
+  });
+
+  it("custo esquecido vira custo da Carteira no último dia do mês, e a prévia é refeita", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
+    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper(queryClient) });
+
+    await previewSuggested(result);
+    mocks.previewFinancialClosing.mockResolvedValue({ ...previewFixture, netProfit: 3500 });
+    await addFreezer(result);
+
+    expect(result.current.costEntry.draft).toEqual({ description: "", amount: "" });
+    expect(mocks.createExpense.mock.calls[0][0]).toEqual({
+      expenseDate: "2026-10-31",
+      category: EXPENSE_CATEGORY.Occasional,
+      description: "Conserto do freezer",
+      amount: 300,
+    });
+    await waitFor(() => expect(result.current.preview?.netProfit).toBe(3500));
+    expect(result.current.canConfirm).toBe(true);
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: getGetExpensesQueryKey() });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: getFinancialReportSummaryQueryKey() });
+  });
+
+  it("com o mês em andamento o custo leva a data de hoje — a futura seria recusada", async () => {
+    mocks.useGetFinancialClosings.mockReturnValue({
+      data: { data: [], page: 1, limit: 200, total: 0, totalPages: 0 },
+      isLoading: false,
+    });
+    mocks.useGetFinancialClosingNext.mockReturnValue({
+      data: {
+        ...nextOctober,
+        month: "2026-11",
+        periodStart: "2026-11-01T00:00:00",
+        periodEnd: "2026-11-30T00:00:00",
+      },
+      isLoading: false,
+      isError: false,
+    });
+    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
+
+    act(() => result.current.openNewClosing());
+    await act(async () => {
+      result.current.handleCalculatePreview();
+    });
+    await waitFor(() => expect(result.current.step).toBe("conferencia"));
+    await addFreezer(result);
+
+    expect(mocks.createExpense.mock.calls[0][0]).toMatchObject({ expenseDate: "2026-11-23" });
+  });
+
+  it("custo digitado e não lançado trava o fechar — senão o lucro iria a mais para os sócios", async () => {
+    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
+
+    await previewSuggested(result);
+    act(() => result.current.costEntry.onDraftChange({ description: "Freezer", amount: "" }));
+    expect(result.current.blockedReason).toMatch(/custo digitado que não foi lançado/);
+    await act(async () => {
+      result.current.handleConfirmClosing();
+    });
+    expect(mocks.createFinancialClosing).not.toHaveBeenCalled();
+
+    act(() => result.current.costEntry.onDraftChange({ description: "", amount: "" }));
+    expect(result.current.canConfirm).toBe(true);
+  });
+
+  it("custo recusado: avisa, não refaz a prévia e mantém o que foi digitado", async () => {
+    mocks.createExpense.mockRejectedValue(new Error("O mês já foi fechado!"));
+    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
+
+    await previewSuggested(result);
+    await addFreezer(result);
+
+    // O que foi digitado continua lá, e fechar sem resolver deixaria o custo de fora.
+    expect(result.current.costEntry.draft).toEqual(freezer);
+    expect(result.current.canConfirm).toBe(false);
+    expect(mocks.previewFinancialClosing).toHaveBeenCalledTimes(1);
+    expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Erro ao lançar o custo" }));
+  });
+
+  it("custo lançado mas recálculo falhou: fechar fica travado até a conta voltar", async () => {
+    const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
+
+    await previewSuggested(result);
+    mocks.previewFinancialClosing.mockRejectedValueOnce(new Error("Sem conexão"));
+    await addFreezer(result);
+    await waitFor(() => expect(result.current.isCalculating).toBe(false));
+
+    // A tela mostra um lucro sem o custo que já está na Carteira.
+    expect(result.current.canConfirm).toBe(false);
+    expect(result.current.blockedReason).toMatch(/a conta não foi refeita/);
+
+    act(() => result.current.backToCompetence());
+    await act(async () => {
+      result.current.handleCalculatePreview();
+    });
+    await waitFor(() => expect(result.current.canConfirm).toBe(true));
   });
 
   it("mantém o diálogo aberto e mostra a recusa do servidor", async () => {
@@ -316,7 +299,6 @@ describe("useNewClosing", () => {
     const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
 
     await previewSuggested(result);
-    act(() => result.current.goToBalance());
     await act(async () => {
       result.current.handleConfirmClosing();
     });
@@ -332,35 +314,18 @@ describe("useNewClosing", () => {
     expect(result.current.open).toBe(true);
   });
 
-  it("voltar para a competência descarta a prévia e mantém gastos e retiradas", async () => {
+  it("voltar ao mês descarta a prévia e a contagem, e mantém a observação", async () => {
     const { result } = renderHook(() => useNewClosing(), { wrapper: createWrapper() });
 
     await previewSuggested(result);
-    await act(async () => {
-      result.current.handleAddVariableCost(freezer);
-    });
-    await waitFor(() => expect(result.current.preview?.variableCosts).toHaveLength(1));
-    act(() => result.current.setWithdrawal(1, "500"));
-
+    act(() => result.current.setCountedText("850"));
+    act(() => result.current.setNotes("Mês de Natal"));
     act(() => result.current.backToCompetence());
+
     expect(result.current.preview).toBeNull();
+    expect(result.current.countedText).toBe("");
+    expect(result.current.notes).toBe("Mês de Natal");
     expect(result.current.canConfirm).toBe(false);
-
-    await act(async () => {
-      result.current.handleCalculatePreview();
-    });
-
-    await waitFor(() =>
-      expect(mocks.previewFinancialClosing).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          variableCosts: [freezer],
-          withdrawals: [
-            { partnerId: 1, amount: 500 },
-            { partnerId: 2, amount: 0 },
-          ],
-        }),
-      ),
-    );
   });
 
   it("sem o next (consulta falhou), sugere o último mês encerrado e não trava pela sequência", () => {

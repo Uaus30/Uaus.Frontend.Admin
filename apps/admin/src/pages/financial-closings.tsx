@@ -11,7 +11,7 @@ import { ClosingDetailsDialog } from "@/features/financial-closings/components/C
  * Fechamentos Mensais (`/financeiro/fechamentos`).
  *
  * Página fina: a listagem e o detalhe vêm de `useFinancialClosings`; o novo
- * fechamento em três passos, de `useNewClosing`.
+ * fechamento em dois passos, de `useNewClosing`.
  */
 export default function FinancialClosingsPage() {
   const {
@@ -43,8 +43,7 @@ export default function FinancialClosingsPage() {
             </h1>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            Congele os números do mês, o rateio entre os sócios e o saldo que fica para a loja — o saldo
-            confirmado abre o mês seguinte.
+            Feche o mês: quanto a loja lucrou, quanto vai para cada sócio e quanto fica para o mês seguinte.
           </p>
         </div>
 
@@ -79,7 +78,7 @@ export default function FinancialClosingsPage() {
         />
       )}
 
-      {/* Novo fechamento (3 passos) */}
+      {/* Novo fechamento (2 passos) */}
       <NewClosingDialog closing={newClosing} />
 
       {/* Detalhe */}

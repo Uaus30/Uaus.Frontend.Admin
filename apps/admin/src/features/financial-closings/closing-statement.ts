@@ -1,4 +1,4 @@
-import { formatCurrency } from "@workspace/core";
+import { formatCurrency, monthNameOf, shiftMonthKey } from "@workspace/core";
 
 /**
  * Os fechamentos da conta antiga (`calculationVersion` 1, de março a
@@ -20,6 +20,21 @@ export function isLegacyClosing(closing: { calculationVersion?: number | null })
  */
 export function separatesInventoryAdjustments(closing: { calculationVersion?: number | null }): boolean {
   return (closing.calculationVersion ?? 1) >= 3;
+}
+
+/**
+ * A conta de 26/12/2026 (versão 4): o lucro é distribuído inteiro, os custos
+ * lançados e as taxas entram sozinhos e o que fica na loja é calculado. Os
+ * documentos das versões 2 e 3 têm retiradas e saldo DIGITADOS, que podem
+ * diferir do rateio e do calculado: seguem nos blocos antigos.
+ */
+export function distributesWholeProfit(closing: { calculationVersion?: number | null }): boolean {
+  return (closing.calculationVersion ?? 1) >= 4;
+}
+
+/** O nome do mês seguinte ao período, em minúsculas ("janeiro"): é ele que o saldo abre. */
+export function nextMonthName(periodEnd: string): string {
+  return monthNameOf(shiftMonthKey(periodEnd, 1)).toLowerCase();
 }
 
 /** O aviso que acompanha um fechamento da conta antiga. */

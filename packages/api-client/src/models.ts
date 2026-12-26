@@ -1449,10 +1449,24 @@ export interface FinancialReportStockClearanceDto {
   marginThresholdPercent: number;
 }
 
+/** Custos variáveis lançados no período (Carteira), na ordem da data. */
+export interface FinancialReportExpensesDto {
+  total: number;
+  items: FinancialReportExpenseItemDto[];
+}
+
+/** Um custo lançado no período. */
+export interface FinancialReportExpenseItemDto {
+  expenseId: number;
+  expenseDate: string;
+  description: string;
+  amount: number;
+}
+
 /**
  * Relatório financeiro do período — PRÉVIA calculada ao vivo; o documento oficial é o fechamento.
  *
- * Usa a MESMA conta do resultado do fechamento (versão 3): sem isso, o resumo e
+ * Usa a MESMA conta do resultado do fechamento (versão 4): sem isso, o resumo e
  * o fechamento do mesmo mês dariam lucros diferentes.
  */
 export interface FinancialReportSummaryDto {
@@ -1490,9 +1504,22 @@ export interface FinancialReportSummaryDto {
   purchasesPaidTotal: number;
   /** Aportes dos sócios com data no período. */
   contributionsTotal: number;
+  /** Parcela dos aportes com destino aos custos do mês. */
+  contributionsToCosts?: number;
+  /** Reinvestimentos lançados no período. Informativo: não mudam o lucro nem a distribuição. */
+  reinvestmentsTotal?: number;
+  /** Ajustes das conferências de caixa do período. Informativo: fora do lucro. */
+  cashAdjustmentsTotal?: number;
   /**
-   * Conta da versão 3, sem os custos variáveis (que só existem no fechamento):
-   * grossProfit − baixas (sem as de inventário) − fixedCosts.total.
+   * Custos lançados no período (insumos e eventuais), no lucro desde 26/12/2026.
+   * Opcional por segurança de versão, como as taxas.
+   */
+  expenses?: FinancialReportExpensesDto;
+  /** Taxas de cartão das vendas do período, no lucro desde 26/12/2026. */
+  cardFeesTotal?: number;
+  /**
+   * Conta da versão 4 do fechamento: grossProfit − baixas (sem as de inventário)
+   * − fixedCosts.total − expenses.total − cardFeesTotal.
    */
   netProfit: number;
   /** Sócios ativos com os percentuais atuais; vazio se a distribuição não foi configurada. */
@@ -1512,20 +1539,15 @@ export interface FinancialClosingShareDto {
   /** Valor congelado; o resíduo de arredondamento já foi aplicado ao sócio de maior percentual. */
   amount: number;
   /**
-   * O que o sócio RETIROU no fechamento, ao lado do que o rateio dava (`amount`).
-   * Retirar menos deixa o dinheiro na loja; zero nos fechamentos antigos.
+   * O que o sócio RECEBEU. Na versão 4 é o próprio `amount` (zero no prejuízo): o
+   * lucro é sempre distribuído inteiro. Nas 2 e 3 era digitado; zero nos antigos.
    */
   withdrawnAmount: number;
 }
 
 /**
- * Gasto eventual lançado à mão durante o fechamento: a conta do contador, o
- * conserto do freezer, a taxa que apareceu uma vez. Desce do lucro bruto junto
- * com os custos fixos e fica congelado no documento.
- *
- * É a ÚNICA parte do fechamento que sai do cliente — os demais números o
- * servidor recalcula do banco, e estes não têm outra origem senão o que alguém
- * digitou.
+ * Custo variável de um fechamento: insumo ou gasto eventual do mês. Na versão 4 é
+ * a cópia do que foi lançado na Carteira; até a 3, era digitado no fechamento.
  */
 export interface FinancialClosingVariableCostDto {
   description: string;
@@ -1545,7 +1567,8 @@ export interface FinancialClosingStatementDto {
   /**
    * Qual conta o documento usou: 1 nos antigos (baixas fora do lucro e só o
    * desconto da venda), 2 de 23/11 a 10/12/2026 (sobras e baixas de inventário
-   * DENTRO do lucro), 3 nos novos (acertos de inventário fora do lucro).
+   * DENTRO do lucro), 3 até 26/12/2026 (acertos de inventário fora do lucro), 4 nos
+   * novos (custos lançados e taxas no lucro, distribuído inteiro).
    */
   calculationVersion: number;
   /** Vendas líquidas + descontos concedidos (todos). */
@@ -1568,20 +1591,24 @@ export interface FinancialClosingStatementDto {
   purchasesPaidTotal: number;
   /** Aportes dos sócios com data no mês. */
   contributionsTotal: number;
-  /** Soma das retiradas digitadas por sócio. */
+  /** O que saiu para os sócios. Na versão 4, o lucro líquido inteiro (zero no prejuízo). */
   withdrawalsTotal: number;
-  /** Caixa do mês: vendas + aportes − compras pagas − fixos − variáveis. */
+  /** Versão 4: taxas de cartão do mês, dentro do lucro. Zero nas anteriores. */
+  cardFeesTotal: number;
+  /** Versão 4: ajustes das conferências de caixa do mês — no saldo da loja, fora do lucro. */
+  cashAdjustmentsTotal: number;
+  /** Caixa do mês: vendas + aportes − compras pagas − fixos − lançados − taxas ± ajustes. */
   monthCash: number;
   /**
    * Saldo inicial (S): o confirmado no fechamento anterior. Na implantação é o
    * digitado, e pode faltar — aí não há conferência do calculado.
    */
   openingBalance?: number | null;
-  /** S + V + A − K − F − variáveis − retiradas. Ausente sem saldo inicial. */
+  /** Saldo inicial + caixa do mês − o que saiu para os sócios. Ausente sem saldo inicial. */
   calculatedBalance?: number | null;
-  /** Saldo confirmado (dinheiro + conta + Pix): abre o mês seguinte. */
+  /** O que fica na loja e abre o mês seguinte: o calculado, ou o contado por quem conferiu. */
   closingBalance?: number | null;
-  /** Confirmado − calculado. Ausente sem um dos dois. */
+  /** O que fica − o calculado: só difere de zero quando alguém contou. Ausente sem um dos dois. */
   balanceDifference?: number | null;
   /** Explicação da diferença — obrigatória quando ela passa de R$ 1,00. */
   balanceNotes?: string | null;
@@ -1614,7 +1641,7 @@ export interface FinancialClosingDto extends FinancialClosingStatementDto {
   writeOffLossesTotal: number;
   /** Total por competência mensal (valor cheio de cada mês tocado, sem pró-rata). */
   fixedCostsTotal: number;
-  /** Soma dos gastos eventuais lançados na confirmação. Zero quando não houve. */
+  /** Soma dos custos variáveis congelados. Zero quando não houve. */
   variableCostsTotal: number;
   netProfit: number;
   salesCount: number;
@@ -1653,9 +1680,8 @@ export interface FinancialClosingPreviewDto extends FinancialClosingStatementDto
   /** Detalhamento dos custos fixos considerados no período. */
   fixedCosts: FinancialReportFixedCostsDto;
   /**
-   * Eco dos gastos eventuais enviados, já normalizados pelo servidor. A tela
-   * lista ESTA cópia: assim a tabela e o lucro líquido ao lado saem da mesma
-   * resposta e não têm como divergir.
+   * Os custos lançados no mês, na ordem da data. A tela lista ESTA cópia: assim a
+   * tabela e o lucro líquido ao lado saem da mesma resposta e não divergem.
    */
   variableCosts: FinancialClosingVariableCostDto[];
   /** Avisos como período parcial de mês ou soma de percentuais ≠ 100. */
@@ -1666,37 +1692,32 @@ export interface FinancialClosingPreviewDto extends FinancialClosingStatementDto
   writeOffsByReason: FinancialReportWriteOffByReasonDto[];
 }
 
-/** A retirada de um sócio no fechamento. Zero é resposta válida: o dinheiro fica na loja. */
-export interface FinancialClosingWithdrawalPayload {
-  partnerId: number;
-  /** Maior ou igual a zero. */
-  amount: number;
-}
-
-/** O que a prévia recebe: período, gastos eventuais, retiradas e o saldo. */
+/**
+ * O que a prévia recebe. Desde 26/12/2026 só o período é necessário: custos
+ * lançados, taxas de cartão, a parte de cada sócio e o saldo que fica na loja
+ * saem do servidor.
+ */
 export interface PreviewFinancialClosingPayload {
   periodStart: string;
   /** Inclusivo. */
   periodEnd: string;
-  /** Gastos eventuais do período. Omitido ou vazio quando não há nenhum. */
-  variableCosts?: FinancialClosingVariableCostDto[];
   /**
    * Saldo no início do mês. Só vale na IMPLANTAÇÃO; fora dela o servidor usa o
-   * saldo confirmado no fechamento anterior e ignora este.
+   * saldo do fechamento anterior e ignora este.
    */
   openingBalance?: number | null;
-  /** Uma por sócio ativo, com `amount` ≥ 0. Vazia antes de alguém digitar. */
-  withdrawals: FinancialClosingWithdrawalPayload[];
-  /** Saldo confirmado. Obrigatório na confirmação. */
+  /**
+   * Conferência de caixa, OPCIONAL: o dinheiro contado que ficou na loja depois da
+   * distribuição. Ausente, vale o saldo calculado.
+   */
   closingBalance?: number | null;
-  /** Até 300 caracteres; obrigatória na confirmação quando a diferença passa de R$ 1,00. */
+  /** Até 300 caracteres; obrigatória só quando houve contagem e a diferença passa de R$ 1,00. */
   balanceNotes?: string | null;
 }
 
 /**
  * Dados enviados ao confirmar um fechamento — o corpo da prévia mais as
- * observações. O servidor recalcula tudo, exceto o que só existe no que foi
- * digitado aqui: gastos eventuais, retiradas e o saldo confirmado.
+ * observações. O servidor recalcula tudo.
  */
 export interface CreateFinancialClosingPayload extends PreviewFinancialClosingPayload {
   notes?: string | null;

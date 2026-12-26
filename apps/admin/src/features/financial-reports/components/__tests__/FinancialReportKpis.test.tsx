@@ -40,7 +40,12 @@ const summary: FinancialReportSummaryDto = {
   },
   purchasesPaidTotal: 7612,
   contributionsTotal: 0,
-  netProfit: 3855,
+  netProfit: 3780,
+  expenses: {
+    total: 20,
+    items: [{ expenseId: 1, expenseDate: "2026-10-12", description: "Laços", amount: 20 }],
+  },
+  cardFeesTotal: 55,
   partnerDistribution: [],
   warnings: [],
 };
@@ -71,12 +76,21 @@ describe("FinancialReportKpis — a conta do fechamento no resumo", () => {
     render(<FinancialReportKpis summary={summary} isLoading={false} />);
 
     expect(screen.getByText("Baixas a custo")).toBeTruthy();
-    expect(screen.getByText("Lucro bruto − baixas − custos fixos")).toBeTruthy();
+    expect(screen.getByText("Lucro bruto − baixas − custos fixos e lançados − taxas")).toBeTruthy();
     // A sobra que somava no lucro (versão 2) não existe mais.
     expect(screen.queryByText("Sobras de estoque")).toBeNull();
     expect(screen.getByText("Acertos de inventário")).toBeTruthy();
     expect(page()).toContain("R$ 22,00");
     expect(page()).toContain("Faltas R$ 38,00 · sobras R$ 60,00 — fora do lucro");
+  });
+
+  it("mostra os custos lançados e as taxas, que descontam do lucro (versão 4)", () => {
+    render(<FinancialReportKpis summary={summary} isLoading={false} />);
+
+    expect(screen.getByText("Custos lançados")).toBeTruthy();
+    expect(screen.getByText("Taxas de cartão")).toBeTruthy();
+    expect(page()).toContain("R$ 20,00");
+    expect(page()).toContain("R$ 55,00");
   });
 
   it("mostra a queima de estoque pelo custo resgatado, e o prejuízo quando foi abaixo do custo", () => {
@@ -95,5 +109,17 @@ describe("FinancialReportKpis — a conta do fechamento no resumo", () => {
     render(<FinancialReportKpis summary={{ ...summary, stockClearance: undefined }} isLoading={false} />);
 
     expect(screen.queryByText("Queima de estoque")).toBeNull();
+  });
+
+  it("sem custos lançados e taxas na resposta (API anterior), os cards não aparecem", () => {
+    render(
+      <FinancialReportKpis
+        summary={{ ...summary, expenses: undefined, cardFeesTotal: undefined }}
+        isLoading={false}
+      />,
+    );
+
+    expect(screen.queryByText("Custos lançados")).toBeNull();
+    expect(screen.queryByText("Taxas de cartão")).toBeNull();
   });
 });

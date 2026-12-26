@@ -2,6 +2,7 @@ import { TrendingUp } from "lucide-react";
 import { formatCurrency } from "@workspace/core";
 import {
   LEGACY_CLOSING_NOTE,
+  distributesWholeProfit,
   isLegacyClosing,
   newFieldText,
   separatesInventoryAdjustments,
@@ -23,8 +24,12 @@ interface ClosingResultBlockProps {
  * ```
  *   Vendas brutas − descontos = vendas líquidas
  * − custo das vendas = lucro bruto
- * − baixas a custo − custos fixos − custos variáveis = lucro líquido
+ * − baixas a custo − custos fixos − custos lançados − taxas = lucro líquido
  * ```
+ *
+ * Desde 26/12/2026 (versão 4) os custos lançados na Carteira e as taxas de cartão
+ * entram sozinhos. Antes, os variáveis eram digitados no fechamento e as taxas
+ * ficavam de fora — o documento antigo segue com o rótulo antigo.
  *
  * Desde 10/12/2026 (versão 3), faltas e sobras achadas na contagem ficam numa
  * linha À PARTE, depois do lucro: corrigem o número do estoque, mas o erro de
@@ -43,6 +48,7 @@ interface ClosingResultBlockProps {
 export function ClosingResultBlock({ closing, writeOffsByReason }: ClosingResultBlockProps) {
   const legacy = isLegacyClosing(closing);
   const adjustmentsApart = separatesInventoryAdjustments(closing);
+  const automaticCosts = distributesWholeProfit(closing);
   const money = formatCurrency;
 
   let writeOffsHint = "Perda, doação, consumo e inventário";
@@ -105,14 +111,26 @@ export function ClosingResultBlock({ closing, writeOffsByReason }: ClosingResult
         />
       )}
       <StatementRow sign="−" label="Custos fixos" value={money(closing.fixedCostsTotal)} />
-      <StatementRow sign="−" label="Custos variáveis" value={money(closing.variableCostsTotal)} />
+      <StatementRow
+        sign="−"
+        label={automaticCosts ? "Custos lançados no mês" : "Custos variáveis"}
+        value={money(closing.variableCostsTotal)}
+      />
+      {automaticCosts && (
+        <StatementRow
+          sign="−"
+          label="Taxas de cartão"
+          value={money(closing.cardFeesTotal)}
+          hint="Automático, das vendas do PDV"
+        />
+      )}
       <StatementRow
         sign="="
         emphasis
         label="Lucro líquido"
         value={money(closing.netProfit)}
         tone={closing.netProfit < 0 ? "negative" : "positive"}
-        hint="É ele que se divide entre os sócios"
+        hint={automaticCosts ? "Vai inteiro para os sócios" : "É ele que se divide entre os sócios"}
       />
       {adjustmentsApart && (
         <div

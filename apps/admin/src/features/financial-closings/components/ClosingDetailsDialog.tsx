@@ -12,9 +12,12 @@ import {
 import { Loader2, Lock, Trash2 } from "lucide-react";
 import { formatCurrency, formatDate } from "@workspace/core";
 import { describePeriod } from "../month-selection";
+import { distributesWholeProfit } from "../closing-statement";
+import { ClosingHighlights } from "./ClosingHighlights";
 import { ClosingResultBlock } from "./ClosingResultBlock";
 import { ClosingCashBlock } from "./ClosingCashBlock";
 import { ClosingSharesBlock } from "./ClosingSharesBlock";
+import { StoreBalanceBlock } from "./StoreBalanceBlock";
 import { VariableCostsTable } from "./VariableCostsTable";
 import type { FinancialClosingDto } from "../types";
 
@@ -31,9 +34,10 @@ interface ClosingDetailsDialogProps {
 /**
  * ClosingDetailsDialog
  *
- * O documento congelado de um fechamento, nos três blocos: resultado, caixa e
- * rateio com as retiradas. Não há edição — para refazer, exclui-se e fecha-se
- * de novo.
+ * O documento congelado de um fechamento. Desde a versão 4 abre com as três
+ * respostas (lucro, parte dos sócios, o que ficou na loja); os anteriores seguem
+ * em resultado, caixa e rateio com as retiradas digitadas. Não há edição — para
+ * refazer, exclui-se e fecha-se de novo.
  *
  * **Só o último fechamento pode ser excluído** (corrente de saldos): excluir um
  * do meio deixaria o seguinte com um saldo inicial que não existe mais. O botão
@@ -69,8 +73,7 @@ export function ClosingDetailsDialog({
             {closing ? `Fechamento de ${describePeriod(closing)}` : "Fechamento Financeiro"}
           </DialogTitle>
           <DialogDescription>
-            Números, rateio, retiradas e saldo congelados na confirmação — alterações posteriores em sócios ou
-            custos fixos não afetam este documento.
+            Números congelados na confirmação — mudar sócios ou custos depois não altera este documento.
           </DialogDescription>
         </DialogHeader>
 
@@ -79,10 +82,21 @@ export function ClosingDetailsDialog({
         ) : (
           <>
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-2 pt-2">
-              <ClosingResultBlock closing={closing} />
-              <VariableCostsTable items={closing.variableCosts} total={closing.variableCostsTotal} />
-              <ClosingCashBlock closing={closing} showConfirmation />
-              <ClosingSharesBlock closing={closing} />
+              {distributesWholeProfit(closing) ? (
+                <>
+                  <ClosingHighlights closing={closing} />
+                  <ClosingResultBlock closing={closing} />
+                  <VariableCostsTable items={closing.variableCosts} total={closing.variableCostsTotal} />
+                  <StoreBalanceBlock closing={closing} />
+                </>
+              ) : (
+                <>
+                  <ClosingResultBlock closing={closing} />
+                  <VariableCostsTable items={closing.variableCosts} total={closing.variableCostsTotal} />
+                  <ClosingCashBlock closing={closing} />
+                  <ClosingSharesBlock closing={closing} />
+                </>
+              )}
 
               {closing.notes && (
                 <div className="rounded-lg border bg-muted/20 p-3">
@@ -126,7 +140,7 @@ export function ClosingDetailsDialog({
               onOpenChange={setConfirmingDelete}
               title="Excluir este fechamento financeiro?"
               itemName={`${describePeriod(closing)} · lucro líquido ${formatCurrency(closing.netProfit)}`}
-              description="O documento do mês some, junto com o rateio, as retiradas e o saldo confirmado. O mês volta a aguardar fechamento, e o seguinte volta a esperar por ele. Um novo cálculo pode dar outro número: ele usa os sócios, percentuais e custos fixos de HOJE. A exclusão fica registrada em log com o seu usuário. A ação não pode ser desfeita."
+              description="O documento do mês some, junto com a distribuição aos sócios e o saldo que ficou na loja. O mês volta a aguardar fechamento, e o seguinte volta a esperar por ele. Um novo cálculo pode dar outro número: ele usa os sócios, percentuais e custos fixos de HOJE. A exclusão fica registrada em log com o seu usuário. A ação não pode ser desfeita."
               confirmLabel="Sim, excluir fechamento"
               destructive
               loading={isDeleting}

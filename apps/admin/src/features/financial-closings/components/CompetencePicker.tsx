@@ -206,19 +206,13 @@ export function CompetencePicker({
               Este mês já tem fechamento. Exclua o existente para refazer.
             </p>
           )}
-          {!selected.disabled && next?.isImplantation && (
-            <p className="mt-1 flex items-start gap-1.5 text-muted-foreground">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              Implantação: o primeiro fechamento com saldo. O saldo no início do mês é opcional.
-            </p>
-          )}
           {!selected.disabled && next?.previousClosingBalance != null && (
             <p className="mt-1 text-muted-foreground">
-              Saldo inicial:{" "}
+              Abriu o mês com{" "}
               <span className="font-medium text-foreground">
                 {formatCurrency(next.previousClosingBalance)}
               </span>
-              , confirmado no fechamento anterior.
+              , o que ficou na loja no fechamento anterior.
             </p>
           )}
         </div>
@@ -228,7 +222,7 @@ export function CompetencePicker({
         <p className="text-xs text-muted-foreground">
           Aguarda fechamento:{" "}
           <span className="font-medium text-foreground">{formatMonthKey(next.month)}</span>. Só se fecha um
-          mês com o anterior fechado — o saldo confirmado de um abre o seguinte.
+          mês com o anterior fechado — o que fica na loja em um abre o seguinte.
         </p>
       )}
 

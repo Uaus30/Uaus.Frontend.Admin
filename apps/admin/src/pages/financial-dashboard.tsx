@@ -76,13 +76,9 @@ export default function FinancialDashboardPage() {
             </span>{" "}
             — com os custos fixos do mês inteiro já descontados.{" "}
             {budget.cashAdjustments ? (
-              <>
-                Inclui {formatCurrency(budget.cashAdjustments)} de ajuste das conferências de caixa; o
-                fechamento calcula sem ele, e a falta ou sobra aparece lá como diferença do saldo confirmado.
-              </>
-            ) : (
-              <>É o que o fechamento vai calcular se nada mais acontecer no mês.</>
-            )}
+              <>Inclui {formatCurrency(budget.cashAdjustments)} de ajuste das conferências de caixa. </>
+            ) : null}
+            No fechamento, o lucro vai para os sócios e o resto fica na loja.
           </p>
           {cashCount.canOpen && !budget.isClosedMonth && (
             <Button variant="outline" onClick={cashCount.openCount} className="shrink-0 gap-1.5">

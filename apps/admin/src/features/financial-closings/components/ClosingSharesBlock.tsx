@@ -11,6 +11,9 @@ interface ClosingSharesBlockProps {
 /**
  * ClosingSharesBlock
  *
+ * Só nos documentos até a versão 3, em que a retirada era digitada (na 4 o lucro
+ * sai inteiro, e a parte de cada sócio está no `ClosingHighlights`).
+ *
  * O rateio congelado — o que o lucro dava a cada sócio — ao lado do que cada
  * um retirou. Retirar menos deixou o dinheiro na loja; retirar mais foi aceito,
  * com aviso (decisão F). Lucro negativo distribui prejuízo, em vermelho.

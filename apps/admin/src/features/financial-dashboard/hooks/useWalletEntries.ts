@@ -7,6 +7,7 @@ import {
   deleteExpense,
   deleteReinvestment,
   enumCode,
+  getFinancialReportSummaryQueryKey,
   getGetExpensesQueryKey,
   getGetPurchaseBudgetQueryKey,
   getGetReinvestmentsQueryKey,
@@ -86,6 +87,8 @@ export function useWalletEntries(month: string) {
       queryClient.invalidateQueries({ queryKey: getGetExpensesQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getGetReinvestmentsQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getGetPurchaseBudgetQueryKey() }),
+      // O lucro do resumo financeiro desconta os custos lançados (26/12/2026).
+      queryClient.invalidateQueries({ queryKey: getFinancialReportSummaryQueryKey() }),
     ]);
   }
 

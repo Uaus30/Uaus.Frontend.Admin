@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  amountInputText,
-  checkBalance,
-  parseAmountField,
-  sameWithdrawals,
-  withdrawalsForShares,
-  withdrawalsFromDrafts,
-} from "../closing-balance";
+import { checkCash, hasCostDraft, parseAmountField, parseCostDraft } from "../closing-balance";
+import { distributesWholeProfit, nextMonthName } from "../closing-statement";
 
 describe("parseAmountField", () => {
   it("separa o vazio do ilegível — vazio não é zero", () => {
@@ -16,73 +10,77 @@ describe("parseAmountField", () => {
     expect(parseAmountField("10,25")).toEqual({ kind: "value", value: 10.25 });
     expect(parseAmountField("-30")).toEqual({ kind: "value", value: -30 });
   });
-});
 
-describe("retiradas", () => {
-  it("lê o rascunho com vazio valendo zero, e recusa negativo ou ilegível", () => {
-    expect(withdrawalsFromDrafts({ 1: "2000", 2: "" })).toEqual([
-      { partnerId: 1, amount: 2000 },
-      { partnerId: 2, amount: 0 },
-    ]);
-    expect(withdrawalsFromDrafts({ 1: "-1" })).toBeNull();
-    expect(withdrawalsFromDrafts({ 1: "x" })).toBeNull();
-  });
-
-  it("compara ignorando os zeros: retirar nada é não retirar", () => {
-    expect(sameWithdrawals([{ partnerId: 1, amount: 0 }], [])).toBe(true);
-    expect(sameWithdrawals([{ partnerId: 1, amount: 10 }], [{ partnerId: 1, amount: 10 }])).toBe(true);
-    expect(sameWithdrawals([{ partnerId: 1, amount: 10 }], [{ partnerId: 1, amount: 11 }])).toBe(false);
-    expect(sameWithdrawals([{ partnerId: 1, amount: 10 }], [{ partnerId: 2, amount: 10 }])).toBe(false);
-  });
-
-  it("manda uma por sócio do rateio, com zero para quem não retirou", () => {
-    expect(
-      withdrawalsForShares([{ partnerId: 1 }, { partnerId: 2 }], [{ partnerId: 2, amount: 300 }]),
-    ).toEqual([
-      { partnerId: 1, amount: 0 },
-      { partnerId: 2, amount: 300 },
-    ]);
+  it("lê o milhar pt-BR, e recusa o que só começa com número", () => {
+    expect(parseAmountField("1.234,56")).toEqual({ kind: "value", value: 1234.56 });
+    expect(parseAmountField("1.234")).toEqual({ kind: "value", value: 1234 });
+    expect(parseAmountField("12abc")).toEqual({ kind: "invalid" });
   });
 });
 
-describe("checkBalance", () => {
-  it("o saldo confirmado é obrigatório", () => {
-    expect(checkBalance(3727, "", "").problem).toMatch(/Informe o saldo confirmado/);
-    expect(checkBalance(3727, "abc", "").problem).toMatch(/não é um valor válido/);
-  });
-
-  it("diferença de até R$ 1,00 passa sem observação; acima, exige", () => {
-    expect(checkBalance(3727, "3726", "")).toMatchObject({
-      difference: -1,
-      notesRequired: false,
-      problem: null,
+describe("custo esquecido", () => {
+  it("só está pronto com descrição e valor maior que zero", () => {
+    expect(parseCostDraft({ description: " Laços ", amount: "20,50" })).toEqual({
+      description: "Laços",
+      amount: 20.5,
     });
-
-    const above = checkBalance(3727, "3725.99", "");
-    expect(above).toMatchObject({ difference: -1.01, notesRequired: true });
-    expect(above.problem).toMatch(/Explique a diferença/);
-
-    expect(checkBalance(3727, "3800", "Venda no cartão que não caiu").problem).toBeNull();
+    expect(parseCostDraft({ description: "Laços", amount: "0" })).toBeNull();
+    expect(parseCostDraft({ description: "Laços", amount: "-5" })).toBeNull();
+    expect(parseCostDraft({ description: "  ", amount: "20" })).toBeNull();
   });
 
-  it("sem saldo calculado (implantação sem saldo inicial) não há diferença a explicar", () => {
-    expect(checkBalance(undefined, "5000", "")).toMatchObject({
-      confirmed: 5000,
+  it("qualquer campo preenchido já é rascunho", () => {
+    expect(hasCostDraft({ description: "", amount: "20" })).toBe(true);
+    expect(hasCostDraft({ description: " ", amount: "" })).toBe(false);
+  });
+});
+
+describe("checkCash — a conferência é opcional", () => {
+  it("sem contagem não há pendência nem diferença", () => {
+    expect(checkCash(872, "", "")).toEqual({
+      counted: null,
       difference: null,
       notesRequired: false,
       problem: null,
     });
   });
 
-  it("saldo negativo é aceito, com aviso", () => {
-    expect(checkBalance(-100, "-100", "")).toMatchObject({ negative: true, problem: null });
+  it("contagem ilegível trava, em vez de virar 'não contou'", () => {
+    expect(checkCash(872, "abc", "").problem).toMatch(/não é um valor válido/);
+  });
+
+  it("zero contado é contagem, não campo vazio", () => {
+    expect(checkCash(872, "0", "")).toMatchObject({ counted: 0, difference: -872, notesRequired: true });
+  });
+
+  it("diferença de até R$ 1,00 passa sem observação; acima, exige", () => {
+    expect(checkCash(872, "871", "")).toMatchObject({ difference: -1, notesRequired: false, problem: null });
+
+    const above = checkCash(872, "870.99", "   ");
+    expect(above).toMatchObject({ difference: -1.01, notesRequired: true });
+    expect(above.problem).toMatch(/Explique a diferença/);
+
+    expect(checkCash(872, "900", "Venda no cartão que não caiu").problem).toBeNull();
+  });
+
+  it("sem saldo calculado não há diferença a explicar", () => {
+    expect(checkCash(undefined, "5000", "")).toMatchObject({
+      counted: 5000,
+      difference: null,
+      problem: null,
+    });
   });
 });
 
-describe("amountInputText", () => {
-  it("escreve o número do servidor como o campo numérico espera", () => {
-    expect(amountInputText(3727.5)).toBe("3727.5");
-    expect(amountInputText(null)).toBe("");
-    expect(amountInputText(undefined)).toBe("");
+describe("closing-statement", () => {
+  it("só a versão 4 distribui o lucro inteiro", () => {
+    expect(distributesWholeProfit({ calculationVersion: 4 })).toBe(true);
+    expect(distributesWholeProfit({ calculationVersion: 3 })).toBe(false);
+    expect(distributesWholeProfit({})).toBe(false);
+  });
+
+  it("o mês seguinte vira o ano", () => {
+    expect(nextMonthName("2026-12-31T00:00:00")).toBe("janeiro");
+    expect(nextMonthName("2026-10-31")).toBe("novembro");
   });
 });

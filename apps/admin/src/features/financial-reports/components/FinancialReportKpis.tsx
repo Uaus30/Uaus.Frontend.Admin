@@ -2,6 +2,7 @@ import {
   BadgePercent,
   Flame,
   HandCoins,
+  CreditCard,
   Package,
   PackageCheck,
   PackageSearch,
@@ -9,6 +10,7 @@ import {
   PiggyBank,
   Receipt,
   ReceiptText,
+  ShoppingBasket,
   ShoppingCart,
   TrendingUp,
   Wallet,
@@ -54,8 +56,8 @@ function KpiCard({ label, value, icon: Icon, hint, className, valueClassName }: 
   );
 }
 
-/** Os treze cards, para o esqueleto ter o tamanho da grade que vem. */
-const KPI_COUNT = 13;
+/** Os quinze cards, para o esqueleto ter o tamanho da grade que vem. */
+const KPI_COUNT = 15;
 
 /**
  * A linha de apoio da queima de estoque: o custo inteiro, quanto rendeu e o lucro
@@ -80,9 +82,10 @@ function stockClearanceHint(clearance: NonNullable<FinancialReportSummaryDto["st
 /**
  * FinancialReportKpis
  *
- * Os números do período na MESMA conta do resultado do fechamento (versão 3,
- * 10/12/2026): vendas brutas, descontos por origem, vendas líquidas, custo das
- * vendas, lucro bruto, baixas (dentro do lucro), custos fixos e lucro líquido.
+ * Os números do período na MESMA conta do resultado do fechamento (versão 4,
+ * 26/12/2026): vendas brutas, descontos por origem, vendas líquidas, custo das
+ * vendas, lucro bruto, baixas (dentro do lucro), custos fixos, custos lançados na
+ * Carteira, taxas de cartão e lucro líquido.
  * Sem a mesma conta, o resumo e o fechamento do mesmo mês dariam lucros
  * diferentes.
  *
@@ -163,11 +166,27 @@ export function FinancialReportKpis({ summary, isLoading }: FinancialReportKpisP
         icon={ReceiptText}
         hint={`${fixedCosts.items.length} custo(s) no período`}
       />
+      {summary.expenses && (
+        <KpiCard
+          label="Custos lançados"
+          value={formatCurrency(summary.expenses.total)}
+          icon={ShoppingBasket}
+          hint={`${summary.expenses.items.length} insumo(s) e gasto(s) lançados na Carteira`}
+        />
+      )}
+      {summary.cardFeesTotal !== undefined && (
+        <KpiCard
+          label="Taxas de cartão"
+          value={formatCurrency(summary.cardFeesTotal)}
+          icon={CreditCard}
+          hint="Automático, das vendas do PDV"
+        />
+      )}
       <KpiCard
         label="Lucro Líquido"
         value={formatCurrency(summary.netProfit)}
         icon={PiggyBank}
-        hint="Lucro bruto − baixas − custos fixos"
+        hint="Lucro bruto − baixas − custos fixos e lançados − taxas"
         className="border-primary/40 bg-primary/5"
         valueClassName={summary.netProfit < 0 ? "text-destructive" : undefined}
       />

@@ -1,10 +1,10 @@
 # Módulo de Relatórios Financeiros (Admin)
 
-Prévia ao vivo do resultado financeiro de um período: vendas brutas, descontos por origem, vendas líquidas, CMV, lucro bruto, baixas, sobras, custos fixos, lucro líquido e a distribuição prevista entre os sócios. A tela é **somente leitura** — nada aqui persiste dados. Menu: "Resumo Financeiro", logo abaixo do Painel Financeiro.
+Prévia ao vivo do resultado financeiro de um período: vendas brutas, descontos por origem, vendas líquidas, CMV, lucro bruto, baixas, custos fixos, custos lançados, taxas de cartão, lucro líquido e a distribuição prevista entre os sócios. A tela é **somente leitura** — nada aqui persiste dados. Menu: "Resumo Financeiro", logo abaixo do Painel Financeiro.
 
 ## Estrutura de Arquivos
 
-- `components/FinancialReportKpis.tsx`: Grade com os doze indicadores do período, na conta do resultado do fechamento (ver regra 2).
+- `components/FinancialReportKpis.tsx`: Grade com os indicadores do período, na conta do resultado do fechamento (ver regra 2).
 - `components/FinancialReportWarnings.tsx`: Banner amber com os avisos do backend (período parcial de mês, distribuição não configurada etc.).
 - `components/FixedCostsCard.tsx`: Tabela dos custos fixos considerados no período (nome, valor mensal, meses de competência, total).
 - `components/WriteOffsByReasonCard.tsx`: Baixas do período agrupadas por motivo (quantidade e custo FIFO).
@@ -20,9 +20,9 @@ Prévia ao vivo do resultado financeiro de um período: vendas brutas, descontos
 - Todos os números são recalculados ao vivo pelo backend a cada consulta; nada é persistido por esta tela.
 - O documento oficial do período é o **fechamento financeiro** (feature `financial-closings`), que congela números e rateio na confirmação.
 
-### 2. A mesma conta do fechamento (23/11/2026)
+### 2. A mesma conta do fechamento (versão 4, 26/12/2026)
 
-- `Vendas brutas − descontos = vendas líquidas`, `vendas líquidas − CMV = lucro bruto` e `lucro bruto − baixas + sobras − custos fixos = lucro líquido` — a conta da versão 2 do fechamento, sem os custos variáveis (que só existem no fechamento). Sem a mesma conta, o resumo e o fechamento do mesmo mês dariam lucros diferentes (`PLANO-FINANCEIRO.md`, seção 3.1).
+- `Vendas brutas − descontos = vendas líquidas`, `vendas líquidas − CMV = lucro bruto` e `lucro bruto − baixas − custos fixos − custos lançados na Carteira − taxas de cartão = lucro líquido` — a conta do fechamento. Até 26/12/2026 os lançados e as taxas ficavam fora daqui, e a Carteira mostrava outro lucro para o mesmo mês. Sem a mesma conta, o resumo e o fechamento do mesmo mês dariam lucros diferentes (`PLANO-FINANCEIRO.md`, seção 3.1).
 - O lucro bruto continua **exatamente a conta do Dashboard** (fonte única no backend).
 - **Descontos por origem**: no item (com a promoção como parcela) e na venda (com o cupom como parcela). Parcela nunca se soma de novo: a promoção já está dentro do desconto no item, e o cupom, dentro do da venda.
 

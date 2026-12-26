@@ -1,15 +1,9 @@
-import { formatCurrency, round2 } from "@workspace/core";
-import type {
-  FinancialClosingShareDto,
-  FinancialClosingWithdrawalPayload,
-} from "@workspace/api-client-react";
+import { formatCurrency, parseAmount, round2 } from "@workspace/core";
+import type { FinancialClosingVariableCostDto } from "./types";
 
 /**
- * O passo 3 do fechamento — retiradas e saldo (PLANO-FINANCEIRO.md, seção 3.2).
- *
- * Os números da conta vêm sempre do servidor (a prévia); daqui sai só o que é
- * leitura do que a pessoa digitou: o valor de cada campo, as retiradas por
- * sócio e a conferência do saldo confirmado contra o calculado.
+ * A conferência de caixa do fechamento, que é OPCIONAL (26/12/2026): sem
+ * contagem, o que fica na loja é o saldo calculado pelo servidor.
  */
 
 /** Diferença acima disto, para mais ou para menos, pede observação. */
@@ -24,100 +18,71 @@ export type AmountField = { kind: "empty" } | { kind: "invalid" } | { kind: "val
 /**
  * Lê um campo de valor separando "não informou" de "digitou bobagem" — a
  * armadilha 3 do CLAUDE.md (`Number("")` é zero, e o vazio viraria R$ 0,00).
- * Aceita o ponto do `<input type="number">` e a vírgula de quem digitar à mão.
+ * Lê o formato pt-BR ("1.234,56") pelo `parseAmount` do core.
+ *
+ * Os campos são de TEXTO: num `type="number"`, "1.234,56" chega como vazio com o
+ * texto ainda na tela, e a contagem digitada viraria "não contou".
  */
 export function parseAmountField(text: string): AmountField {
   const trimmed = text.trim();
   if (!trimmed) return { kind: "empty" };
-  const value = Number(trimmed.replace(",", "."));
-  return Number.isFinite(value) ? { kind: "value", value: round2(value) } : { kind: "invalid" };
+  // O `parseAmount` lê "12abc" como 12: o que não parece um valor é recusado antes.
+  if (!/^-?\d[\d.]*(,\d*)?$/.test(trimmed)) return { kind: "invalid" };
+  return { kind: "value", value: round2(parseAmount(trimmed)) };
 }
 
-/** O texto digitado de cada sócio, pelo id. Vazio vale zero: retirar nada é resposta. */
-export type WithdrawalDrafts = Record<number, string>;
-
-/**
- * As retiradas do rascunho, uma por sócio.
- *
- * @returns `null` quando alguma é ilegível ou negativa — aí nada vai ao
- * servidor, e o campo aparece com erro.
- */
-export function withdrawalsFromDrafts(drafts: WithdrawalDrafts): FinancialClosingWithdrawalPayload[] | null {
-  const withdrawals: FinancialClosingWithdrawalPayload[] = [];
-  for (const [partnerId, text] of Object.entries(drafts)) {
-    const field = parseAmountField(text);
-    if (field.kind === "invalid" || (field.kind === "value" && field.value < 0)) return null;
-    withdrawals.push({ partnerId: Number(partnerId), amount: field.kind === "value" ? field.value : 0 });
-  }
-  return withdrawals;
+/** O custo esquecido como está nos campos, antes de ser lançado. */
+export interface CostDraft {
+  description: string;
+  amount: string;
 }
 
-/** As duas listas dizem as mesmas retiradas? Zero e ausente são iguais. */
-export function sameWithdrawals(
-  first: readonly FinancialClosingWithdrawalPayload[],
-  second: readonly FinancialClosingWithdrawalPayload[],
-): boolean {
-  const relevant = (list: readonly FinancialClosingWithdrawalPayload[]) =>
-    new Map(list.filter((item) => item.amount !== 0).map((item) => [item.partnerId, item.amount]));
-  const a = relevant(first);
-  const b = relevant(second);
-  return a.size === b.size && [...a].every(([partnerId, amount]) => b.get(partnerId) === amount);
+export const EMPTY_COST_DRAFT: CostDraft = { description: "", amount: "" };
+
+/** Algo foi digitado e não lançado: fechar assim deixaria o custo de fora do mês. */
+export function hasCostDraft(draft: CostDraft): boolean {
+  return draft.description.trim() !== "" || draft.amount.trim() !== "";
 }
 
-/**
- * Uma retirada por sócio do rateio, com zero para quem não retirou — o contrato
- * pede uma por sócio ativo, e é o rateio da prévia que diz quem são.
- */
-export function withdrawalsForShares(
-  shares: readonly Pick<FinancialClosingShareDto, "partnerId">[],
-  withdrawals: readonly FinancialClosingWithdrawalPayload[],
-): FinancialClosingWithdrawalPayload[] {
-  const byPartner = new Map(withdrawals.map((item) => [item.partnerId, item.amount]));
-  return shares.map((share) => ({ partnerId: share.partnerId, amount: byPartner.get(share.partnerId) ?? 0 }));
+/** O custo pronto para lançar; `null` enquanto falta a descrição ou um valor maior que zero. */
+export function parseCostDraft(draft: CostDraft): FinancialClosingVariableCostDto | null {
+  const description = draft.description.trim();
+  const amount = parseAmountField(draft.amount);
+  if (!description || amount.kind !== "value" || amount.value <= 0) return null;
+  return { description, amount: amount.value };
 }
 
-/** A conferência do saldo confirmado contra o calculado. */
-export interface BalanceCheck {
-  /** O saldo confirmado digitado; `null` vazio ou ilegível. */
-  confirmed: number | null;
-  /** Confirmado − calculado; `null` sem um dos dois (implantação sem saldo inicial). */
+/** A conferência do dinheiro contado contra o calculado. */
+export interface CashCheck {
+  /** O valor contado; `null` quando ninguém contou ou o texto é ilegível. */
+  counted: number | null;
+  /** Contado − calculado; `null` sem um dos dois. */
   difference: number | null;
   /** A diferença passa de R$ 1,00: a observação é obrigatória. */
   notesRequired: boolean;
-  /** Saldo confirmado negativo — aceito, com aviso (decisão F). */
-  negative: boolean;
   /** O que falta para confirmar, por extenso; `null` quando pode. */
   problem: string | null;
 }
 
 /**
- * Confere o saldo confirmado: obrigatório, e com observação quando difere do
- * calculado em mais de R$ 1,00. A diferença costuma ser taxa de cartão, venda
- * no cartão que ainda não caiu, despesa que não passou pelo sistema ou erro de
- * lançamento — e um saldo chutado carregaria o erro para todos os meses
- * seguintes. O servidor confere de novo na confirmação.
+ * Confere o dinheiro contado. Campo vazio NÃO é pendência: quem não conferiu
+ * fecha com o calculado. Contou e deu diferença acima de R$ 1,00, a observação
+ * explica — o servidor confere de novo na confirmação.
  */
-export function checkBalance(
+export function checkCash(
   calculated: number | null | undefined,
-  confirmedText: string,
+  countedText: string,
   notes: string,
-): BalanceCheck {
-  const field = parseAmountField(confirmedText);
-  const confirmed = field.kind === "value" ? field.value : null;
-  const difference = confirmed !== null && calculated != null ? round2(confirmed - calculated) : null;
+): CashCheck {
+  const field = parseAmountField(countedText);
+  const counted = field.kind === "value" ? field.value : null;
+  const difference = counted !== null && calculated != null ? round2(counted - calculated) : null;
   const notesRequired = difference !== null && Math.abs(difference) > BALANCE_TOLERANCE;
 
   let problem: string | null = null;
-  if (field.kind === "empty")
-    problem = "Informe o saldo confirmado: o dinheiro, a conta e o Pix no fim do mês.";
-  else if (field.kind === "invalid") problem = "O saldo confirmado não é um valor válido.";
+  if (field.kind === "invalid") problem = "O dinheiro contado não é um valor válido.";
   else if (notesRequired && !notes.trim())
-    problem = `Explique a diferença de ${formatCurrency(difference ?? 0)} entre o saldo confirmado e o calculado.`;
+    problem = `Explique a diferença de ${formatCurrency(difference ?? 0)} entre o contado e o calculado.`;
 
-  return { confirmed, difference, notesRequired, negative: confirmed !== null && confirmed < 0, problem };
-}
-
-/** O texto que o campo de saldo mostra para um número do servidor (ponto decimal, como o `type="number"`). */
-export function amountInputText(value: number | null | undefined): string {
-  return value == null ? "" : String(value);
+  return { counted, difference, notesRequired, problem };
 }

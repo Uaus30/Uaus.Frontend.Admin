@@ -6,7 +6,6 @@ export type {
   FinancialClosingPreviewDto,
   FinancialClosingShareDto,
   FinancialClosingVariableCostDto,
-  FinancialClosingWithdrawalPayload,
   FinancialReportFixedCostItemDto,
   FinancialReportFixedCostsDto,
   FinancialReportWriteOffByReasonDto,
@@ -15,12 +14,12 @@ export type {
 export type { Competence, MonthAvailability, MonthOption } from "./month-selection";
 
 /**
- * Etapas do diálogo de novo fechamento (23/11/2026):
+ * Etapas do diálogo de novo fechamento (26/12/2026):
  * - `competencia`: escolha do mês/ano + cálculo da prévia (nada é persistido);
- * - `resultado`: o resultado (o lucro) e o caixa do mês, com os custos variáveis;
- * - `saldo`: retiradas por sócio, saldo confirmado e a confirmação.
+ * - `conferencia`: o lucro, a parte de cada sócio e o que fica na loja, e a
+ *   confirmação. Nenhum campo é obrigatório.
  */
-export type NewClosingStep = "competencia" | "resultado" | "saldo";
+export type NewClosingStep = "competencia" | "conferencia";
 
 /**
  * Campos comuns ao fechamento persistido (`FinancialClosingDto`) e à prévia

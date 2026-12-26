@@ -3,11 +3,11 @@ import type { FinancialClosingDto, FinancialClosingPreviewDto } from "@workspace
 /**
  * Fixtures dos testes do fechamento, no formato que o servidor devolve.
  *
- * Outubro/2026 refeito no fluxo novo (seção 1 do plano, arredondado): vendas de
- * R$ 12.204, compras pagas de R$ 7.612, fixos de R$ 865 — caixa do mês de
- * R$ 3.727.
+ * `baseNumbers` é outubro/2026 na conta de 23/11/2026 (versão 2), arredondado:
+ * vendas de R$ 12.204, compras pagas de R$ 7.612, fixos de R$ 865 — caixa do mês
+ * de R$ 3.727. Os documentos antigos saem dele.
  */
-export const previewFixture: FinancialClosingPreviewDto = {
+const baseNumbers: FinancialClosingPreviewDto = {
   periodStart: "2026-10-01T00:00:00",
   periodEnd: "2026-10-31T00:00:00",
   revenue: 12204,
@@ -38,6 +38,8 @@ export const previewFixture: FinancialClosingPreviewDto = {
   inventorySurplusTotal: 0,
   purchasesPaidTotal: 7612,
   contributionsTotal: 0,
+  cardFeesTotal: 0,
+  cashAdjustmentsTotal: 0,
   withdrawalsTotal: 0,
   monthCash: 3727,
   openingBalance: 0,
@@ -46,9 +48,32 @@ export const previewFixture: FinancialClosingPreviewDto = {
   writeOffsByReason: [{ reason: "Loss", reasonName: "Perda", totalCost: 175, totalQuantity: 9 }],
 };
 
-/** Fechamento confirmado de setembro/2026, o último. */
+/**
+ * A prévia da conta de hoje (versão 4, 26/12/2026) para o mesmo outubro: taxas de
+ * cartão de R$ 55 e nada lançado. O lucro (4.895 − 175 − 865 − 55 = 3.800) sai
+ * inteiro para os sócios, e na loja ficam 1.000 + 7.309 + 175 − 7.612 = 872.
+ */
+export const previewFixture: FinancialClosingPreviewDto = {
+  ...baseNumbers,
+  calculationVersion: 4,
+  stockSurplusTotal: 0,
+  cardFeesTotal: 55,
+  netProfit: 3800,
+  shares: [
+    { partnerId: 1, partnerName: "Ana", percentage: 40, amount: 1520, withdrawnAmount: 1520 },
+    { partnerId: 2, partnerName: "Bruno", percentage: 60, amount: 2280, withdrawnAmount: 2280 },
+  ],
+  withdrawalsTotal: 3800,
+  monthCash: 3672,
+  openingBalance: 1000,
+  calculatedBalance: 872,
+  closingBalance: 872,
+  balanceDifference: 0,
+};
+
+/** Fechamento confirmado de setembro/2026, o último, na conta da versão 2. */
 export const closingFixture: FinancialClosingDto = {
-  ...previewFixture,
+  ...baseNumbers,
   id: 5,
   createdAt: "2026-10-02T09:00:00",
   periodStart: "2026-09-01T00:00:00",
@@ -103,4 +128,14 @@ export const legacyClosingFixture: FinancialClosingDto = {
   balanceNotes: undefined,
   purchaseBand: undefined,
   isLatest: false,
+};
+
+/** Documento da conta de hoje (versão 4): dezembro/2026, distribuído inteiro. */
+export const distributedClosingFixture: FinancialClosingDto = {
+  ...closingFixture,
+  ...previewFixture,
+  id: 7,
+  periodStart: "2026-12-01T00:00:00",
+  periodEnd: "2026-12-31T00:00:00",
+  balanceNotes: undefined,
 };

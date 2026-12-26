@@ -1,7 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FinancialClosingDto } from "@workspace/api-client-react";
-import { closingFixture, currentClosingFixture, legacyClosingFixture } from "../../__tests__/fixtures";
+import {
+  closingFixture,
+  currentClosingFixture,
+  distributedClosingFixture,
+  legacyClosingFixture,
+} from "../../__tests__/fixtures";
 import { ClosingDetailsDialog } from "../ClosingDetailsDialog";
 
 function renderDetails(closing: FinancialClosingDto) {
@@ -64,6 +69,30 @@ describe("ClosingDetailsDialog", () => {
     expect(acertos).toContain("R$ 22,00");
     expect(acertos).toContain("faltasR$ 38,00");
     expect(acertos).toContain("sobrasR$ 60,00");
+  });
+
+  it("versão 4: as três respostas no lugar do caixa e das retiradas digitadas", () => {
+    renderDetails(distributedClosingFixture);
+
+    expect(screen.getByTestId("closing-highlights")).toBeTruthy();
+    expect(screen.getByText("O que fica na loja")).toBeTruthy();
+    expect(screen.getByText("Taxas de cartão")).toBeTruthy();
+    expect(screen.queryByText("Rateio e retiradas")).toBeNull();
+    expect(screen.queryByText("Saldo confirmado")).toBeNull();
+    // Ninguém contou o caixa: não há diferença a mostrar.
+    expect(screen.queryByText("Dinheiro contado")).toBeNull();
+  });
+
+  it("versão 4 com contagem: vale o contado, com a explicação", () => {
+    renderDetails({
+      ...distributedClosingFixture,
+      closingBalance: 850,
+      balanceDifference: -22,
+      balanceNotes: "Venda que não caiu",
+    });
+
+    expect(screen.getByText("Dinheiro contado")).toBeTruthy();
+    expect(screen.getByText("Venda que não caiu")).toBeTruthy();
   });
 
   it("fechamento da conta antiga: a nota e '—' nos campos novos", () => {
