@@ -11,7 +11,7 @@ import {
   type CashCountDto,
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
-import { describeApiError } from "@workspace/core";
+import { describeApiError, parseAmountOrNull } from "@workspace/core";
 import { amountOf, cashCountPreview, type CashCountForm } from "../lib/cash-count";
 
 const EMPTY_FORM: CashCountForm = {
@@ -142,6 +142,14 @@ export function useCashCount(month: string, isCurrentMonth: boolean) {
       toast({
         title: "Informe o que foi contado",
         description: "Gaveta, banco ou maquininha.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if ([form.drawer, form.bank, form.cardReceivable].some((value) => parseAmountOrNull(value) === null)) {
+      toast({
+        title: "Confira os valores contados",
+        description: "Um deles não é um valor. Use, por exemplo, 1.234,56.",
         variant: "destructive",
       });
       return;

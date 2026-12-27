@@ -9,13 +9,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
   Label,
   Skeleton,
   Textarea,
   cn,
 } from "@workspace/ui";
 import { describeApiError, formatCurrency } from "@workspace/core";
+import { AmountInput } from "@/components/amount-input";
 import { useCountUp } from "@/hooks/use-count-up";
 import type { CashCountState } from "../hooks/useCashCount";
 import type { CashCountPreview } from "../lib/cash-count";
@@ -80,13 +80,8 @@ export function CashCountModal({ state }: CashCountModalProps) {
               {MONEY_FIELDS.map((field) => (
                 <div key={field.key} className="space-y-2">
                   <Label htmlFor={field.id}>{field.label}</Label>
-                  <Input
+                  <AmountInput
                     id={field.id}
-                    type="number"
-                    step="0.01"
-                    min={0}
-                    inputMode="decimal"
-                    placeholder="0,00"
                     value={form[field.key]}
                     onChange={(event) => state.setForm({ ...form, [field.key]: event.target.value })}
                   />

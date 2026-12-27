@@ -337,6 +337,38 @@ describe("useSuppliers Hook", () => {
       };
     }
 
+    it.each([
+      ["2.000", 2000],
+      ["2.000,00", 2000],
+      ["900,50", 900.5],
+      ["0", 0],
+    ])("o mínimo de compra %s vai como %s (varredura, 26/12/2026)", async (typed, expected) => {
+      const { wrapper } = createWrapper();
+      const { result } = renderHook(() => useSuppliers(), { wrapper });
+
+      await act(async () => {
+        await result.current.handleSubmitSupplier({
+          ...formulario("Wholesale"),
+          minimumPurchaseValue: typed,
+        });
+      });
+
+      expect(mocks.createSupplier).toHaveBeenCalledWith({
+        data: expect.objectContaining({ minimumPurchaseValue: expected }),
+      });
+    });
+
+    it("sem o mínimo de compra, não envia: vazio não é zero", async () => {
+      const { wrapper } = createWrapper();
+      const { result } = renderHook(() => useSuppliers(), { wrapper });
+
+      await act(async () => {
+        await result.current.handleSubmitSupplier({ ...formulario("Wholesale"), minimumPurchaseValue: " " });
+      });
+
+      expect(mocks.createSupplier).not.toHaveBeenCalled();
+    });
+
     it("o cadastro novo nasce sem tipo pré-escolhido", () => {
       const { wrapper } = createWrapper();
       const { result } = renderHook(() => useSuppliers(), { wrapper });

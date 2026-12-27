@@ -32,13 +32,14 @@ export function round2(value: number): number {
  * no celular: o teclado numérico (`inputMode="decimal"`) de aparelho fora da
  * região Brasil mostra só o ponto, e "10.50" no valor recebido ou no fechamento
  * do caixa gravava R$ 1.050,00. Três dígitos depois do ponto continuam milhar
- * ("1.234" é 1234), como sempre.
+ * ("1.234" é 1234), como sempre — menos quando antes do ponto só há zero:
+ * "0.125" é o custo de doze centavos e meio, e não R$ 125,00.
  *
  * @param value Texto como o operador digitou.
  * @returns O número, ou `NaN` quando o texto não representa um valor.
  */
 export function parseAmount(value: string): number {
-  if (!value.includes(",") && /^[^.]*\.\d{1,2}$/.test(value.trim())) return parseFloat(value);
+  if (!value.includes(",") && /^([^.]*\.\d{1,2}|0*\.\d+)$/.test(value.trim())) return parseFloat(value);
   return parseFloat(value.replace(/\./g, "").replace(",", "."));
 }
 

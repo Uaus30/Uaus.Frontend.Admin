@@ -145,6 +145,20 @@ describe("useCashCount — conferência de caixa da Carteira (29/11/2026)", () =
     expect(result.current.open).toBe(false);
   });
 
+  it("valor ilegível é recusado, e não gravado como zero", async () => {
+    const { result } = render();
+    act(() => result.current.openCount());
+    await waitFor(() => expect(result.current.isLoadingExpected).toBe(false));
+
+    act(() => result.current.setForm({ ...result.current.form, drawer: "2.200", bank: ",", notes: "Troco" }));
+    await act(async () => result.current.submit(evento));
+
+    expect(mocks.createCashCount).not.toHaveBeenCalled();
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Confira os valores contados" }),
+    );
+  });
+
   it("recusada pelo servidor, a modal fica aberta e relê o previsto (revisão de 29/11/2026)", async () => {
     mocks.createCashCount.mockRejectedValue(new Error("A contagem ficou R$ 30,00 abaixo do previsto"));
     const { result, invalidate } = render();

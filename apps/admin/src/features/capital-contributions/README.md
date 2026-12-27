@@ -26,6 +26,7 @@ O dinheiro que os sócios põem na loja (rota `/financeiro/aportes`, desde 23/11
 ### 3. Regras de entrada
 
 - Data (hoje por padrão, nunca no futuro — aporte é dinheiro que já entrou), sócio **ativo**, valor **maior que zero**, observação até 300 caracteres. A data viaja como `"yyyy-MM-dd"` (`toDateKey`, componentes locais).
+- O valor é um campo de **texto** (26/12/2026, `components/amount-input.tsx` do app): "1.500" é mil e quinhentos, como o sistema escreve. No campo numérico do navegador o ponto é sempre decimal, e o aporte entraria como R$ 1,50 sem aviso.
 - O select de sócio segue a regra dos selects (ordem alfabética). Na edição, o sócio do aporte aparece mesmo se tiver sido desativado depois — sem ele o select ficaria vazio; o servidor é quem decide se aceita.
 - As recusas de regra (sócio inativo, mês fechado, valor) são do servidor e chegam no toast com a mensagem dele.
 

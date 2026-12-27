@@ -21,6 +21,7 @@ import {
   parseDateInput,
 } from "@workspace/ui";
 import { formatCurrency } from "@workspace/core";
+import { AmountInput } from "@/components/amount-input";
 import type { WalletEntriesState } from "../hooks/useWalletEntries";
 
 interface WalletEntryModalsProps {
@@ -96,12 +97,8 @@ export function WalletEntryModals({ entries, availableProfit }: WalletEntryModal
             </div>
             <div className="space-y-2">
               <Label htmlFor="expense-amount">Valor (R$) *</Label>
-              <Input
+              <AmountInput
                 id="expense-amount"
-                type="number"
-                step="0.01"
-                min={0.01}
-                placeholder="0,00"
                 value={expense.amount}
                 onChange={(event) => entries.setExpenseForm({ ...expense, amount: event.target.value })}
               />
@@ -170,13 +167,8 @@ export function WalletEntryModals({ entries, availableProfit }: WalletEntryModal
               </div>
               <div className="space-y-2">
                 <Label htmlFor="reinvestment-amount">Valor (R$) *</Label>
-                <Input
+                <AmountInput
                   id="reinvestment-amount"
-                  type="number"
-                  step="0.01"
-                  min={0.01}
-                  max={availableProfit}
-                  placeholder="0,00"
                   value={reinvestment.amount}
                   onChange={(event) =>
                     entries.setReinvestmentForm({ ...reinvestment, amount: event.target.value })

@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Input } from "@workspace/ui";
+import { parseAmountOrNull } from "@workspace/core";
 import { ShelfPriceView } from "@/components/shelf-price";
+import { sanitizeAmountText } from "@/lib/amount-text";
 import type { ProductTableRow } from "../types";
 
 /**
@@ -31,9 +33,11 @@ export function CurrencyInputInline({
 
   const handleBlurOrEnter = () => {
     setFocused(false);
-    const numericValue = Number(localValue.replace(",", "."));
-    if (!isNaN(numericValue) && numericValue !== value) {
-      onSave(numericValue);
+    // Campo apagado chega como zero, e quem recusa zero é o `onSave`
+    // (`updateProductPrice`): a célula volta sozinha ao preço de antes.
+    const typed = parseAmountOrNull(localValue) ?? 0;
+    if (typed !== value) {
+      onSave(typed);
     } else {
       setLocalValue(value.toFixed(2).replace(".", ","));
     }
@@ -50,16 +54,7 @@ export function CurrencyInputInline({
       aria-label={struck ? "Preço de tabela (sem a promoção)" : "Preço de venda"}
       value={focused ? localValue : value.toFixed(2).replace(".", ",")}
       disabled={disabled}
-      onChange={(e) => {
-        let val = e.target.value;
-        val = val.replace(/\./g, ",");
-        val = val.replace(/[^\d,]/g, "");
-        const parts = val.split(",");
-        if (parts.length > 2) {
-          val = parts[0] + "," + parts.slice(1).join("");
-        }
-        setLocalValue(val);
-      }}
+      onChange={(e) => setLocalValue(sanitizeAmountText(e.target.value))}
       onFocus={() => {
         setLocalValue(value.toFixed(2).replace(".", ","));
         setFocused(true);

@@ -8,7 +8,7 @@ import type { FixedCostDto, SaveFixedCostPayload } from "@workspace/api-client-r
  */
 export type FixedCostForm = {
   name: string;
-  /** Valor mensal cru do input numérico (string vazia = não preenchido). */
+  /** Valor mensal como digitado, "1.500,00" (string vazia = não preenchido). */
   monthlyAmount: string;
   /** Competência de início da vigência ("yyyy-MM"). */
   startsOn: string;

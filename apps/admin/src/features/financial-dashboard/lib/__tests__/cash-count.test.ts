@@ -73,6 +73,12 @@ describe("cashCountPreview — a conta da conferência na tela (29/11/2026)", ()
 });
 
 describe("amountOf e shortStamp", () => {
+  it("lê o milhar: 1.800 na gaveta não é R$ 1,80 (varredura, 26/12/2026)", () => {
+    expect(amountOf("1.800")).toBe(1800);
+    expect(amountOf("1.800,50")).toBe(1800.5);
+    expect(amountOf("2719.99")).toBe(2719.99);
+  });
+
   it("vazio e bobagem são zero; vírgula vale como ponto", () => {
     expect(amountOf("")).toBe(0);
     expect(amountOf("abc")).toBe(0);

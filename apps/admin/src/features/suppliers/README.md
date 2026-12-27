@@ -44,6 +44,8 @@ renomear um fornecedor aqui deixava o nome antigo no combo da outra tela.
 ### 3. Valor Mínimo de Compra
 
 - É um campo obrigatório no cadastro, representado em Reais (R$). Não pode ser negativo.
+- Vazio não é zero: fornecedor sem mínimo se cadastra digitando 0.
+- O campo é de **texto** (26/12/2026, `components/amount-input.tsx` do app): "1.500" é mil e quinhentos. No campo numérico do navegador o ponto é sempre decimal, e o mínimo entraria como R$ 1,50 sem aviso.
 
 ### 4. Filtro de Status
 

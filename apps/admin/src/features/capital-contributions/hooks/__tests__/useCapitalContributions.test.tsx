@@ -156,6 +156,38 @@ describe("useCapitalContributions", () => {
     expect(result.current.modalOpen).toBe(false);
   });
 
+  it.each(["1.500", "1.500,00", "1500"])("%s é mil e quinhentos, e não R$ 1,50", async (amount) => {
+    // O campo numérico do navegador lia o ponto como decimal (varredura, 26/12/2026).
+    const { result } = renderHook(() => useCapitalContributions(), { wrapper: createWrapper() });
+
+    act(() => result.current.openCreate());
+    act(() => result.current.setForm({ ...result.current.form, partnerId: "1", amount }));
+    await act(async () => {
+      result.current.handleSubmit(submitEvent);
+    });
+
+    await waitFor(() =>
+      expect(mocks.createCapitalContribution).toHaveBeenCalledWith(expect.objectContaining({ amount: 1500 })),
+    );
+  });
+
+  it("abre a edição com a vírgula decimal, e salvar sem mexer não muda o valor", async () => {
+    const { result } = renderHook(() => useCapitalContributions(), { wrapper: createWrapper() });
+
+    act(() => result.current.openEdit({ ...aporte, amount: 1234.5 }));
+    expect(result.current.form.amount).toBe("1234,5");
+    await act(async () => {
+      result.current.handleSubmit(submitEvent);
+    });
+
+    await waitFor(() =>
+      expect(mocks.updateCapitalContribution).toHaveBeenCalledWith(
+        7,
+        expect.objectContaining({ amount: 1234.5 }),
+      ),
+    );
+  });
+
   it("não vai à rede sem sócio ou com valor zero", async () => {
     const { result } = renderHook(() => useCapitalContributions(), { wrapper: createWrapper() });
 

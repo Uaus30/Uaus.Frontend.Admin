@@ -96,6 +96,13 @@ describe("parseAmount", () => {
     // Com vírgula, o ponto é sempre milhar, como sempre foi.
     expect(parseAmount("1.25,00")).toBe(125);
   });
+
+  it("com só zero antes do ponto não há milhar: é decimal, com quantas casas vier", () => {
+    // O custo por unidade de um pacote de cem sai com três casas.
+    expect(parseAmount("0.125")).toBe(0.125);
+    expect(parseAmount(".125")).toBe(0.125);
+    expect(parseAmount("0,125")).toBe(0.125);
+  });
 });
 
 describe("parseAmountOrNull", () => {

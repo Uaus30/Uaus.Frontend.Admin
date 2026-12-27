@@ -18,7 +18,13 @@ import {
   type ReinvestmentDto,
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
-import { describeApiError, toDateKey, toMonthKey } from "@workspace/core";
+import {
+  describeApiError,
+  formatAmountInput,
+  parseAmountOrNull,
+  toDateKey,
+  toMonthKey,
+} from "@workspace/core";
 
 /** O formulário do custo, como digitado (valor em texto: vazio é não preenchido). */
 export type ExpenseForm = {
@@ -103,7 +109,7 @@ export function useWalletEntries(month: string) {
         expenseDate: input.form.expenseDate,
         category: Number(input.form.category),
         description: input.form.description.trim(),
-        amount: Number(input.form.amount),
+        amount: parseAmountOrNull(input.form.amount) ?? 0,
         notes: input.form.notes.trim() || null,
       };
       return input.id ? updateExpense(input.id, payload) : createExpense(payload);
@@ -130,7 +136,7 @@ export function useWalletEntries(month: string) {
     mutationFn: (form: ReinvestmentForm) =>
       createReinvestment({
         reinvestmentDate: form.reinvestmentDate,
-        amount: Number(form.amount),
+        amount: parseAmountOrNull(form.amount) ?? 0,
         notes: form.notes.trim() || null,
       }),
     onSuccess: async () => {
@@ -162,7 +168,7 @@ export function useWalletEntries(month: string) {
       expenseDate: expense.expenseDate.slice(0, 10),
       category: String(enumCode(expense.category, EXPENSE_CATEGORY) || EXPENSE_CATEGORY.Supplies),
       description: expense.description,
-      amount: String(expense.amount),
+      amount: formatAmountInput(expense.amount),
       notes: expense.notes ?? "",
     });
     setExpenseOpen(true);
@@ -171,13 +177,8 @@ export function useWalletEntries(month: string) {
   function submitExpense(event: React.FormEvent) {
     event.preventDefault();
     if (saveExpense.isPending) return;
-    const amount = Number(expenseForm.amount);
-    if (
-      !expenseForm.description.trim() ||
-      !expenseForm.amount.trim() ||
-      Number.isNaN(amount) ||
-      amount <= 0
-    ) {
+    const amount = parseAmountOrNull(expenseForm.amount) ?? 0;
+    if (!expenseForm.description.trim() || amount <= 0) {
       toast({
         title: "Preencha os campos obrigatórios",
         description: "Informe a descrição e um valor maior que zero.",
@@ -196,8 +197,7 @@ export function useWalletEntries(month: string) {
   function submitReinvestment(event: React.FormEvent) {
     event.preventDefault();
     if (saveReinvestment.isPending) return;
-    const amount = Number(reinvestmentForm.amount);
-    if (!reinvestmentForm.amount.trim() || Number.isNaN(amount) || amount <= 0) {
+    if ((parseAmountOrNull(reinvestmentForm.amount) ?? 0) <= 0) {
       toast({ title: "Informe um valor maior que zero.", variant: "destructive" });
       return;
     }

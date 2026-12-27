@@ -80,6 +80,30 @@ describe("useWalletEntries — lançamentos da Carteira (29/11/2026)", () => {
     expect(result.current.expenseOpen).toBe(false);
   });
 
+  it("1.500 no custo e no reinvestimento é mil e quinhentos (varredura, 26/12/2026)", async () => {
+    const { result } = render();
+
+    act(() => result.current.openNewExpense());
+    act(() =>
+      result.current.setExpenseForm({
+        ...result.current.expenseForm,
+        description: "Conserto do freezer",
+        amount: "1.500",
+      }),
+    );
+    await act(async () => result.current.submitExpense(evento));
+    await waitFor(() =>
+      expect(mocks.createExpense).toHaveBeenCalledWith(expect.objectContaining({ amount: 1500 })),
+    );
+
+    act(() => result.current.openReinvestment());
+    act(() => result.current.setReinvestmentForm({ ...result.current.reinvestmentForm, amount: "1.500,00" }));
+    await act(async () => result.current.submitReinvestment(evento));
+    await waitFor(() =>
+      expect(mocks.createReinvestment).toHaveBeenCalledWith(expect.objectContaining({ amount: 1500 })),
+    );
+  });
+
   it("custo sem descrição ou com valor zero não vai à rede", async () => {
     const { result } = render();
 

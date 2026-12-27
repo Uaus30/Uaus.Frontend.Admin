@@ -14,7 +14,13 @@ import {
   useGetPartners,
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
-import { describeApiError, toDateKey, toMonthKey } from "@workspace/core";
+import {
+  describeApiError,
+  formatAmountInput,
+  parseAmountOrNull,
+  toDateKey,
+  toMonthKey,
+} from "@workspace/core";
 import { orderByName } from "@/lib/select-options";
 import { useScreenState } from "@/hooks/use-screen-state";
 import { asksNewContribution, clearNewContributionParam } from "../capital-contributions-route";
@@ -162,7 +168,7 @@ export function useCapitalContributions() {
     setForm({
       contributionDate: contribution.contributionDate.slice(0, 10),
       partnerId: String(contribution.partnerId),
-      amount: String(contribution.amount),
+      amount: formatAmountInput(contribution.amount),
       notes: contribution.notes ?? "",
       destination: String(
         enumCode(contribution.destination, CAPITAL_CONTRIBUTION_DESTINATION) ||
@@ -184,14 +190,8 @@ export function useCapitalContributions() {
     event.preventDefault();
     if (saveMutation.isPending) return;
 
-    const amount = Number(form.amount);
-    if (
-      !form.partnerId ||
-      !form.contributionDate ||
-      !form.amount.trim() ||
-      Number.isNaN(amount) ||
-      amount <= 0
-    ) {
+    const amount = parseAmountOrNull(form.amount) ?? 0;
+    if (!form.partnerId || !form.contributionDate || amount <= 0) {
       toast({
         title: "Preencha os campos obrigatórios",
         description: "Informe a data, o sócio e um valor maior que zero.",

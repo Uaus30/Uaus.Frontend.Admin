@@ -8,7 +8,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
   Label,
   Select,
   SelectContent,
@@ -21,6 +20,7 @@ import {
   parseDateInput,
 } from "@workspace/ui";
 import { CAPITAL_CONTRIBUTION_DESTINATION } from "@workspace/api-client-react";
+import { AmountInput } from "@/components/amount-input";
 import type { CapitalContributionForm, PartnerOption } from "../types";
 
 interface CapitalContributionEditorModalProps {
@@ -107,12 +107,8 @@ export function CapitalContributionEditorModal({
 
           <div className="space-y-2">
             <Label htmlFor="contribution-amount">Valor (R$) *</Label>
-            <Input
+            <AmountInput
               id="contribution-amount"
-              type="number"
-              step="0.01"
-              min={0.01}
-              placeholder="0,00"
               value={form.amount}
               onChange={(event) => onFormChange({ ...form, amount: event.target.value })}
               required

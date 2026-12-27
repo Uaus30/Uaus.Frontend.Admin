@@ -1,4 +1,4 @@
-import { formatBrasiliaDateTime, round2 } from "@workspace/core";
+import { formatBrasiliaDateTime, parseAmountOrNull, round2 } from "@workspace/core";
 import type { CashCountExpectedDto } from "@workspace/api-client-react";
 
 /** O formulário da conferência, como digitado (valores em texto: vazio é zero). */
@@ -39,10 +39,12 @@ export function shortStamp(value: string): string {
   return match ? `${match[1]} ${match[2]}` : full;
 }
 
-/** Valor digitado em reais; vazio ou inválido é zero (o servidor recusa negativo). */
+/**
+ * Valor digitado em reais ("1.800,50", "1800,5"); vazio ou ilegível é zero. O
+ * ilegível não chega a ser gravado: o envio o recusa antes (`useCashCount`).
+ */
 export function amountOf(value: string): number {
-  const parsed = Number(value.replace(",", "."));
-  return Number.isFinite(parsed) ? parsed : 0;
+  return parseAmountOrNull(value) ?? 0;
 }
 
 /**

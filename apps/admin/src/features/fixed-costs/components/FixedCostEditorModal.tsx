@@ -11,6 +11,7 @@ import { Button } from "@workspace/ui";
 import { Input } from "@workspace/ui";
 import { Label } from "@workspace/ui";
 import { Textarea } from "@workspace/ui";
+import { AmountInput } from "@/components/amount-input";
 import type { FixedCostForm } from "../types";
 
 interface FixedCostEditorModalProps {
@@ -64,12 +65,8 @@ export function FixedCostEditorModal({
 
           <div className="space-y-2">
             <Label htmlFor="fc-amount">Valor mensal (R$) *</Label>
-            <Input
+            <AmountInput
               id="fc-amount"
-              type="number"
-              step="0.01"
-              min={0}
-              placeholder="0,00"
               value={form.monthlyAmount}
               onChange={(e) => onFormChange({ ...form, monthlyAmount: e.target.value })}
               required

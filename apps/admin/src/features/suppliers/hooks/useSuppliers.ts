@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useDebounce } from "@workspace/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@workspace/ui";
-import { describeApiError } from "@workspace/core";
+import { describeApiError, formatAmountInput, parseAmountOrNull } from "@workspace/core";
 import { orderCatalogByName } from "@/lib/select-options";
 import {
   SUPPLIER_STATUS,
@@ -161,7 +161,8 @@ export function useSuppliers() {
         salesRepresentative: supplier.salesRepresentative || "",
         phone: supplier.phone || "",
         email: supplier.email || "",
-        minimumPurchaseValue: String(supplier.minimumPurchaseValue ?? ""),
+        minimumPurchaseValue:
+          supplier.minimumPurchaseValue == null ? "" : formatAmountInput(supplier.minimumPurchaseValue),
         status: statusIsAllowed ? supplierStatus : activeStatusValue,
         city: supplier.city || "",
         state: supplier.state || "",
@@ -186,13 +187,11 @@ export function useSuppliers() {
    * @param formData Objeto com os campos do formulário preenchidos.
    */
   async function handleSubmitSupplier(formData: SupplierForm) {
-    const minimumPurchaseValue = Number(formData.minimumPurchaseValue);
-    if (
-      !formData.name.trim() ||
-      formData.minimumPurchaseValue === "" ||
-      Number.isNaN(minimumPurchaseValue) ||
-      minimumPurchaseValue < 0
-    ) {
+    // Vazio não é zero: o mínimo é obrigatório, e zero (sem mínimo) se digita.
+    const minimumPurchaseValue = formData.minimumPurchaseValue.trim()
+      ? parseAmountOrNull(formData.minimumPurchaseValue)
+      : null;
+    if (!formData.name.trim() || minimumPurchaseValue === null || minimumPurchaseValue < 0) {
       toast({
         title: "Preencha os campos obrigatórios",
         description: "Informe o nome do fornecedor e o valor mínimo de compra.",

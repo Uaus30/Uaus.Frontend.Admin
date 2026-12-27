@@ -1,4 +1,5 @@
 import { PRODUCT_LABEL_TYPE, enumCode, type EnumValue } from "@workspace/api-client-react";
+import { parseAmount } from "@workspace/core";
 
 /** Código numérico do tipo de etiqueta (enum ProductLabelType do backend). */
 export type LabelTypeCode =
@@ -106,16 +107,16 @@ export interface PrintableLabel {
   promotionSeal?: string | null;
 }
 
-/** Converte o preço digitado ("12,50", "1.234,56" ou "12.50") em número; inválido vira 0. */
+/**
+ * Converte o preço digitado em número; inválido vira 0. "12,50", "12.50",
+ * "1.500" (mil e quinhentos) e "1.234,56" são lidos como no resto do sistema.
+ */
 export function parsePriceInput(value: string): number {
-  const trimmed = value.trim();
-  if (!trimmed) return 0;
+  // O `parseAmount` leria "12abc" como 12: o que não é valor é recusado antes.
+  if (!/^[\d.]*(,\d*)?$/.test(value.trim())) return 0;
 
-  // Com vírgula, o ponto é separador de milhar; sem vírgula, é decimal.
-  const normalized = trimmed.includes(",") ? trimmed.replace(/\./g, "").replace(",", ".") : trimmed;
-
-  const parsed = Number(normalized);
-  return Number.isFinite(parsed) ? parsed : 0;
+  const parsed = parseAmount(value);
+  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 /** Converte a quantidade digitada em inteiro; inválida vira 0 (barrada na validação). */

@@ -11,7 +11,7 @@ import {
   type SaveFixedCostPayload,
 } from "@workspace/api-client-react";
 import { useToast } from "@workspace/ui";
-import { describeApiError } from "@workspace/core";
+import { describeApiError, formatAmountInput, parseAmountOrNull } from "@workspace/core";
 import { usePageInRange, useScreenPage, useScreenState } from "@/hooks/use-screen-state";
 import type { FixedCostForm } from "../types";
 
@@ -191,7 +191,7 @@ export function useFixedCosts() {
     setEditingId(cost.id);
     setForm({
       name: cost.name,
-      monthlyAmount: String(cost.monthlyAmount),
+      monthlyAmount: formatAmountInput(cost.monthlyAmount),
       startsOn: monthKeyOf(cost.startsOn),
       endsOn: cost.endsOn ? monthKeyOf(cost.endsOn) : "",
       notes: cost.notes ?? "",
@@ -209,8 +209,8 @@ export function useFixedCosts() {
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
 
-    const monthlyAmount = Number(form.monthlyAmount);
-    if (!form.name.trim() || !form.startsOn || Number.isNaN(monthlyAmount) || monthlyAmount <= 0) {
+    const monthlyAmount = parseAmountOrNull(form.monthlyAmount) ?? 0;
+    if (!form.name.trim() || !form.startsOn || monthlyAmount <= 0) {
       toast({
         title: "Preencha os campos obrigatórios",
         description: "Informe o nome, um valor mensal maior que zero e o mês de início da vigência.",

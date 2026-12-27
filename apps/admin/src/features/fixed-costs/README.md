@@ -17,6 +17,7 @@ CRUD dos custos mensais recorrentes da empresa (aluguel, contador, energia...). 
 - Cada mês-calendário tocado pela vigência lança o **valor mensal cheio** no fechamento — não existe cálculo proporcional por dias. Um custo vigente em agosto entra com o valor inteiro mesmo que o fechamento cubra só metade do mês (o preview do fechamento emite warning para períodos parciais).
 - Por isso o formulário só pede **mês/ano** (`yyyy-MM`); o envio ao backend converte para `yyyy-MM-01`.
 - Vigente no mês M: `startsOn <= M && (endsOn == null || endsOn >= M)`.
+- O valor mensal é um campo de **texto** (26/12/2026, `AmountInput`, em `components/amount-input.tsx` do app), lido por `parseAmountOrNull` e preenchido por `formatAmountInput`, os dois do core: "1.500" é mil e quinhentos. No campo numérico do navegador o ponto é sempre decimal, e o aluguel entraria como R$ 1,50 sem aviso. Campo de valor novo no admin segue este.
 
 ### 2. Encerrar ≠ Excluir
 

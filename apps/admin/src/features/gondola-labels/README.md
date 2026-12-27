@@ -68,6 +68,10 @@ Comum).
   tinha que ser remontada do zero. Cada clique em "Salvar e Imprimir" grava um
   lote novo no histórico — dois cliques são duas impressões, e lote é documento
   descartável. "Limpar" zera a lista **e** a identificação do lote.
+- **O preço digitado é lido como no resto do sistema** (26/12/2026,
+  `parsePriceInput` em `types.ts`): "1.500" é mil e quinhentos, "12.50" é doze e
+  cinquenta. Antes o ponto sozinho era sempre decimal, e a etiqueta sairia com
+  R$ 1,50. O que não é valor ("12abc") vira zero, e a impressão é barrada.
 - O mesmo produto pode entrar duas vezes com **tipos diferentes** (preço
   normal + oferta); repetir o mesmo tipo é bloqueado — para mais cópias existe
   a quantidade.

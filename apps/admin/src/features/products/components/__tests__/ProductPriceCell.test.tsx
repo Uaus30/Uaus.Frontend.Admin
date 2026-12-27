@@ -106,6 +106,30 @@ describe("ProductPriceCell", () => {
     expect(onUpdatePrice).toHaveBeenCalledWith(product, 11.9);
   });
 
+  it("lê o milhar como o resto do sistema: 1.234,50 não é R$ 1,23", () => {
+    const onUpdatePrice = vi.fn().mockResolvedValue(undefined);
+    render(<ProductPriceCell product={simples()} onUpdatePrice={onUpdatePrice} />);
+
+    const campo = screen.getByLabelText("Preço de venda") as HTMLInputElement;
+    fireEvent.focus(campo);
+    fireEvent.change(campo, { target: { value: "1.234,50" } });
+    fireEvent.blur(campo);
+
+    expect(onUpdatePrice).toHaveBeenCalledWith(expect.objectContaining({ id: 987 }), 1234.5);
+  });
+
+  it("apagado o campo, a célula volta a mostrar o preço de antes", () => {
+    // Quem recusa o zero e avisa é o `updateProductPrice` do hook.
+    render(<ProductPriceCell product={simples()} onUpdatePrice={vi.fn().mockResolvedValue(undefined)} />);
+
+    const campo = screen.getByLabelText("Preço de venda") as HTMLInputElement;
+    fireEvent.focus(campo);
+    fireEvent.change(campo, { target: { value: "" } });
+    fireEvent.blur(campo);
+
+    expect(campo.value).toBe("10,00");
+  });
+
   it("no combo, o preço de tabela continua o principal e o selo resume a oferta", () => {
     const combo: ShelfPrice = {
       kind: "combo",

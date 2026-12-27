@@ -204,6 +204,24 @@ describe("useFixedCosts", () => {
     expect(result.current.modalOpen).toBe(false);
   });
 
+  it("deve ler 1.500 como mil e quinhentos e abrir a edição com vírgula", async () => {
+    // O campo numérico do navegador lia o ponto como decimal: o aluguel de
+    // R$ 1.500 entrava no mês como R$ 1,50 (varredura, 26/12/2026).
+    const { result } = renderHook(() => useFixedCosts(), { wrapper: createWrapper() });
+
+    act(() => result.current.handleOpenEdit({ ...rentCost, monthlyAmount: 980.5 }));
+    expect(result.current.form.monthlyAmount).toBe("980,5");
+
+    act(() => result.current.setForm({ ...result.current.form, monthlyAmount: "1.500" }));
+    await act(async () => {
+      result.current.handleSubmit(submitEvent);
+    });
+
+    await waitFor(() =>
+      expect(mocks.updateFixedCost).toHaveBeenCalledWith(7, expect.objectContaining({ monthlyAmount: 1500 })),
+    );
+  });
+
   it("deve atualizar o custo em modo de edição", async () => {
     const { result } = renderHook(() => useFixedCosts(), { wrapper: createWrapper() });
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Input } from "@workspace/ui";
-import { evaluateAmountFormula, formatCurrency, isAmountFormula } from "@workspace/core";
+import { evaluateAmountFormula, formatCurrency, isAmountFormula, parseAmount } from "@workspace/core";
+import { sanitizeAmountText } from "@/lib/amount-text";
 
 type CurrencyInputProps = {
   /** Optional element ID for reference / focus management */
@@ -24,9 +25,9 @@ type CurrencyInputProps = {
    * sair. Ver `evaluateAmountFormula` no `@workspace/core`.
    *
    * É opção, e não o padrão, porque relaxa o filtro de digitação: o campo passa
-   * a aceitar operadores e parênteses. Onde a fórmula não faz sentido, o
-   * comportamento antigo (só dígito e vírgula) continua valendo e não há como
-   * digitar algo que o campo não entenda.
+   * a aceitar operadores e parênteses. Onde a fórmula não faz sentido, o campo
+   * só aceita dígito, ponto e vírgula, e não há como digitar algo que ele não
+   * entenda.
    */
   allowFormula?: boolean;
   /**
@@ -41,21 +42,20 @@ type CurrencyInputProps = {
 /**
  * O que o campo aceita enquanto se digita.
  *
- * Sem fórmula, só dígito e vírgula — o ponto é convertido em vírgula na hora,
- * que é o que faz o teclado numérico funcionar. Com fórmula, entram os
- * operadores e os parênteses; o `=` inicial é o que distingue conta de valor.
+ * Sem fórmula, dígito, ponto e vírgula (ver `sanitizeAmountText`). Com fórmula,
+ * entram os operadores e os parênteses; o `=` inicial é o que distingue conta de
+ * valor.
  */
 function sanitizeInput(raw: string, allowFormula: boolean): string {
   if (allowFormula && isAmountFormula(raw)) return raw.replace(/[^\d.,+\-*/()=\s]/g, "");
 
-  let value = raw.replace(/\./g, ",").replace(/[^\d,]/g, "");
-  const parts = value.split(",");
-  if (parts.length > 2) value = parts[0] + "," + parts.slice(1).join("");
-  return value;
+  return sanitizeAmountText(raw);
 }
 
 /**
- * O número que o campo entrega ao perder o foco, a partir do que está digitado.
+ * O número que o campo entrega ao perder o foco, a partir do que está digitado:
+ * "1.500" é mil e quinhentos e "10.50" é dez e cinquenta, como no resto do
+ * sistema. Sem arredondar: custo por unidade tem três casas.
  *
  * `null` só para a conta que não fecha — e aí o campo volta ao valor anterior
  * em vez de zerar (ver o `onBlur`).
@@ -63,8 +63,8 @@ function sanitizeInput(raw: string, allowFormula: boolean): string {
 function parseTyped(raw: string, allowFormula: boolean): number | null {
   if (allowFormula && isAmountFormula(raw)) return evaluateAmountFormula(raw);
 
-  const numericValue = Number(raw.replace(",", "."));
-  return isNaN(numericValue) ? 0 : numericValue;
+  const typed = parseAmount(raw);
+  return Number.isNaN(typed) ? 0 : typed;
 }
 
 /**
@@ -125,11 +125,19 @@ export function CurrencyInput({
         onDraftChange?.(parseTyped(next, allowFormula) ?? value);
       }}
       onKeyDown={(event) => {
-        if (event.key !== "Enter" || !allowFormula || !isAmountFormula(localValue)) return;
+        if (event.key !== "Enter") return;
 
-        // A conta só é resolvida no blur. Dentro de um <form>, o Enter enviaria
-        // o formulário antes disso — com o valor ANTIGO no campo. Sair do campo
-        // resolve a conta e deixa o segundo Enter enviar o que se vê.
+        if (!allowFormula || !isAmountFormula(localValue)) {
+          // Num <form>, o Enter envia sem tirar o foco do campo, e o `onChange` só
+          // saía no blur: a entrada de estoque digitada com Enter gravava o preço
+          // ANTERIOR (varredura de 26/12/2026). O envio segue logo depois desta
+          // tecla, já com o valor entregue aqui.
+          onChange(parseTyped(localValue, allowFormula) ?? value);
+          return;
+        }
+
+        // A conta só é resolvida no blur. Sair do campo mostra o resultado e deixa
+        // o segundo Enter enviar o que se vê.
         event.preventDefault();
         event.currentTarget.blur();
       }}

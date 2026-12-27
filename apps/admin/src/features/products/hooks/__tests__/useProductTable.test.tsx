@@ -260,6 +260,22 @@ describe("useProductTable Hook", () => {
     expect(result.current.pendingAboveCoreLine).toBeNull();
   });
 
+  it.each([0, -5, Number.NaN])("preço %s na célula não grava: o produto sairia de graça", async (preco) => {
+    // Apagar o campo e sair chega aqui como zero; gravava R$ 0,00 no PDV e no
+    // site (varredura de 26/12/2026).
+    const { result } = renderHook(() => useProductTable(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.enrichedProducts).toHaveLength(1));
+
+    await act(async () => {
+      await result.current.updateProductPrice(result.current.enrichedProducts[0], preco);
+    });
+
+    expect(upsertProduct).not.toHaveBeenCalled();
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Informe um preço maior que zero.", variant: "destructive" }),
+    );
+  });
+
   it("acima de R$ 30, Revisar o preço não grava", async () => {
     const { result } = renderHook(() => useProductTable(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.enrichedProducts).toHaveLength(1));
@@ -291,6 +307,20 @@ describe("useProductTable Hook", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["products"] });
     // A invalidação do prefixo tem que ALCANÇAR a query registrada.
     expect(queryClient.getQueryCache().findAll({ queryKey: ["products"] })).not.toHaveLength(0);
+  });
+
+  it("esquece o preço que a aba Estoque guardava do produto", async () => {
+    // Aberto há menos de 30 s, o produto estava em cache a R$ 25,00: reabrir e ir
+    // à aba Estoque punha esse valor no formulário por cima do que a célula gravou.
+    const { result } = renderHook(() => useProductTable(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.enrichedProducts).toHaveLength(1));
+    queryClient.setQueryData(["product-for-entry", 10], { id: 10, price: 25, stock: 2 });
+
+    await act(async () => {
+      await result.current.updateProductPrice(result.current.enrichedProducts[0], 29.9);
+    });
+
+    expect(queryClient.getQueryData(["product-for-entry", 10])).toBeUndefined();
   });
 
   it("preserva as imagens atuais ao definir uma imagem da web como principal", async () => {

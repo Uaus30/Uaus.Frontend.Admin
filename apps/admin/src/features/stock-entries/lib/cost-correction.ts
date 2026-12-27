@@ -13,11 +13,10 @@ const CUSTO_DIGITADO = /^\d+([.,]\d+)?$/;
  * - **Campo vazio NÃO é zero** aqui, ao contrário de `parseAmountOrNull`: apagar
  *   o campo e salvar zeraria o custo do lote e de todas as vendas que o
  *   consumiram. Zero de verdade (bonificação) se digita.
- * - **O ponto é decimal**, como no teclado numérico. O `parseAmount` do core lê
- *   ponto como milhar, e "3.70" viraria R$ 370,00 — justo o erro de uma casa que
- *   a correção existe para desfazer (a JARRA de 13/09/2026 foi 37,00 por 3,70).
- *   Na mesma aba, o `CurrencyInput` troca ponto por vírgula e a Contagem Física
- *   usa campo numérico: o operador digita com ponto e espera o decimal.
+ * - **O ponto é SEMPRE decimal**, como no teclado numérico. O `parseAmount` do
+ *   core lê "3.70" como 3,70, mas "3.700" como três mil e setecentos — e a
+ *   correção existe para desfazer erro de casa (a JARRA de 13/09/2026 foi 37,00
+ *   por 3,70). A Contagem Física, na mesma aba, também lê o ponto como decimal.
  * - **Sobra de texto é recusada**, e não cortada: "3,7abc" é engano de
  *   digitação, e cortar gravaria um custo que ninguém confirmou.
  *

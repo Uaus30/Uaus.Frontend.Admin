@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useDebounce } from "@workspace/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@workspace/ui";
-import { describeApiError, isAboveCoreLinePrice } from "@workspace/core";
+import { describeApiError, formatCurrency, isAboveCoreLinePrice } from "@workspace/core";
 import { getEnumOptions } from "@/services/core";
 
 import { createImageFromFile, downloadWebImageAsFile } from "@/services/images.service";
@@ -204,9 +204,15 @@ export function useProductTable() {
    * `RESOURCE_KEYS.products` alcança a tabela (`["products","table", …]`) porque
    * ela vive sob o prefixo do recurso. O histórico do grupo entra à parte: é a
    * única chave que não está sob esse prefixo e a edição grava uma linha nele.
+   *
+   * `["product-for-entry", id]` é de onde a aba Estoque tira o preço que põe no
+   * formulário: guardado de antes desta edição, ele trazia o preço velho de volta.
+   * Só marcar como vencido ainda o mostraria até a releitura chegar.
    */
   const invalidateAfterInlineEdit = async (productGroupId: number) => {
+    queryClient.removeQueries({ queryKey: ["product-for-entry"], type: "inactive" });
     await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["product-for-entry"] }),
       queryClient.invalidateQueries({ queryKey: RESOURCE_KEYS.products }),
       queryClient.invalidateQueries({ queryKey: ["product-group-history", productGroupId] }),
     ]);
@@ -223,8 +229,21 @@ export function useProductTable() {
     newPrice: number;
   } | null>(null);
 
-  /** Atualiza o preço de venda do produto direto na célula. */
+  /**
+   * Atualiza o preço de venda do produto direto na célula.
+   *
+   * Zero não é preço: apagar o campo e sair gravava R$ 0,00, e o produto passava a
+   * sair de graça no balcão e no site (varredura de 26/12/2026).
+   */
   const updateProductPrice = async (product: ProductTableRow, newPrice: number) => {
+    if (!(newPrice > 0)) {
+      toast({
+        title: "Informe um preço maior que zero.",
+        description: `${product.name} continua por ${formatCurrency(product.price)}.`,
+        variant: "destructive",
+      });
+      return;
+    }
     if (isAboveCoreLinePrice(newPrice) && !isAboveCoreLinePrice(product.price)) {
       setPendingAboveCoreLine({ product, newPrice });
       return;

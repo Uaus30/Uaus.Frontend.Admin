@@ -4,6 +4,7 @@ import { Button, Input, Label } from "@workspace/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import { Loader2, Phone, RefreshCw } from "lucide-react";
 import { cleanPhone, formatPhone } from "@workspace/core";
+import { AmountInput } from "@/components/amount-input";
 import { UF_LIST, randomColor } from "../constants";
 import type { EnumOption, SupplierForm } from "../types";
 import { SupplierFlagsFields } from "./SupplierFlagsFields";
@@ -224,12 +225,8 @@ export function SupplierEditorModal({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="supplier-minimum-purchase">Valor mínimo de compra (R$)</Label>
-                <Input
+                <AmountInput
                   id="supplier-minimum-purchase"
-                  type="number"
-                  inputMode="decimal"
-                  step="0.01"
-                  min="0"
                   ref={minimumPurchaseValueRef}
                   defaultValue={initialForm.minimumPurchaseValue}
                   className="bg-background"
