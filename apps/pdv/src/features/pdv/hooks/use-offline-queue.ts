@@ -125,10 +125,15 @@ export function useOfflineQueue({ sessionId, onSynced }: UseOfflineQueueParams) 
     });
   }, [snapshotError, toast, updateLocalDatabase]);
 
-  /** Devolve uma venda recusada para a fila de reenvio. */
+  /**
+   * Devolve uma venda recusada para a fila e, com internet, já a envia: quem toca
+   * em "Reenviar" corrigiu a causa e está esperando o resultado na tela.
+   */
   const retrySale = useCallback(
     async (sale: PendingSale) => {
       await retryPendingSale(sale);
+      if (online) return syncNow();
+
       await refreshCounts();
       await loadQueue();
       toast({
@@ -136,7 +141,7 @@ export function useOfflineQueue({ sessionId, onSynced }: UseOfflineQueueParams) 
         description: `A venda OFF-${sale.offlineNumber} será enviada na próxima sincronização.`,
       });
     },
-    [loadQueue, refreshCounts, toast],
+    [loadQueue, online, refreshCounts, syncNow, toast],
   );
 
   /** Descarta uma venda recusada. Ver a nota sobre estoque no topo do arquivo. */
@@ -155,10 +160,12 @@ export function useOfflineQueue({ sessionId, onSynced }: UseOfflineQueueParams) 
     [loadQueue, refreshCounts, toast],
   );
 
-  /** Devolve uma baixa recusada para a fila de reenvio. */
+  /** Devolve uma baixa recusada para a fila e, com internet, já a envia (ver `retrySale`). */
   const retryWriteOff = useCallback(
     async (writeOff: PendingWriteOff) => {
       await retryPendingWriteOff(writeOff);
+      if (online) return syncNow();
+
       await refreshCounts();
       await loadQueue();
       toast({
@@ -166,7 +173,7 @@ export function useOfflineQueue({ sessionId, onSynced }: UseOfflineQueueParams) 
         description: "Ela será enviada na próxima sincronização.",
       });
     },
-    [loadQueue, refreshCounts, toast],
+    [loadQueue, online, refreshCounts, syncNow, toast],
   );
 
   /** Descarta uma baixa recusada. Ver a nota sobre estoque no topo do arquivo. */

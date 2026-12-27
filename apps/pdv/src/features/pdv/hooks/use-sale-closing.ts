@@ -3,6 +3,9 @@ import type { LoyaltySaleOutcomeDto } from "@workspace/api-client-react";
 import type { ReceiptData } from "@workspace/receipt";
 import type { SaleVoucher } from "../lib/cart-reminders";
 
+/** Quanto a tela aberta segura o envio automático da fila (ver `isClosingQueuedSale`). */
+const QUEUED_PROFILE_GRACE_MS = 60_000;
+
 /** O cliente da venda que acabou, como a tela de encerramento o trata. */
 export interface ClosedSaleCustomer {
   /** Nulo no cadastro feito sem internet: o ID só nasce quando a venda subir. */
@@ -54,6 +57,8 @@ interface SaleClosingState {
   sale: ClosedSale | null;
   /** A tela está aberta. */
   open: boolean;
+  /** Quando a tela abriu, em milissegundos. */
+  openedAt: number;
   /** Conta as vendas mostradas: remonta o conteúdo a cada uma, mesmo na reedição repetida. */
   seq: number;
   show: (sale: ClosedSale) => void;
@@ -70,7 +75,21 @@ interface SaleClosingState {
 export const useSaleClosing = create<SaleClosingState>((set) => ({
   sale: null,
   open: false,
+  openedAt: 0,
   seq: 0,
-  show: (sale) => set((state) => ({ sale, open: true, seq: state.seq + 1 })),
+  show: (sale) => set((state) => ({ sale, open: true, openedAt: Date.now(), seq: state.seq + 1 })),
   close: () => set({ open: false }),
 }));
+
+/**
+ * A tela mostra uma venda que ficou na fila, aberta há menos de um minuto?
+ *
+ * É quando o operador marca "Quem comprou?", e a marca vai no corpo da venda que
+ * ainda está na fila (`SaleClosingProfile`). Se a venda subir antes, a marca se
+ * perde. O prazo existe porque ninguém fecha a tela da última venda do dia: sem
+ * ele, essa venda ficaria presa no aparelho até o dia seguinte.
+ */
+export function isClosingQueuedSale(): boolean {
+  const { open, openedAt, sale } = useSaleClosing.getState();
+  return open && sale?.offline === true && Date.now() - openedAt < QUEUED_PROFILE_GRACE_MS;
+}

@@ -28,23 +28,28 @@ export async function probeApi(): Promise<boolean> {
   }
 }
 
-/** Recebe o novo estado a cada mudança. */
+/** Recebe o resultado de cada sondagem. */
 export type ConnectivityListener = (online: boolean) => void;
 
 /**
- * Começa a monitorar a conexão, avisando só quando o estado **muda**.
+ * Começa a monitorar a conexão, avisando a CADA sondagem.
+ *
+ * E não só na mudança de estado, como era até 26/12/2026: a venda que cai na fila
+ * por uma falha de segundos, entre duas sondagens, não muda o estado da conexão.
+ * Sem aviso, nada disparava a subida dela, e a venda ficava presa no aparelho até
+ * o PDV ser reaberto.
  *
  * O intervalo se adapta: com a API fora, sonda mais rápido para o operador voltar
  * a vender online o quanto antes. Os eventos `online`/`offline` do navegador
  * disparam uma sondagem imediata em vez de definir o estado direto — o navegador
  * dizer "online" não significa que a API respondeu.
  *
- * @param onChange Chamado a cada mudança de estado, e uma vez na primeira sondagem.
+ * @param onProbe Chamado a cada sondagem, com ou sem mudança.
  * @returns Função que encerra o monitoramento.
  */
-export function watchConnectivity(onChange: ConnectivityListener): () => void {
+export function watchConnectivity(onProbe: ConnectivityListener): () => void {
   let stopped = false;
-  let online: boolean | null = null;
+  let online = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
   const scheduleNext = () => {
@@ -55,14 +60,10 @@ export function watchConnectivity(onChange: ConnectivityListener): () => void {
   const probe = async () => {
     if (stopped) return;
 
-    const result = await probeApi();
+    online = await probeApi();
     if (stopped) return;
 
-    if (result !== online) {
-      online = result;
-      onChange(result);
-    }
-
+    onProbe(online);
     scheduleNext();
   };
 

@@ -9,6 +9,7 @@ import { useAppUpdate } from "@/hooks/use-app-update";
 import { useConnectivity } from "@/hooks/use-connectivity";
 import { useOfflineStore } from "@/stores/use-offline-store";
 import { Screensaver } from "@/features/pdv/components/screensaver";
+import { isClosingQueuedSale } from "@/features/pdv/hooks/use-sale-closing";
 import Login from "@/pages/login";
 import Pdv from "@/pages/pdv";
 import NotFound from "@/pages/not-found";
@@ -104,7 +105,7 @@ function OfflineBanner() {
  * para todo o app, e duas instâncias sondariam a API em dobro.
  */
 function Shell() {
-  useConnectivity();
+  useConnectivity(isClosingQueuedSale);
   useAppUpdate();
 
   // `h-dvh`, e não `h-screen`: no navegador do celular, `100vh` conta a área

@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type CompanySettingsDto, type PaymentMethodDto } from "@workspace/api-client-react";
 import { describeApiError, round2, splitStoreCredits, toLocalTimestamp } from "@workspace/core";
 import { useToast } from "@workspace/ui";
+import { useOfflineStore } from "@/stores/use-offline-store";
 import { usePdvStore } from "@/stores/use-pdv-store";
 import type { CheckoutState } from "@/hooks/use-checkout";
 import type { CashRegisterMode } from "@/lib/cash-register-mode";
@@ -258,6 +259,11 @@ export function useSaleCheckout({
         await onSaleRecorded();
         await queryClient.invalidateQueries({ queryKey: ["pdv-products"] });
         if (split.used.length > 0) await refreshExchanges();
+      } else {
+        // É o contador que mostra "Fila offline" no topo. A venda também cai na
+        // fila com a conexão de pé, por uma falha de segundos, e sem isto ela
+        // ficava sem aviso nenhum na tela.
+        void useOfflineStore.getState().refreshCounts();
       }
 
       // ─── Ponto de extensão: CRUD de Cupom ───────────────────────────────

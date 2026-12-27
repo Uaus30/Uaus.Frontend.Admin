@@ -29,6 +29,7 @@ vi.mock("@workspace/ui", () => ({
 const { useSaleCheckout } = await import("../use-sale-checkout");
 const { useSaleClosing } = await import("../use-sale-closing");
 const { usePdvRemindersStore } = await import("../use-pdv-reminders");
+const { useOfflineStore } = await import("@/stores/use-offline-store");
 const { usePdvStore } = await import("@/stores/use-pdv-store");
 // `computeSaleTotal` é a função DE VERDADE (o mock preserva o resto do módulo):
 // é a mesma conta que o servidor refaz para conferir a venda.
@@ -363,6 +364,27 @@ describe("useSaleCheckout", () => {
     expect(onSaleRecorded).not.toHaveBeenCalled();
     expect(registerSale).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ offline: true }));
     expect(closing().sale).toMatchObject({ offline: true, receipt: { offline: true, saleId: "OFF-3" } });
+  });
+
+  it("a venda que cai na fila com a conexão de pé aparece no contador", async () => {
+    // REGRESSÃO: a falha de segundos no Confirmar mandava a venda para a fila sem
+    // mexer no contador, e o "Fila offline" do topo não aparecia.
+    const refreshCounts = vi.fn().mockResolvedValue(undefined);
+    useOfflineStore.setState({ refreshCounts });
+    registerSale.mockResolvedValue({
+      id: null,
+      receiptNumber: "OFF-3",
+      clientReference: "ref",
+      occurredAt: "2026-08-15T12:00:00",
+      total: 16,
+      notes: null,
+      offline: true,
+    });
+
+    const { result } = render({ online: true });
+    await act(() => result.current.confirmPayment());
+
+    expect(refreshCounts).toHaveBeenCalledTimes(1);
   });
 
   it("deve recusar a venda sem caixa aberto quando a loja usa controle de caixa", async () => {

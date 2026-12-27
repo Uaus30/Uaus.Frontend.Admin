@@ -279,6 +279,31 @@ por uma promise única: dois gatilhos quase simultâneos (o watcher e o
 fechamento de caixa, por exemplo) compartilham a mesma rodada em vez de drenar
 a fila duas vezes em paralelo.
 
+As sondagens seguintes contam pelo mesmo motivo (26/12/2026). O `watchConnectivity`
+avisa a **cada** sondagem, e não só quando o estado muda: a venda que cai na fila
+por uma falha de segundos, entre duas sondagens, não muda o estado da conexão.
+Antes nada disparava a subida dela, e ela ficava presa no aparelho até o PDV ser
+reaberto. E sem aviso: o contador "Fila offline" do topo não contava essa venda, e
+agora é refeito assim que ela entra na fila.
+
+Três coisas seguram a rodada automática (`hooks/use-connectivity.ts`), e nenhuma
+delas segura o botão "Sincronizar" nem o fechamento do caixa:
+
+- **Falha com a API de pé** (um 500, por exemplo): espera 15 s e dobra a cada
+  falha seguida, até 5 min. Sem a espera, cada sondagem geraria um erro no log do
+  servidor. Uma queda de verdade zera a conta: na volta, a primeira rodada sai na
+  hora.
+- **Sem sessão**: o servidor recusaria tudo com 401. A rodada volta na primeira
+  sondagem depois do login.
+- **Tela de encerramento aberta** com a venda que ficou na fila
+  (`isClosingQueuedSale`): segura até 1 min. A resposta de "Quem comprou?" vai no
+  corpo da venda que ainda está na fila; se ela subisse antes, a resposta se
+  perderia. O prazo existe porque ninguém fecha a tela da última venda do dia.
+
+"Reenviar", na venda ou na baixa recusada, com internet já envia na hora: quem
+toca ali corrigiu a causa e espera o resultado na tela. Sem internet, o movimento
+volta para a fila e sobe na próxima sincronização.
+
 A ordem não é acidental — se a conexão só aguentar metade da rodada, é melhor
 que a metade que subiu seja a que trava o fechamento do caixa.
 
