@@ -61,7 +61,9 @@ decisões estão no histórico da base (`historico/2026-10-06-venda-retroativa-e
   pagamento (da nova e da correção). Com UMA forma o valor é o total, derivado na
   hora — sem efeito copiando o total para o estado.
 - **Produto pela busca do servidor** (`ProductSearchPicker`, a da compra), e não
-  o catálogo inteiro carregado ao abrir. Escolher de novo soma uma unidade.
+  o catálogo inteiro carregado ao abrir. Escolher de novo soma uma unidade. O
+  Enter do leitor só escolhe sozinho o produto de código igual ao bipado
+  (26/12/2026); antes podia entrar o primeiro da lista anterior.
 - **Data e hora** (`lib/sale-when.ts`): sem mexer, a venda vai sem `occurredAt`
   e é "agora" no servidor. A leitura da data da API corta a string, sem
   `new Date()` (armadilha 8); o envio é `yyyy-MM-ddTHH:mm:00`, sem fuso.

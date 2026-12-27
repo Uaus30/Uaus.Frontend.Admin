@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildPublicImageUrl, type ProductDto } from "@workspace/api-client-react";
@@ -181,6 +181,92 @@ describe("ProductSearchPicker", () => {
       expect.objectContaining({ id: 1, productGroupId: 41, imageUrl: "/uploads/cabo-lehmox.jpg" }),
     );
     expect(screen.queryByText(COM_FOTO.name)).toBeNull();
+  });
+
+  describe("Enter do leitor de código (varredura, 26/12/2026)", () => {
+    const MAIS_NOVO = produto({ id: 9, name: "CADASTRO MAIS NOVO", barcode: "7890000000009" });
+    const CODIGO = SEM_FOTO.barcode as string;
+
+    /** A lista inicial começa pelo cadastro mais novo; o código traz só o que o contém. */
+    function servidor(peloCodigo: ProductDto[]) {
+      mocks.getProductsPage.mockImplementation(async ({ search }: { search?: string }) => ({
+        data: search ? peloCodigo : [MAIS_NOVO, COM_FOTO],
+      }));
+    }
+
+    const campo = () => screen.getByPlaceholderText("Buscar produto...");
+    const digitar = (texto: string) => fireEvent.change(campo(), { target: { value: texto } });
+    const enter = () => fireEvent.keyDown(campo(), { key: "Enter" });
+    /** Passa da espera da digitação (300 ms) e da resposta. */
+    const esperarResposta = () => act(() => new Promise((resolve) => setTimeout(resolve, 350)));
+
+    it("bipe com Enter em seguida escolhe o produto bipado, e não o primeiro da lista antiga", async () => {
+      servidor([SEM_FOTO]);
+      const { onSelect } = renderNoDialogo();
+      await abrirBusca();
+
+      digitar(CODIGO);
+      enter();
+
+      expect(onSelect).not.toHaveBeenCalled();
+      await waitFor(() => expect(onSelect).toHaveBeenCalledTimes(1));
+      expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: SEM_FOTO.id }));
+      expect(screen.queryByPlaceholderText("Buscar produto...")).toBeNull();
+    });
+
+    it("com a resposta já na tela, o Enter escolhe o de código idêntico", async () => {
+      // O servidor busca por "contém": o outro só tem o código no meio.
+      servidor([produto({ id: 8, name: "OUTRO", barcode: `1${CODIGO}` }), SEM_FOTO]);
+      const { onSelect } = renderNoDialogo();
+      await abrirBusca();
+
+      digitar(CODIGO);
+      await screen.findByText(SEM_FOTO.name);
+      enter();
+
+      await waitFor(() => expect(onSelect).toHaveBeenCalledTimes(1));
+      expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: SEM_FOTO.id }));
+    });
+
+    it("nome com Enter apressado só mostra a lista: ninguém é escolhido", async () => {
+      servidor([COM_FOTO, SEM_FOTO]);
+      const { onSelect } = renderNoDialogo();
+      await abrirBusca();
+
+      digitar("cabo carregador");
+      enter();
+      await screen.findByText(SEM_FOTO.name);
+      await esperarResposta();
+
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it("mudar o texto antes da resposta desiste do código que estava esperando", async () => {
+      servidor([SEM_FOTO]);
+      const { onSelect } = renderNoDialogo();
+      await abrirBusca();
+
+      digitar(CODIGO);
+      enter();
+      digitar(`${CODIGO} x`);
+      await esperarResposta();
+
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it("seta e Enter continuam escolhendo a linha destacada", async () => {
+      servidor([COM_FOTO, SEM_FOTO]);
+      const { onSelect } = renderNoDialogo();
+      await abrirBusca();
+
+      digitar("cabo carregador");
+      const linha = linhaDe(await screen.findByText(SEM_FOTO.name));
+      fireEvent.keyDown(campo(), { key: "End" });
+      await waitFor(() => expect(linha.getAttribute("aria-selected")).toBe("true"));
+      enter();
+
+      expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: SEM_FOTO.id }));
+    });
   });
 
   it("a compra busca todos; a Nova venda pede ao servidor sem o inativo", async () => {

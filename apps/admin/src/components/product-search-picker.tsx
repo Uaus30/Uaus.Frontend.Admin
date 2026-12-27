@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useDebounce } from "@workspace/ui";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronsUpDown } from "lucide-react";
 import { Button } from "@workspace/ui";
 import { Command, CommandEmpty, CommandInput, CommandList } from "@workspace/ui";
@@ -41,6 +41,12 @@ type ProductSearchPickerProps = {
  * que uma delas ganhasse filtro por status ou por grupo.
  *
  * As linhas (foto, preço, estoque) são do `ProductSearchResults`.
+ *
+ * **O Enter do leitor de código espera a resposta** (varredura de 26/12/2026). O
+ * bipe termina com Enter em milésimos, antes de a busca sair: a lista na tela
+ * ainda é a anterior, e o `cmdk` escolheria o destacado dela — o cadastro mais
+ * novo da loja, e não o produto bipado. O Enter dispara a busca na hora e só
+ * escolhe sozinho o produto cujo código é IGUAL ao digitado.
  */
 export function ProductSearchPicker({
   onSelect,
@@ -49,23 +55,78 @@ export function ProductSearchPicker({
   placeholder = "Buscar produto por nome ou código de barras...",
   excludeInactive = false,
 }: ProductSearchPickerProps) {
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
-
-  const { data: productsPage, isFetching } = useQuery({
-    queryKey: ["products-search", debouncedSearch, excludeInactive],
-    enabled: open,
-    queryFn: () =>
-      getProductsPage({ search: debouncedSearch.trim() || undefined, limit: SEARCH_LIMIT, excludeInactive }),
+  const typed = search.trim();
+  const searched = useDebounce(typed, 300);
+  /** O texto que recebeu Enter e espera a resposta. Mudar o texto ou fechar desiste. */
+  const awaitedRef = useRef<string | null>(null);
+  // Lido DEPOIS da viagem: a compra pode ter mudado enquanto a resposta não vinha.
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
   });
+  useEffect(
+    () => () => {
+      awaitedRef.current = null;
+    },
+    [],
+  );
+
+  const searchQuery = (term: string) => ({
+    queryKey: ["products-search", term, excludeInactive],
+    queryFn: () => getProductsPage({ search: term || undefined, limit: SEARCH_LIMIT, excludeInactive }),
+  });
+
+  const { data: productsPage, isFetching } = useQuery({ ...searchQuery(searched), enabled: open });
 
   const options: ProductSearchOption[] = (productsPage?.data ?? []).map(toProductSearchOption);
 
+  function handleSearchChange(text: string) {
+    awaitedRef.current = null;
+    setSearch(text);
+  }
+
+  function handleOpenChange(next: boolean) {
+    awaitedRef.current = null;
+    setOpen(next);
+  }
+
   function handleSelect(product: ProductSearchOption) {
-    onSelect(product);
+    awaitedRef.current = null;
+    onSelectRef.current(product);
     setSearch("");
     setOpen(false);
+  }
+
+  /** Escolhe o produto de código idêntico. O servidor busca por "contém": sem igual, só mostra a lista. */
+  async function chooseByBarcode(code: string) {
+    awaitedRef.current = code;
+    let products;
+    try {
+      products = (await queryClient.fetchQuery(searchQuery(code))).data;
+    } catch {
+      // A mesma consulta alimenta a lista, que fica vazia: não há o que escolher.
+      return;
+    }
+    if (awaitedRef.current !== code) return;
+
+    awaitedRef.current = null;
+    const matches = products.filter((product) => product.barcode === code);
+    if (matches.length === 1) handleSelect(toProductSearchOption(matches[0]));
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Enter" || !typed) return;
+
+    // A linha destacada só vale se a lista na tela já for a do texto digitado.
+    const listIsCurrent = searched === typed && productsPage !== undefined;
+    if (listIsCurrent && event.currentTarget.querySelector('[cmdk-item][aria-selected="true"]')) return;
+
+    // Cancelado aqui, o Enter não chega ao `cmdk`.
+    event.preventDefault();
+    void chooseByBarcode(typed);
   }
 
   return (
@@ -75,7 +136,7 @@ export function ProductSearchPicker({
     // do mouse morria na lista — a barra aparecia, mas só andava arrastada
     // (relatado pelo dono em 06/10/2026). Modal, a busca vira a trava mais
     // recente, e a rolagem vale dentro dela.
-    <Popover open={open} onOpenChange={setOpen} modal>
+    <Popover open={open} onOpenChange={handleOpenChange} modal>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -94,8 +155,8 @@ export function ProductSearchPicker({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
-        <Command shouldFilter={false}>
-          <CommandInput value={search} onValueChange={setSearch} placeholder="Buscar produto..." />
+        <Command shouldFilter={false} onKeyDown={handleKeyDown}>
+          <CommandInput value={search} onValueChange={handleSearchChange} placeholder="Buscar produto..." />
           {/* Mais alta que os 300px do kit: com a miniatura a linha cresce, e
               cinco produtos por vez é pouco para comparar parecidos. */}
           <CommandList className="max-h-[360px]">

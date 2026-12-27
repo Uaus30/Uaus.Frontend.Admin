@@ -12,7 +12,7 @@ Saída de mercadoria **sem venda**: consumo interno, perda, doação e a falta a
 - `components/ReverseStockWriteOffDialog.tsx`: Confirmação do estorno, com o campo de motivo.
 - `hooks/useStockWriteOffs.ts`: Listagem (`useGetStockWriteOffs`), detalhes, rascunho do registro e as mutations de registro e estorno.
 - `types.ts`: Estado dos filtros e rascunho de item.
-- A busca de produto é o [`ProductSearchPicker`](../../components/product-search-picker.tsx) compartilhado — a entrada de estoque usa o mesmo componente.
+- A busca de produto é o [`ProductSearchPicker`](../../components/product-search-picker.tsx) compartilhado — a compra e a Nova venda usam o mesmo componente. O Enter do leitor só escolhe sozinho o produto de código igual ao bipado (26/12/2026): ele chega antes da resposta, e a baixa podia receber o primeiro da lista anterior.
 - Acesso a dados e montagem de payload: [`@/features/stock-write-offs/domain.ts`](../../services/stock-write-offs.service.ts).
 
 ---
