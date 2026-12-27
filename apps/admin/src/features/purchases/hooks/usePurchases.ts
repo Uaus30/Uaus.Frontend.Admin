@@ -254,6 +254,28 @@ export function usePurchases() {
     ]);
   }
 
+  /**
+   * Tira do cache os catálogos que o recebimento muda: grupo que virou "com
+   * variações", etiquetas e galeria. A tela seguinte é a do produto.
+   *
+   * `removeQueries`, e não invalidar: `useProductDetailFromUrl` monta o cadastro com
+   * o que estiver no cache, mesmo velho. O produto recebido com código novo abria
+   * como simples, e o Salvar voltava com "Não é possível desabilitar variações"
+   * (05/11 e 09/12/2026). Sem o dado, a tela espera a leitura nova.
+   */
+  function forgetProductCatalogs() {
+    for (const queryKey of [
+      RESOURCE_KEYS.productGroups,
+      RESOURCE_KEYS.productTags,
+      RESOURCE_KEYS.productGroupImages,
+      RESOURCE_KEYS.images,
+      // O custo, o preço e o saldo que a aba Estoque leva para o formulário.
+      ["product-for-entry"],
+    ]) {
+      queryClient.removeQueries({ queryKey });
+    }
+  }
+
   const form = usePurchaseForm({ onSaved: invalidate, suppliers, categories });
 
   // "Cancelar recebimento" (23/10/2026): cancelada, a compra abre em edição já "A
@@ -375,6 +397,7 @@ export function usePurchases() {
       }),
     onSuccess: async (purchase) => {
       await invalidate();
+      forgetProductCatalogs();
       setReceiving(null);
       toast({
         title: "Compra lançada no estoque",

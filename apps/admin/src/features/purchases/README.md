@@ -100,6 +100,12 @@ recebimento dela é o que gera a entrada.
   com Enter, e o envio implícito do formulário gravaria a compra como produto
   novo antes de a consulta do código responder. É a regra do cadastro de produto
   (`dominio/convencoes-de-interface.md`); gravar é só o clique no botão.
+- **Bipar na busca de produto escolhe o produto bipado** (26/12/2026,
+  `ProductSearchPicker`, a busca compartilhada com a baixa e a Nova venda). O Enter
+  do leitor chega antes da resposta, e a lista na tela ainda era a anterior: entrava
+  o cadastro mais novo da loja. Agora o Enter busca na hora e só escolhe sozinho o
+  produto de código **igual** ao digitado; sem um igual, mostra a lista. Seta e
+  Enter numa lista já carregada continuam escolhendo a linha destacada.
 - **Nome de produto é sempre em caixa alta** (09/09/2026), inclusive o nome
   livre da compra de produto novo: o campo converte ao digitar, como o editor
   de produto, e o backend grava em maiúsculas de qualquer jeito
@@ -453,6 +459,11 @@ como a caminho primeiro, o que já exige o custo de que a entrada precisa.
    (`productStockTabPathname`, que escreve `?aba=estoque`), onde a entrada
    recém-gravada aparece: cair em Dados obrigaria a clicar numa aba para ver o
    efeito da ação que a pessoa acabou de confirmar.
+   **Antes de navegar, os catálogos que o recebimento muda saem do cache**
+   (26/12/2026, `forgetProductCatalogs`: grupos, etiquetas, galeria e imagens). Só
+   invalidar não bastava: o detalhe monta o cadastro com o que estiver guardado,
+   mesmo velho. O produto que ganhou variação no recebimento abria como simples, e
+   o Salvar voltava com "Não é possível desabilitar variações" (05/11 e 09/12/2026).
 2. **Produto novo.** Navega para `/produtos?compra=<id>`
    (`productFromPurchasePath`). `useProductDetailFromUrl` lê o parâmetro,
    busca a compra e abre o cadastro **preenchido** — nome, descrição, fotos,
@@ -461,8 +472,9 @@ como a caminho primeiro, o que já exige o custo de que a entrada precisa.
    **nº da nota** digitados na compra (o código é conferido no catálogo ao abrir,
    como se fosse bipado). Sobram as variações. A aba
    Estoque então abre com a entrada da compra já pronta (fornecedor, quantidade,
-   custo); ao gravar a entrada, `mark-received` fecha a compra vinculando
-   produto e entrada. Ver `features/products/README.md`, seção "Cadastro a
+   custo) e confere se ela fecha com o total pago (26/12/2026, seção 2 de
+   `features/stock-entries/README.md`); ao gravar a entrada, `mark-received` fecha
+   a compra vinculando produto e entrada. Ver `features/products/README.md`, seção "Cadastro a
    partir de uma compra".
    **Se o código bipado ali já for de um produto** (15/09/2026), o cadastro é
    interrompido por uma modal que manda ajustar o vínculo aqui e traz a pessoa de

@@ -51,11 +51,12 @@ const { usePurchases, purchasesStatusParams, STATUS_FILTER_ALL, STATUS_FILTER_OP
   await import("../usePurchases");
 const { dismissReactivatedProducts, subscribeToReactivations } = await import("@/lib/product-reactivation");
 const { productStockTabPathname } = await import("@/features/products/product-detail-route");
+const { CATALOG_KEYS } = await import("@/hooks/use-catalog");
 
-const createWrapper = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+const createQueryClient = () =>
+  new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+
+const createWrapper = (queryClient = createQueryClient()) => {
   return ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
@@ -225,6 +226,39 @@ describe("usePurchases — recebimento que tira o produto do controle (14/10/202
     mocks.navigate.mockClear();
     mocks.toast.mockClear();
     mocks.useGetPurchases.mockReturnValue({ data: { data: [], total: 0 }, isLoading: false });
+  });
+
+  it("esquece os catálogos do produto antes de abrir a tela dele", async () => {
+    // O recebimento pode transformar o produto simples em produto com variações.
+    // Com o grupo velho no cache, o cadastro abria como simples e o Salvar era
+    // recusado: "Não é possível desabilitar variações" (05/11 e 09/12/2026).
+    const catalogos = [
+      CATALOG_KEYS.productGroups,
+      CATALOG_KEYS.productTags,
+      CATALOG_KEYS.productGroupImages,
+      CATALOG_KEYS.images,
+      ["product-for-entry", 963],
+    ];
+    const queryClient = createQueryClient();
+    for (const chave of catalogos) queryClient.setQueryData(chave, [{ id: 805, hasVariations: false }]);
+    queryClient.setQueryData(CATALOG_KEYS.departments, [{ id: 1, name: "Casa" }]);
+    let noCacheAoAbrir: unknown[] = [];
+    mocks.navigate.mockImplementation(() => {
+      noCacheAoAbrir = catalogos.map((chave) => queryClient.getQueryData(chave));
+    });
+    mocks.receivePurchase.mockResolvedValue(
+      compra({ productId: 963, productGroupId: 805, status: "Received" }),
+    );
+    const { result } = renderHook(() => usePurchases(), { wrapper: createWrapper(queryClient) });
+
+    act(() => result.current.startReceive(compra({ productId: 963, productGroupId: 805 })));
+    act(() => result.current.confirmReceive());
+
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalled());
+    expect(noCacheAoAbrir).toEqual(catalogos.map(() => undefined));
+    // O que o recebimento não muda fica: relê-lo seria peso à toa.
+    expect(queryClient.getQueryData(CATALOG_KEYS.departments)).toBeDefined();
+    mocks.navigate.mockReset();
   });
 
   it("avisa quem ficou fora do controle de estoque com Planejar viagem", async () => {
