@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { type PaymentMethodDto, CASH_PAYMENT_METHOD_ID } from "@workspace/api-client-react";
 import { computeCashSettlement, round2 } from "@/lib/checkout";
 
@@ -10,10 +10,33 @@ export type CheckoutPayment = {
 
 export type CheckoutState = ReturnType<typeof useCheckout>;
 
+/**
+ * O pagamento em andamento: formas escolhidas, o que falta, a taxa e o troco.
+ *
+ * ## A forma única paga sempre o total de AGORA (26/12/2026)
+ *
+ * O total muda com o pagamento já aberto: o prêmio do cartão fidelidade que chega
+ * depois, o cupom pelo F4, o vale-troca, o cliente trocado. O valor gravado na
+ * abertura ficava velho, o "Confirmar Pagamento" travava sem dizer por quê e o
+ * troco saía sobre o total antigo. Por isso, sem divisão, o valor da forma é
+ * derivado do total, e não guardado; a forma, as parcelas e o valor recebido
+ * continuam os que o operador escolheu.
+ *
+ * No pagamento dividido os valores são os digitados, e a tela mostra o que falta
+ * ou sobra.
+ */
 export function useCheckout(total: number, paymentMethods: PaymentMethodDto[]) {
-  const [payments, setPayments] = useState<CheckoutPayment[]>([]);
+  const [chosenPayments, setPayments] = useState<CheckoutPayment[]>([]);
   const [splitPayment, setSplitPayment] = useState(false);
   const [amountReceived, setAmountReceived] = useState("");
+
+  const payments = useMemo(
+    () =>
+      splitPayment || chosenPayments.length !== 1
+        ? chosenPayments
+        : [{ ...chosenPayments[0], amount: round2(total) }],
+    [chosenPayments, splitPayment, total],
+  );
 
   const paidAmount = round2(payments.reduce((sum, p) => sum + (p.amount || 0), 0));
   const remainingAmount = round2(total - paidAmount);
@@ -69,7 +92,10 @@ export function useCheckout(total: number, paymentMethods: PaymentMethodDto[]) {
   function toggleSplitPayment() {
     setSplitPayment((current) => {
       const next = !current;
-      if (!next) {
+      if (next) {
+        // A divisão parte do total de agora, e não do que valia na abertura.
+        setPayments(payments);
+      } else {
         setPayments((list) =>
           list.length > 0
             ? [{ paymentMethodId: list[0].paymentMethodId, amount: round2(total), installmentNumber: 1 }]

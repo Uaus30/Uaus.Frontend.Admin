@@ -244,6 +244,77 @@ describe("useCheckout", () => {
     });
   });
 
+  describe("o total muda com o pagamento aberto (26/12/2026)", () => {
+    /** O pagamento aberto em `total`, com a forma já marcada — como o checkout abre. */
+    function openCheckout(total: number, methodId: number) {
+      const view = renderHook(({ value }) => useCheckout(value, paymentMethods), {
+        initialProps: { value: total },
+      });
+      act(() => view.result.current.togglePaymentMethod(methodId));
+      return view;
+    }
+
+    it("a forma única acompanha o prêmio, o cupom ou o vale que baixou o total", () => {
+      // REGRESSÃO: o valor da abertura ficava na forma, o Confirmar apagava sem
+      // explicação e o troco saía R$ 5,00 a menos.
+      const { result, rerender } = openCheckout(30, CASH_PAYMENT_METHOD_ID);
+      act(() => result.current.setAmountReceived("50,00"));
+
+      rerender({ value: 25 });
+
+      expect(result.current.payments).toEqual([
+        { paymentMethodId: CASH_PAYMENT_METHOD_ID, amount: 25, installmentNumber: 1 },
+      ]);
+      expect(result.current.remainingAmount).toBe(0);
+      expect(result.current.change).toBe(25);
+      // O que o operador já tinha digitado continua lá.
+      expect(result.current.receivedAmount).toBe(50);
+    });
+
+    it("mantém a forma e as parcelas escolhidas, e refaz a taxa sobre o total novo", () => {
+      const { result, rerender } = openCheckout(100, 2);
+      act(() => result.current.updatePaymentInstallment(2, 3));
+
+      rerender({ value: 80 });
+
+      expect(result.current.payments).toEqual([{ paymentMethodId: 2, amount: 80, installmentNumber: 3 }]);
+      expect(result.current.feeAmount).toBe(4);
+    });
+
+    it("no dividido, os valores digitados ficam e a tela mostra a sobra", () => {
+      const { result, rerender } = openCheckout(30, CASH_PAYMENT_METHOD_ID);
+      act(() => result.current.toggleSplitPayment());
+      act(() => result.current.updatePaymentAmount(CASH_PAYMENT_METHOD_ID, 10));
+      act(() => result.current.togglePaymentMethod(2));
+
+      rerender({ value: 25 });
+
+      expect(result.current.payments.map((payment) => payment.amount)).toEqual([10, 20]);
+      expect(result.current.remainingAmount).toBe(-5);
+    });
+
+    it("dividir depois da mudança parte do total de agora", () => {
+      const { result, rerender } = openCheckout(30, CASH_PAYMENT_METHOD_ID);
+      rerender({ value: 25 });
+
+      act(() => result.current.toggleSplitPayment());
+
+      expect(result.current.payments[0].amount).toBe(25);
+      expect(result.current.remainingAmount).toBe(0);
+    });
+
+    it("sem forma nenhuma escolhida, não inventa pagamento", () => {
+      const { result, rerender } = renderHook(({ value }) => useCheckout(value, paymentMethods), {
+        initialProps: { value: 30 },
+      });
+
+      rerender({ value: 25 });
+
+      expect(result.current.payments).toEqual([]);
+      expect(result.current.remainingAmount).toBe(25);
+    });
+  });
+
   describe("toggleSplitPayment", () => {
     it("volta para uma forma só com o total inteiro ao desligar a divisão", () => {
       const { result } = renderHook(() => useCheckout(100, paymentMethods));
