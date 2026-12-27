@@ -31,6 +31,16 @@
  * mão e não gerado do backend.
  */
 
+/** A promoção que vale agora, como a vitrine a manda (`StorefrontPromotionDto`). */
+export interface PreviewPromotion {
+  /** O que o cliente paga hoje: o menor preço promocional do grupo. */
+  price: number;
+  /** Maior preço promocional, quando as variações saem por preços diferentes. */
+  priceMax?: number | null;
+  /** O "de". O servidor não o manda quando o corte é de 5% ou menos. */
+  referencePrice?: number | null;
+}
+
 /**
  * O recorte do detalhe da vitrine que vira cartão — subconjunto de
  * `StorefrontProductDetailDto`. Nada além disso é usado.
@@ -39,8 +49,10 @@ export interface PreviewProduct {
   productGroupId: number;
   name: string;
   description?: string | null;
+  /** Preço de TABELA. Com promoção, quem manda no cartão é ela. */
   price: number;
   priceMax?: number | null;
+  promotion?: PreviewPromotion | null;
   categoryName: string;
   images: { url: string; displayOrder: number }[];
 }
@@ -83,12 +95,19 @@ export function formatBrl(value: number): string {
 
 /**
  * Rótulo do preço, no mesmo critério da mensagem de reserva
- * (`src/lib/whatsapp.ts`): grupo com faixa vira "a partir de".
+ * (`src/lib/whatsapp.ts`): grupo com faixa vira "a partir de", e com promoção o
+ * preço é o que o cliente vai pagar. Até 26/12/2026 o cartão ignorava a promoção e
+ * dizia R$ 25,00 no link de um produto que a página vendia por R$ 15,00.
+ *
+ * O "de" fica de fora na faixa: ele é de uma variação só, e ao lado do menor preço
+ * promocional sugeriria um desconto que pode não ser o daquela.
  */
 function priceLabel(product: PreviewProduct): string {
-  return product.priceMax != null && product.priceMax > product.price
-    ? `a partir de ${formatBrl(product.price)}`
-    : formatBrl(product.price);
+  const { price, priceMax } = product.promotion ?? product;
+  if (priceMax != null && priceMax > price) return `a partir de ${formatBrl(price)}`;
+
+  const from = product.promotion?.referencePrice;
+  return from != null && from > price ? `de ${formatBrl(from)} por ${formatBrl(price)}` : formatBrl(price);
 }
 
 function truncate(text: string, limit: number): string {
@@ -110,6 +129,20 @@ function primaryImageUrl(product: PreviewProduct): string | undefined {
     .filter((image) => typeof image.url === "string" && image.url.length > 0)
     .slice()
     .sort((a, b) => a.displayOrder - b.displayOrder)[0]?.url;
+}
+
+/** Promoção ilegível é o mesmo que nenhuma: o cartão sai com o preço de tabela. */
+function parsePromotion(data: unknown): PreviewPromotion | null {
+  if (typeof data !== "object" || data === null) return null;
+
+  const raw = data as Record<string, unknown>;
+  if (typeof raw.price !== "number" || !Number.isFinite(raw.price)) return null;
+
+  return {
+    price: raw.price,
+    priceMax: typeof raw.priceMax === "number" ? raw.priceMax : null,
+    referencePrice: typeof raw.referencePrice === "number" ? raw.referencePrice : null,
+  };
 }
 
 /** Valida a resposta da vitrine. Payload estranho vira `undefined`, não exceção. */
@@ -137,6 +170,7 @@ export function parsePreviewProduct(data: unknown): PreviewProduct | undefined {
     description: typeof raw.description === "string" ? raw.description : null,
     price: raw.price,
     priceMax: typeof raw.priceMax === "number" ? raw.priceMax : null,
+    promotion: parsePromotion(raw.promotion),
     categoryName: typeof raw.categoryName === "string" ? raw.categoryName : "",
     images,
   };
@@ -155,7 +189,7 @@ export function buildProductLinkPreview(product: PreviewProduct, origin: string)
     imageUrl: primaryImageUrl(product) ?? `${origin}${FALLBACK_IMAGE_PATH}`,
     imageAlt: product.name.trim(),
     canonicalUrl: productDetailUrl(origin, product.productGroupId),
-    price: product.price,
+    price: product.promotion?.price ?? product.price,
   };
 }
 

@@ -60,6 +60,18 @@ describe("parsePreviewProduct", () => {
     expect(product?.description).toBeNull();
   });
 
+  it("lê a promoção que a vitrine manda, e ignora a que não dá para ler", () => {
+    const base = { productGroupId: 41, name: "Garrafa", price: 25, images: [] };
+
+    expect(
+      parsePreviewProduct({ ...base, promotion: { type: "Flash", price: 15, referencePrice: 25 } })
+        ?.promotion,
+    ).toEqual({ price: 15, priceMax: null, referencePrice: 25 });
+    expect(parsePreviewProduct({ ...base, promotion: { type: "Flash" } })?.promotion).toBeNull();
+    // Sem promoção a API omite o campo.
+    expect(parsePreviewProduct(base)?.promotion).toBeNull();
+  });
+
   it("recusa payload que não é produto", () => {
     expect(parsePreviewProduct(null)).toBeUndefined();
     expect(parsePreviewProduct("<html>login</html>")).toBeUndefined();
@@ -112,6 +124,35 @@ describe("buildProductLinkPreview", () => {
     const preview = buildProductLinkPreview(makeProduct({ price: 10, priceMax: 25 }), ORIGIN);
 
     expect(preview.description).toContain("a partir de R$ 10,00");
+  });
+
+  it("na promoção, o cartão diz o que o cliente vai pagar, com o preço de antes", () => {
+    // Dizia "R$ 25,00" no link de um produto que a página vendia por R$ 15,00.
+    const preview = buildProductLinkPreview(
+      makeProduct({ price: 25, promotion: { price: 15, priceMax: null, referencePrice: 25 } }),
+      ORIGIN,
+    );
+
+    expect(preview.description).toBe("de R$ 25,00 por R$ 15,00 — Beleza em Geral");
+    expect(preview.price).toBe(15);
+  });
+
+  it("desconto pequeno vem sem o 'de', e o cartão mostra só o preço promocional", () => {
+    const preview = buildProductLinkPreview(
+      makeProduct({ price: 5, promotion: { price: 4.9, priceMax: null, referencePrice: null } }),
+      ORIGIN,
+    );
+
+    expect(preview.description).toBe("R$ 4,90 — Beleza em Geral");
+  });
+
+  it("na promoção com faixa, usa 'a partir de' o menor promocional, sem o 'de'", () => {
+    const preview = buildProductLinkPreview(
+      makeProduct({ price: 10, priceMax: 25, promotion: { price: 8, priceMax: 20, referencePrice: 10 } }),
+      ORIGIN,
+    );
+
+    expect(preview.description).toBe("a partir de R$ 8,00 — Beleza em Geral");
   });
 
   it("prefere a descrição do cadastro à categoria", () => {
