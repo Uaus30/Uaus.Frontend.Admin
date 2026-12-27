@@ -35,9 +35,16 @@ claro do monorepo; admin e PDV são escuros).
 ## Rodar
 
 ```bash
-npm run dev:loja        # porta 5175; proxy /api -> https://localhost:44398
+npm run dev:loja        # porta 5175; proxy /api -> https://api-dev.uaus.com.br
 API_PROXY_TARGET=http://localhost:5214 npm run dev:loja   # backend local (perfil http)
-API_PROXY_TARGET=https://api-dev.uaus.com.br npm run dev:loja  # sem backend local
+```
+
+**O servidor de desenvolvimento só atende este computador** (26/12/2026). Até ali
+ele abria para a rede toda, e quem estivesse no mesmo Wi-Fi alcançava uma falha
+crítica do Vite. Para abrir no celular, libere só na hora, e feche ao terminar:
+
+```bash
+npm run dev --workspace=@workspace/loja -- --host
 ```
 
 Verificação: `npm run typecheck:loja`, `npm run test:loja`, `npm run build:loja`.
@@ -59,6 +66,11 @@ navegador**:
   `index.html` publicado com as tags trocadas.
 - `server/link-preview.ts` — o que monta o cartão (título, preço, foto, escape)
   e o que injeta no `<head>`. É puro e testado; a função de borda é só a casca.
+  **Com promoção, o cartão diz o que o cliente paga** (26/12/2026): "de R$ 25,00
+  por R$ 15,00"; até ali ele mostrava só o preço cheio, e a página, o promocional.
+  O "de" só aparece quando a vitrine o manda (corte acima de 5%). Com variações de
+  preços diferentes, fica "a partir de" o menor promocional, sem o "de", que é de
+  uma variação só.
 - `api/tsconfig.json` — o `tsconfig` que a Vercel enxerga a partir da função, e
   ele existe por um motivo concreto: o `tsconfig.json` do app é escrito para o
   Vite (`allowImportingTsExtensions`, `types: ["vite/client"]`,

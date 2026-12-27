@@ -42,9 +42,11 @@ export default defineConfig({
     },
   },
   server: {
+    // Sem `host`: o servidor de desenvolvimento só atende este computador. Até
+    // 26/12/2026 ele abria para a rede toda (`0.0.0.0`, com qualquer `Host`), e quem
+    // estivesse no mesmo Wi-Fi alcançava uma falha crítica do Vite. Para abrir no
+    // celular, peça na hora: `npm run dev --workspace=@workspace/loja -- --host`.
     port: Number(process.env.PORT ?? 5175),
-    host: "0.0.0.0",
-    allowedHosts: true,
     proxy: {
       // Mesma origem em dev, como em produção (a API não tem CORS). O padrão
       // aqui DIVERGE do admin (localhost) de propósito: a loja é leitura

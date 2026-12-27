@@ -15,6 +15,14 @@ npm run test:admin
 `API_PROXY_TARGET` aponta o proxy do dev server para uma API subida por
 `dotnet run` em outra porta.
 
+**O servidor de desenvolvimento só atende este computador** (26/12/2026). Até ali
+ele abria para a rede toda, e quem estivesse no mesmo Wi-Fi alcançava uma falha
+crítica do Vite. Para abrir no celular, libere só na hora, e feche ao terminar:
+
+```bash
+npm run dev --workspace=@workspace/admin -- --host
+```
+
 ---
 
 ## As features

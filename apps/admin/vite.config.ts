@@ -157,9 +157,11 @@ export default defineConfig({
     },
   },
   server: {
+    // Sem `host`: o servidor de desenvolvimento só atende este computador. Até
+    // 26/12/2026 ele abria para a rede toda (`0.0.0.0`, com qualquer `Host`), e quem
+    // estivesse no mesmo Wi-Fi alcançava uma falha crítica do Vite. Para abrir no
+    // celular, peça na hora: `npm run dev --workspace=@workspace/admin -- --host`.
     port: Number(process.env.PORT ?? 5173),
-    host: "0.0.0.0",
-    allowedHosts: true,
     proxy: {
       "/api": {
         // O padrão é o IIS Express. A variável existe para apontar o dev server
@@ -177,8 +179,6 @@ export default defineConfig({
   },
   preview: {
     port: Number(process.env.PORT ?? 4173),
-    host: "0.0.0.0",
-    allowedHosts: true,
   },
   /**
    * O admin não tem `vitest.config.ts` próprio: o Vitest cai neste arquivo, e é
