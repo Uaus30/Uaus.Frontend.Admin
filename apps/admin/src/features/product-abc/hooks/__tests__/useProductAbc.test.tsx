@@ -158,9 +158,37 @@ describe("useProductAbc", () => {
     const { result } = renderHook(() => useProductAbc(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.report).toBeDefined());
 
-    act(() => result.current.toggleFocus({ tipo: "achado", chave: "hiddenGems", ids: [3] }));
+    act(() => result.current.toggleFocus({ tipo: "achado", chave: "hiddenGems" }));
 
     expect(result.current.products.map((x) => x.productName)).toEqual(["CANECA"]);
+  });
+
+  it("trocado o período, o achado mostra os produtos do relatório NOVO", async () => {
+    // Os ids ficavam congelados no clique: o card mudava de número e a tabela
+    // continuava com os produtos do período anterior (varredura, 26/12/2026).
+    const { result, rerender } = renderHook(() => useProductAbc(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.report).toBeDefined());
+    act(() => result.current.toggleFocus({ tipo: "achado", chave: "hiddenGems" }));
+    expect(result.current.products.map((x) => x.productId)).toEqual([3]);
+
+    mocks.useGetProductAbc.mockReturnValue({
+      data: {
+        ...RELATORIO,
+        findings: {
+          ...RELATORIO.findings,
+          hiddenGems: { products: 1, revenue: 30, profit: 20, amount: 20, productIds: [4] },
+        },
+      },
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    rerender();
+
+    expect(result.current.focus).toEqual({ tipo: "achado", chave: "hiddenGems" });
+    expect(result.current.products.map((x) => x.productId)).toEqual([4]);
   });
 
   it("a busca soma ao recorte em vez de substituí-lo", async () => {

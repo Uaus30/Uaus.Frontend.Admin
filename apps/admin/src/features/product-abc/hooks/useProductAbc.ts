@@ -14,12 +14,16 @@ export const ABC_CRITERION_LABELS: Record<AbcCriterion, string> = {
 /**
  * O recorte da tabela. Sai da matriz e dos achados: clicar numa célula ou num
  * card é o que estreita a lista, em vez de mais um filtro no topo.
+ *
+ * O achado guarda só QUAL é, e não os produtos dele: com os ids congelados no
+ * clique, trocar o período ou o critério deixava na tabela os produtos do recorte
+ * anterior, com o card já mostrando o número novo (varredura de 26/12/2026).
  */
 export type AbcFocus =
   | { tipo: "todos" }
   | { tipo: "classe"; classe: AbcClass }
   | { tipo: "celula"; receita: AbcClass; lucro: AbcClass }
-  | { tipo: "achado"; chave: AbcFindingKey; ids: number[] };
+  | { tipo: "achado"; chave: AbcFindingKey };
 
 export type AbcFindingKey = "revenueTraps" | "hiddenGems" | "tailThatPullsBasket" | "misplacedStock";
 
@@ -66,7 +70,9 @@ export function useProductAbc() {
     const lista = report?.products ?? [];
     const termo = search.trim().toLowerCase();
 
-    const noFoco = lista.filter((produto) => cabeNoFoco(produto, focus));
+    const idsDoAchado = new Set(focus.tipo === "achado" ? report?.findings[focus.chave].productIds : []);
+
+    const noFoco = lista.filter((produto) => cabeNoFoco(produto, focus, idsDoAchado));
     if (!termo) return noFoco;
 
     return noFoco.filter(
@@ -138,14 +144,14 @@ export function useProductAbc() {
   };
 }
 
-function cabeNoFoco(produto: ProductAbcItemDto, foco: AbcFocus): boolean {
+function cabeNoFoco(produto: ProductAbcItemDto, foco: AbcFocus, idsDoAchado: ReadonlySet<number>): boolean {
   switch (foco.tipo) {
     case "classe":
       return produto.class === foco.classe;
     case "celula":
       return produto.revenueClass === foco.receita && produto.profitClass === foco.lucro;
     case "achado":
-      return foco.ids.includes(produto.productId);
+      return idsDoAchado.has(produto.productId);
     default:
       return true;
   }

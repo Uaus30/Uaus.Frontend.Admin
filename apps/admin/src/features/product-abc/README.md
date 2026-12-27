@@ -116,6 +116,10 @@ mesma cor.
   recortar depois deixaria a classe A da tela sendo a classe A de outro recorte.
 - **Célula, classe, achado e busca são locais.** Só estreitam a lista já
   classificada. Clicar de novo no mesmo alvo desfaz o recorte.
+- **O achado escolhido acompanha o período e o critério** (26/12/2026). O recorte
+  guarda só QUAL achado é, e os produtos saem do relatório que está na tela. Antes
+  os produtos ficavam congelados no clique: trocar o período mudava o número do
+  card e deixava na tabela os produtos do período anterior.
 - **Prejuízo entra como zero na curva de lucro.** Um valor negativo faria o
   acumulado andar para trás, e a classe deixaria de acompanhar a ordem — um item
   pior que o anterior poderia sair com classe melhor.

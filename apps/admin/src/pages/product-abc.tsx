@@ -165,7 +165,7 @@ export default function ProductAbcPage() {
             findings={relatorio.findings}
             summary={relatorio.summary}
             selected={tela.focus.tipo === "achado" ? tela.focus.chave : null}
-            onSelect={(chave, ids) => tela.toggleFocus({ tipo: "achado", chave, ids })}
+            onSelect={(chave) => tela.toggleFocus({ tipo: "achado", chave })}
           />
 
           <AbcTable

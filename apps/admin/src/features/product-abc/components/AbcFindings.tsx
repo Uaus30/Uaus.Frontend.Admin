@@ -10,7 +10,7 @@ type AbcFindingsProps = {
   findings: AbcFindingsDto;
   summary: ProductAbcSummaryDto;
   selected: AbcFindingKey | null;
-  onSelect: (chave: AbcFindingKey, ids: number[]) => void;
+  onSelect: (chave: AbcFindingKey) => void;
 };
 
 /**
@@ -40,7 +40,6 @@ export function AbcFindings({ findings, summary, selected, onSelect }: AbcFindin
         findings.revenueTraps.products === 0
           ? "Nenhum produto classe A em faturamento ficou fora da classe A de lucro."
           : `Classe A em faturamento, mas não em lucro. Somam ${formatCurrency(findings.revenueTraps.revenue)} de venda com ${formatCurrency(findings.revenueTraps.profit)} de lucro — margem de ${formatPercent(margemDasArmadilhas)}, contra ${formatPercent(summary.margin)} da loja.`,
-      ids: findings.revenueTraps.productIds,
     },
     {
       chave: "hiddenGems" as const,
@@ -52,7 +51,6 @@ export function AbcFindings({ findings, summary, selected, onSelect }: AbcFindin
         findings.hiddenGems.products === 0
           ? "Nenhum produto fora da classe A de faturamento entrou na classe A de lucro."
           : `Não estão entre os campeões de venda, mas entregam ${formatCurrency(findings.hiddenGems.profit)} de lucro. Vale dar espaço melhor na loja e testar mais estoque.`,
-      ids: findings.hiddenGems.productIds,
     },
     {
       chave: "tailThatPullsBasket" as const,
@@ -64,7 +62,6 @@ export function AbcFindings({ findings, summary, selected, onSelect }: AbcFindin
         findings.tailThatPullsBasket.products === 0
           ? "Nenhum item da cauda aparece em cestas maiores que a média."
           : `Produtos da cauda que só aparecem em compras acima do ticket médio (${formatCurrency(summary.averageTicket)}). Cortá-los não economiza o que eles custam — a cesta inteira vem junto.`,
-      ids: findings.tailThatPullsBasket.productIds,
     },
     {
       chave: "misplacedStock" as const,
@@ -76,7 +73,6 @@ export function AbcFindings({ findings, summary, selected, onSelect }: AbcFindin
         findings.misplacedStock.products === 0
           ? "Nenhum capital parado em produtos classe C."
           : `${formatPercent(parteDoEstoqueNaCauda)} do estoque está em ${plural(findings.misplacedStock.products, "produto classe C", "produtos classe C")} — dinheiro imobilizado nos itens que menos giram.`,
-      ids: findings.misplacedStock.productIds,
     },
   ];
 
@@ -84,18 +80,18 @@ export function AbcFindings({ findings, summary, selected, onSelect }: AbcFindin
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map((card) => {
         const ativo = selected === card.chave;
-        const clicavel = card.ids.length > 0;
+        const clicavel = findings[card.chave].productIds.length > 0;
 
         return (
           <Card
             key={card.chave}
             role={clicavel ? "button" : undefined}
             tabIndex={clicavel ? 0 : undefined}
-            onClick={() => clicavel && onSelect(card.chave, card.ids)}
+            onClick={() => clicavel && onSelect(card.chave)}
             onKeyDown={(event) => {
               if (clicavel && (event.key === "Enter" || event.key === " ")) {
                 event.preventDefault();
-                onSelect(card.chave, card.ids);
+                onSelect(card.chave);
               }
             }}
             className={cn(
