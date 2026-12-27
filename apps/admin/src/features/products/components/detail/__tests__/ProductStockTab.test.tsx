@@ -182,17 +182,17 @@ describe("ProductStockTab — total do produto", () => {
     expect(screen.getByTestId("total-do-produto").textContent).toContain("6");
   });
 
-  it("avisa o saldo fresco da variação aberta, para o total não voltar ao velho na troca", () => {
-    const onFreshStock = vi.fn();
+  it("avisa o saldo e o preço frescos da variação aberta, para o formulário não ficar com os velhos", () => {
+    const onFreshProduct = vi.fn();
     renderTab(vi.fn(), {
       variationStocks: [
         { id: 39, stock: 1 },
         { id: 41, stock: 2 },
       ],
-      onFreshStock,
+      onFreshProduct,
     });
 
-    expect(onFreshStock).toHaveBeenCalledWith(39, 4);
+    expect(onFreshProduct).toHaveBeenCalledWith({ id: 39, stock: 4, price: 10 });
   });
 
   it("produto simples não mostra total", () => {

@@ -42,6 +42,8 @@ deixou de existir, e redirecionar para Produtos seria adivinhar.
   margem). Quando a margem alvo passa de R$ 30, o `PricingPreview` mostra duas
   sugestões: a da linha Máximo 30, que para em R$ 30, e a cheia, para a Uaus+
   (sem teto desde 29/11/2026). Preço acima de R$ 30 ganha aviso em linha.
+- `lib/paid-check.ts` — a entrada vinda de compra conferida com o total pago
+  (seção 2).
 - `types.ts` — só o que é da TELA. O que descreve a resposta da API vive em
   `packages/api-client` (`ReceivedPurchaseEntryDto`); as cópias locais saíram em
   13/09/2026, e uma delas já estava incompleta — faltava `userName`, e era por
@@ -73,6 +75,20 @@ Ver `docs/fuso-horario.md` do backend.
 - **Data futura é recusada**, no calendário (`maxDate`) e no backend: uma entrada
   futura viraria o lote "mais recente" e passaria a ditar o `costPrice` do
   produto. Retroativa continua valendo.
+- **Entrada vinda de compra é conferida com o total pago** (26/12/2026,
+  `checkAgainstPaid`). A modal mostra "Pago na compra: R$ X · Esta entrada: R$ Y"
+  e, quando os dois não fecham, o botão "Dividir o valor pago: R$ Z por unidade",
+  que refaz o custo pela quantidade que chegou.
+  - **Motivo:** na compra 382 (02/12/2026), de 10 unidades por R$ 31,99, chegaram
+    20. Só a quantidade foi trocada, e entraram R$ 64,00 de mercadoria, com o dobro
+    do custo por unidade; o lucro de cada venda do lote saía errado. Dos 327
+    recebimentos de produto novo, 6 ficaram sem fechar.
+  - **Salvar sem fechar pergunta, não recusa** ("Gravar assim mesmo" ou "Revisar"):
+    chegar só uma parte do pedido é legítimo. Vem antes da pergunta do preço acima
+    de R$ 30.
+  - **A folga é o arredondamento do custo**, meio centavo por unidade: 600 un. a
+    R$ 0,16 somam R$ 96,00 numa compra de R$ 94,04, e isso fecha.
+  - Entrada lançada direto na aba e compra ainda sem custo não são conferidas.
 
 ### 3. Ordenação
 

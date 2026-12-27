@@ -165,6 +165,8 @@ export type PurchaseContext = {
   quantity: number;
   /** Custo unitário FINAL da compra — o que a entrada grava. */
   unitCost: number;
+  /** Total final da compra, para a entrada conferir se fecha (26/12/2026). */
+  paidTotal: number;
   productName: string;
   /** Nº da nota digitado na compra (24/09/2026), que a entrada recebe pronto. */
   invoiceNumber: string | null;
@@ -220,6 +222,12 @@ export type ProductEditorForm = {
   description?: string;
   /** Sales price in Brazilian Reais (R$) */
   price: number;
+  /**
+   * O último preço que veio do servidor. Enquanto `price` for igual a ele, ninguém
+   * mexeu no campo e o salvar não o regrava (`lib/serverPrice.ts`). Ausente no
+   * cadastro e na variação que ainda não foram gravados.
+   */
+  savedPrice?: number;
   /** Current stock quantity (usually read-only or adjusted via entries) */
   stock: number;
   /** Mínimo PRÓPRIO; zero é "usa o padrão da loja". */

@@ -17,6 +17,7 @@ import { RESOURCE_KEYS, useAllSuppliers } from "@/hooks/use-catalog";
 import { useApiErrorToast } from "@/hooks/use-api-error-toast";
 import { announceReactivatedProducts, reactivationBetween } from "@/lib/product-reactivation";
 import { planTripNotice } from "@/lib/stock-control";
+import { checkAgainstPaid } from "../lib/paid-check";
 import type { StockEntryPrefill } from "../types";
 
 export type UseProductStockEntriesOptions = {
@@ -271,7 +272,14 @@ export function useProductStockEntries(
    */
   const [aboveCoreLineOpen, setAboveCoreLineOpen] = useState(false);
 
-  function saveEntry(aceitaAcimaDe30 = false) {
+  /**
+   * Entrada que não fecha com o que a compra pagou: pergunta antes de gravar, em vez
+   * de recusar — chegar só uma parte é legítimo. Ver `checkAgainstPaid`.
+   */
+  const [paidMismatchOpen, setPaidMismatchOpen] = useState(false);
+  const paidCheck = checkAgainstPaid(prefill?.paidTotal, form.quantity, form.unitCost);
+
+  function saveEntry(accepted: { paidMismatch?: boolean; aboveCoreLine?: boolean } = {}) {
     if (productId === null) return;
 
     if (!form.supplierId) {
@@ -301,7 +309,13 @@ export function useProductStockEntries(
       return;
     }
 
-    if (!aceitaAcimaDe30 && isAboveCoreLinePrice(form.price) && form.price !== product?.price) {
+    if (!accepted.paidMismatch && paidCheck && !paidCheck.matches) {
+      setPaidMismatchOpen(true);
+      return;
+    }
+    setPaidMismatchOpen(false);
+
+    if (!accepted.aboveCoreLine && isAboveCoreLinePrice(form.price) && form.price !== product?.price) {
       setAboveCoreLineOpen(true);
       return;
     }
@@ -353,9 +367,21 @@ export function useProductStockEntries(
     aboveCoreLineOpen,
     // Só com a pergunta de pé: o diálogo que fecha ainda aceita clique na saída.
     confirmAboveCoreLine: () => {
-      if (aboveCoreLineOpen) saveEntry(true);
+      // A pergunta da compra vem antes desta: chegando aqui, já foi respondida.
+      if (aboveCoreLineOpen) saveEntry({ paidMismatch: true, aboveCoreLine: true });
     },
     cancelAboveCoreLine: () => setAboveCoreLineOpen(false),
+    /** A entrada comparada com o que a compra pagou; `null` quando não veio de compra. */
+    paidCheck,
+    /** "O valor pago é o mesmo": refaz o custo pela quantidade que chegou. */
+    splitPaidTotal: () => {
+      if (paidCheck) updateForm("unitCost", paidCheck.splitCost);
+    },
+    paidMismatchOpen,
+    confirmPaidMismatch: () => {
+      if (paidMismatchOpen) saveEntry({ paidMismatch: true });
+    },
+    cancelPaidMismatch: () => setPaidMismatchOpen(false),
     formatCurrency,
     formatShortDate,
   };

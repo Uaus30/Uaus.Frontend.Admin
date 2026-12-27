@@ -26,6 +26,7 @@ import type {
   VariationDraft,
 } from "../types";
 import { createEmptyProductEditor } from "./editor/utils";
+import { withFreshProduct, withFreshProducts, withServerPrice, type FreshProduct } from "../lib/serverPrice";
 import { gradesDasVariacoes } from "../lib/variationGrades";
 
 import { useBarcodeLookup } from "./editor/useBarcodeLookup";
@@ -145,6 +146,11 @@ export function useProductEditor() {
         page: 1,
         limit: 200,
       }),
+    // Sem cache entre uma abertura e outra (26/12/2026): a tabela de variações é
+    // preenchida com a PRIMEIRA resposta, e a guardada trazia o preço de antes da
+    // entrada, do recebimento ou da contagem que ninguém invalidou aqui.
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const { data: imagesCatalog = [] } = useAllImages();
@@ -227,9 +233,16 @@ export function useProductEditor() {
    *
    * `["products-by-group", id]` continua na lista porque é a query da TELA DE
    * DETALHE (a lista de variações), não da tabela.
+   *
+   * `["product-for-entry", id]` é o produto como a aba Estoque o lê, e o preço
+   * dele vai para a entrada nova e volta para este formulário. A que ninguém está
+   * mostrando SAI do cache: só invalidada, a aba ainda abriria com o preço de antes
+   * do salvar (26/12/2026).
    */
   async function invalidateProductQueries(groupId?: number | null) {
+    queryClient.removeQueries({ queryKey: ["product-for-entry"], type: "inactive" });
     await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["product-for-entry"] }),
       queryClient.invalidateQueries({ queryKey: RESOURCE_KEYS.products }),
       queryClient.invalidateQueries({ queryKey: ["products-page"] }),
       queryClient.invalidateQueries({ queryKey: CATALOG_KEYS.productGroups }),
@@ -329,6 +342,7 @@ export function useProductEditor() {
       name: product.name,
       description: product.description || "",
       price: product.price,
+      savedPrice: product.price,
       stock: product.stock || 0,
       minStock: product.minStock || 0,
       stockControlEnabled: product.stockControlEnabled,
@@ -394,7 +408,8 @@ export function useProductEditor() {
    * classificação da rotina diária, e sem eles a aba Opcionais mostrava
    * "Controlar estoque" ligado num produto desligado pelo relatório. Uma leitura
    * de `GET /Products/{id}` completa os quatro campos — pelo setter CRU, porque
-   * carregar não é editar. Só aplica se o produto aberto ainda for o mesmo.
+   * carregar não é editar. O preço vem junto: o da linha pode ter minutos de idade.
+   * Só aplica se o produto aberto ainda for o mesmo.
    */
   /**
    * A tela passa a mostrar como SIMPLES o produto que ficou com uma variação só
@@ -422,6 +437,7 @@ export function useProductEditor() {
       name: nome,
       description: restante.description,
       price: restante.price,
+      savedPrice: restante.savedPrice,
       stock: restante.stock,
       minStock: restante.minStock,
       stockControlEnabled: restante.stockControlEnabled,
@@ -444,7 +460,7 @@ export function useProductEditor() {
         setProductEditor((atual) =>
           atual.id === productId
             ? {
-                ...atual,
+                ...withServerPrice(atual, dto.price),
                 stockControlEnabled: dto.stockControlEnabled,
                 stockControlDisabledReason: dto.stockControlDisabledReason ?? null,
                 forecastStatus: dto.forecastStatus ?? null,
@@ -511,6 +527,7 @@ export function useProductEditor() {
           name: product.name,
           description: product.description || "",
           price: product.price,
+          savedPrice: product.price,
           stock: product.stock || 0,
           minStock: product.minStock || 0,
           stockControlEnabled: product.stockControlEnabled,
@@ -594,6 +611,7 @@ export function useProductEditor() {
       supplierId: purchase.supplierId,
       quantity: purchase.quantity,
       unitCost: purchase.unitFinal,
+      paidTotal: purchase.finalTotal,
       productName: purchase.productName,
       invoiceNumber: purchase.invoiceNumber ?? null,
       receivingInstructions: purchase.receivingInstructions ?? null,
@@ -684,21 +702,17 @@ export function useProductEditor() {
   }, [editingGroupId, enrichedGroupProducts, form.hasVariations, detailOpen, loadedGroupId]);
 
   /**
-   * O saldo FRESCO de uma variação gravada, lido na aba Estoque (15/10/2026).
-   * Atualiza o rascunho com o setter cru — o servidor já está assim, e a troca
-   * não pode sujar a tela. Sem isso, o "Total do produto" voltava ao saldo de
-   * quando a tela abriu assim que se trocava de variação depois de uma entrada.
-   * Estável (`useCallback`): a aba o chama num efeito.
+   * O saldo e o preço FRESCOS do produto aberto na aba Estoque. Atualiza o
+   * formulário com os setters crus — o servidor já está assim, e a troca não pode
+   * sujar a tela. Sem o saldo (15/10/2026), o "Total do produto" voltava ao de
+   * quando a tela abriu ao trocar de variação depois de uma entrada; sem o preço
+   * (26/12/2026), o campo seguia com o de antes dela. Estável (`useCallback`): a
+   * aba o chama num efeito.
    */
-  const syncVariationStock = useCallback(
-    (productId: number, stock: number) =>
-      setVariationDrafts((current) =>
-        current.some((draft) => draft.id === productId && draft.stock !== stock)
-          ? current.map((draft) => (draft.id === productId ? { ...draft, stock } : draft))
-          : current,
-      ),
-    [],
-  );
+  const syncFreshProduct = useCallback((fresh: FreshProduct) => {
+    setProductEditor((current) => withFreshProduct(current, fresh));
+    setVariationDrafts((current) => withFreshProducts(current, fresh));
+  }, []);
 
   return {
     detailOpen,
@@ -715,7 +729,7 @@ export function useProductEditor() {
       setProductEditor(update);
     },
     variationDrafts,
-    syncVariationStock,
+    syncFreshProduct,
     /** Código numérico do status de um rascunho (`useProductForm.getStatusNumber`). */
     getStatusNumber: productForm.getStatusNumber,
     activeVariationKey,

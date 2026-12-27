@@ -170,7 +170,7 @@ export function ProductDetailScreen({
     applyGrades,
     purchaseContext,
     completePurchaseReceipt,
-    syncVariationStock,
+    syncFreshProduct,
     getStatusNumber,
   } = editor;
   // O "Último custo" do produto simples, para a pergunta da margem negativa. É a
@@ -609,7 +609,7 @@ export function ProductDetailScreen({
               barcode={stockProductBarcode}
               variationOptions={variationOptions}
               variationStocks={variationStocks}
-              onFreshStock={syncVariationStock}
+              onFreshProduct={syncFreshProduct}
               onSelectProduct={setPickedStockProductId}
               autoOpenStockCount={
                 pendingStockCount &&
@@ -624,6 +624,7 @@ export function ProductDetailScreen({
                       supplierId: purchaseContext.supplierId,
                       quantity: purchaseContext.quantity,
                       unitCost: purchaseContext.unitCost,
+                      paidTotal: purchaseContext.paidTotal,
                       invoiceNumber: purchaseContext.invoiceNumber ?? undefined,
                       notes: `Recebimento da compra #${purchaseContext.purchaseId}`,
                     }

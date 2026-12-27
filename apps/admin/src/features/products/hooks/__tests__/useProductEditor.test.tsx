@@ -865,6 +865,166 @@ describe("useProductEditor Hook", () => {
   });
 });
 
+describe("o preço que mudou por fora (26/12/2026)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  /** O que o salvar mandou de cada produto. */
+  function produtosEnviados() {
+    const [payload] = mocks.saveProductGroupWithProducts.mock.lastCall as unknown as [
+      { products: Array<{ id: number; price: number; keepPrice?: boolean }> },
+    ];
+    return payload.products.map(({ id, price, keepPrice }) => ({ id, price, keepPrice }));
+  }
+
+  const linha = (id: number, price: number, cor?: string) => ({
+    id,
+    name: "COPO",
+    description: "",
+    price,
+    stock: 2,
+    minStock: 0,
+    status: 2,
+    barcode: `78900000000${id}`,
+    productGroupId: 1,
+    variationValues: cor ? [{ gradeType: GRADE_TYPE.Color, value: cor }] : [],
+    canDelete: true,
+    stockControlEnabled: true,
+    hasSales: false,
+  });
+
+  const aberto = (id: number, price: number, cor?: string) => ({
+    ...linha(id, price, cor),
+    department: { id: 2 },
+    category: { id: 5 },
+    productGroup: { id: 1, name: "COPO", hasVariations: cor !== undefined, showOnSite: true },
+    tags: [],
+    images: [],
+  });
+
+  it("a entrada muda o preço com a tela aberta, e o Salvar seguinte não o desfaz", async () => {
+    // REGRESSÃO (produção, 17/09/2026, grupo 917): a entrada pôs R$ 5,00 e, 4,7 s
+    // depois, o Avançar devolveu os R$ 4,90 de quando a tela abriu. O produto saiu
+    // assim numa venda.
+    const { result } = renderHook(() => useProductEditor(), { wrapper: createWrapper() });
+    act(() => result.current.openDetail(aberto(10, 4.9)));
+
+    act(() => result.current.syncFreshProduct({ id: 10, stock: 8, price: 5 }));
+
+    expect(result.current.productEditor).toMatchObject({ price: 5, stock: 8 });
+    expect(result.current.isDirty).toBe(false);
+    await act(async () => void (await result.current.handleSubmit()));
+    expect(produtosEnviados()).toEqual([{ id: 10, price: 5, keepPrice: true }]);
+  });
+
+  it("numa variação, só ela recebe o preço novo", async () => {
+    mocks.getProductsPage.mockResolvedValue({
+      data: [linha(10, 4.9, "AZUL"), linha(11, 4.9, "ROSA")],
+      total: 2,
+    });
+    mocks.saveProductGroupWithProducts.mockResolvedValueOnce({
+      group: { id: 1 },
+      products: [
+        { id: 10, canDelete: true },
+        { id: 11, canDelete: true },
+      ],
+    });
+    const { result } = renderHook(() => useProductEditor(), { wrapper: createWrapper() });
+    act(() => result.current.openDetail(aberto(10, 4.9, "AZUL")));
+    await waitFor(() => expect(result.current.variationDrafts).toHaveLength(2));
+
+    act(() => result.current.syncFreshProduct({ id: 11, stock: 8, price: 5 }));
+    await act(async () => void (await result.current.handleSubmit()));
+
+    expect(produtosEnviados()).toEqual([
+      { id: 10, price: 4.9, keepPrice: true },
+      { id: 11, price: 5, keepPrice: true },
+    ]);
+  });
+
+  it("o preço digitado e ainda não salvo prevalece sobre o da entrada", async () => {
+    const { result } = renderHook(() => useProductEditor(), { wrapper: createWrapper() });
+    act(() => result.current.openDetail(aberto(10, 4.9)));
+    act(() => result.current.setProductEditor((current) => ({ ...current, price: 6 })));
+
+    act(() => result.current.syncFreshProduct({ id: 10, stock: 8, price: 5 }));
+    await act(async () => void (await result.current.handleSubmit()));
+
+    expect(produtosEnviados()).toEqual([{ id: 10, price: 6, keepPrice: false }]);
+  });
+
+  it("mudado em outro aparelho, o preço fica como está no servidor e a tela passa a mostrá-lo", async () => {
+    // Aberto a 4,90 no computador; a compra recebida no celular pôs 5,00; aqui se
+    // corrigiu só a descrição.
+    mocks.saveProductGroupWithProducts.mockResolvedValueOnce({
+      group: { id: 1 },
+      products: [{ id: 10, canDelete: true, price: 5 } as never],
+    });
+    const { result } = renderHook(() => useProductEditor(), { wrapper: createWrapper() });
+    act(() => result.current.openDetail(aberto(10, 4.9)));
+    act(() => result.current.setForm((current) => ({ ...current, description: "300 ml" })));
+
+    await act(async () => void (await result.current.handleSubmit()));
+
+    expect(produtosEnviados()).toEqual([{ id: 10, price: 4.9, keepPrice: true }]);
+    expect(result.current.productEditor.price).toBe(5);
+  });
+
+  it("cadastro novo e variação nova mandam sempre o preço digitado", async () => {
+    const { result } = renderHook(() => useProductEditor(), { wrapper: createWrapper() });
+    act(() => result.current.openDetail());
+    act(() => {
+      result.current.setForm((current) => ({ ...current, categoryId: "5", productGroupName: "COPO" }));
+      result.current.setProductEditor((current) => ({ ...current, name: "COPO", price: 10, status: "2" }));
+    });
+
+    await act(async () => void (await result.current.handleSubmit()));
+
+    expect(produtosEnviados()).toEqual([{ id: null, price: 10, keepPrice: false }]);
+  });
+
+  it("reabrir o produto logo depois monta a tabela com o preço de agora, não com o guardado", async () => {
+    mocks.getProductsPage.mockResolvedValue({
+      data: [linha(10, 4.9, "AZUL"), linha(11, 4.9, "ROSA")],
+      total: 2,
+    });
+    const { result } = renderHook(() => useProductEditor(), { wrapper: createWrapper() });
+    act(() => result.current.openDetail(aberto(10, 4.9, "AZUL")));
+    await waitFor(() => expect(result.current.variationDrafts).toHaveLength(2));
+
+    // Sai sem salvar, como o botão de voltar faz, e a compra recebida muda o preço.
+    act(() => {
+      result.current.setDetailOpen(false);
+      result.current.resetForm();
+    });
+    mocks.getProductsPage.mockResolvedValue({ data: [linha(10, 5, "AZUL"), linha(11, 5, "ROSA")], total: 2 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    act(() => result.current.openDetail(aberto(10, 4.9, "AZUL")));
+    await waitFor(() => expect(result.current.variationDrafts).toHaveLength(2));
+    expect(result.current.variationDrafts.map((draft) => draft.price)).toEqual([5, 5]);
+  });
+
+  it("salvar tira do cache o produto que a aba Estoque leu antes", async () => {
+    // Com o preço velho guardado, a aba abria com ele, a entrada nova o sugeria e o
+    // formulário o copiava de volta.
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(["product-for-entry", 10], { id: 10, price: 4.9, stock: 2 });
+    const { result } = renderHook(() => useProductEditor(), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    act(() => result.current.openDetail(aberto(10, 4.9)));
+    act(() => result.current.setProductEditor((current) => ({ ...current, price: 6 })));
+
+    await act(async () => void (await result.current.handleSubmit()));
+
+    expect(client.getQueryData(["product-for-entry", 10])).toBeUndefined();
+  });
+});
+
 describe("cadastro a partir de uma compra", () => {
   beforeEach(() => {
     vi.clearAllMocks();

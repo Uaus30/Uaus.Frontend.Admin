@@ -25,6 +25,8 @@ export type StockEntryPrefill = {
   supplierId: number;
   quantity: number;
   unitCost: number;
+  /** Total final da compra: a entrada é conferida com ele antes de gravar (26/12/2026). */
+  paidTotal?: number;
   /** Nº da nota digitado na compra (24/09/2026). */
   invoiceNumber?: string;
   notes?: string;

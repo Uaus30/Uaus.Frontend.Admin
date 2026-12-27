@@ -53,6 +53,10 @@ tela inteira — e `useProductTable` anexa `shelf` a cada linha e variação.
 - **A edição rápida continua editando o preço de TABELA** (`ProductPriceCell`):
   com promoção, o campo vai para a linha do "De", menor e riscado. O promocional é
   derivado dele; gravar o promocional ali baixaria o preço para sempre.
+- **A edição rápida recusa zero** (26/12/2026, `updateProductPrice`): apagar o
+  campo e sair gravava R$ 0,00, e o produto saía de graça no balcão e no site.
+  Agora avisa "Informe um preço maior que zero." e a célula volta ao preço de
+  antes.
 - **No detalhe**, o campo continua o preço de tabela e um aviso abaixo dele
   (`ProductPromotionNotice`) diz o que o caixa cobra hoje — sem ele, quem abre o
   cadastro no sábado "corrige" o preço achando que a etiqueta está errada.
@@ -396,6 +400,18 @@ Regras que valem a pena conhecer antes de mexer:
   lança pelo Avançar. O bloqueio vale para todo campo do form, porque o bip cai
   onde estiver o foco. Não vale para a modal de entrada da aba Estoque: ela é
   portal, tem `<form>` próprio e o Enter dela continua enviando.
+- **No campo de dinheiro, o Enter entrega o valor antes do envio** (26/12/2026,
+  `CurrencyInput`). O Enter envia o formulário sem tirar o cursor do campo, e o
+  valor só saía dali no blur: a entrada de estoque confirmada com Enter gravava o
+  preço ANTERIOR. Numa conta (`=17,99*2`), o primeiro Enter só resolve e mostra o
+  resultado; o segundo envia.
+- **O ponto do campo de dinheiro é lido como no resto do sistema** (26/12/2026):
+  "1.500" é mil e quinhentos e "10.50" é dez e cinquenta. O `CurrencyInput` e a
+  célula de preço trocavam o ponto por vírgula enquanto se digitava, e "1.500"
+  gravava R$ 1,50. O campo guarda o que foi digitado (`sanitizeAmountText`), e quem
+  decide é o `parseAmount` do core. O `CurrencyInput` não arredonda ("0.125" é
+  doze centavos e meio), porque custo por unidade tem três casas. Dentro da CONTA
+  o ponto sozinho continua decimal: `=1.500*2` dá R$ 3,00.
 - **O salvar só manda o "Exibir no site" e a galeria quando a pessoa mexeu
   neles NESTA tela** (23/09/2026). A lupa da listagem, ou outra aba, pode ter
   ligado o site ou posto uma foto depois que este cadastro abriu; mandados com o
@@ -404,13 +420,25 @@ Regras que valem a pena conhecer antes de mexer:
   e é refeito a cada salvar. Omitido, o servidor mantém o interruptor; sem a
   chamada, a galeria fica como está. Mexer na galeria numa tela velha ainda
   grava a lista dela inteira: é a última gravação que vale.
+- **O salvar também não regrava o preço em que ninguém mexeu** (26/12/2026,
+  `lib/serverPrice.ts`). A entrada de estoque, o recebimento e outro aparelho
+  mudam o preço com esta tela aberta, e o salvar o devolvia ao de quando ela
+  abriu: em 17/09/2026 um produto voltou de R$ 5,00 para R$ 4,90 cinco segundos
+  depois da entrada, e saiu assim numa venda. O formulário guarda o último preço
+  vindo do servidor (`savedPrice`); enquanto o campo for igual a ele, o envio leva
+  `keepPrice: true`, que pede ao servidor para manter o gravado. O `price` vai
+  sempre junto: a API sem o `keepPrice` gravaria zero se ele faltasse.
+  - A aba Estoque avisa o preço e o saldo frescos (`onFreshProduct` →
+    `syncFreshProduct`), e o campo os acompanha. Preço digitado e ainda não salvo
+    fica: é intenção, não cópia velha.
+  - Cadastro e variação novos não têm `savedPrice`: o preço é o digitado.
 - **"Último custo" e "Estoque atual" ficam acima de preço e status** no produto
   simples, só para leitura (`ProductCostAndStock`). Vêm do servidor, e não do
   formulário: a aba Estoque e a contagem mudam os dois com a tela aberta. Sem
   entrada de estoque, os dois mostram "-", e não zero.
 - **Abaixo do preço, a margem sobre o último custo** (23/09/2026,
   `ProductMarginHint`). Recalcula a cada tecla: o `CurrencyInput` só entrega o
-  valor no blur, e o `onDraftChange` dele informa o que está sendo digitado.
+  valor no blur ou no Enter, e o `onDraftChange` dele informa o que está sendo digitado.
   Faixa e cor são as de toda tela que mostra margem (`marginBand` do core e
   `marginToneClass`). O custo vem da mesma consulta do "Último custo"
   (`useProductForEntry`), numa requisição só. **No cadastro novo vindo de uma
@@ -584,10 +612,12 @@ O que a compra sabe fica no `purchaseContext` do editor enquanto a tela está
 aberta, e é ele que fecha o ciclo:
 
 1. salvo o produto (Salvar ou Avançar), a aba Estoque recebe `entryPrefill` —
-   fornecedor, quantidade, custo unitário e, desde 24/09/2026, o nº da nota da
-   compra — e a modal de lançamento
+   fornecedor, quantidade, custo unitário, o total pago (`paidTotal`, desde
+   26/12/2026) e, desde 24/09/2026, o nº da nota da compra — e a modal de lançamento
    **abre sozinha** assim que o produto carrega (`useProductStockEntries`,
-   ajuste durante o render, uma vez por compra);
+   ajuste durante o render, uma vez por compra). Com o total pago, a modal confere
+   se a entrada fecha com a compra e pergunta quando não fecha (seção 2 de
+   `features/stock-entries/README.md`);
 2. gravada a entrada, `onEntrySaved` chama `completePurchaseReceipt`, que faz o
    `POST /Purchases/{id}/mark-received` com o produto e a entrada: a compra
    passa a Lançado. Se essa chamada falhar, a ENTRADA já está gravada e o toast

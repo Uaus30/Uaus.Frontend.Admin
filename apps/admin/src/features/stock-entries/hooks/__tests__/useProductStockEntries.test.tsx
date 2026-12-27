@@ -418,6 +418,87 @@ describe("entrada pré-preenchida por uma compra", () => {
     expect(result.current.newEntryModalOpen).toBe(false);
   });
 
+  describe("conferência com o total pago na compra (26/12/2026)", () => {
+    // A compra 382: 10 un. por R$ 31,99, e chegaram 20.
+    const comTotal = { ...prefill, quantity: 10, unitCost: 3.2, paidTotal: 31.99 };
+
+    beforeEach(() => {
+      mocks.receiveEntry.mockClear();
+    });
+
+    async function abrir() {
+      const tela = renderHook(() => useProductStockEntries(201, { prefill: comTotal }), {
+        wrapper: createWrapper(),
+      });
+      await waitFor(() => expect(tela.result.current.newEntryModalOpen).toBe(true));
+      return tela.result;
+    }
+
+    it("sem mexer em nada, grava direto", async () => {
+      const result = await abrir();
+
+      submit(result);
+
+      expect(result.current.paidMismatchOpen).toBe(false);
+      expect(lastPayload().items[0]).toMatchObject({ quantity: 10, unitCost: 3.2 });
+    });
+
+    it("quantidade trocada sem refazer o custo pergunta antes; revisar não grava", async () => {
+      const result = await abrir();
+      act(() => result.current.updateForm("quantity", 20));
+
+      submit(result);
+
+      expect(result.current.paidMismatchOpen).toBe(true);
+      expect(mocks.receiveEntry).not.toHaveBeenCalled();
+
+      act(() => result.current.cancelPaidMismatch());
+      // O diálogo que fecha ainda aceita clique na saída.
+      act(() => result.current.confirmPaidMismatch());
+      expect(mocks.receiveEntry).not.toHaveBeenCalled();
+    });
+
+    it("dividir o valor pago refaz o custo, e aí grava direto", async () => {
+      const result = await abrir();
+      act(() => result.current.updateForm("quantity", 20));
+      act(() => result.current.splitPaidTotal());
+      expect(result.current.form.unitCost).toBe(1.6);
+
+      submit(result);
+
+      expect(lastPayload().items[0]).toMatchObject({ quantity: 20, unitCost: 1.6 });
+    });
+
+    it("veio só uma parte: confirmar grava como está digitado", async () => {
+      const result = await abrir();
+      act(() => result.current.updateForm("quantity", 4));
+      submit(result);
+
+      act(() => result.current.confirmPaidMismatch());
+
+      expect(lastPayload().items[0]).toMatchObject({ quantity: 4, unitCost: 3.2 });
+      expect(result.current.paidMismatchOpen).toBe(false);
+    });
+
+    it("com preço acima de R$ 30, as duas perguntas vêm uma depois da outra", async () => {
+      const result = await abrir();
+      act(() => {
+        result.current.updateForm("quantity", 4);
+        result.current.updateForm("price", 299);
+      });
+      submit(result);
+      expect(result.current.aboveCoreLineOpen).toBe(false);
+
+      act(() => result.current.confirmPaidMismatch());
+      expect(result.current.paidMismatchOpen).toBe(false);
+      expect(result.current.aboveCoreLineOpen).toBe(true);
+      expect(mocks.receiveEntry).not.toHaveBeenCalled();
+
+      act(() => result.current.confirmAboveCoreLine());
+      expect(lastPayload().items[0]).toMatchObject({ quantity: 4, price: 299 });
+    });
+  });
+
   it("avisa quem chamou com o id da entrada gravada, para a compra ser fechada", async () => {
     const onEntrySaved = vi.fn();
     renderHook(() => useProductStockEntries(201, { onEntrySaved }), { wrapper: createWrapper() });

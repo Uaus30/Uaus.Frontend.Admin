@@ -12,6 +12,7 @@ import { useEntryCostCorrection } from "@/features/stock-entries/hooks/useEntryC
 import { StockEntryDetailsModal } from "@/features/stock-entries/components/StockEntryDetailsModal";
 import { SimpleStockEntryModal } from "@/features/stock-entries/components/SimpleStockEntryModal";
 import type { StockEntryPrefill } from "@/features/stock-entries/types";
+import type { FreshProduct } from "../../lib/serverPrice";
 import { purchaseDetailPathname } from "@/features/purchases/purchases-route";
 import { ProductStockCountButton } from "./ProductStockCountButton";
 
@@ -38,11 +39,12 @@ type ProductStockTabProps = {
    */
   variationStocks?: Array<{ id: number; stock: number }>;
   /**
-   * Avisa o saldo fresco da variação aberta — o da leitura que uma entrada
-   * lançada aqui invalida —, para a tela guardar no rascunho e o total não
-   * voltar ao número velho quando se troca de variação.
+   * Avisa o saldo e o preço frescos do produto aberto — os da leitura que uma
+   * entrada lançada aqui invalida —, para a tela guardar no formulário: o total
+   * não volta ao número velho quando se troca de variação, e o Salvar seguinte
+   * não desfaz o preço que a entrada pôs.
    */
-  onFreshStock?: (productId: number, stock: number) => void;
+  onFreshProduct?: (fresh: FreshProduct) => void;
   onSelectProduct: (productId: number) => void;
   /** Entrada pré-preenchida por uma compra de produto novo. A modal abre sozinha com ela. */
   entryPrefill?: StockEntryPrefill | null;
@@ -72,7 +74,7 @@ export function ProductStockTab({
   barcode,
   variationOptions,
   variationStocks = [],
-  onFreshStock,
+  onFreshProduct,
   onSelectProduct,
   entryPrefill = null,
   onEntrySaved,
@@ -95,12 +97,13 @@ export function ProductStockTab({
   const saldoFresco = stock.product?.stock;
 
   useEffect(() => {
-    if (productId !== null && saldoFresco !== undefined) onFreshStock?.(productId, saldoFresco);
-  }, [productId, saldoFresco, onFreshStock]);
+    if (productId === null || saldoFresco === undefined || precoAtual === null) return;
+    onFreshProduct?.({ id: productId, stock: saldoFresco, price: precoAtual });
+  }, [productId, saldoFresco, precoAtual, onFreshProduct]);
 
   // O total do produto: a variação aberta vem da leitura fresca (uma entrada
   // lançada aqui já conta); as outras, do rascunho, que recebe o saldo fresco
-  // de cada uma que já passou por aqui (`onFreshStock`).
+  // de cada uma que já passou por aqui (`onFreshProduct`).
   const totalDoProduto =
     variationStocks.length > 1
       ? variationStocks.reduce(
@@ -427,6 +430,11 @@ export function ProductStockTab({
         aboveCoreLineOpen={stock.aboveCoreLineOpen}
         onConfirmAboveCoreLine={stock.confirmAboveCoreLine}
         onCancelAboveCoreLine={stock.cancelAboveCoreLine}
+        paidCheck={stock.paidCheck}
+        onSplitPaid={stock.splitPaidTotal}
+        paidMismatchOpen={stock.paidMismatchOpen}
+        onConfirmPaidMismatch={stock.confirmPaidMismatch}
+        onCancelPaidMismatch={stock.cancelPaidMismatch}
       />
     </div>
   );

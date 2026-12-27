@@ -17,6 +17,7 @@ import type {
 } from "../../types";
 import { describeApiError } from "@workspace/core";
 import { GRADE_TYPE } from "@workspace/api-client-react";
+import { isPriceEdited, withServerPrice } from "../../lib/serverPrice";
 import { applyStockControlChoice, stockControlPayload } from "../../lib/stockControlChoice";
 
 export interface UseProductSubmitProps {
@@ -161,6 +162,9 @@ export function useProductSubmit({
             description: productEditor.description,
             barcode: productEditor.barcode,
             price: productEditor.price,
+            // O preço que ninguém mexeu aqui não é regravado: a entrada, o
+            // recebimento ou outro aparelho podem tê-lo mudado (`serverPrice`).
+            keepPrice: !isPriceEdited(productEditor),
             minStock: productEditor.minStock,
             ...stockControlPayload(form.stockControl),
             status: getStatusNumber(productEditor.status),
@@ -209,6 +213,7 @@ export function useProductSubmit({
           description: draft.description,
           barcode: draft.barcode,
           price: draft.price,
+          keepPrice: !isPriceEdited(draft),
           minStock: draft.minStock,
           // O interruptor da tela vale para TODAS as variações; sem mexer nele,
           // nenhuma leva o campo e cada uma mantém o que o relatório decidiu.
@@ -273,12 +278,19 @@ export function useProductSubmit({
       // copiar de volta, a tela seguia com o rascunho — o botão de imprimir
       // ficava desabilitado no produto recém-criado, e a etiqueta da variação
       // saía com o número digitado em vez do gravado.
+      //
+      // O PREÇO volta também: o que ninguém mexeu pode ter mudado por fora, e a
+      // tela passa a mostrar o que está gravado.
       if (!form.hasVariations) {
         const product = saved.products[0];
         await persistProductTags(product.id, productEditor.tagIds);
 
         setProductEditor((current) => {
-          const salvo = { ...current, id: product.id, barcode: product.barcode };
+          const salvo = {
+            ...withServerPrice(current, product.price),
+            id: product.id,
+            barcode: product.barcode,
+          };
           return escolha ? applyStockControlChoice(salvo, escolha) : salvo;
         });
       } else {
@@ -290,7 +302,7 @@ export function useProductSubmit({
           await persistProductTags(product.id, draft.tagIds);
 
           nextDrafts.push({
-            ...(escolha ? applyStockControlChoice(draft, escolha) : draft),
+            ...withServerPrice(escolha ? applyStockControlChoice(draft, escolha) : draft, product.price),
             id: product.id,
             barcode: product.barcode,
             canDelete: product.canDelete,

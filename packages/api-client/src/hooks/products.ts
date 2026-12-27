@@ -89,6 +89,13 @@ export interface SaveProductGroupProductPayload {
   description?: string | null;
   barcode?: string | null;
   price: number;
+  /**
+   * Ninguém mexeu no preço NESTA tela: o servidor mantém o gravado e ignora o
+   * `price` acima, que é o de quando ela abriu (26/12/2026). O `price` continua
+   * indo para a gravação não depender de qual das duas publicações, a da API ou a
+   * da tela, termina primeiro: omitido, a API de antes gravaria zero.
+   */
+  keepPrice?: boolean;
   minStock?: number;
   /**
    * Liga ou desliga o controle de estoque. OMITIDO, o servidor mantém o que está

@@ -2,15 +2,16 @@ import React from "react";
 import { Package, Receipt } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@workspace/ui";
 import { DatePicker, formatDateInput, guardCalendarDismiss, parseDateInput } from "@workspace/ui";
-import { Button, ConfirmDialog } from "@workspace/ui";
+import { Button, ConfirmDialog, cn } from "@workspace/ui";
 import { Input } from "@workspace/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import { Textarea } from "@workspace/ui";
 import type { SupplierDto } from "@workspace/api-client-react";
-import { isAboveCoreLinePrice } from "@workspace/core";
+import { formatCurrency, isAboveCoreLinePrice } from "@workspace/core";
 import { CurrencyInput } from "@/features/products/components/CurrencyInput";
 import { ABOVE_CORE_LINE_NOTICE, aboveCoreLineQuestion } from "@/lib/uaus-plus";
 import type { SimpleEntryForm } from "../hooks/useProductStockEntries";
+import { paidMismatchQuestion, type PaidCheck } from "../lib/paid-check";
 import { PricingPreview } from "./PricingPreview";
 
 type SimpleStockEntryModalProps = {
@@ -31,6 +32,13 @@ type SimpleStockEntryModalProps = {
   aboveCoreLineOpen?: boolean;
   onConfirmAboveCoreLine?: () => void;
   onCancelAboveCoreLine?: () => void;
+  /** A entrada comparada com o total pago na compra que a preencheu (26/12/2026). */
+  paidCheck?: PaidCheck | null;
+  onSplitPaid?: () => void;
+  /** A entrada não fecha com a compra: a pergunta está aberta. */
+  paidMismatchOpen?: boolean;
+  onConfirmPaidMismatch?: () => void;
+  onCancelPaidMismatch?: () => void;
 };
 
 /**
@@ -57,6 +65,11 @@ export function SimpleStockEntryModal({
   aboveCoreLineOpen = false,
   onConfirmAboveCoreLine,
   onCancelAboveCoreLine,
+  paidCheck = null,
+  onSplitPaid,
+  paidMismatchOpen = false,
+  onConfirmPaidMismatch,
+  onCancelPaidMismatch,
 }: SimpleStockEntryModalProps) {
   const vendeAbaixoDoCusto = form.price > 0 && form.unitCost > 0 && form.price < form.unitCost;
   return (
@@ -219,6 +232,29 @@ export function SimpleStockEntryModal({
             </div>
           </div>
 
+          {/* Trocar só a quantidade mantinha o custo da compra, e o lote nascia com
+              um valor que ninguém pagou (compra 382, 02/12/2026). */}
+          {paidCheck && (
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2 text-xs",
+                paidCheck.matches
+                  ? "border-border/40 text-muted-foreground"
+                  : "border-amber-500/40 bg-amber-500/10 font-medium text-amber-700 dark:text-amber-300",
+              )}
+            >
+              <span>
+                Pago na compra: {formatCurrency(paidCheck.paid)} · Esta entrada:{" "}
+                {formatCurrency(paidCheck.entryTotal)}
+              </span>
+              {!paidCheck.matches && (
+                <Button type="button" variant="outline" size="sm" onClick={onSplitPaid}>
+                  Dividir o valor pago: {formatCurrency(paidCheck.splitCost)} por unidade
+                </Button>
+              )}
+            </div>
+          )}
+
           <PricingPreview
             unitCost={form.unitCost}
             price={form.price}
@@ -262,6 +298,15 @@ export function SimpleStockEntryModal({
           {...aboveCoreLineQuestion(form.price)}
           onConfirm={() => onConfirmAboveCoreLine?.()}
         />
+
+        {paidCheck && (
+          <ConfirmDialog
+            open={paidMismatchOpen}
+            onOpenChange={(aberto) => !aberto && onCancelPaidMismatch?.()}
+            {...paidMismatchQuestion(paidCheck)}
+            onConfirm={() => onConfirmPaidMismatch?.()}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
 import type { ComponentProps, FormEvent } from "react";
 import type { SupplierDto } from "@workspace/api-client-react";
 import { SimpleStockEntryModal } from "../SimpleStockEntryModal";
@@ -104,6 +105,58 @@ describe("SimpleStockEntryModal", () => {
     fireEvent.blur(screen.getByDisplayValue("20,5"));
 
     expect(onChange).toHaveBeenCalledWith("unitCost", 20.5);
+  });
+
+  it("o Enter no preço envia o preço que está digitado, e não o de antes", () => {
+    // O valor só saía do campo no blur, e o Enter envia sem tirar o foco: a
+    // entrada gravava 39,90 no cadastro com 42,90 na tela (26/12/2026).
+    const gravado = vi.fn();
+    function Tela() {
+      const [estado, setEstado] = useState(form);
+      return (
+        <SimpleStockEntryModal
+          open
+          onOpenChange={vi.fn()}
+          productName="ESMALTE RISQUÉ"
+          barcode="7071374159673"
+          currentStock={7}
+          suppliers={suppliers}
+          form={estado}
+          onChange={(field, value) => setEstado((atual) => ({ ...atual, [field]: value }))}
+          isSaving={false}
+          onSubmit={(event) => {
+            event.preventDefault();
+            gravado(estado.price);
+          }}
+        />
+      );
+    }
+    render(<Tela />);
+
+    fireEvent.focus(screen.getByDisplayValue("R$ 39,90"));
+    const preco = screen.getByDisplayValue("39,9");
+    fireEvent.change(preco, { target: { value: "42,90" } });
+    fireEvent.keyDown(preco, { key: "Enter" });
+    fireEvent.submit(preco.closest("form")!);
+
+    expect(gravado).toHaveBeenCalledWith(42.9);
+  });
+
+  it("vinda de uma compra, mostra o que foi pago e oferece dividir quando não fecha", () => {
+    const texto = () => (document.body.textContent ?? "").replace(/\u00a0/g, " ");
+    const fecha = { paid: 31.99, entryTotal: 32, matches: true, splitCost: 3.2 };
+    renderModal({ paidCheck: fecha });
+    expect(texto()).toContain("Pago na compra: R$ 31,99 · Esta entrada: R$ 32,00");
+    expect(screen.queryByRole("button", { name: /Dividir o valor pago/ })).toBeNull();
+    cleanup();
+
+    const onSplitPaid = vi.fn();
+    renderModal({
+      paidCheck: { paid: 31.99, entryTotal: 64, matches: false, splitCost: 1.6 },
+      onSplitPaid,
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Dividir o valor pago: R\$\s1,60 por unidade/ }));
+    expect(onSplitPaid).toHaveBeenCalledTimes(1);
   });
 
   it("avisa quando o preço de venda está abaixo do custo", () => {
