@@ -1,4 +1,5 @@
 import { AArrowDown, AArrowUp, RotateCcw } from "lucide-react";
+import { keepScannerFocus } from "@/lib/scanner-focus";
 import { FONT_SCALES, usePdvStore } from "@/stores/use-pdv-store";
 import { Hint } from "./hint";
 
@@ -26,6 +27,7 @@ export function FontSizeControl() {
       <Hint label="Diminuir o tamanho do texto" side="bottom">
         <button
           type="button"
+          onMouseDown={keepScannerFocus}
           onClick={() => stepFontScale(-1)}
           disabled={fontScaleIndex === 0}
           aria-label="Diminuir o tamanho do texto"
@@ -38,6 +40,7 @@ export function FontSizeControl() {
       <Hint label="Voltar ao tamanho padrão" side="bottom">
         <button
           type="button"
+          onMouseDown={keepScannerFocus}
           onClick={resetFontScale}
           disabled={isDefault}
           aria-label="Voltar ao tamanho padrão"
@@ -51,6 +54,7 @@ export function FontSizeControl() {
       <Hint label="Aumentar o tamanho do texto" side="bottom">
         <button
           type="button"
+          onMouseDown={keepScannerFocus}
           onClick={() => stepFontScale(1)}
           disabled={fontScaleIndex === FONT_SCALES.length - 1}
           aria-label="Aumentar o tamanho do texto"

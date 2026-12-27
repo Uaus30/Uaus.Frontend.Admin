@@ -2,6 +2,7 @@ import { Tag, Ticket, TicketCheck, Trash2 } from "lucide-react";
 import { Button, useToast } from "@workspace/ui";
 import { formatCurrency, round2 } from "@workspace/core";
 import { useStoreCreditSplit } from "../hooks/use-store-credit";
+import { keepScannerFocus } from "@/lib/scanner-focus";
 import { CREDIT_AWAITING_MESSAGE } from "@/services/store-credit-sale";
 import { couponShortfall, usePdvStore } from "@/stores/use-pdv-store";
 
@@ -61,6 +62,7 @@ export function PdvCartTotals({ subtotal, total }: PdvCartTotalsProps) {
                 variant="ghost"
                 size="icon"
                 className="h-5 w-5 text-emerald-500 hover:text-destructive hover:bg-destructive/10 p-0 rounded cursor-pointer"
+                onMouseDown={keepScannerFocus}
                 onClick={() => {
                   applyGlobalDiscount(0);
                   toast({
@@ -97,6 +99,7 @@ export function PdvCartTotals({ subtotal, total }: PdvCartTotalsProps) {
                 variant="ghost"
                 size="icon"
                 className="h-5 w-5 text-emerald-500 hover:text-destructive hover:bg-destructive/10 p-0 rounded cursor-pointer"
+                onMouseDown={keepScannerFocus}
                 onClick={() => {
                   removeCoupon();
                   toast({
@@ -138,6 +141,7 @@ export function PdvCartTotals({ subtotal, total }: PdvCartTotalsProps) {
                   aria-label={`Tirar o vale ${credit.code}`}
                   disabled={creditAwaiting}
                   title={creditAwaiting ? CREDIT_AWAITING_MESSAGE : undefined}
+                  onMouseDown={keepScannerFocus}
                   onClick={() => {
                     removeStoreCredit(credit.code);
                     toast({

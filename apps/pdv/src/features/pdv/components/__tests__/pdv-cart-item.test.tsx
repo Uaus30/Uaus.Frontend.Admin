@@ -2,6 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PdvCartItem } from "../pdv-cart-item";
 import { usePdvStore } from "@/stores/use-pdv-store";
+import { clickLikeBrowser } from "@/test/click-like-browser";
 import { renderWithHints } from "@/test/render-with-hints";
 import type { PdvItem } from "../../types";
 import { PROMOTION_DISCOUNT_TYPE, PROMOTION_TYPE } from "@workspace/api-client-react";
@@ -203,6 +204,79 @@ describe("PdvCartItem", () => {
 
     expect(document.body.textContent?.replace(/\s/g, " ")).toContain("R$ 20,00");
     expect(document.body.textContent?.replace(/\s/g, " ")).not.toContain("R$ 20,01");
+  });
+
+  describe("o cursor depois do clique (26/12/2026)", () => {
+    const busca = () => screen.getByLabelText("busca");
+
+    /** A linha ao lado do campo do leitor, com o cursor nele — o balcão em uso. */
+    function renderBalcao(item: PdvItem, promotion?: Parameters<typeof PdvCartItem>[0]["promotion"]) {
+      usePdvStore.setState({ items: [item] });
+      renderWithHints(
+        <>
+          <input aria-label="busca" data-scanner-field />
+          <PdvCartItem item={item} promotion={promotion} />
+        </>,
+      );
+      busca().focus();
+    }
+
+    it.each(["Aumentar a quantidade", "Diminuir a quantidade"])(
+      '"%s" deixa o cursor na busca, e o próximo bipe não mexe nesta linha',
+      (name) => {
+        // REGRESSÃO: o cursor ficava no botão, e o Enter do leitor o apertava de
+        // novo — o produto anterior mudava de quantidade e o bipado não entrava.
+        renderBalcao({ ...ITEM, quantity: 2 });
+
+        clickLikeBrowser(screen.getByRole("button", { name }));
+
+        expect(usePdvStore.getState().items[0].quantity).not.toBe(2);
+        expect(document.activeElement).toBe(busca());
+      },
+    );
+
+    it("a lixeira e o Remover Desconto também", () => {
+      renderBalcao({ ...ITEM, discount: 2 });
+
+      clickLikeBrowser(screen.getByRole("button", { name: "Remover Desconto" }));
+      expect(usePdvStore.getState().items[0].discount).toBe(0);
+      expect(document.activeElement).toBe(busca());
+
+      clickLikeBrowser(screen.getByRole("button", { name: `Tirar ${ITEM.name} do carrinho` }));
+      expect(usePdvStore.getState().items).toEqual([]);
+      expect(document.activeElement).toBe(busca());
+    });
+
+    it("com o preço em edição, o preço vale e o cursor volta para a busca", () => {
+      // Segurar o cursor no preço faria o próximo bipe emendar no valor.
+      renderBalcao(ITEM);
+      const preco = screen.getByLabelText(`Valor unitário de ${ITEM.name}`);
+      preco.focus();
+      fireEvent.change(preco, { target: { value: "8,00" } });
+
+      clickLikeBrowser(screen.getByRole("button", { name: "Aumentar a quantidade" }));
+
+      expect(usePdvStore.getState().items[0]).toMatchObject({ discount: 2, quantity: 2 });
+      expect(document.activeElement).toBe(busca());
+    });
+
+    it("o Retravar da promoção não é apertado de novo pelo bipe", () => {
+      const promo = { ...ITEM, id: "promo", productGroupId: 3 };
+      const info = {
+        promotionId: 11,
+        type: PROMOTION_TYPE.Flash,
+        unitDiscount: 2,
+        promotionalQuantity: 1,
+        regularQuantity: 0,
+        maxQuantityPerSale: 1,
+        released: true,
+      } as Parameters<typeof PdvCartItem>[0]["promotion"];
+      renderBalcao(promo, info);
+
+      clickLikeBrowser(screen.getByRole("button", { name: /Voltar a aplicar o limite/ }));
+
+      expect(document.activeElement).toBe(busca());
+    });
   });
 
   describe("no celular (compact)", () => {

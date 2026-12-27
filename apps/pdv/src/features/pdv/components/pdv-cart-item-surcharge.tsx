@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogTitle, Input, Label } from "@workspace/ui";
 import { formatCurrency } from "@workspace/core";
+import { keepScannerFocus } from "@/lib/scanner-focus";
 import type { PdvItem } from "../types";
 
 /**
@@ -56,6 +57,7 @@ export function PdvCartItemSurchargeChip({ item, onRemove }: PdvCartItemSurcharg
         size="icon"
         className="h-5 w-5 shrink-0 text-muted-foreground hover:text-destructive"
         aria-label="Remover acréscimo"
+        onMouseDown={keepScannerFocus}
         onClick={onRemove}
       >
         <X className="h-3 w-3" />

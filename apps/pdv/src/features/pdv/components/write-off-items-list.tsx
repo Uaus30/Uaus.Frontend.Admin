@@ -1,6 +1,7 @@
 import { AlertTriangle, Minus, Plus, Trash2 } from "lucide-react";
 import { Button, Input, Label } from "@workspace/ui";
 import { Hint } from "@/components/hint";
+import { keepScannerFocus } from "@/lib/scanner-focus";
 import { totalDraftQuantity, type WriteOffDraftItem } from "@/lib/write-off-draft";
 
 type WriteOffItemsListProps = {
@@ -61,6 +62,7 @@ export function WriteOffItemsList({ items, shortages, onChangeQuantity, onRemove
                       variant="ghost"
                       size="icon"
                       className="h-6 w-6 cursor-pointer"
+                      onMouseDown={keepScannerFocus}
                       onClick={() => onChangeQuantity(item.productId, item.quantity - 1)}
                     >
                       <Minus className="h-2 w-2" />
@@ -76,6 +78,7 @@ export function WriteOffItemsList({ items, shortages, onChangeQuantity, onRemove
                       variant="ghost"
                       size="icon"
                       className="h-6 w-6 cursor-pointer"
+                      onMouseDown={keepScannerFocus}
                       onClick={() => onChangeQuantity(item.productId, item.quantity + 1)}
                     >
                       <Plus className="h-2 w-2" />
@@ -88,6 +91,7 @@ export function WriteOffItemsList({ items, shortages, onChangeQuantity, onRemove
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 cursor-pointer text-muted-foreground hover:text-destructive"
+                      onMouseDown={keepScannerFocus}
                       onClick={() => onRemove(item.productId)}
                     >
                       <Trash2 className="h-4 w-4" />

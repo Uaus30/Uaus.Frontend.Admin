@@ -9,6 +9,7 @@ import { Label } from "@workspace/ui";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui";
 import { WriteOffItemsList } from "@/features/pdv/components/write-off-items-list";
 import { useStockWriteOffDraft } from "@/features/pdv/hooks/use-stock-write-off-draft";
+import { usePdvScreen } from "@/hooks/use-pdv-screen";
 
 type StockWriteOffDialogProps = {
   open: boolean;
@@ -48,6 +49,7 @@ export function StockWriteOffDialog({ open, onOpenChange, onRegistered }: StockW
     handleOpenChange,
     confirm,
   } = useStockWriteOffDraft({ open, onOpenChange, onRegistered });
+  const desk = usePdvScreen() === "desk";
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -108,6 +110,9 @@ export function StockWriteOffDialog({ open, onOpenChange, onRegistered }: StockW
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="writeOffSearch"
+                  // O campo do leitor neste diálogo: é para cá que o cursor volta
+                  // depois do clique na lista (`keepScannerFocus`).
+                  data-scanner-field={desk || undefined}
                   value={search.query}
                   onChange={(event) => search.setQuery(event.target.value)}
                   placeholder="Código de barras ou nome do produto..."

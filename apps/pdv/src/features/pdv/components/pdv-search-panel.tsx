@@ -137,6 +137,10 @@ export function PdvSearchPanel({
             />
             <Input
               ref={inputRef}
+              // O campo do leitor de mão: o clique nos botões do balcão deixa o
+              // cursor aqui (`keepScannerFocus`). Só no balcão — no celular ele
+              // abriria o teclado.
+              data-scanner-field={!compact || undefined}
               value={search.query}
               onChange={(e) => search.setQuery(e.target.value)}
               // Esc limpa igual ao "x". O balcão trabalha sem tirar a mão do

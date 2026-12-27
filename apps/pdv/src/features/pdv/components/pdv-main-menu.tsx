@@ -17,6 +17,7 @@ import { Button } from "@workspace/ui";
 import { formatUpdatedAt, versionNumber } from "@workspace/core";
 import { usePdvStore } from "@/stores/use-pdv-store";
 import { adminBaseUrl, adminHomeUrl, openInNewTab } from "@/lib/admin-links";
+import { keepScannerFocus } from "@/lib/scanner-focus";
 
 type PdvMainMenuProps = {
   /** A loja usa controle de caixa: fechamento e relatório do turno existem. */
@@ -141,6 +142,7 @@ export function PdvMainMenu({
       <Button
         variant="ghost"
         size="icon"
+        onMouseDown={keepScannerFocus}
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Menu"
         className="text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all active:scale-90 cursor-pointer"

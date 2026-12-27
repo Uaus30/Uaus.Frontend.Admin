@@ -8,6 +8,7 @@ import { Hint } from "@/components/hint";
 import { FullscreenToggle } from "@/components/fullscreen-toggle";
 import { OfflineStatus } from "@/components/offline-status";
 import type { PdvScreen } from "@/hooks/use-pdv-screen";
+import { keepScannerFocus } from "@/lib/scanner-focus";
 import { useCalculatorStore } from "@/stores/use-calculator-store";
 import { usePdvStore } from "@/stores/use-pdv-store";
 
@@ -160,6 +161,7 @@ export function PdvHeader({
             <Button
               variant="ghost"
               size="icon"
+              onMouseDown={keepScannerFocus}
               onClick={toggleCalculator}
               className="text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all active:scale-90 cursor-pointer"
             >

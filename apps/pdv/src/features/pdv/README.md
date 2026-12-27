@@ -78,6 +78,8 @@ A taxa é calculada no PDV sobre o percentual da parcela **ativa** daquela forma
 
 O pagamento do checkout é inicializado **uma vez** por abertura. Sem esse guard, qualquer refetch de `/PaymentMethods` em segundo plano (foco na janela, reconexão invalidando o cache) trocava a identidade do array e a seleção do operador — cartão, parcelas, divisão, valor recebido — era silenciosamente substituída pela primeira forma da lista.
 
+**Com uma forma só, o valor dela é o total de agora** (26/12/2026, `hooks/use-checkout.ts`): é derivado, e não guardado na abertura. O total muda com o pagamento já aberto — o prêmio do cartão fidelidade, o cupom pelo F4, o vale-troca, o cliente trocado —, e o valor da abertura ficava velho: o "Confirmar Pagamento" travava sem dizer por quê, e o troco saía sobre o total antigo. A forma, as parcelas e o valor recebido continuam os escolhidos. Dividir o pagamento parte do total de agora; dali em diante valem os valores digitados, e a tela mostra o que falta ou sobra.
+
 ### 5. Movimento pendente trava o turno
 
 Fechamento de caixa e saída do PDV consultam a soma de **vendas e baixas** que o servidor ainda não conhece. Fechar com fila pendente contaria uma gaveta que o servidor não conhece; sair deixaria movimento preso neste navegador — e o logout limpa o cadastro local, então o operador seguinte nem saberia da pendência. Antes de recusar o fechamento, o PDV tenta sincronizar: na maioria das vezes a fila sobe e o operador segue direto.
@@ -100,6 +102,8 @@ deixa o produto em dia na conferência.
 ### 7. O cursor pertence ao campo de busca
 
 O caixa é operado com leitor de código de barras, que digita no campo focado. Todo caminho que encerra uma venda devolve o cursor para a busca; nenhum caminho o refoca no meio de uma venda, porque isso roubava o cursor de quem estava editando a quantidade ou o preço de um item. Uma leitura de código de barras (termo que casa exatamente com **um** produto) não passa pela lista de resultados: o produto vai direto ao destino e o campo é limpo.
+
+**Botão do balcão não fica com o cursor** (26/12/2026, `keepScannerFocus` em `src/lib/scanner-focus.ts`). Com o cursor no botão, os números do bipe seguinte se perdiam e o Enter do leitor acionava o botão de novo: depois de um clique no "+" do carrinho, o produto anterior ganhava uma unidade e o bipado não entrava na venda. O clique age e devolve o cursor ao campo marcado com `data-scanner-field` — a busca do balcão ou, dentro de um diálogo, o campo de produto dele. Botão novo no balcão leva o `onMouseDown={keepScannerFocus}`. No celular nenhum campo é marcado: lá não há leitor de mão, e focar a busca abriria o teclado por cima da tela.
 
 ### 8. Busca: 400ms e 3 caracteres, em toda a tela
 

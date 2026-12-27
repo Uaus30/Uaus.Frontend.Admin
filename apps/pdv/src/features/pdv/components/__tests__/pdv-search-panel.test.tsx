@@ -113,6 +113,19 @@ describe("PdvSearchPanel", () => {
     expect(fireEvent.mouseDown(screen.getByTestId("search-result"))).toBe(false);
   });
 
+  it("marca o campo do leitor só no balcão", () => {
+    // É a marca que faz o clique nos botões do carrinho deixar o cursor aqui. No
+    // celular ela abriria o teclado a cada toque no "+".
+    const { inputRef } = renderPanel();
+    expect(inputRef.current?.hasAttribute("data-scanner-field")).toBe(true);
+
+    const phoneRef = createRef<HTMLInputElement>();
+    renderWithHints(
+      <PdvSearchPanel search={makeSearch()} inputRef={phoneRef} online onPickProduct={vi.fn()} compact />,
+    );
+    expect(phoneRef.current?.hasAttribute("data-scanner-field")).toBe(false);
+  });
+
   it("amplia a foto do resultado sem adicionar o produto ao carrinho", async () => {
     // A miniatura de 48px não separa "...CONICA" de "...RETA"; a ampliação é a
     // mesma do carrinho. O clique nela tem que ficar na foto: se subisse até a

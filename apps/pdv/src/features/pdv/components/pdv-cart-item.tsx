@@ -6,6 +6,7 @@ import { computeDiscount, formatCurrency, parseAmount, round2 } from "@workspace
 import { itemListPrice, usePdvStore } from "@/stores/use-pdv-store";
 import { useOfflineStore } from "@/stores/use-offline-store";
 import { stockCorrectionToastAction } from "../lib/stock-correction-action";
+import { keepScannerFocus } from "@/lib/scanner-focus";
 import { scrollIntoViewVertically } from "@/lib/scroll-into-view";
 import { PdvCartItemImage } from "./pdv-cart-item-image";
 import { PdvCartItemPromotionChip } from "./pdv-cart-item-promotion";
@@ -70,6 +71,12 @@ const COMPACT_IMAGE_FRAME =
  * o campo de preço tem letra de 16px (abaixo disso o iPhone amplia a tela ao
  * tocar e não desfaz) e os rótulos "Quantidade" e "Valor Unitário" saem: no
  * celular deitado cada linha de texto é altura tirada da lista.
+ *
+ * ## Os botões não ficam com o cursor (26/12/2026)
+ *
+ * Todo botão da linha leva `keepScannerFocus`. Sem ele, tocar no "+" deixava o
+ * cursor no botão, e o Enter que o leitor manda no fim do bipe seguinte somava
+ * mais uma unidade a ESTE produto, sem lançar o produto bipado.
  */
 export function PdvCartItem({ item, promotion, compact = false }: PdvCartItemProps) {
   const { toast } = useToast();
@@ -310,6 +317,7 @@ export function PdvCartItem({ item, promotion, compact = false }: PdvCartItemPro
             // No celular, 32px de toque com margem negativa: a lixeira não pode
             // ditar a altura da linha do nome, que é a de uma linha de texto.
             className={`${compact ? "-my-1.5 -mr-1.5 h-8 w-8" : "h-6 w-6"} text-muted-foreground hover:text-destructive`}
+            onMouseDown={keepScannerFocus}
             onClick={() => removeItem(item.id)}
           >
             <Trash2 className={compact ? "h-4 w-4" : "w-3 h-3"} />
@@ -327,6 +335,7 @@ export function PdvCartItem({ item, promotion, compact = false }: PdvCartItemPro
                 size="icon"
                 aria-label="Diminuir a quantidade"
                 className={compact ? "h-9 w-9" : "h-6 w-6"}
+                onMouseDown={keepScannerFocus}
                 onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
               >
                 <Minus className={compact ? "h-3.5 w-3.5" : "w-2 h-2"} />
@@ -339,6 +348,7 @@ export function PdvCartItem({ item, promotion, compact = false }: PdvCartItemPro
                 size="icon"
                 aria-label="Aumentar a quantidade"
                 className={compact ? "h-9 w-9" : "h-6 w-6"}
+                onMouseDown={keepScannerFocus}
                 onClick={() => {
                   // O saldo é o do momento em que o item entrou no carrinho: vender
                   // acima dele quebraria a venda offline na conferência local.
@@ -413,6 +423,7 @@ export function PdvCartItem({ item, promotion, compact = false }: PdvCartItemPro
                 variant="link"
                 size="sm"
                 className="h-4 p-0 text-[10px] text-emerald-500 hover:text-destructive transition-colors font-semibold"
+                onMouseDown={keepScannerFocus}
                 onClick={() => {
                   applyItemDiscount(item.id, 0);
                   toast({

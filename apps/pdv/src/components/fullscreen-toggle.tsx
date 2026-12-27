@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Maximize, Minimize } from "lucide-react";
 import { Button } from "@workspace/ui";
+import { keepScannerFocus } from "@/lib/scanner-focus";
 import { Hint } from "./hint";
 
 /** O navegador sabe abrir tela cheia? Chrome em quiosque e Firefox sabem; nem todo WebView sabe. */
@@ -52,6 +53,7 @@ export function FullscreenToggle() {
       <Button
         variant="ghost"
         size="icon"
+        onMouseDown={keepScannerFocus}
         onClick={alternar}
         aria-label={emTelaCheia ? "Sair da tela cheia" : "Entrar em tela cheia"}
         aria-pressed={emTelaCheia}

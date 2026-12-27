@@ -5,6 +5,7 @@ import { formatCurrency } from "@workspace/core";
 import { PROMOTION_TYPE } from "@workspace/api-client-react";
 import { usePdvStore } from "@/stores/use-pdv-store";
 import type { PromotionLineInfo } from "@/lib/promotions";
+import { keepScannerFocus } from "@/lib/scanner-focus";
 import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { PdvCartItemComboChip } from "./pdv-cart-item-combo";
 
@@ -105,6 +106,7 @@ export function PdvCartItemPromotionChip({ info, productName }: PdvCartItemPromo
           variant="ghost"
           size="sm"
           className="h-5 shrink-0 px-1.5 text-[10px] font-bold text-amber-600 hover:text-amber-700 dark:text-amber-400"
+          onMouseDown={keepScannerFocus}
           onClick={() => setConfirmarLiberacao(true)}
           aria-label={`Liberar o limite da promoção de ${productName}`}
         >
@@ -117,6 +119,7 @@ export function PdvCartItemPromotionChip({ info, productName }: PdvCartItemPromo
           variant="ghost"
           size="sm"
           className="h-5 shrink-0 px-1.5 text-[10px] font-bold text-muted-foreground hover:text-foreground"
+          onMouseDown={keepScannerFocus}
           onClick={() => togglePromotionLimit(info.promotionId)}
           aria-label={`Voltar a aplicar o limite da promoção de ${productName}`}
         >
