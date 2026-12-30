@@ -15,6 +15,7 @@ import {
 } from "@workspace/api-client-react";
 import { RESOURCE_KEYS } from "@/hooks/use-catalog";
 import { useApiErrorToast } from "@/hooks/use-api-error-toast";
+import { PURCHASE_VARIATIONS_KEY } from "./usePurchaseVariations";
 
 /** A compra cujo recebimento vai ser cancelado: o id e o nome que a confirmação mostra. */
 export type ReceiptCancellationTarget = Pick<PurchaseDto, "id" | "productName">;
@@ -87,6 +88,7 @@ export function useCancelPurchaseReceipt({
         predicate: (query) => query.queryKey[1] !== previa,
       }),
       queryClient.invalidateQueries({ queryKey: RESOURCE_KEYS.products }),
+      queryClient.invalidateQueries({ queryKey: PURCHASE_VARIATIONS_KEY }),
       queryClient.invalidateQueries({ queryKey: RESOURCE_KEYS.productGroups }),
       queryClient.invalidateQueries({ queryKey: getGetPurchaseEntriesQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getGetPurchaseEntryDetailsQueryKey() }),

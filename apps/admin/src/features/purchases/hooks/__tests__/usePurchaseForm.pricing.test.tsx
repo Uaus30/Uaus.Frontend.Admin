@@ -249,6 +249,28 @@ describe("margem negativa pergunta antes (22/10/2026)", () => {
   });
 });
 
+describe("custo unitário anterior (30/12/2026)", () => {
+  it("vem da última entrada das variações compradas, e some em produto novo", async () => {
+    const pagina = variacoes(12.9, 12.9);
+    mocks.getProductsPage.mockResolvedValue({
+      ...pagina,
+      data: pagina.data.map((produto, indice) => ({ ...produto, costPrice: indice === 0 ? 17.59 : 40 })),
+    });
+    const { result } = renderForm();
+
+    reposicao(result, 12.9);
+    await waitFor(() => expect(result.current.previousCost).toEqual({ min: 17.59, max: 17.59 }));
+    // O custo não viaja na linha da grade.
+    expect(result.current.form.items[0]).not.toHaveProperty("cost");
+
+    act(() => result.current.setItemQuantity(42, 1));
+    expect(result.current.previousCost).toEqual({ min: 17.59, max: 40 });
+
+    act(() => result.current.openNew());
+    expect(result.current.previousCost).toBeNull();
+  });
+});
+
 describe("instruções de recebimento (22/10/2026)", () => {
   it("vão no corpo sem espaço nas pontas, e em branco viram nulo", async () => {
     const { result } = renderForm();

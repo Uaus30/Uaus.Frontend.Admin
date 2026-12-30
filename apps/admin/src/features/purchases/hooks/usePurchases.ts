@@ -41,6 +41,7 @@ import { useCancelPurchaseReceipt } from "./useCancelPurchaseReceipt";
 import { useNewPurchaseFromUrl } from "./useNewPurchaseFromUrl";
 import { usePurchaseFromUrl } from "./usePurchaseFromUrl";
 import { purchaseHasProduct, todayDateKey, usePurchaseForm } from "./usePurchaseForm";
+import { PURCHASE_VARIATIONS_KEY } from "./usePurchaseVariations";
 
 /**
  * Linhas por página.
@@ -242,6 +243,8 @@ export function usePurchases() {
     return Promise.all([
       queryClient.invalidateQueries({ queryKey: getGetPurchasesQueryKey() }),
       queryClient.invalidateQueries({ queryKey: RESOURCE_KEYS.products }),
+      // O recebimento muda o custo que a compra mostra como anterior.
+      queryClient.invalidateQueries({ queryKey: PURCHASE_VARIATIONS_KEY }),
       // A compra que vai para A caminho sai do relatório e do alerta de estoque
       // baixo (14/10/2026); sem isso, o vermelho do painel ficaria até um
       // minuto com o número velho.

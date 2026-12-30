@@ -1,8 +1,11 @@
 import { formatCurrency, formatPercentage } from "@workspace/core";
+import type { PreviousCost } from "../lib/previous-cost";
 import type { PurchaseDerivedTotals as DerivedTotals } from "../lib/purchase-totals";
 
 type PurchaseDerivedTotalsProps = {
   derived: DerivedTotals;
+  /** Custo unitário da última entrada; `null` em produto novo ou que nunca entrou. */
+  previousCost?: PreviousCost | null;
 };
 
 /**
@@ -14,8 +17,12 @@ type PurchaseDerivedTotalsProps = {
  *
  * A cor segue o vocabulário da loja: verde é desconto (economizou), âmbar é
  * acréscimo (frete, imposto). Nunca sozinha — o rótulo ao lado já diz qual é.
+ *
+ * O custo anterior é a única coisa daqui que NÃO é derivada do digitado, e por
+ * isso tem cor própria (azul-céu): é referência para comparar, não um estado —
+ * verde, âmbar e vermelho já querem dizer outra coisa.
  */
-export function PurchaseDerivedTotals({ derived }: PurchaseDerivedTotalsProps) {
+export function PurchaseDerivedTotals({ derived, previousCost }: PurchaseDerivedTotalsProps) {
   const adjustmentTone =
     derived.adjustmentPercent < 0
       ? "text-emerald-600"
@@ -42,6 +49,15 @@ export function PurchaseDerivedTotals({ derived }: PurchaseDerivedTotalsProps) {
           {formatPercentage(Math.abs(derived.adjustmentPercent))}
         </span>
       </span>
+      {previousCost && (
+        <span className="text-sky-700 dark:text-sky-400">
+          Custo anterior:{" "}
+          <span className="font-semibold">
+            {formatCurrency(previousCost.min)}
+            {previousCost.max > previousCost.min && ` a ${formatCurrency(previousCost.max)}`}
+          </span>
+        </span>
+      )}
     </div>
   );
 }

@@ -514,7 +514,8 @@ export function PurchaseEditorModal({
             </div>
           </div>
 
-          <PurchaseDerivedTotals derived={derived} />
+          {/* Na compra lançada o último custo já pode ser o dela: não há "anterior". */}
+          <PurchaseDerivedTotals derived={derived} previousCost={readOnly ? null : form.previousCost} />
 
           {/* A faixa de compras do mês com esta compra (23/11/2026): só quando
               ela passa a valer dinheiro ou muda o quanto vale. */}

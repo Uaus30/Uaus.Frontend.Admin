@@ -129,6 +129,12 @@ recebimento dela é o que gera a entrada.
   Unitários e percentual são derivados — na tela por `derivePurchaseTotals`
   (prévia) e no backend pela mesma fórmula (o que vale). Nunca divergem do
   total porque nunca são gravados.
+- **A faixa dos unitários mostra o custo unitário anterior** (30/12/2026, pedido
+  do dono), em azul-céu, quando o produto já teve entrada: é o `costPrice`, o
+  custo da última entrada, para comparar com o unitário final. Com grade, só as
+  variações compradas entram, e custos diferentes viram faixa ("R$ 17,59 a
+  R$ 19,00"). Some em produto novo e na compra **lançada**, onde o último custo
+  já pode ser o dela. Conta em `lib/previous-cost.ts`.
 - **Os dois totais aceitam CONTA:** "=17,99*2" vira R$ 35,98 ao sair do campo.
   A nota do fornecedor vem em "12 unidades a 17,99", e a conta digitada no
   próprio campo tira a calculadora do caminho e — o que importa mais — deixa o

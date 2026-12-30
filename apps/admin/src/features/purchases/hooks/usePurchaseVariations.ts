@@ -3,6 +3,7 @@ import { GRADE_TYPE, PRODUCT_STATUS, enumCode } from "@workspace/api-client-reac
 import { getProductsPage } from "@/services/products.service";
 import { applyCostSplit, recomputeGrid, sumItems } from "../lib/purchase-items";
 import { spreadRestockQuantity } from "../lib/spread-restock";
+import { previousUnitCost } from "../lib/previous-cost";
 import { emptyNewRow, isNewBrandRow, nextNewBrandKey } from "../lib/new-brand";
 import type { PurchaseForm, PurchaseFormItem } from "../types";
 
@@ -11,6 +12,9 @@ function vendavel(status: Parameters<typeof enumCode>[0]): boolean {
   const codigo = enumCode(status, PRODUCT_STATUS);
   return codigo !== PRODUCT_STATUS.Inactive && codigo !== PRODUCT_STATUS.Draft;
 }
+
+/** A consulta das variações; quem cria ou desfaz uma entrada a invalida, pelo custo. */
+export const PURCHASE_VARIATIONS_KEY = ["purchase-variations"] as const;
 
 /** Teto de variações que a grade carrega. Nenhum grupo do catálogo chega perto. */
 const LIMITE_DE_VARIACOES = 200;
@@ -28,6 +32,8 @@ type VariationOption = {
   hasOtherGrade: boolean;
   /** Preço de venda atual — o da reposição nasce com ele (`defaultSuggestedPrice`). */
   price: number;
+  /** Custo unitário da última entrada; zero em quem nunca teve. */
+  cost: number;
 };
 
 type UsePurchaseVariationsParams = {
@@ -71,8 +77,11 @@ export function usePurchaseVariations({ form, setForm, onEdit }: UsePurchaseVari
   const groupId = form.productGroupId;
 
   const { data: page, isFetching } = useQuery({
-    queryKey: ["purchase-variations", groupId],
+    queryKey: [...PURCHASE_VARIATIONS_KEY, groupId],
     enabled: groupId !== null,
+    // O "custo anterior" não pode sair de cache: uma entrada lançada há pouco em
+    // outra tela já mudou o número.
+    staleTime: 0,
     queryFn: () => getProductsPage({ productGroupId: groupId as number, limit: LIMITE_DE_VARIACOES }),
   });
 
@@ -92,6 +101,7 @@ export function usePurchaseVariations({ form, setForm, onEdit }: UsePurchaseVari
         brand: grades.find((grade) => grade.tipo === GRADE_TYPE.Brand)?.valor ?? null,
         hasOtherGrade: grades.some((grade) => grade.tipo !== GRADE_TYPE.Brand),
         price: produto.price ?? 0,
+        cost: produto.costPrice ?? 0,
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
@@ -250,6 +260,8 @@ export function usePurchaseVariations({ form, setForm, onEdit }: UsePurchaseVari
     existingBrands: variations.flatMap((variacao) => (variacao.brand ? [variacao.brand] : [])),
     /** O preço atual de cada variação do grupo (vazio enquanto a lista não chega). */
     groupPrices: variations.map((variacao) => variacao.price),
+    /** Custo unitário anterior do que está sendo comprado, ou `null`. */
+    previousCost: previousUnitCost(variations, form.items),
     addNewBrand,
     setNewBrand,
     removeNewBrand,
@@ -280,7 +292,7 @@ function montarGrade(atual: PurchaseForm, variations: VariationOption[]): Purcha
       : null;
 
   const items: PurchaseFormItem[] = variations.map(
-    ({ sellable: _vendavel, brand: _marca, hasOtherGrade: _outra, ...variacao }) => {
+    ({ sellable: _vendavel, brand: _marca, hasOtherGrade: _outra, cost: _custo, ...variacao }) => {
       const anterior = jaDigitado.get(variacao.productId);
       return {
         ...variacao,
