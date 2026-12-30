@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle2, ImageIcon, Search } from "lucide-react";
 import { Link } from "wouter";
+import { ClearableInput } from "@workspace/ui";
 import { Button, ImageHoverZoom, Input, Spinner } from "@workspace/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui";
 import { buildPublicImageUrl } from "@workspace/api-client-react";
@@ -106,12 +107,13 @@ export function LowStockTable({
       <div className="flex flex-wrap items-center gap-3 lg:flex-nowrap lg:justify-between">
         <div className="relative order-1 min-w-0 flex-1 lg:max-w-sm lg:flex-none lg:basis-80">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <ClearableInput
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Buscar por nome, código de barras ou grade..."
             className="pl-9"
             aria-label="Buscar produto"
+            onClear={() => setSearch("")}
           />
         </div>
         {/* `w-full` é o que joga as quantidades para a linha de baixo no estreito. */}

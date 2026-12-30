@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { ClearableInput } from "@workspace/ui";
 import {
   Button,
   Card,
@@ -7,7 +8,6 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
-  Input,
   Skeleton,
   cn,
 } from "@workspace/ui";
@@ -78,12 +78,13 @@ export function CampaignReportComparisonPicker({
       <CardContent className="flex flex-col gap-4">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <ClearableInput
             value={searchInput}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Buscar campanha pelo nome..."
             className="pl-9"
             aria-label="Buscar campanha"
+            onClear={() => onSearchChange("")}
           />
         </div>
 

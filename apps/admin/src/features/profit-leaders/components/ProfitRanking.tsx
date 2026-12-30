@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Search } from "lucide-react";
-import { Button, Card, Input, cn } from "@workspace/ui";
+import { ClearableInput } from "@workspace/ui";
+import { Button, Card, cn } from "@workspace/ui";
 import type { ProfitArchetypeName, ProfitBucketDto, ProfitLeaderDto } from "@workspace/api-client-react";
 import { BiCardHelp, BiCardHelpExample } from "@/components/bi-card-help";
 import { BI_TONE_PILL } from "@/lib/bi-tone";
@@ -101,11 +102,12 @@ export function ProfitRanking({
 
         <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <ClearableInput
             value={search}
             onChange={(evento) => onSearchChange(evento.target.value)}
             placeholder="Buscar produto, código ou categoria"
             className="h-9 pl-8 text-[13px]"
+            onClear={() => onSearchChange("")}
           />
         </div>
       </div>

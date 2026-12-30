@@ -1,8 +1,8 @@
 import { usePaymentMethods } from "@/features/payment-methods/hooks/usePaymentMethods";
 import { PaymentMethodsTable } from "@/features/payment-methods/components/PaymentMethodsTable";
 import { PaymentMethodEditorModal } from "@/features/payment-methods/components/PaymentMethodEditorModal";
+import { ClearableInput } from "@workspace/ui";
 import { Button } from "@workspace/ui";
-import { Input } from "@workspace/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import { TablePagination } from "@workspace/ui";
 import { Plus, Search, CreditCard, RefreshCw } from "lucide-react";
@@ -72,7 +72,7 @@ export default function PaymentMethodsPage() {
       <div className="flex flex-col sm:flex-row items-center gap-3 bg-card p-4 rounded-xl border shadow-sm">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-          <Input
+          <ClearableInput
             placeholder="Buscar por nome da forma de pagamento..."
             value={search}
             onChange={(e) => {
@@ -80,6 +80,10 @@ export default function PaymentMethodsPage() {
               setPage(1);
             }}
             className="pl-9"
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
           />
         </div>
 

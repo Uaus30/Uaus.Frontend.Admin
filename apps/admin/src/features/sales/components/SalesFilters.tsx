@@ -1,9 +1,9 @@
 import React from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
+import { ClearableInput } from "@workspace/ui";
 import {
   Button,
   DateRangePicker,
-  Input,
   Label,
   Select,
   SelectContent,
@@ -73,11 +73,12 @@ export function SalesFilters({
           <div className="flex gap-2">
             <div className="relative min-w-0 flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <ClearableInput
                 placeholder="Nº da venda, código de barras, cliente, produto..."
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
                 className="h-10 bg-background pl-9 sm:h-9"
+                onClear={() => onSearchChange("")}
               />
             </div>
             <Button

@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Calendar, Clock, Edit2, Loader2, Plus, Search, Trash2, User as UserIcon } from "lucide-react";
-import { Badge, Input, ScrollArea } from "@workspace/ui";
+import { ClearableInput } from "@workspace/ui";
+import { Badge, ScrollArea } from "@workspace/ui";
 import type { ProductHistoryDto } from "@workspace/api-client-react";
 import { getProductGroupById } from "@/services/products.service";
 import { getEnumOptions } from "@/services/core";
@@ -235,11 +236,12 @@ export function ProductHistoryTimeline({
       {/* Barra de Pesquisa */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
+        <ClearableInput
           placeholder="Pesquisar por descrição ou usuário..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="pl-9 bg-background border-border/50 focus-visible:ring-primary/20"
+          onClear={() => setSearchTerm("")}
         />
       </div>
 

@@ -7,6 +7,7 @@ import { Search } from "lucide-react";
 
 import { cn } from "../lib/utils";
 import { Dialog, DialogContent } from "./dialog";
+import { SearchClearButton } from "./search-clear-button";
 
 const Command = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,
@@ -38,19 +39,33 @@ const CommandDialog = ({ children, ...props }: DialogProps) => {
 const CommandInput = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Input>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
->(({ className, ...props }, ref) => (
-  <div className="flex items-center border-b px-3" cmdk-input-wrapper="">
-    <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
-    <CommandPrimitive.Input
-      ref={ref}
-      className={cn(
-        "flex h-10 w-full rounded-md bg-transparent py-3 text-base outline-none md:text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
-        className,
+>(({ className, ...props }, ref) => {
+  const inputRef = React.useRef<React.ElementRef<typeof CommandPrimitive.Input>>(null);
+  React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement);
+
+  return (
+    <div className="flex items-center border-b px-3" cmdk-input-wrapper="">
+      <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+      <CommandPrimitive.Input
+        ref={inputRef}
+        className={cn(
+          "flex h-10 w-full rounded-md bg-transparent py-3 text-base outline-none md:text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+          className,
+        )}
+        {...props}
+      />
+      {/* Só no campo controlado: sem o `value` não há como saber o que limpar. */}
+      {props.value && props.onValueChange && (
+        <SearchClearButton
+          onClick={() => {
+            props.onValueChange?.("");
+            inputRef.current?.focus();
+          }}
+        />
       )}
-      {...props}
-    />
-  </div>
-));
+    </div>
+  );
+});
 
 CommandInput.displayName = CommandPrimitive.Input.displayName;
 

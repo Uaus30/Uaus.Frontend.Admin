@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { ClearableInput } from "@workspace/ui";
 import { Button } from "@workspace/ui";
-import { Input } from "@workspace/ui";
 import { formatCpf, formatCurrency, formatPhone, formatShortDate } from "@workspace/core";
 import type { CustomerSummaryDto, UiPagedResult } from "@workspace/api-client-react";
 import { ConfirmDialog } from "@workspace/ui";
@@ -84,11 +84,12 @@ export function CustomersTable({
         <div className="flex flex-col gap-4 border-b border-border/50 p-4 sm:flex-row">
           <div className="relative w-full sm:w-96">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
+            <ClearableInput
               placeholder="Buscar por nome, telefone ou CPF..."
               value={searchVal}
               onChange={(event) => onSearchChange(event.target.value)}
               className="bg-background pl-9"
+              onClear={() => onSearchChange("")}
             />
           </div>
         </div>

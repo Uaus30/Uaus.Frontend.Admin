@@ -1,8 +1,8 @@
 import React from "react";
 import { Building2, Edit2, FolderTree, Trash2 } from "lucide-react";
+import { ClearableInput } from "@workspace/ui";
 import { Button } from "@workspace/ui";
 import { ConfirmDialog } from "@workspace/ui";
-import { Input } from "@workspace/ui";
 import { Loader2 } from "lucide-react";
 import type { EnrichedDepartment } from "../types";
 
@@ -51,14 +51,19 @@ export function DepartmentTable({
     <div className="overflow-hidden rounded-2xl border border-border/50 bg-card shadow-lg shadow-black/5">
       {/* Search Input bar */}
       <div className="border-b border-border/50 p-4">
-        <Input
+        <ClearableInput
           placeholder="Buscar departamento..."
           value={search}
           onChange={(event) => {
             setSearch(event.target.value);
             setPage(1);
           }}
-          className="bg-background sm:max-w-sm"
+          className="bg-background"
+          onClear={() => {
+            setSearch("");
+            setPage(1);
+          }}
+          containerClassName="sm:max-w-sm"
         />
       </div>
 

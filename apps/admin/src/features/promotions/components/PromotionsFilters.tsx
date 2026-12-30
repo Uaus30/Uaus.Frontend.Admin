@@ -1,4 +1,5 @@
-import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
+import { ClearableInput } from "@workspace/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import { PROMOTION_TYPE_LABEL } from "@workspace/api-client-react";
 import { Search } from "lucide-react";
 import { TODOS_OS_TIPOS } from "../hooks/usePromotions";
@@ -40,11 +41,12 @@ export function PromotionsFilters({
     <div className="flex flex-col gap-3 rounded-lg border bg-card p-3 sm:flex-row sm:items-center">
       <div className="relative flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
+        <ClearableInput
           value={searchInput}
           placeholder="Buscar pelo produto"
           className="pl-9"
           onChange={(event) => onSearchChange(event.target.value)}
+          onClear={() => onSearchChange("")}
         />
       </div>
 

@@ -32,15 +32,22 @@ type CustomerPickerProps = {
  */
 export function CustomerPicker({ customers, value, onChange }: CustomerPickerProps) {
   const [open, setOpen] = useState(false);
+  const [term, setTerm] = useState("");
   const selected = customers.find((customer) => customer.id === value) ?? null;
+
+  /** A lista reabre sem o termo da vez anterior, como quando o campo era só dela. */
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next) setTerm("");
+  }
 
   function choose(customerId: number | null) {
     onChange(customerId);
-    setOpen(false);
+    handleOpenChange(false);
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen} modal>
+    <Popover open={open} onOpenChange={handleOpenChange} modal>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -61,7 +68,7 @@ export function CustomerPicker({ customers, value, onChange }: CustomerPickerPro
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
         <Command>
-          <CommandInput placeholder="Nome, CPF ou telefone..." />
+          <CommandInput value={term} onValueChange={setTerm} placeholder="Nome, CPF ou telefone..." />
           <CommandList className="max-h-[320px]">
             <CommandEmpty>Nenhum cliente encontrado.</CommandEmpty>
             <CommandItem value="consumidor final" onSelect={() => choose(null)} className="py-2.5">

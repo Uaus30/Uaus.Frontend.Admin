@@ -1,8 +1,8 @@
 import React from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, BarChart3, Edit2, Loader2, Search, Trash2 } from "lucide-react";
+import { ClearableInput } from "@workspace/ui";
 import { Button } from "@workspace/ui";
 import { ConfirmDialog } from "@workspace/ui";
-import { Input } from "@workspace/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import type { UiPagedResult } from "@workspace/api-client-react";
 import type { EnrichedTag, TagDto } from "../types";
@@ -95,7 +95,7 @@ export function TagTable({
       <div className="flex gap-3 border-b border-border/50 p-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <ClearableInput
             placeholder="Buscar por nome..."
             value={search}
             onChange={(event) => {
@@ -103,6 +103,10 @@ export function TagTable({
               setPage(1);
             }}
             className="bg-background pl-9"
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
           />
         </div>
       </div>

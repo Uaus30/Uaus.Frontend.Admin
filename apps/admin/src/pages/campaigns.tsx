@@ -1,7 +1,8 @@
 import { useCampaigns } from "@/features/campaigns/hooks/useCampaigns";
 import { CampaignsTable } from "@/features/campaigns/components/CampaignsTable";
 import { CampaignEditorModal } from "@/features/campaigns/components/CampaignEditorModal";
-import { Button, Input, TablePagination } from "@workspace/ui";
+import { ClearableInput } from "@workspace/ui";
+import { Button, TablePagination } from "@workspace/ui";
 import { Megaphone, Plus, Search } from "lucide-react";
 
 /**
@@ -64,11 +65,12 @@ export default function CampaignsPage() {
       <div className="flex flex-col items-center gap-3 rounded-xl border bg-card p-4 shadow-sm sm:flex-row">
         <div className="relative w-full flex-1">
           <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-          <Input
+          <ClearableInput
             placeholder="Buscar por nome da campanha..."
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             className="pl-9"
+            onClear={() => setSearchInput("")}
           />
         </div>
       </div>

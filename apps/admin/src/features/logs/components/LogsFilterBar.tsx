@@ -1,6 +1,6 @@
+import { ClearableInput } from "@workspace/ui";
 import { Button } from "@workspace/ui";
 import { DateRangePicker, type DateRange } from "@workspace/ui";
-import { Input } from "@workspace/ui";
 import { Label } from "@workspace/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import { Loader2, Search } from "lucide-react";
@@ -57,13 +57,14 @@ export function LogsFilterBar({
           </Label>
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
+            <ClearableInput
               id="log-search"
               placeholder="Código, origem ou mensagem..."
               className="pl-9 bg-background border-input"
               value={draftSearch}
               onChange={(e) => onSearchChange(e.target.value)}
               onKeyDown={onKeyDown}
+              onClear={() => onSearchChange("")}
             />
           </div>
         </div>

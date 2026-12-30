@@ -9,6 +9,7 @@ export * from "./components/card";
 export * from "./components/chart";
 export * from "./components/checkbox";
 export * from "./components/choice-chips";
+export * from "./components/clearable-input";
 export * from "./components/collapsible";
 export * from "./components/command";
 export * from "./components/confirm-dialog";

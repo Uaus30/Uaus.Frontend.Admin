@@ -11,7 +11,8 @@ import {
   Undo2,
 } from "lucide-react";
 import { Link } from "wouter";
-import { Button, ImageHoverZoom, Input, Spinner } from "@workspace/ui";
+import { ClearableInput } from "@workspace/ui";
+import { Button, ImageHoverZoom, Spinner } from "@workspace/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui";
@@ -112,12 +113,13 @@ export function PurchasesTable({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <ClearableInput
             value={searchValue}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Buscar por produto, fornecedor ou detalhe..."
             className="pl-9"
             aria-label="Buscar compra"
+            onClear={() => setSearch("")}
           />
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">

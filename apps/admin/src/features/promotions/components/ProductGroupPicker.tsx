@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Button, Input, useDebounce } from "@workspace/ui";
+import { ClearableInput } from "@workspace/ui";
+import { Button, useDebounce } from "@workspace/ui";
 import { buildPublicImageUrl, useGetProductTable } from "@workspace/api-client-react";
 import { Check, Search } from "lucide-react";
 
@@ -60,13 +61,14 @@ export function ProductGroupPicker({ value, valueName, onChange, disabled }: Pro
     <div className="space-y-2">
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
+        <ClearableInput
           autoFocus
           value={termo}
           disabled={disabled}
           placeholder="Busque pelo nome ou código de barras"
           className="pl-9"
           onChange={(event) => setTermo(event.target.value)}
+          onClear={() => setTermo("")}
         />
       </div>
 

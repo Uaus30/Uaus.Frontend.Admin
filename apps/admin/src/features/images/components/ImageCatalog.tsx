@@ -1,8 +1,8 @@
 import React from "react";
 import { Check, Copy, ExternalLink, ImageIcon, Loader2, Pencil, Search, Trash2 } from "lucide-react";
+import { ClearableInput } from "@workspace/ui";
 import { ConfirmDialog } from "@workspace/ui";
 import { ImageHoverZoom } from "@workspace/ui";
-import { Input } from "@workspace/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import { TablePagination } from "@workspace/ui";
 import { Badge } from "@workspace/ui";
@@ -89,7 +89,7 @@ export function ImageCatalog({
       <div className="flex flex-col gap-3 border-b border-border/50 p-4 sm:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <ClearableInput
             placeholder="Buscar por nome..."
             value={search}
             onChange={(event) => {
@@ -97,6 +97,10 @@ export function ImageCatalog({
               setPage(1);
             }}
             className="bg-background pl-9"
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
           />
         </div>
         <Select value={typeFilter} onValueChange={setTypeFilter}>

@@ -190,6 +190,14 @@ classe, para servir igual a input, select, textarea. `ChoiceChips` é a escolha
 única em botões lado a lado, para listas curtas (sexo, faixa de idade): um toque
 em vez de abrir e escolher, e tocar de novo no escolhido volta ao vazio.
 
+## Campo de busca tem "x" para limpar (30/12/2026)
+
+Campo de busca por digitação usa `ClearableInput` no lugar do `Input`: com texto,
+aparece um "x" à direita que limpa e **deixa o cursor no campo** (pedido do dono).
+`onClear` faz o mesmo que apagar tudo — inclusive voltar para a página 1. Largura
+e margem vão em `containerClassName`, não no `className` do campo. O
+`CommandInput` (as listas de escolha) já mostra o "x" quando é controlado.
+
 ## Diálogo no celular: tela cheia (06/10/2026)
 
 Abaixo de `sm` (640px), o `DialogContent` ocupa a tela inteira — decisão do dono,

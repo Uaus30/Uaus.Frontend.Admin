@@ -1,5 +1,6 @@
 import { RefreshCw, Search } from "lucide-react";
-import { Button, Card, Input, Label, Switch, cn } from "@workspace/ui";
+import { ClearableInput } from "@workspace/ui";
+import { Button, Card, Label, Switch, cn } from "@workspace/ui";
 import type { ProductAnomalyTypeName } from "@workspace/api-client-react";
 import { BI_TONE_PILL } from "@/lib/bi-tone";
 import { ANOMALY_ORDER, IDLE_MIN_STOCK, anomalyMeta } from "../lib/anomalies";
@@ -53,12 +54,13 @@ export function AnomalyFilters({
             botão, a busca ficava com 15 a 45px de largura (06/10/2026). */}
         <div className="relative w-full min-w-0 sm:w-auto sm:max-w-72 sm:flex-1">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <ClearableInput
             value={search}
             onChange={(evento) => onSearchChange(evento.target.value)}
             placeholder="Buscar produto, categoria ou código"
             aria-label="Buscar produto, categoria ou código"
             className="h-10 pl-8 text-[13px]"
+            onClear={() => onSearchChange("")}
           />
         </div>
 

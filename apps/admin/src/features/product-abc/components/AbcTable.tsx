@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Search, X } from "lucide-react";
-import { Badge, Button, Card, Input, Table, TableBody, TableHeader, TableRow } from "@workspace/ui";
+import { ClearableInput } from "@workspace/ui";
+import { Badge, Button, Card, Table, TableBody, TableHeader, TableRow } from "@workspace/ui";
 import type { ProductAbcItemDto } from "@workspace/api-client-react";
 import { BiColumnHeader } from "@/components/bi-column-header";
 import { formatInteger } from "@/features/supplier-performance/lib/format";
@@ -74,12 +75,13 @@ export function AbcTable({
 
         <div className="relative ml-auto w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <ClearableInput
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Buscar por produto, código ou fornecedor..."
             className="bg-background pl-9"
             aria-label="Buscar na curva"
+            onClear={() => onSearchChange("")}
           />
         </div>
       </div>

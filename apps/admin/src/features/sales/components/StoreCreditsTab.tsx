@@ -7,13 +7,13 @@ import {
   useGetStoreCreditSummary,
 } from "@workspace/api-client-react";
 import { describeApiError, describeStoreCreditOutcome, formatCurrency, formatDate } from "@workspace/core";
+import { ClearableInput } from "@workspace/ui";
 import {
   Badge,
   Button,
   cn,
   DateRangePicker,
   formatDateInput,
-  Input,
   Select,
   SelectContent,
   SelectItem,
@@ -78,7 +78,7 @@ export function StoreCreditsTab({ onViewSale }: { onViewSale: (saleId: number) =
       <div className="flex flex-wrap gap-3 rounded-2xl border border-border/50 bg-card p-3 shadow-sm sm:p-4">
         <div className="relative w-full sm:min-w-[260px] sm:flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <ClearableInput
             aria-label="Buscar vale"
             placeholder="Código do vale, nº da venda, cliente ou telefone"
             value={search}
@@ -87,6 +87,10 @@ export function StoreCreditsTab({ onViewSale }: { onViewSale: (saleId: number) =
               setPage(1);
             }}
             className="bg-background pl-9"
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
           />
         </div>
         <div className="w-full sm:w-64">

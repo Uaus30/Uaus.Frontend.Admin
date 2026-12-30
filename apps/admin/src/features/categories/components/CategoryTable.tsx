@@ -1,8 +1,8 @@
 import React from "react";
 import { BarChart3, Edit2, Folder, Plus, Trash2 } from "lucide-react";
+import { ClearableInput } from "@workspace/ui";
 import { Button } from "@workspace/ui";
 import { ConfirmDialog } from "@workspace/ui";
-import { Input } from "@workspace/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import { Spinner } from "@workspace/ui";
 import type { UiPagedResult } from "@workspace/api-client-react";
@@ -69,14 +69,19 @@ export function CategoryTable({
     <div className="overflow-hidden rounded-2xl border border-border/50 bg-card shadow-lg shadow-black/5">
       {/* Filters bar */}
       <div className="flex flex-col gap-3 border-b border-border/50 p-4 sm:flex-row">
-        <Input
+        <ClearableInput
           placeholder="Buscar categoria..."
           value={search}
           onChange={(event) => {
             setSearch(event.target.value);
             setPage(1);
           }}
-          className="bg-background sm:max-w-sm"
+          className="bg-background"
+          onClear={() => {
+            setSearch("");
+            setPage(1);
+          }}
+          containerClassName="sm:max-w-sm"
         />
         <Select
           value={departmentFilter}

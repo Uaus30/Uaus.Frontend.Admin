@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Tag, UserRound } from "lucide-react";
-import { Button, Input, Popover, PopoverContent, PopoverTrigger, cn } from "@workspace/ui";
+import { ClearableInput } from "@workspace/ui";
+import { Button, Popover, PopoverContent, PopoverTrigger, cn } from "@workspace/ui";
 import type { TaskCardMemberDto, TaskCardPriorityCode, TaskLabelDto } from "@workspace/api-client-react";
 import { PRIORITIES, labelClasses } from "../tasks";
 import { PRIORITY_ICONS } from "../priority-icons";
@@ -140,11 +141,13 @@ export function AssigneePicker({ users, assignee, onChange, disabled }: Assignee
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 p-2">
         <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">Responsável</p>
-        <Input
+        <ClearableInput
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Buscar usuário…"
-          className="mb-2 h-8 text-sm"
+          className="h-8 text-sm"
+          onClear={() => setFilter("")}
+          containerClassName="mb-2"
         />
         <ul className="max-h-64 space-y-0.5 overflow-y-auto">
           {visible.map((user) => {

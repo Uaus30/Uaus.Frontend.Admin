@@ -2,8 +2,8 @@ import { usePartners } from "@/features/partners/hooks/usePartners";
 import { PartnersTable } from "@/features/partners/components/PartnersTable";
 import { PartnerEditorModal } from "@/features/partners/components/PartnerEditorModal";
 import { ProfitSharesCard } from "@/features/partners/components/ProfitSharesCard";
+import { ClearableInput } from "@workspace/ui";
 import { Button } from "@workspace/ui";
-import { Input } from "@workspace/ui";
 import { TablePagination } from "@workspace/ui";
 import { Plus, Search, Handshake } from "lucide-react";
 
@@ -72,11 +72,12 @@ export default function PartnersPage() {
           <div className="flex items-center gap-3 bg-card p-4 rounded-xl border shadow-sm">
             <div className="relative flex-1 w-full">
               <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-              <Input
+              <ClearableInput
                 placeholder="Buscar por nome do sócio..."
                 value={searchVal}
                 onChange={(e) => setSearchVal(e.target.value)}
                 className="pl-9"
+                onClear={() => setSearchVal("")}
               />
             </div>
           </div>

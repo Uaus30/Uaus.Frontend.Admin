@@ -1,5 +1,5 @@
+import { ClearableInput } from "@workspace/ui";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@workspace/ui";
-import { Input } from "@workspace/ui";
 import { Button } from "@workspace/ui";
 import { ScrollArea } from "@workspace/ui";
 import { Loader2, Search, Globe, AlertTriangle } from "lucide-react";
@@ -177,11 +177,12 @@ export function ProductImageSearchModal({
         <form onSubmit={handleSearch} className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
+            <ClearableInput
               placeholder="Digite o nome ou código de barras para pesquisar..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 bg-background border-border/50 focus-visible:ring-primary/20"
+              onClear={() => setSearchTerm("")}
             />
           </div>
           <Button type="submit" disabled={isLoading} className="gap-1.5">

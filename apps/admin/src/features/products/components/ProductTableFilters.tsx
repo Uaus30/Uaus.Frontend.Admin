@@ -1,14 +1,6 @@
 import { useState } from "react";
-import {
-  Input,
-  Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  cn,
-} from "@workspace/ui";
+import { ClearableInput } from "@workspace/ui";
+import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, cn } from "@workspace/ui";
 import { Search, RotateCcw, ScanBarcode, SlidersHorizontal } from "lucide-react";
 import type { CategoryDto, DepartmentDto, EnumOptionDto } from "@workspace/api-client-react";
 import { BarcodeScannerDialog, canUseCamera } from "@workspace/ui";
@@ -75,11 +67,12 @@ export function ProductTableFilters({
         <div className="flex w-full gap-2 sm:w-72">
           <div className="relative min-w-0 flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
+            <ClearableInput
               placeholder="Buscar produtos..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               className="h-10 bg-background pl-9 text-sm sm:h-9"
+              onClear={() => setSearch("")}
             />
           </div>
           {cameraAvailable && (

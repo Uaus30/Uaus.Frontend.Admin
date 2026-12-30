@@ -1,8 +1,8 @@
 import { useFixedCosts } from "@/features/fixed-costs/hooks/useFixedCosts";
 import { FixedCostsTable } from "@/features/fixed-costs/components/FixedCostsTable";
 import { FixedCostEditorModal } from "@/features/fixed-costs/components/FixedCostEditorModal";
+import { ClearableInput } from "@workspace/ui";
 import { Button } from "@workspace/ui";
-import { Input } from "@workspace/ui";
 import { TablePagination } from "@workspace/ui";
 import { Plus, ReceiptText, Search } from "lucide-react";
 
@@ -55,11 +55,12 @@ export default function FixedCostsPage() {
       <div className="flex flex-col sm:flex-row items-center gap-3 bg-card p-4 rounded-xl border shadow-sm">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-          <Input
+          <ClearableInput
             placeholder="Buscar por nome do custo fixo..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="pl-9"
+            onClear={() => setSearchInput("")}
           />
         </div>
       </div>

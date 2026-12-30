@@ -1,13 +1,5 @@
-import {
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-} from "@workspace/ui";
+import { ClearableInput } from "@workspace/ui";
+import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch } from "@workspace/ui";
 import type { CampaignDto } from "@workspace/api-client-react";
 import { Search } from "lucide-react";
 import { TODAS_CAMPANHAS } from "../hooks/useCoupons";
@@ -45,11 +37,12 @@ export function CouponsFilters({
     <div className="flex flex-col sm:flex-row sm:items-center gap-3 bg-card p-4 rounded-xl border shadow-sm">
       <div className="relative flex-1 w-full">
         <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-        <Input
+        <ClearableInput
           placeholder="Buscar por código ou descrição do cupom..."
           value={searchInput}
           onChange={(e) => onSearchChange(e.target.value)}
           className="pl-9"
+          onClear={() => onSearchChange("")}
         />
       </div>
 

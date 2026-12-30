@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { ClearableInput } from "@workspace/ui";
 import { Input } from "@workspace/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui";
 import type { SupplierDto } from "@workspace/api-client-react";
@@ -45,12 +46,13 @@ export function ShoppingListFilters({
     <div className="flex flex-wrap items-center gap-3">
       <div className="relative min-w-0 flex-1 basis-full sm:basis-64 lg:max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
+        <ClearableInput
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Buscar por nome, código de barras ou grade..."
           className="pl-9"
           aria-label="Buscar produto"
+          onClear={() => setSearch("")}
         />
       </div>
       <Select value={supplierId} onValueChange={setSupplierId}>

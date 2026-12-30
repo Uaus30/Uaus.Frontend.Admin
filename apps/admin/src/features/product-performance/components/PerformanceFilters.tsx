@@ -1,8 +1,8 @@
 import { RefreshCw, Search, X } from "lucide-react";
+import { ClearableInput } from "@workspace/ui";
 import {
   Button,
   DateRangePicker,
-  Input,
   Label,
   Select,
   SelectContent,
@@ -115,12 +115,13 @@ export function PerformanceFilters({
         <Label className={FILTER_LABEL_CLASS}>Buscar nas três listas</Label>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <ClearableInput
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Produto, código, categoria ou fornecedor..."
             className="h-10 bg-background pl-9"
             aria-label="Buscar produto nos rankings"
+            onClear={() => onSearchChange("")}
           />
         </div>
       </div>
