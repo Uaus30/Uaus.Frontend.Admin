@@ -101,6 +101,16 @@ describe("Images Service", () => {
     expect(file.type).toBe("image/jpeg");
   });
 
+  it.each([
+    ["http://example.com/foto.png?w=1", "https://example.com/foto.png?w=1"],
+    ["HTTP://example.com/foto.png", "https://example.com/foto.png"],
+    ["https://example.com/?de=http://outro.com", "https://example.com/?de=http://outro.com"],
+  ])("pede %s ao proxy como %s, que só busca https", async (informado, pedido) => {
+    await downloadWebImageAsFile(informado, "caneca");
+
+    expect(apiGetBlob).toHaveBeenLastCalledWith("/Images/proxy", "imagem.jpg", { params: { url: pedido } });
+  });
+
   it("monta a URL de proxy usando buildUrl apontando para /Images/proxy", () => {
     const proxyUrl = buildImageProxyUrl("https://example.com/foto.png");
     expect(proxyUrl).toContain("/Images/proxy");

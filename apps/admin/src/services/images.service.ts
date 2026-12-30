@@ -120,12 +120,15 @@ export function buildImageProxyUrl(url: string): string {
  * tratamento central — os dois pontos que faziam isso montavam o header
  * `Authorization` na mão e ficavam de fora dele.
  *
+ * O proxy só busca `https`, então o endereço `http` (colado, ou vindo da busca)
+ * é pedido como `https`. Site sem certificado passa a falhar.
+ *
  * @param webImageUrl URL pública da imagem escolhida na busca.
  * @param baseName Nome do produto, usado para batizar o arquivo.
  */
 export async function downloadWebImageAsFile(webImageUrl: string, baseName: string): Promise<File> {
   const { blob } = await apiGetBlob("/Images/proxy", "imagem.jpg", {
-    params: { url: webImageUrl },
+    params: { url: webImageUrl.replace(/^http:\/\//i, "https://") },
   });
   const cleanName = baseName.toLowerCase().replace(/[^a-z0-9]/g, "_") || "produto";
 
