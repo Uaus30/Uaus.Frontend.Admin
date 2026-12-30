@@ -4,7 +4,8 @@ A tela em que o admin abre, desde 05/10/2026: uma grade de botões que leva
 direto às telas do dia a dia. Pedido do dono, pensando no **celular** — no
 telefone a barra lateral fica escondida atrás do botão do topo, e as telas mais
 usadas moravam dois toques fundo, dentro de um grupo do menu. Desde 23/12/2026,
-acima da grade fica a caixa **"Sugestão inteligente"**, recolhida numa linha.
+há a caixa **"Sugestão inteligente"**, recolhida numa linha — **abaixo da grade** desde
+30/12/2026 (no topo ela poluía a tela e não estava sendo usada).
 
 ## Quem manda para cá
 
@@ -54,8 +55,7 @@ ideia por vez, com o produto (link e foto), os números que a justificam e o bot
 leva para onde ela se faz. Chamava-se "Ideia inteligente…" até 25/12/2026.
 
 **Nasce recolhida** (pedido do dono, 25/12/2026): uma linha com o nome e uma lâmpada que
-pulsa em brilho e tamanho; o toque abre, outro toque recolhe. Quem entra para ir a outra
-tela não rola mais por cima dela. Recolhida ela **não consulta nada**: a busca só sai
+pulsa em brilho e tamanho; o toque abre, outro toque recolhe. Recolhida ela **não consulta nada**: a busca só sai
 quando a pessoa abre. O estado é o da tela (`useScreenState`): pelo menu ela abre
 recolhida, e pelo voltar, como a pessoa a deixou. A linha de abrir fica no mesmo lugar
 nos dois estados, e as setas moram no pé da caixa, para não espremer o nome no celular.
@@ -94,7 +94,7 @@ botão de ação também é registrado (`trackAction`), sempre com os números q
 tela. É para medir depois se as ideias são usadas e se deram resultado. Se esse registro
 falhar, a tela não diz nada: a pessoa já está indo para outro lugar.
 
-**Aberta, a grade não pula.** As ideias ficam todas montadas, empilhadas na mesma célula:
+**Aberta, a página não pula.** As ideias ficam todas montadas, empilhadas na mesma célula:
 a altura do cartão é a da mais comprida. Carregando, sem ideia e sem rede ocupam o
 mesmo cartão, com altura mínima. Só a ideia da vez baixa foto.
 

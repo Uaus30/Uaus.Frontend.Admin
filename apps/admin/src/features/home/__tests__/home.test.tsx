@@ -1,5 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import HomePage from "@/pages/home";
 import { ROUTES } from "@/routes";
 import { HOME_PATH } from "../home-route";
 import { HOME_SHORTCUTS } from "../shortcuts";
@@ -10,7 +11,22 @@ import { HomeShortcutGrid } from "../components/HomeShortcutGrid";
  * dia a dia, pensada para o celular.
  */
 
+// A caixa consulta a API e a malha desenha em canvas; aqui só importa a ordem.
+vi.mock("../components/StoreTipBox", () => ({ StoreTipBox: () => <section data-testid="sugestao" /> }));
+vi.mock("../components/PolygonBackground", () => ({ PolygonBackground: () => null }));
+
 afterEach(cleanup);
+
+describe("tela inicial", () => {
+  it("a sugestão fica abaixo dos botões", () => {
+    render(<HomePage />);
+
+    const grade = screen.getByRole("navigation", { name: "Atalhos" });
+    const posicao = grade.compareDocumentPosition(screen.getByTestId("sugestao"));
+
+    expect(posicao & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
 
 describe("atalhos da tela inicial", () => {
   it("são os doze pedidos pelo dono, em pares de assunto e com o destino de cada um", () => {

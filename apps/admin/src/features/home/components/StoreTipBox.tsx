@@ -50,15 +50,15 @@ function TipMessage({ title, children }: { title: string; children: ReactNode })
 }
 
 /**
- * "Sugestão inteligente": a caixa no topo do Início (pedido do dono, 23/12/2026) —
- * laranja, animada e feliz, com uma sugestão por vez.
+ * "Sugestão inteligente": a caixa do Início (pedido do dono, 23/12/2026) — laranja,
+ * animada e feliz, com uma sugestão por vez. Fica abaixo da grade de botões desde
+ * 30/12/2026: no topo ela poluía a tela.
  *
- * Nasce recolhida numa linha, e só abre com o toque (25/12/2026): quem entrou para ir a
- * outra tela não passa mais por ela. Enquanto recolhida não busca nada. O voltar
- * devolve a caixa aberta a quem saiu dela por um dos botões.
+ * Nasce recolhida numa linha, e só abre com o toque (25/12/2026). Enquanto recolhida não
+ * busca nada. O voltar devolve a caixa aberta a quem saiu dela por um dos botões.
  *
  * Aberta, nenhum estado muda o tamanho dela: carregando, sem sugestão e sem rede ocupam
- * o mesmo cartão, porque a grade de botões logo abaixo não pode pular embaixo do dedo.
+ * o mesmo cartão, para a página não pular.
  *
  * O desenho muda pela largura da CAIXA (`@xl`), e não da janela: num tablet com o menu
  * lateral aberto sobram 330px para ela.
@@ -145,7 +145,7 @@ export function StoreTipBox() {
 
             {isError && (
               <TipMessage title="Não deu para buscar as sugestões agora.">
-                <p className="text-sm text-orange-900">Os botões abaixo continuam funcionando.</p>
+                <p className="text-sm text-orange-900">Os botões acima continuam funcionando.</p>
                 <button
                   type="button"
                   onClick={retry}
