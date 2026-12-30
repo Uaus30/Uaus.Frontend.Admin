@@ -907,6 +907,8 @@ Regras que valem a pena conhecer antes de mexer:
 
 - **Pela Listagem**: Um ícone de lupa na imagem do produto abre o modal de pesquisa. Ao escolher uma imagem da internet, ela é baixada via proxy autenticado, otimizada localmente no frontend pelo motor de compressão e definida como a foto principal (índice 0) do produto, sem deletar as imagens existentes.
 - **Pela Tela de Detalhe**: Habilita o botão "Buscar na Web" somente após o nome do produto ser preenchido. A imagem selecionada é baixada via proxy, otimizada e adicionada como uma imagem temporária na galeria do produto.
+- **Quando a original não baixa, entra a miniatura** (30/12/2026): parte dos sites recusa o servidor (403) e nenhum cabeçalho muda isso — 21 de 181 fotos medidas, 15 delas de um mesmo site. `downloadWebImageAsFile` (`services/images.service.ts`) pede então a miniatura do resultado, que baixou nas 21, e a tela avisa "Foto em tamanho menor" (cerca de 474 px). Vale aqui e na tela de Compras. Parâmetros de tamanho na miniatura do Bing **não** trazem foto maior: só acrescentam borda branca.
+- **O motivo da recusa fica na tela de Logs**, origem `[GET] /Images/proxy`, com o endereço nos detalhes. Falha de gateway ou de rede, que a API não vê, é registrada pelo próprio admin.
 
 ### 7. "Corrigir estoque" pelo menu da linha (23/09/2026)
 

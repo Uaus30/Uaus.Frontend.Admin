@@ -913,6 +913,20 @@ describe("apiGetBlob", () => {
     expect(error.message).toContain("/Reports/annual");
   });
 
+  it.each([
+    ['{"message":"A imagem demorou demais para responder."}', "A imagem demorou demais para responder."],
+    // A página de erro de um gateway não vira texto de aviso.
+    ["<html><body>Bad Gateway</body></html>", "Erro 400 ao baixar /Images/proxy"],
+    ["", "Erro 400 ao baixar /Images/proxy"],
+  ])("a recusa com corpo %j vira a mensagem %j", async (body, message) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(body, { status: 400 })),
+    );
+
+    await expect(apiGetBlob("/Images/proxy", "imagem.jpg")).rejects.toMatchObject({ message, status: 400 });
+  });
+
   it("manda URL absoluta como está e monta a relativa com os parâmetros", async () => {
     // O proxy de imagem chega pronto; colá-lo no base do backend daria uma URL
     // inexistente. O caminho relativo, ao contrário, precisa do base e da query.

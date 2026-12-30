@@ -437,7 +437,13 @@ export async function apiGetBlob(
   if (!response.ok) {
     if (response.status === 401) handleUnauthorized(session?.token.value || undefined);
 
-    throw new ApiError(`Erro ${response.status} ao baixar ${path}`, response.status, null, "GET", path);
+    // Só o corpo JSON da API vira mensagem: a página de erro de um gateway iria
+    // inteira para o aviso da tela. Corpo ilegível não pode trocar o erro por outro.
+    const payload = await readResponseBody(response).catch(() => null);
+    const fallback = `Erro ${response.status} ao baixar ${path}`;
+    const message = typeof payload === "object" ? extractErrorMessage(payload, fallback) : fallback;
+
+    throw new ApiError(message, response.status, payload, "GET", path);
   }
 
   return {

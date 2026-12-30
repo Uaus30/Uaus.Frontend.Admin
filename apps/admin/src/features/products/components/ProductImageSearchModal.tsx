@@ -23,7 +23,7 @@ type ProductImageSearchModalProps = {
   /** Callback para alternar a exibição do modal */
   onOpenChange: (open: boolean) => void;
   /** Callback acionada ao selecionar uma imagem da web, responsável pelo download/otimização */
-  onSelectImage: (imageUrl: string) => Promise<void> | void;
+  onSelectImage: (imageUrl: string, thumbnailUrl: string) => Promise<void> | void;
 };
 
 /**
@@ -143,7 +143,7 @@ export function ProductImageSearchModal({
     setSubmittingUrl(img.imageUrl);
     setSelectedUrl(img.imageUrl);
     try {
-      await onSelectImage(img.imageUrl);
+      await onSelectImage(img.imageUrl, img.thumbnailUrl);
       onOpenChange(false);
     } catch (error) {
       console.error("Erro ao selecionar imagem:", error);

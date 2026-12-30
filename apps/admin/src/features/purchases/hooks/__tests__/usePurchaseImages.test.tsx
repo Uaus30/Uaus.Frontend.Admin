@@ -74,7 +74,11 @@ describe("usePurchaseImages", () => {
     });
 
     expect(aceita).toBe(true);
-    expect(mocks.downloadWebImageAsFile).toHaveBeenCalledWith("https://cdn.loja/foto.jpg", "CANECA");
+    expect(mocks.downloadWebImageAsFile).toHaveBeenCalledWith(
+      "https://cdn.loja/foto.jpg",
+      "CANECA",
+      expect.anything(),
+    );
     // O tratamento de tamanho é o ponto: nenhuma foto sobe sem passar por aqui.
     expect(mocks.optimizeImage).toHaveBeenCalled();
     expect(mocks.createImageFromFile).toHaveBeenCalledWith(
@@ -102,6 +106,50 @@ describe("usePurchaseImages", () => {
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Limite de 3 imagens", variant: "warning" }),
     );
+  });
+
+  it.each([
+    ["avisa que entrou a miniatura, depois do aviso de otimização", true],
+    ["sem a miniatura, não avisa", false],
+  ])("foto da busca: %s", async (_, usedThumbnail) => {
+    mocks.downloadWebImageAsFile.mockImplementation(async (_url, _name, options) => {
+      if (usedThumbnail) options.onThumbnailUsed();
+      return imageFile("baixada.jpg");
+    });
+    const spy = formSpy();
+    const { result } = renderHook(() =>
+      usePurchaseImages({ productName: "CANECA", imageCount: 0, setForm: spy.setForm }),
+    );
+
+    await act(async () => {
+      await result.current.addWebImage("https://cdn.loja/foto.jpg", "https://ts1.mm.bing.net/th?id=1");
+    });
+
+    expect(mocks.downloadWebImageAsFile).toHaveBeenCalledWith(
+      "https://cdn.loja/foto.jpg",
+      "CANECA",
+      expect.objectContaining({ thumbnailUrl: "https://ts1.mm.bing.net/th?id=1" }),
+    );
+    const lastTitle = mocks.toast.mock.lastCall?.[0].title;
+    expect(lastTitle === "Foto em tamanho menor").toBe(usedThumbnail);
+  });
+
+  it("se o envio da miniatura falha, fica o aviso do erro", async () => {
+    mocks.downloadWebImageAsFile.mockImplementation(async (_url, _name, options) => {
+      options.onThumbnailUsed();
+      return imageFile("baixada.jpg");
+    });
+    mocks.createImageFromFile.mockRejectedValue(new Error("S3 fora"));
+    const spy = formSpy();
+    const { result } = renderHook(() =>
+      usePurchaseImages({ productName: "CANECA", imageCount: 0, setForm: spy.setForm }),
+    );
+
+    await act(async () => {
+      await result.current.addWebImage("https://cdn.loja/foto.jpg", "https://ts1.mm.bing.net/th?id=1");
+    });
+
+    expect(mocks.toast.mock.lastCall?.[0].title).toBe("Erro ao enviar a imagem");
   });
 
   it("URL que não é http(s) nem chega ao proxy", async () => {
@@ -148,7 +196,11 @@ describe("usePurchaseImages", () => {
       await result.current.handlePaste(pasteEvent({ items: [], text: "https://cdn.loja/foto.jpg" }));
     });
 
-    expect(mocks.downloadWebImageAsFile).toHaveBeenCalledWith("https://cdn.loja/foto.jpg", "CANECA");
+    expect(mocks.downloadWebImageAsFile).toHaveBeenCalledWith(
+      "https://cdn.loja/foto.jpg",
+      "CANECA",
+      expect.anything(),
+    );
   });
 
   it("colar dentro de um campo de texto continua colando texto", async () => {

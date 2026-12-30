@@ -4,6 +4,7 @@ import { vi, describe, it, expect, beforeEach } from "vitest";
 import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { upsertProduct, syncProductGroupImages } from "@/services/products.service";
+import { downloadWebImageAsFile } from "@/services/images.service";
 import type { ProductTableRowDto } from "@workspace/api-client-react";
 
 /**
@@ -364,6 +365,25 @@ describe("useProductTable Hook", () => {
     });
 
     expect(syncProductGroupImages).toHaveBeenCalledWith(expect.objectContaining({ imageIds: [99, 88, 89] }));
+  });
+
+  it("repassa a miniatura da busca ao download", async () => {
+    const { result } = renderHook(() => useProductTable(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.enrichedProducts).toHaveLength(1));
+
+    await act(async () => {
+      await result.current.saveWebImageAsPrincipal(
+        result.current.enrichedProducts[0],
+        "https://web/nova.jpg",
+        "https://web/miniatura.jpg",
+      );
+    });
+
+    expect(downloadWebImageAsFile).toHaveBeenLastCalledWith(
+      "https://web/nova.jpg",
+      expect.any(String),
+      expect.objectContaining({ thumbnailUrl: "https://web/miniatura.jpg" }),
+    );
   });
 
   it("abre com todos os status e só filtra quando alguém escolhe (19/12/2026)", async () => {

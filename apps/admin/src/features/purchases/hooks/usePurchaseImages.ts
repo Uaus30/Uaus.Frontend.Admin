@@ -5,7 +5,12 @@ import { buildPublicImageUrl } from "@workspace/api-client-react";
 import { createImageFromFile, downloadWebImageAsFile } from "@/services/images.service";
 import { collectPastedImageFiles } from "@/features/products/lib/pasteProductImages";
 import { optimizeImage } from "@/lib/imageOptimizer";
-import { imageLimitMessage, MAX_PRODUCT_IMAGES, withinImageLimit } from "@/lib/product-images";
+import {
+  imageLimitMessage,
+  MAX_PRODUCT_IMAGES,
+  THUMBNAIL_USED_MESSAGE,
+  withinImageLimit,
+} from "@/lib/product-images";
 import type { PurchaseForm, PurchaseFormImage } from "../types";
 
 /** Tipo de imagem "Produtos" no enum ImageType do backend. */
@@ -78,8 +83,8 @@ export function usePurchaseImages({ productName, imageCount, setForm }: UsePurch
     return true;
   }
 
-  async function addImageFile(file: File) {
-    if (limitReached()) return;
+  async function addImageFile(file: File): Promise<boolean> {
+    if (limitReached()) return false;
 
     setUploading(true);
     try {
@@ -103,6 +108,7 @@ export function usePurchaseImages({ productName, imageCount, setForm }: UsePurch
           description: `${(optimized.originalSize / 1024 / 1024).toFixed(2)}MB reduzidos para ${(optimized.optimizedSize / 1024).toFixed(0)}KB.`,
         });
       }
+      return true;
     } catch (error) {
       toast({
         title: "Erro ao enviar a imagem",
@@ -110,6 +116,7 @@ export function usePurchaseImages({ productName, imageCount, setForm }: UsePurch
         error,
         variant: "destructive",
       });
+      return false;
     } finally {
       setUploading(false);
     }
@@ -124,10 +131,15 @@ export function usePurchaseImages({ productName, imageCount, setForm }: UsePurch
   }
 
   /** Foto de fora da loja (busca na web ou URL digitada): baixa pelo proxy e envia. */
-  async function addWebImage(webImageUrl: string) {
+  async function addWebImage(webImageUrl: string, thumbnailUrl?: string) {
     if (limitReached()) return;
-    const file = await downloadWebImageAsFile(webImageUrl, productName || "compra");
-    await addImageFile(file);
+    let usedThumbnail = false;
+    const file = await downloadWebImageAsFile(webImageUrl, productName || "compra", {
+      thumbnailUrl,
+      onThumbnailUsed: () => (usedThumbnail = true),
+    });
+    // Depois do envio, para o aviso não ser coberto pelo de otimização.
+    if ((await addImageFile(file)) && usedThumbnail) toast(THUMBNAIL_USED_MESSAGE);
   }
 
   /**

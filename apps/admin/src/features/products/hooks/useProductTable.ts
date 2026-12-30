@@ -9,7 +9,7 @@ import { createImageFromFile, downloadWebImageAsFile } from "@/services/images.s
 import { upsertProduct, syncProductGroupImages } from "@/services/products.service";
 
 import { optimizeImage } from "@/lib/imageOptimizer";
-import { withinImageLimit } from "@/lib/product-images";
+import { THUMBNAIL_USED_MESSAGE, withinImageLimit } from "@/lib/product-images";
 import { STALE_TIME, useGetProductTable, type EnumOptionDto } from "@workspace/api-client-react";
 import { useAllCategories, useAllDepartments, CATALOG_KEYS, RESOURCE_KEYS } from "@/hooks/use-catalog";
 import { resolveShelfPromotion } from "@workspace/core";
@@ -296,10 +296,18 @@ export function useProductTable() {
    * Baixa, otimiza e associa uma imagem da web como a principal (índice 0) do
    * produto, preservando as imagens atuais dele.
    */
-  const saveWebImageAsPrincipal = async (product: ProductTableRow, webImageUrl: string) => {
+  const saveWebImageAsPrincipal = async (
+    product: ProductTableRow,
+    webImageUrl: string,
+    thumbnailUrl?: string,
+  ) => {
     // O download passa pelo services/images: o proxy e o tratamento de 401
     // ficam num lugar só, em vez de repetidos aqui e no editor.
-    const file = await downloadWebImageAsFile(webImageUrl, product.name);
+    let usedThumbnail = false;
+    const file = await downloadWebImageAsFile(webImageUrl, product.name, {
+      thumbnailUrl,
+      onThumbnailUsed: () => (usedThumbnail = true),
+    });
 
     const optimizedResult = await optimizeImage(file);
     if (optimizedResult.optimized) {
@@ -330,9 +338,8 @@ export function useProductTable() {
       queryClient.invalidateQueries({ queryKey: CATALOG_KEYS.images }),
     ]);
 
-    toast({
-      title: "Imagem principal atualizada com sucesso!",
-    });
+    // A tela mostra um aviso por vez: o da miniatura ocupa o lugar do de sucesso.
+    toast(usedThumbnail ? THUMBNAIL_USED_MESSAGE : { title: "Imagem principal atualizada com sucesso!" });
   };
 
   return {

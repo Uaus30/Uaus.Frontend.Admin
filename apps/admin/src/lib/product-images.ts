@@ -27,3 +27,10 @@ export function imageLimitMessage(leftOut: number): { title: string; description
         : `Cada produto tem no máximo 3 imagens: ${leftOut} imagens ficaram de fora. Remova uma para trocar.`,
   };
 }
+
+/** O aviso de quando a foto original da busca não baixou e entrou a miniatura. */
+export const THUMBNAIL_USED_MESSAGE = {
+  title: "Foto em tamanho menor",
+  description: "Não foi possível baixar a original do site: usei a miniatura da busca.",
+  variant: "warning",
+} as const;

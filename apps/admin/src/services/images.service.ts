@@ -3,8 +3,10 @@ import {
   apiGetBlob,
   apiGetOrThrow,
   apiPost,
+  ApiError,
   apiPut,
   buildUrl,
+  createLog,
   fetchAllPages,
   type ImageDto,
   type ProductGroupImageDto,
@@ -112,6 +114,46 @@ export function buildImageProxyUrl(url: string): string {
   return buildUrl("/Images/proxy", { url });
 }
 
+/** Tipo "Alerta" no enum LogType do backend. */
+const LOG_TYPE_ALERT = 2;
+
+/**
+ * Registra em Logs a falha que a API não viu.
+ *
+ * A recusa do proxy e o erro dentro da API já viram linha lá, com o motivo. Do
+ * gateway para cá (502, 503, 504) e a queda de rede não deixavam rastro nenhum.
+ */
+function reportUnseenDownloadFailure(url: string, error: unknown) {
+  if (error instanceof ApiError && error.status < 502) return;
+
+  createLog({
+    type: LOG_TYPE_ALERT,
+    origin: "admin: baixar imagem da web",
+    message: "A imagem da web não chegou ao navegador.",
+    details: JSON.stringify({ url, error: String(error) }),
+    // Sem rede o próprio registro falha; o erro que interessa segue para a tela.
+  }).catch(() => {});
+}
+
+/** O proxy só busca `https`, então o endereço `http` é pedido como `https`. */
+async function fetchThroughProxy(webImageUrl: string): Promise<Blob> {
+  const url = webImageUrl.replace(/^http:\/\//i, "https://");
+  try {
+    const { blob } = await apiGetBlob("/Images/proxy", "imagem.jpg", { params: { url } });
+    return blob;
+  } catch (error) {
+    reportUnseenDownloadFailure(url, error);
+    throw error;
+  }
+}
+
+export type DownloadWebImageOptions = {
+  /** Miniatura da busca: entra quando a foto original não baixa. */
+  thumbnailUrl?: string;
+  /** Chamado quando o arquivo devolvido é a miniatura, para a tela avisar. */
+  onThumbnailUsed?: () => void;
+};
+
 /**
  * Baixa uma imagem da web pelo proxy do backend e a devolve como `File`.
  *
@@ -120,16 +162,33 @@ export function buildImageProxyUrl(url: string): string {
  * tratamento central — os dois pontos que faziam isso montavam o header
  * `Authorization` na mão e ficavam de fora dele.
  *
- * O proxy só busca `https`, então o endereço `http` (colado, ou vindo da busca)
- * é pedido como `https`. Site sem certificado passa a falhar.
+ * Parte dos sites de origem recusa o servidor (403), e nenhum cabeçalho muda
+ * isso (medido em 30/12/2026: 21 de 181 fotos da busca). A miniatura vem do
+ * próprio buscador, então baixa quando a original não baixa — é menor (cerca de
+ * 474 px), mas era ela que se copiava à mão.
  *
  * @param webImageUrl URL pública da imagem escolhida na busca.
  * @param baseName Nome do produto, usado para batizar o arquivo.
  */
-export async function downloadWebImageAsFile(webImageUrl: string, baseName: string): Promise<File> {
-  const { blob } = await apiGetBlob("/Images/proxy", "imagem.jpg", {
-    params: { url: webImageUrl.replace(/^http:\/\//i, "https://") },
-  });
+export async function downloadWebImageAsFile(
+  webImageUrl: string,
+  baseName: string,
+  { thumbnailUrl, onThumbnailUsed }: DownloadWebImageOptions = {},
+): Promise<File> {
+  let blob: Blob;
+  try {
+    blob = await fetchThroughProxy(webImageUrl);
+  } catch (error) {
+    const sessionExpired = error instanceof ApiError && error.status === 401;
+    if (sessionExpired || !thumbnailUrl || thumbnailUrl === webImageUrl) throw error;
+
+    // Falhando também a miniatura, o erro que vale é o da foto escolhida.
+    blob = await fetchThroughProxy(thumbnailUrl).catch(() => {
+      throw error;
+    });
+    onThumbnailUsed?.();
+  }
+
   const cleanName = baseName.toLowerCase().replace(/[^a-z0-9]/g, "_") || "produto";
 
   return new File([blob], `${cleanName}.jpg`, { type: blob.type });

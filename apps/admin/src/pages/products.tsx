@@ -267,9 +267,9 @@ export default function Products() {
         barcode={searchImageProduct?.barcode}
         isOpen={searchImageProduct !== null}
         onOpenChange={(open) => !open && setSearchImageProduct(null)}
-        onSelectImage={async (imageUrl) => {
+        onSelectImage={async (imageUrl, thumbnailUrl) => {
           if (searchImageProduct) {
-            await table.saveWebImageAsPrincipal(searchImageProduct, imageUrl);
+            await table.saveWebImageAsPrincipal(searchImageProduct, imageUrl, thumbnailUrl);
             // A linha como estava ANTES da foto: é ela que diz se esta foi a primeira.
             sitePrompt.offerFor(searchImageProduct);
           }

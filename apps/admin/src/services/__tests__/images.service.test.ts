@@ -6,7 +6,7 @@ import {
   buildImageProxyUrl,
   searchInternetImages,
 } from "../images.service";
-import { apiPost, apiPut, apiGetBlob, apiGetOrThrow } from "@workspace/api-client-react";
+import { ApiError, apiPost, apiPut, apiGetBlob, apiGetOrThrow, createLog } from "@workspace/api-client-react";
 
 vi.mock("@workspace/api-client-react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@workspace/api-client-react")>()),
@@ -21,6 +21,7 @@ vi.mock("@workspace/api-client-react", async (importOriginal) => ({
   apiGetOrThrow: vi.fn(() => Promise.resolve([])),
   fetchAllPages: vi.fn(),
   apiDelete: vi.fn(),
+  createLog: vi.fn(() => Promise.resolve()),
 }));
 
 describe("Images Service", () => {
@@ -109,6 +110,79 @@ describe("Images Service", () => {
     await downloadWebImageAsFile(informado, "caneca");
 
     expect(apiGetBlob).toHaveBeenLastCalledWith("/Images/proxy", "imagem.jpg", { params: { url: pedido } });
+  });
+
+  describe("quando a foto original não baixa", () => {
+    const original = "https://loja.example.com/foto.jpg";
+    const thumbnailUrl = "https://ts1.mm.bing.net/th?id=OIP.abc&pid=15.1";
+    const refusal = (status: number) => new ApiError(`recusa ${status}`, status, null);
+
+    it.each([400, 500, 502])("com %s, devolve a miniatura e avisa", async (status) => {
+      vi.mocked(apiGetBlob).mockRejectedValueOnce(refusal(status));
+      const onThumbnailUsed = vi.fn();
+
+      const file = await downloadWebImageAsFile(original, "caneca", { thumbnailUrl, onThumbnailUsed });
+
+      expect(file.name).toBe("caneca.jpg");
+      expect(apiGetBlob).toHaveBeenLastCalledWith("/Images/proxy", "imagem.jpg", {
+        params: { url: thumbnailUrl },
+      });
+      expect(onThumbnailUsed).toHaveBeenCalledTimes(1);
+    });
+
+    it("não avisa nem pede a miniatura quando a original baixa", async () => {
+      const onThumbnailUsed = vi.fn();
+
+      await downloadWebImageAsFile(original, "caneca", { thumbnailUrl, onThumbnailUsed });
+
+      expect(apiGetBlob).toHaveBeenCalledTimes(1);
+      expect(onThumbnailUsed).not.toHaveBeenCalled();
+    });
+
+    it("se a miniatura também falha, o erro que sobe é o da original", async () => {
+      const first = refusal(400);
+      vi.mocked(apiGetBlob).mockRejectedValueOnce(first).mockRejectedValueOnce(refusal(404));
+      const onThumbnailUsed = vi.fn();
+
+      await expect(
+        downloadWebImageAsFile(original, "caneca", { thumbnailUrl, onThumbnailUsed }),
+      ).rejects.toBe(first);
+      expect(onThumbnailUsed).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["sem miniatura", 400, undefined],
+      ["com a miniatura igual à original", 400, original],
+      ["com a sessão vencida", 401, thumbnailUrl],
+    ])("não tenta de novo %s", async (_, status, thumbnail) => {
+      vi.mocked(apiGetBlob).mockRejectedValueOnce(refusal(status));
+
+      await expect(
+        downloadWebImageAsFile(original, "caneca", { thumbnailUrl: thumbnail }),
+      ).rejects.toMatchObject({ status });
+      expect(apiGetBlob).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ["do gateway", refusal(504)],
+      ["de rede", new TypeError("Failed to fetch")],
+    ])("registra em Logs a falha %s, que a API não viu", async (_, failure) => {
+      vi.mocked(apiGetBlob).mockRejectedValueOnce(failure);
+      vi.mocked(createLog).mockRejectedValueOnce(new Error("sem rede"));
+
+      await expect(downloadWebImageAsFile(original, "caneca")).rejects.toBe(failure);
+
+      expect(createLog).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 2, details: expect.stringContaining(original) }),
+      );
+    });
+
+    it.each([400, 401, 500])("não registra o %s, que a própria API já viu", async (status) => {
+      vi.mocked(apiGetBlob).mockRejectedValueOnce(refusal(status));
+
+      await expect(downloadWebImageAsFile(original, "caneca")).rejects.toMatchObject({ status });
+      expect(createLog).not.toHaveBeenCalled();
+    });
   });
 
   it("monta a URL de proxy usando buildUrl apontando para /Images/proxy", () => {

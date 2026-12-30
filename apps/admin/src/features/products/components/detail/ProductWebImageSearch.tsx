@@ -2,6 +2,7 @@ import React from "react";
 import { useToast } from "@workspace/ui";
 import { downloadWebImageAsFile } from "@/services/images.service";
 import { optimizeImage } from "@/lib/imageOptimizer";
+import { THUMBNAIL_USED_MESSAGE } from "@/lib/product-images";
 import type { useProductEditor } from "../../hooks/useProductEditor";
 import { ProductImageSearchModal } from "../ProductImageSearchModal";
 
@@ -30,8 +31,12 @@ export function ProductWebImageSearch({ editor, open, onOpenChange }: ProductWeb
   // grupo com variações nem olha, e sumia no recarregamento.
   const { form, productEditor, setGalleryImages } = editor;
 
-  async function handleSelectImage(imageUrl: string) {
-    const file = await downloadWebImageAsFile(imageUrl, form.productGroupName || "produto");
+  async function handleSelectImage(imageUrl: string, thumbnailUrl: string) {
+    let usedThumbnail = false;
+    const file = await downloadWebImageAsFile(imageUrl, form.productGroupName || "produto", {
+      thumbnailUrl,
+      onThumbnailUsed: () => (usedThumbnail = true),
+    });
     const optimized = await optimizeImage(file);
 
     if (optimized.optimized) {
@@ -49,6 +54,9 @@ export function ProductWebImageSearch({ editor, open, onOpenChange }: ProductWeb
         file: optimized.file,
       },
     ]);
+
+    // Por último: a tela mostra um aviso por vez, e este é o que importa.
+    if (usedThumbnail) toast(THUMBNAIL_USED_MESSAGE);
   }
 
   return (

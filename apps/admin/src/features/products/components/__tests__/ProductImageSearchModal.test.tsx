@@ -138,7 +138,10 @@ describe("ProductImageSearchModal", () => {
     fireEvent.click(img.parentElement!);
 
     await waitFor(() => {
-      expect(onSelectImage).toHaveBeenCalledWith("https://example.com/rodo.jpg");
+      expect(onSelectImage).toHaveBeenCalledWith(
+        "https://example.com/rodo.jpg",
+        "https://example.com/rodo-thumb.jpg",
+      );
       expect(onOpenChange).toHaveBeenCalledWith(false);
     });
   });
